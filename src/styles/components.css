@@ -135,7 +135,6 @@
 /* Loading state */
 .btn-loading {
   position: relative;
-  color: transparent !important;
   pointer-events: none;
 }
 
