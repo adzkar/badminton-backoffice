@@ -1,9 +1,9 @@
 export enum StorageKey {
-  AuthToken = "auth_token",
-  UserId = "user_id",
-  UserName = "user_name",
-  UserEmail = "user_email",
-  UserRoles = "user_roles",
+  AuthToken = "at",
+  UserId = "ui",
+  UserName = "un",
+  UserEmail = "ue",
+  UserRoles = "ur",
 }
 
 const getCookieOptions = (days: number = 7): string => {
