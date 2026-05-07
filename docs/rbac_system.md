@@ -1,0 +1,413 @@
+# Role-Based Access Control (RBAC) System
+
+## Overview
+
+The Badminton Tournament API implements a three-tier role-based permission system to control access to different endpoints based on user roles.
+
+## Roles
+
+The system defines three roles with different access levels:
+
+### 1. superadmin
+
+- **ID**: 1
+- **Access**: Tournaments and users management
+- **Use Case**: System administrators who manage tournaments and users
+
+### 2. admin
+
+- **ID**: 2
+- **Access**: Auth endpoints + assigned tournaments (contextual)
+- **Use Case**: Administrative users who can manage specific tournaments they are assigned to via the `tournament_admins` junction table
+
+### 3. viewer
+
+- **ID**: 3
+- **Access**: Auth endpoints only
+- **Use Case**: Users who can authenticate but have no management access
+
+## Permission Matrix
+
+| Resource/Endpoint                                                             | Method | superadmin | admin | viewer |
+| ----------------------------------------------------------------------------- | ------ | ---------- | ----- | ------ |
+| `/auth/login`                                                                 | POST   | ✓          | ✓     | ✓      |
+| `/auth/register`                                                              | POST   | ✓          | ✓     | ✓      |
+| `/auth/logout`                                                                | POST   | ✓          | ✓     | ✓      |
+| `/auth/profile`                                                               | GET    | ✓          | ✓     | ✓      |
+| `/tournaments/{tournament_id}/player-registrations/{player_id}`               | GET    | ✓          | ✓     | ✓      |
+| `/tournaments/{tournament_id}/player-registrations/{player_id}/register`      | POST   | ✓          | ✓     | ✓      |
+| `/tournaments/{tournament_id}/player-registrations`                           | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/player-registrations/{player_id}/register`      | DELETE | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/player-registrations/summary`                   | GET    | ✓          | ✓     | ✗      |
+| `/users`                                                                      | POST   | ✓          | ✗     | ✗      |
+| `/users`                                                                      | GET    | ✓          | ✗     | ✗      |
+| `/users/{id}`                                                                 | GET    | ✓          | ✗     | ✗      |
+| `/users/{id}`                                                                 | PUT    | ✓          | ✗     | ✗      |
+| `/users/{id}`                                                                 | DELETE | ✓          | ✗     | ✗      |
+| `/users/{id}/restore`                                                         | POST   | ✓          | ✗     | ✗      |
+| `/roles`                                                                      | GET    | ✓          | ✗     | ✗      |
+| `/transaction-types`                                                          | GET    | ✓          | ✓     | ✗      |
+| `/transaction-types/{id}`                                                     | GET    | ✓          | ✓     | ✗      |
+| `/tournaments`                                                                | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{id}`                                                           | GET    | ✓          | ✓     | ✗      |
+| `/tournaments`                                                                | POST   | ✓          | ✗     | ✗      |
+| `/tournaments/{id}`                                                           | PUT    | ✓          | ✗     | ✗      |
+| `/tournaments/{id}`                                                           | DELETE | ✓          | ✗     | ✗      |
+| `/tournaments/{id}/restore`                                                   | POST   | ✓          | ✗     | ✗      |
+| `/tournaments/{tournament_id}/communities`                                    | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/communities/{id}`                               | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/communities`                                    | POST   | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/communities/{id}`                               | PUT    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/communities/{id}`                               | DELETE | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/communities/{id}/restore`                       | POST   | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/courts`                                         | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/courts/{id}`                                    | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/courts`                                         | POST   | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/courts/{id}`                                    | PUT    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/courts/{id}`                                    | DELETE | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/courts/{id}/restore`                            | POST   | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/groups`                                         | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/groups/{id}`                                    | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/groups`                                         | POST   | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/groups/{id}`                                    | PUT    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/groups/{id}`                                    | DELETE | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/groups/{id}/restore`                            | POST   | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/players`                                        | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/players/{id}`                                   | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/players`                                        | POST   | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/players/{id}`                                   | PUT    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/players/{id}`                                   | DELETE | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/players/{id}/restore`                           | POST   | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/player-pairs`                                   | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/player-pairs/{id}`                              | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/player-pairs`                                   | POST   | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/player-pairs/{id}`                              | PUT    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/player-pairs/{id}`                              | DELETE | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/player-pairs/{id}/restore`                      | POST   | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/phases`                                         | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/phases/{id}`                                    | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/phases`                                         | POST   | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/phases/{id}`                                    | PUT    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/phases/{id}`                                    | DELETE | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/phases/{id}/restore`                            | POST   | ✓          | ✓     | ✗      |
+| `/phases/{phase_id}/rounds`                                                   | GET    | ✓          | ✓     | ✗      |
+| `/phases/{phase_id}/rounds/{id}`                                              | GET    | ✓          | ✓     | ✗      |
+| `/phases/{phase_id}/rounds`                                                   | POST   | ✓          | ✓     | ✗      |
+| `/phases/{phase_id}/rounds/{id}`                                              | PUT    | ✓          | ✓     | ✗      |
+| `/phases/{phase_id}/rounds/{id}`                                              | DELETE | ✓          | ✓     | ✗      |
+| `/phases/{phase_id}/rounds/{id}/restore`                                      | POST   | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/matches`                                        | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/matches/{id}`                                   | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/matches`                                        | POST   | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/matches/{id}`                                   | PATCH  | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/matches/{id}/seed`                              | POST   | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/matches/{id}/start`                             | POST   | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/matches/{id}/complete`                          | POST   | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/matches/{id}/walkover`                          | POST   | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/matches/{id}/correct-score`                     | POST   | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/brackets/generate`                              | POST   | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/groups/{group_id}/standings`                    | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/groups/standings`                               | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/second-place-rankings`                          | GET    | ✓          | ✓     | ✓      |
+| `/tournaments/{tournament_id}/second-place-rankings/generate`                 | POST   | ✓          | ✓     | ✓      |
+| `/tournaments/{tournament_id}/transactions`                                   | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/transactions/{id}`                              | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/transactions`                                   | POST   | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/transactions/{id}`                              | PUT    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/transactions/{id}`                              | DELETE | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/billing/players/{player_id}/outstanding`        | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/billing/players/{player_id}/receipts`           | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/billing/players/{player_id}/summary`            | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/billing/communities/{community_id}/outstanding` | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/billing/communities/{community_id}/receipts`    | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/billing/communities/{community_id}/summary`     | GET    | ✓          | ✓     | ✗      |
+
+## Implementation Details
+
+### Database Schema
+
+**roles table** (seed data):
+
+```sql
+INSERT INTO roles (id, name) VALUES
+  (1, 'superadmin'),
+  (2, 'admin'),
+  (3, 'viewer');
+```
+
+**user_roles junction table**:
+
+- Links users to roles (many-to-many relationship)
+- Hard delete only (no soft delete)
+
+**tournament_admins junction table**:
+
+- Links admin users to specific tournaments for contextual access control
+- Non-superadmin users can only manage tournaments they are assigned to
+- Hard delete only (no soft delete)
+- Composite primary key: (tournament_id, user_id)
+
+### JWT Token Structure
+
+The JWT token includes user roles in the claims:
+
+```rust
+pub struct Claims {
+    pub sub: String,       // user UUID as string
+    pub email: String,
+    pub roles: Vec<String>, // e.g., ["admin", "viewer"]
+    pub exp: usize,        // Unix timestamp expiry
+}
+```
+
+### Authorization Middleware
+
+The system uses two middleware layers:
+
+1. **Authentication Middleware** (`auth_middleware`):
+   - Validates JWT token
+   - Extracts claims and stores in request extensions
+   - Returns 401 if token is invalid or missing
+
+2. **Authorization Middleware** (`require_role`):
+   - Checks if user has required role
+   - Supports role hierarchy (superadmin > admin > viewer)
+   - Returns 403 if user lacks required permissions
+
+### Route Protection
+
+Routes are protected at different levels in `src/api/router.rs`:
+
+```rust
+// Public routes (no auth required)
+.route("/auth/login", post(auth_handler::login))
+.route("/auth/register", post(auth_handler::register))
+
+// Authenticated routes (any authenticated user)
+.route_layer(axum::middleware::from_fn_with_state(
+    auth_service.clone(),
+    auth_middleware,
+))
+
+// Role-specific routes (e.g., superadmin only for tournaments)
+.route_layer(axum::middleware::from_fn_with_state(
+    auth_service.clone(),
+    require_role("superadmin"),
+))
+```
+
+## Authorization Logic
+
+### Role Hierarchy
+
+The system implements a role hierarchy where higher roles inherit lower role permissions:
+
+- `superadmin` has all permissions (tournaments, users, roles)
+- `admin` has auth endpoints + contextual tournament access (assigned tournaments only)
+- `viewer` has auth endpoints only
+
+### Contextual Tournament Access
+
+The system implements resource-level permissions for tournament management through the `tournament_admins` junction table. This contextual access control applies to:
+
+- **Tournaments** - Full CRUD access
+- **Communities** - Full CRUD access
+- **Courts** - Full CRUD access
+- **Players** - Full CRUD access
+- **Player Pairs** - Full CRUD access
+
+**Implementation:**
+
+A shared `check_tournament_access()` utility function in `src/infrastructure/database/tournament_access.rs` queries the `tournament_admins` table to verify if a user has admin access to a specific tournament.
+
+1. **JWT Claims Extraction**: The handler extracts `user_id` and `roles` from JWT claims
+2. **Superadmin Check**: If user has `superadmin` role, they bypass contextual filtering
+3. **Admin Filtering**: Non-superadmin users are filtered to only show resources from tournaments they are assigned to
+4. **Repository Layer**: Each repository implements `check_tournament_access()` method that calls the shared utility
+5. **Service Layer**: Services call the repository's `check_tournament_access()` method before allowing operations
+
+**Example flow:**
+
+```rust
+// Handler extracts context
+let user_id = uuid::Uuid::parse_str(&claims.sub)?;
+let is_superadmin = claims.roles.iter().any(|r| r == "superadmin");
+
+// Service passes context to repository
+let tournaments = tournament_service.list(
+    page,
+    page_size,
+    search,
+    include_deleted,
+    Some(user_id),
+    is_superadmin,
+);
+
+// Repository applies filtering
+if !params.is_superadmin {
+    if let Some(user_id) = params.user_id {
+        query = query.join(JoinType::InnerJoin, tournaments::Relation::TournamentAdmins.def())
+            .filter(tournament_admins::Column::UserId.eq(user_id));
+    }
+}
+```
+
+### Permission Check Function
+
+The authorization logic checks:
+
+1. **For tournament endpoints**:
+   - Superadmin: Full access to all tournaments
+   - Admin: Contextual access to assigned tournaments only
+   - Viewer: No access
+2. **For user endpoints**: User must have `superadmin` role
+3. **For roles endpoint**: User must have `superadmin` role
+4. **For auth endpoints**: Any authenticated user can access
+5. **For player-pairs endpoints**:
+   - Superadmin: Full access to all player pairs
+   - Admin: Contextual access to player pairs in assigned tournaments only
+   - Delete operations: Superadmin or admin with tournament access (enforced at handler/service layer)
+   - Viewer: No access
+
+### Error Responses
+
+- **401 Unauthorized**: Missing or invalid JWT token
+- **403 Forbidden**: Valid token but insufficient permissions
+
+## Testing
+
+### Test Users
+
+The system includes three test users for testing different permission levels:
+
+1. **superadmin@test.com** (password: superadmin123)
+   - Role: superadmin
+   - Can access all endpoints
+
+2. **admin@test.com** (password: admin123)
+   - Role: admin
+   - Can access auth endpoints only
+
+3. **viewer@test.com** (password: viewer123)
+   - Role: viewer
+   - Can access auth endpoints only
+
+### Testing Permissions
+
+Use the test users to verify permission boundaries:
+
+```bash
+# Test superadmin access to tournaments
+TOKEN=$(curl -s -X POST http://localhost:3000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"superadmin@test.com","password":"Superadmin123"}' | jq -r '.data.token')
+
+curl -s http://localhost:3000/tournaments \
+  -H "Authorization: Bearer $TOKEN" | jq
+
+# Test admin access to tournaments (should fail with 403)
+TOKEN=$(curl -s -X POST http://localhost:3000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@test.com","password":"Admin123"}' | jq -r '.data.token')
+
+curl -s http://localhost:3000/tournaments \
+  -H "Authorization: Bearer $TOKEN" | jq
+```
+
+## Security Considerations
+
+1. **Token Validation**: All protected routes validate JWT tokens before processing
+2. **Role Assignment**: Role assignment should be restricted to superadmin users only
+3. **Token Expiry**: JWT tokens expire after 24 hours
+4. **Password Hashing**: All passwords are hashed using bcrypt
+5. **HTTPS**: Production deployments should use HTTPS to protect tokens in transit
+
+## Postman Collection Testing with RBAC
+
+The Postman collection generator scripts in `scripts/` need to be updated to test the RBAC system:
+
+### Current Scripts
+
+- `gen_postman_auth.py` - Tests auth endpoints (login, register, profile, logout)
+- `gen_postman_users.py` - Tests user CRUD operations
+- `gen_postman_tournaments.py` - Tests tournament CRUD operations
+- `gen_postman_roles.py` - Tests role listing
+
+### RBAC Testing Strategy
+
+To properly test the RBAC system with Postman:
+
+1. **Create separate Postman environments** for each role:
+   - `superadmin-env` - Uses superadmin@test.com credentials
+   - `admin-env` - Uses admin@test.com credentials
+   - `viewer-env` - Uses viewer@test.com credentials
+
+2. **Update test scripts** to use role-specific credentials:
+   - Modify `LOGIN_PAYLOAD` in each script to use the appropriate test user
+   - Run each script multiple times with different credentials to verify permissions
+
+3. **Expected test results by role**:
+
+   **superadmin@test.com**:
+   - All auth endpoints: ✓
+   - All user endpoints: ✓
+   - All tournament endpoints: ✓
+
+   **admin@test.com**:
+   - All auth endpoints: ✓
+   - User endpoints: ✗ (403 Forbidden)
+   - Tournament endpoints: ✓ (contextual - only assigned tournaments)
+   - Roles endpoint: ✗ (403 Forbidden)
+
+   **viewer@test.com**:
+   - All auth endpoints: ✓
+   - User endpoints: ✗ (403 Forbidden)
+   - Tournament endpoints: ✗ (403 Forbidden)
+   - Roles endpoint: ✗ (403 Forbidden)
+
+### Example: Testing Tournament Access
+
+```bash
+# Test with superadmin (should succeed)
+BASE_URL=http://localhost:3000 LOGIN_PAYLOAD='{"email":"superadmin@test.com","password":"superadmin123"}' python3 scripts/gen_postman_tournaments.py
+
+# Test with admin (should fail with 403 on tournament endpoints)
+BASE_URL=http://localhost:3000 LOGIN_PAYLOAD='{"email":"admin@test.com","password":"admin123"}' python3 scripts/gen_postman_tournaments.py
+```
+
+### Updating Postman Scripts
+
+To update the scripts for RBAC testing:
+
+1. Add role selection as an environment variable:
+
+   ```python
+   ROLE = os.environ.get("TEST_ROLE", "viewer")  # default to viewer for safety
+   ```
+
+2. Map roles to credentials:
+
+   ```python
+   ROLE_CREDENTIALS = {
+       "superadmin": {"email": "superadmin@test.com", "password": "superadmin123"},
+       "admin": {"email": "admin@test.com", "password": "admin123"},
+       "viewer": {"email": "viewer@test.com", "password": "viewer123"},
+   }
+   LOGIN_PAYLOAD = ROLE_CREDENTIALS[ROLE]
+   ```
+
+3. Update collection metadata to include role information:
+   ```python
+   collection["info"]["description"] = f"Auto-generated for role: {ROLE}\nGenerated: {datetime.utcnow().isoformat()}Z"
+   ```
+
+## Future Enhancements
+
+Potential improvements to the RBAC system:
+
+1. **Fine-grained permissions**: Replace role-based with permission-based access control
+2. **Resource-level permissions**: Extend contextual access to other resources (communities, players, etc.)
+3. **Role expiration**: Add time-based role assignments
+4. **Audit logging**: Track all permission checks and denials
+5. **Token refresh**: Implement refresh token mechanism
+6. **Postman RBAC testing**: Update Postman scripts to automatically test all role permutations
