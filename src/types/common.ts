@@ -12,4 +12,5 @@ export interface ListResponse<T> {
 
 export interface DetailResponse<T> {
   data: T;
+  message: string;
 }
