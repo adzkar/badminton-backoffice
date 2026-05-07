@@ -1,0 +1,130 @@
+# Badminton Backoffice
+
+A backoffice web application for managing badminton operations, built with React 19, TypeScript, Vite, and TanStack libraries.
+
+## Tech Stack
+
+| Layer | Library |
+|---|---|
+| Framework | React 19 |
+| Language | TypeScript 5.8 |
+| Build tool | Vite 6 |
+| Routing | TanStack Router (file-based) |
+| Server state | TanStack Query |
+| Forms | TanStack Form |
+| Styling | Tailwind CSS v4 |
+| Icons | UnoCSS / Remix Icon (`i-ri-*`) |
+| Linter | oxlint |
+| Formatter | oxfmt |
+| Git hooks | Husky |
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js >= 20
+- npm >= 10
+
+### Install dependencies
+
+```bash
+npm install
+```
+
+### Start development server
+
+```bash
+npm run dev
+```
+
+### Build for production
+
+```bash
+npm run build
+```
+
+### Preview production build
+
+```bash
+npm run preview
+```
+
+## Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start Vite dev server |
+| `npm run build` | Type-check and build for production |
+| `npm run preview` | Preview production build locally |
+| `npm run lint` | Run oxlint on `src/` |
+| `npm run format` | Auto-format `src/` with oxfmt |
+| `npm run format:check` | Check formatting without writing |
+
+## Project Structure
+
+```
+src/
+├── components/       # Shared UI component library
+│   ├── button/
+│   ├── chip/
+│   ├── input/        # All form inputs (Input, Select, DatePicker, etc.)
+│   ├── loadingAnimation/
+│   ├── popover/
+│   ├── text/
+│   └── tooltip/
+├── constants/        # App-wide constants
+├── features/         # Feature modules (page components, forms, tables)
+├── hooks/            # Custom React hooks
+├── routes/           # TanStack Router file-based routes
+├── services/         # React Query hooks and query key factories
+├── types/            # Shared TypeScript types and interfaces
+└── utils/            # Pure utility functions (date, array, ripple, etc.)
+```
+
+## Component Library
+
+All components follow the conventions in [`docs/COMPONENT_STRUCTURE.md`](docs/COMPONENT_STRUCTURE.md).
+
+### Available components
+
+**Text**
+- `Caption`, `Paragraph`, `Title`, `Subtitle`
+
+**Inputs**
+- `Input`, `PasswordInput`, `SearchInput`, `TextAreaInput`
+- `Checkbox`, `Radio`, `Switch`
+- `Select`, `MultipleSelect`
+- `SegmentedControl`
+- `DatePicker`, `DateRangePicker`
+- `TimePicker`
+
+**Feedback / Overlay**
+- `Popover`, `Tooltip`
+- `LoadingAnimation`, `LoadingSpinner`, `Skeleton`
+
+**Other**
+- `Button`, `Chip`
+
+### Key conventions
+
+- **Named exports only** — no `export default` anywhere
+- **`@/` path alias** — maps to `src/`, use instead of relative `../../` imports
+- **Icons** — use UnoCSS Remix Icon classes: `<span className="i-ri-close-line" />`
+- **No translation layer** — all UI strings are plain English literals
+
+## Architecture Notes
+
+- Routes live in `src/routes/` and contain **no JSX** — they import page components from `src/features/`
+- Page data loading (`loader`) lives in the route file, not the page component
+- Mutations are called **only** from `onSubmit`, never from button `onClick`
+- Cache invalidation lives in the mutation hook's `onSuccess`, never in form submit handlers
+- Component prop types are defined in the component file itself, not in `src/types/`
+
+## Linting & Formatting
+
+The pre-commit hook (via Husky) runs both oxlint and oxfmt checks automatically. To fix before committing:
+
+```bash
+npm run lint      # must show 0 errors
+npm run format    # auto-fix formatting
+```
