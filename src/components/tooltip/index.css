@@ -1,0 +1,137 @@
+/* Tooltip animations */
+:root {
+  --tooltip-duration: 150ms;
+}
+
+/* Entrance animations */
+@keyframes tooltipInTop {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tooltipInBottom {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tooltipInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes tooltipInRight {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Exit animations */
+@keyframes tooltipOutTop {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes tooltipOutBottom {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes tooltipOutLeft {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(4px);
+  }
+}
+
+@keyframes tooltipOutRight {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+
+/* Base tooltip class */
+.tooltip-base {
+  opacity: 0;
+  will-change: opacity, transform;
+  animation-duration: var(--tooltip-duration, 150ms);
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+
+/* Entrance animation classes */
+.tooltip-enter-top {
+  animation-name: tooltipInTop;
+}
+
+.tooltip-enter-bottom {
+  animation-name: tooltipInBottom;
+}
+
+.tooltip-enter-left {
+  animation-name: tooltipInLeft;
+}
+
+.tooltip-enter-right {
+  animation-name: tooltipInRight;
+}
+
+/* Exit animation classes */
+.tooltip-exit-top {
+  animation-name: tooltipOutTop;
+}
+
+.tooltip-exit-bottom {
+  animation-name: tooltipOutBottom;
+}
+
+.tooltip-exit-left {
+  animation-name: tooltipOutLeft;
+}
+
+.tooltip-exit-right {
+  animation-name: tooltipOutRight;
+}
