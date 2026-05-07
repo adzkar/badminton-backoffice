@@ -1,0 +1,29 @@
+import { useQuery } from "@tanstack/react-query";
+import { roundEndpoints } from "@/services/endpoints";
+import { getAuthHeaders, handleResponse } from "../utils";
+import { queryKeys } from "./queryKeys";
+import type { Round, ListRoundsQuery } from "@/types/rounds";
+import type { ListResponse } from "@/types/common";
+
+async function getRounds(phaseId: string, query?: ListRoundsQuery): Promise<ListResponse<Round>> {
+  const params = new URLSearchParams();
+  if (query?.page) params.set("page", String(query.page));
+  if (query?.page_size) params.set("page_size", String(query.page_size));
+  if (query?.search) params.set("search", query.search);
+
+  const url = `${roundEndpoints.list(phaseId)}?${params.toString()}`;
+
+  const response = await fetch(url, {
+    headers: getAuthHeaders(),
+  });
+
+  return handleResponse<ListResponse<Round>>(response);
+}
+
+export const useGetRounds = (phaseId: string, query?: ListRoundsQuery) => {
+  return useQuery({
+    queryKey: queryKeys.getRounds(phaseId, query),
+    queryFn: () => getRounds(phaseId, query),
+    enabled: !!phaseId,
+  });
+};
