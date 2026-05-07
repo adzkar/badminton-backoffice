@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/input/Checkbox";
 import { Input } from "@/components/input/Input";
 import { useAuth } from "@/services/auth";
 import { ApiError } from "@/services/errorHandler";
+import { ROLES } from "@/constants/auth";
 
 interface LoginFormValues {
   email: string;
@@ -29,12 +30,12 @@ export function LoginPage() {
         password: value.password,
       });
 
-      const roles = data.user.roles;
+      const roles = data.data.user.roles;
 
-      if (roles.includes("superadmin")) {
-        navigate({ to: "/backoffice/tournaments" });
-      } else if (roles.includes("admin")) {
-        navigate({ to: "/backoffice/select-tournament" });
+      if (roles.includes(ROLES.SUPERADMIN)) {
+        navigate({ to: "/tournaments" });
+      } else if (roles.includes(ROLES.ADMIN)) {
+        navigate({ to: "/select-tournament" });
       } else {
         navigate({ to: "/login" });
       }
