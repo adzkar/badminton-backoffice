@@ -1,0 +1,469 @@
+/* ========================================
+   Badminton Backoffice - Animations
+   Shuttlecock speed, court line draws
+   ======================================== */
+
+/* ----------------------------------------
+   1. KEYFRAME DEFINITIONS
+   ---------------------------------------- */
+
+/* Shuttle Reveal - Elements entering with purpose */
+@keyframes shuttle-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shuttle-in-down {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shuttle-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes shuttle-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Net Pulse - Subtle glow for active states */
+@keyframes net-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 20px -5px rgba(163, 230, 53, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 30px -5px rgba(163, 230, 53, 0.5);
+  }
+}
+
+/* Court Line Draw - For borders and dividers */
+@keyframes line-draw-horizontal {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes line-draw-vertical {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Score Flip - 3D rotation for numbers */
+@keyframes score-flip-in {
+  from {
+    opacity: 0;
+    transform: rotateX(-90deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotateX(0);
+  }
+}
+
+/* Match Point Pulse - For important notifications */
+@keyframes match-point {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(163, 230, 53, 0.4);
+  }
+  50% {
+    transform: scale(1.02);
+    box-shadow: 0 0 0 10px rgba(163, 230, 53, 0);
+  }
+}
+
+/* Loading Shuttle - Custom loader animation */
+@keyframes shuttle-bounce {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-8px) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(0) rotate(0deg);
+  }
+  75% {
+    transform: translateY(-4px) rotate(5deg);
+  }
+}
+
+/* Fade animations */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Scale animations */
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Slide animations for drawers/modals */
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes slide-in-bottom {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Live indicator pulse */
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.2);
+  }
+}
+
+/* Shimmer loading effect */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* ----------------------------------------
+   2. ANIMATION UTILITY CLASSES
+   ---------------------------------------- */
+
+/* Entrance animations */
+.animate-shuttle-up {
+  animation: shuttle-in-up var(--duration-normal) var(--ease-out) forwards;
+}
+
+.animate-shuttle-down {
+  animation: shuttle-in-down var(--duration-normal) var(--ease-out) forwards;
+}
+
+.animate-shuttle-left {
+  animation: shuttle-in-left var(--duration-normal) var(--ease-out) forwards;
+}
+
+.animate-shuttle-right {
+  animation: shuttle-in-right var(--duration-normal) var(--ease-out) forwards;
+}
+
+/* Stagger delay utilities */
+.delay-100 {
+  animation-delay: 100ms;
+}
+.delay-150 {
+  animation-delay: 150ms;
+}
+.delay-200 {
+  animation-delay: 200ms;
+}
+.delay-250 {
+  animation-delay: 250ms;
+}
+.delay-300 {
+  animation-delay: 300ms;
+}
+.delay-400 {
+  animation-delay: 400ms;
+}
+.delay-500 {
+  animation-delay: 500ms;
+}
+
+/* Continuous animations */
+.animate-net-pulse {
+  animation: net-pulse 2s var(--ease-in-out) infinite;
+}
+
+.animate-match-point {
+  animation: match-point 2s var(--ease-in-out) infinite;
+}
+
+.animate-live {
+  animation: live-pulse 1.5s var(--ease-in-out) infinite;
+}
+
+.animate-shuttle-bounce {
+  animation: shuttle-bounce 1.2s var(--ease-in-out) infinite;
+}
+
+/* One-time animations */
+.animate-fade-in {
+  animation: fade-in var(--duration-normal) var(--ease-out) forwards;
+}
+
+.animate-scale-in {
+  animation: scale-in var(--duration-normal) var(--ease-spring) forwards;
+}
+
+/* Score flip */
+.animate-score-flip {
+  animation: score-flip-in var(--duration-fast) var(--ease-spring) forwards;
+  transform-origin: center bottom;
+  backface-visibility: hidden;
+}
+
+/* Line draw animations */
+.animate-line-x {
+  animation: line-draw-horizontal var(--duration-slow) var(--ease-in-out) forwards;
+  transform-origin: left center;
+}
+
+.animate-line-y {
+  animation: line-draw-vertical var(--duration-slow) var(--ease-in-out) forwards;
+  transform-origin: center top;
+}
+
+/* Shimmer loading */
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--color-bg-secondary) 25%,
+    var(--color-bg-tertiary) 50%,
+    var(--color-bg-secondary) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Slide animations */
+.animate-slide-right {
+  animation: slide-in-right var(--duration-normal) var(--ease-out) forwards;
+}
+
+.animate-slide-left {
+  animation: slide-in-left var(--duration-normal) var(--ease-out) forwards;
+}
+
+.animate-slide-bottom {
+  animation: slide-in-bottom var(--duration-normal) var(--ease-out) forwards;
+}
+
+/* ----------------------------------------
+   3. TRANSITION UTILITIES
+   ---------------------------------------- */
+
+/* Standard transitions */
+.transition-fast {
+  transition: all var(--duration-fast) var(--ease-out);
+}
+
+.transition-normal {
+  transition: all var(--duration-normal) var(--ease-out);
+}
+
+.transition-slow {
+  transition: all var(--duration-slow) var(--ease-out);
+}
+
+/* Specific property transitions */
+.transition-colors {
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.transition-transform {
+  transition: transform var(--duration-fast) var(--ease-spring);
+}
+
+.transition-shadow {
+  transition: box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.transition-opacity {
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+/* Hover lift effect */
+.hover-lift {
+  transition:
+    transform var(--duration-fast) var(--ease-spring),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Focus ring */
+.focus-ring {
+  transition: box-shadow var(--duration-instant) var(--ease-out);
+}
+
+.focus-ring:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--color-bg-primary),
+    0 0 0 4px var(--color-accent);
+}
+
+/* ----------------------------------------
+   4. PAGE LOAD ORCHESTRATION
+   ---------------------------------------- */
+
+/* Container for staggered children */
+.stagger-children > * {
+  opacity: 0;
+  animation: shuttle-in-up var(--duration-normal) var(--ease-out) forwards;
+}
+
+.stagger-children > *:nth-child(1) {
+  animation-delay: 0ms;
+}
+.stagger-children > *:nth-child(2) {
+  animation-delay: 50ms;
+}
+.stagger-children > *:nth-child(3) {
+  animation-delay: 100ms;
+}
+.stagger-children > *:nth-child(4) {
+  animation-delay: 150ms;
+}
+.stagger-children > *:nth-child(5) {
+  animation-delay: 200ms;
+}
+.stagger-children > *:nth-child(6) {
+  animation-delay: 250ms;
+}
+.stagger-children > *:nth-child(7) {
+  animation-delay: 300ms;
+}
+.stagger-children > *:nth-child(8) {
+  animation-delay: 350ms;
+}
+.stagger-children > *:nth-child(9) {
+  animation-delay: 400ms;
+}
+.stagger-children > *:nth-child(10) {
+  animation-delay: 450ms;
+}
+.stagger-children > *:nth-child(11) {
+  animation-delay: 500ms;
+}
+.stagger-children > *:nth-child(12) {
+  animation-delay: 550ms;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-shuttle-up,
+  .animate-shuttle-down,
+  .animate-shuttle-left,
+  .animate-shuttle-right,
+  .animate-fade-in,
+  .animate-scale-in,
+  .animate-score-flip,
+  .animate-slide-right,
+  .animate-slide-left,
+  .animate-slide-bottom {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .stagger-children > * {
+    animation: none;
+    opacity: 1;
+  }
+
+  .animate-net-pulse,
+  .animate-match-point,
+  .animate-live,
+  .animate-shuttle-bounce {
+    animation: none;
+  }
+
+  .transition-fast,
+  .transition-normal,
+  .transition-slow,
+  .transition-colors,
+  .transition-transform,
+  .transition-shadow,
+  .transition-opacity,
+  .hover-lift {
+    transition: none;
+  }
+}
