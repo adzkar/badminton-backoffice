@@ -1,0 +1,127 @@
+import { useState } from "react";
+import { Icon } from "@iconify/react";
+import classNames from "classnames";
+import { Sidebar } from "./Sidebar";
+import { Header } from "./Header";
+
+const navigationItems = [
+  {
+    to: "/",
+    label: "Dashboard",
+    icon: <Icon icon="lucide:layout-dashboard" className="w-5 h-5" />,
+  },
+  {
+    to: "/tournaments",
+    label: "Tournaments",
+    icon: <Icon icon="lucide:trophy" className="w-5 h-5" />,
+  },
+  {
+    to: "/players",
+    label: "Players",
+    icon: <Icon icon="lucide:users" className="w-5 h-5" />,
+  },
+  {
+    to: "/matches",
+    label: "Matches",
+    icon: <Icon icon="lucide:swords" className="w-5 h-5" />,
+  },
+  {
+    to: "/courts",
+    label: "Courts",
+    icon: <Icon icon="lucide:grid-3x3" className="w-5 h-5" />,
+  },
+  {
+    to: "/schedule",
+    label: "Schedule",
+    icon: <Icon icon="lucide:calendar" className="w-5 h-5" />,
+  },
+  {
+    to: "/reports",
+    label: "Reports",
+    icon: <Icon icon="lucide:bar-chart-3" className="w-5 h-5" />,
+  },
+  {
+    to: "/settings",
+    label: "Settings",
+    icon: <Icon icon="lucide:settings-2" className="w-5 h-5" />,
+  },
+];
+
+interface DashboardLayoutProps {
+  children: React.ReactNode;
+}
+
+export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  return (
+    <div className="min-h-screen bg-[var(--color-bg-primary)]">
+      {/* Header */}
+      <Header
+        onMenuToggle={() => setSidebarOpen(!sidebarOpen)}
+        breadcrumbs={[{ label: "Dashboard" }]}
+      />
+
+      {/* Sidebar - Desktop */}
+      <div className="hidden lg:block">
+        <Sidebar items={navigationItems} collapsed={sidebarCollapsed} />
+      </div>
+
+      {/* Sidebar - Mobile Drawer */}
+      <div
+        className={classNames(
+          "lg:hidden fixed inset-0 z-[var(--z-modal-backdrop)] transition-opacity duration-normal",
+          sidebarOpen ? "opacity-100" : "opacity-0 pointer-events-none",
+        )}
+      >
+        <div
+          className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+          onClick={() => setSidebarOpen(false)}
+        />
+        <div
+          className={classNames(
+            "absolute left-0 top-0 bottom-0 w-[var(--sidebar-width)]",
+            "transition-transform duration-normal ease-out",
+            sidebarOpen ? "translate-x-0" : "-translate-x-full",
+          )}
+        >
+          <Sidebar items={navigationItems} />
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <main
+        className={classNames(
+          "pt-[var(--header-height)] min-h-screen",
+          "transition-all duration-normal ease-out",
+          "lg:ml-[var(--sidebar-width)]",
+          sidebarCollapsed && "lg:ml-[var(--sidebar-collapsed-width)]",
+        )}
+      >
+        <div className="page-container py-6 animate-shuttle-up">{children}</div>
+      </main>
+
+      {/* Collapse button - Desktop only */}
+      <button
+        onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+        className={classNames(
+          "hidden lg:flex fixed bottom-6 z-[var(--z-sticky)]",
+          "w-8 h-8 items-center justify-center",
+          "bg-[var(--color-bg-tertiary)] border border-[var(--color-border)]",
+          "rounded-full shadow-md hover:border-[var(--color-accent-dim)]",
+          "transition-all duration-fast",
+          sidebarCollapsed
+            ? "left-[calc(var(--sidebar-collapsed-width)+1rem)]"
+            : "left-[calc(var(--sidebar-width)+1rem)]",
+        )}
+        aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+      >
+        <Icon
+          icon={sidebarCollapsed ? "lucide:chevron-right" : "lucide:chevron-left"}
+          className="w-4 h-4 text-[var(--color-text-secondary)]"
+        />
+      </button>
+    </div>
+  );
+};
