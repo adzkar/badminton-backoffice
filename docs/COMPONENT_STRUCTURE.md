@@ -473,9 +473,11 @@ export const useDisbursements = () => {
 
 ```typescript
 // src/services/disbursement/useCreateDisbursement.ts
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { disbursementKeys } from ".";
-import type { CreateDisbursementPayload, Disbursement } from ".";
+import { useMutation } from "@tanstack/react-query";
+import type {
+  CreateDisbursementPayload,
+  Disbursement,
+} from "@/types/disbursement";
 
 const createDisbursement = async (
   payload: CreateDisbursementPayload,
@@ -488,27 +490,47 @@ const createDisbursement = async (
 };
 
 /**
- * Creates a new disbursement and invalidates the disbursement list cache.
+ * Creates a new disbursement.
+ * Note: Cache invalidation should be handled at the component/feature layer.
  */
 export const useCreateDisbursement = () => {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: createDisbursement,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: disbursementKeys.lists() });
-    },
   });
+};
+```
+
+### Cache Invalidation Pattern
+
+Cache invalidation lives at the **component/feature layer**, not in the service hook:
+
+```typescript
+// src/features/disbursement/CreateDisbursementForm.tsx
+import { useQueryClient } from "@tanstack/react-query";
+import { useCreateDisbursement } from "@/services/disbursement";
+import { queryKeys } from "@/services/disbursement/queryKeys";
+
+export const CreateDisbursementForm = () => {
+  const queryClient = useQueryClient();
+  const createDisbursement = useCreateDisbursement();
+
+  const handleSubmit = async (payload: CreateDisbursementPayload) => {
+    await createDisbursement.mutateAsync(payload);
+    // Invalidate cache after successful mutation
+    queryClient.invalidateQueries({ queryKey: queryKeys.getDisbursements() });
+  };
+
+  return <form onSubmit={handleSubmit}>...</form>;
 };
 ```
 
 ### Rules
 
 - **One hook per file** — never export two `useQuery`/`useMutation` calls from the same file.
-- **Query keys always come from the `queryKeys` factory** in `index.ts` — never hardcode string arrays at the call site.
-- **Types always live in `index.ts`** of the service — never define response types inline inside a hook file.
-- **Fetch functions are defined inside the hook file**, not imported from a separate API client module (unless a shared HTTP client instance is needed, in which case it lives in `src/services/api.ts`).
-- **Cache invalidation lives in `onSuccess`** of the mutation hook — never in the form's `onSubmit`.
+- **Query keys always come from the `queryKeys` factory** in `queryKeys.ts` — never hardcode string arrays at the call site.
+- **Types always live in `src/types/{domain}.ts`** — never define response types inline inside a hook file.
+- **Fetch functions are defined inside the hook file**, not imported from a separate API client module (unless a shared HTTP client instance is needed, in which case it lives in `src/services/utils.ts`).
+- **Cache invalidation lives at the component/feature layer** — use `queryClient.invalidateQueries()` in the component's `onSubmit` after calling `mutateAsync`, not in the hook's `onSuccess`.
 - Never call a mutation hook directly inside a form's `onSubmit`. The form's `onSubmit` calls the mutation's `mutateAsync`, which is returned from the hook.
 
 ---
