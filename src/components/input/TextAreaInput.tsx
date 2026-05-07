@@ -53,13 +53,13 @@ export function TextAreaInput({
         <label
           htmlFor={name}
           className={classNames(
-            "block text-gray-700",
+            "block text-secondary",
             direction === "row"
               ? "flex items-center text-sm flex-shrink-0 w-32 h-9.5"
               : "text-xs mb-1",
           )}
         >
-          {required && <span className="text-red-500 mr-1">*</span>}
+          {required && <span className="text-error mr-1">*</span>}
           {label}
         </label>
       )}
@@ -76,11 +76,10 @@ export function TextAreaInput({
             disabled={disabled}
             placeholder={placeholder}
             className={classNames(
-              "appearance-none block w-full px-3 py-2 border border-gray-400/65 rounded-md placeholder-gray-400 focus-nd-border-primary text-sm text-gray-800 min-h-[40px]",
+              "input textarea min-h-[40px]",
               maxRows ? "overflow-y-auto" : "overflow-hidden",
-              disabled ? "bg-gray-100 cursor-not-allowed text-gray-400" : "bg-white",
-              error && "border-red-500",
-              success && "border-green-600",
+              error && "border-error",
+              success && "border-success",
               className,
             )}
             rows={rows}
@@ -90,7 +89,7 @@ export function TextAreaInput({
             <span
               className={classNames(
                 "absolute",
-                "inline-flex items-center justify-center text-gray-500",
+                "inline-flex items-center justify-center text-tertiary",
                 "bottom-3 right-4",
               )}
             >
@@ -98,9 +97,9 @@ export function TextAreaInput({
             </span>
           )}
         </div>
-        {message && <Caption className="text-slate-600 mt-1">{message}</Caption>}
-        {error && <Caption className="text-red-500 mt-1">{error}</Caption>}
-        {success && <Caption className="text-green-700 mt-1">{success}</Caption>}
+        {message && <Caption className="text-secondary mt-1">{message}</Caption>}
+        {error && <Caption className="text-error mt-1">{error}</Caption>}
+        {success && <Caption className="text-success mt-1">{success}</Caption>}
       </div>
     </div>
   );

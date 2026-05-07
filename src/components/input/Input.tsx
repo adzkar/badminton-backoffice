@@ -43,13 +43,13 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         <label
           htmlFor={name}
           className={classNames(
-            "block text-gray-700",
+            "block text-secondary",
             direction === "row"
               ? "flex items-center flex-shrink-0 w-32 text-sm h-9.5"
               : "text-xs mb-1",
           )}
         >
-          {required && <span className="text-red-500 mr-1">*</span>}
+          {required && <span className="text-error mr-1">*</span>}
           {label}
         </label>
       )}
@@ -68,13 +68,12 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             disabled={disabled}
             placeholder={placeholder}
             className={classNames(
-              "appearance-none block w-full px-3 py-2 border border-gray-400/65 rounded-md placeholder-gray-400 focus-nd-border-primary text-sm",
-              disabled ? "bg-gray-100 cursor-not-allowed text-gray-700" : "bg-white text-gray-800",
+              "input",
               suffixIcon || isLoading ? "pr-10" : "",
               suffixIcon && isLoading ? "pr-16" : "",
-              prefixIcon ? "pl-9" : "",
-              error && "border-red-500",
-              success && "border-green-600",
+              prefixIcon ? "!pl-9" : "",
+              error && "border-error",
+              success && "border-success",
               className,
             )}
             step={step}
@@ -84,10 +83,10 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             <span
               onClick={disabled ? undefined : onPrefixIconClick}
               className={classNames(
-                "absolute left-3 inline-flex items-center text-gray-500",
+                "absolute left-3 inline-flex items-center text-tertiary",
                 disabled || !onPrefixIconClick
-                  ? "cursor-not-allowed pointer-events-none text-gray-400"
-                  : "cursor-pointer",
+                  ? "cursor-not-allowed pointer-events-none text-muted"
+                  : "cursor-pointer hover:text-secondary",
               )}
             >
               {prefixIcon}
@@ -99,7 +98,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
               className={classNames(
                 "absolute",
                 suffixIcon ? "right-10" : "right-4",
-                "inline-flex items-center justify-center text-gray-500",
+                "inline-flex items-center justify-center text-tertiary",
               )}
             >
               <LoadingAnimation className="w-4 h-4" />
@@ -109,19 +108,19 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             <span
               onClick={disabled ? undefined : onSuffixIconClick}
               className={classNames(
-                "absolute right-4 inline-flex items-center text-gray-500",
+                "absolute right-4 inline-flex items-center text-tertiary",
                 disabled || !onSuffixIconClick
-                  ? "cursor-not-allowed pointer-events-none text-gray-400"
-                  : "cursor-pointer",
+                  ? "cursor-not-allowed pointer-events-none text-muted"
+                  : "cursor-pointer hover:text-secondary",
               )}
             >
               {suffixIcon}
             </span>
           )}
         </div>
-        {message && <Caption className="text-slate-600 mt-1">{message}</Caption>}
-        {error && <Caption className="text-red-500 mt-1">{error}</Caption>}
-        {success && <Caption className="text-green-700 mt-1">{success}</Caption>}
+        {message && <Caption className="text-secondary mt-1">{message}</Caption>}
+        {error && <Caption className="text-error mt-1">{error}</Caption>}
+        {success && <Caption className="text-success mt-1">{success}</Caption>}
       </div>
     </div>
   );

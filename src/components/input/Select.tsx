@@ -44,12 +44,11 @@ const SelectTrigger = memo(function SelectTrigger({
       id={`select-${name}`}
       disabled={disabled}
       className={classNames(
-        "relative appearance-none flex items-center w-full min-w-0 px-3 py-2 border border-gray-400/65 rounded-md focus-nd-border-primary text-sm text-left",
-        disabled ? "bg-gray-100 cursor-not-allowed" : "bg-white cursor-pointer",
+        "input text-left flex items-center",
         isLoading ? "pr-14" : "pr-8",
-        prefixIcon ? "pl-9" : "",
-        error && "border-red-500",
-        success && "border-green-600",
+        prefixIcon ? "!pl-9" : "",
+        error && "border-error",
+        success && "border-success",
         className,
       )}
     >
@@ -62,10 +61,10 @@ const SelectTrigger = memo(function SelectTrigger({
             }
           }}
           className={classNames(
-            "absolute left-3 inline-flex items-center text-gray-500",
+            "absolute left-3 inline-flex items-center text-tertiary",
             disabled || !onPrefixIconClick
-              ? "cursor-not-allowed pointer-events-none text-gray-400"
-              : "cursor-pointer",
+              ? "cursor-not-allowed pointer-events-none text-muted"
+              : "cursor-pointer hover:text-secondary",
           )}
         >
           {prefixIcon}
@@ -74,15 +73,15 @@ const SelectTrigger = memo(function SelectTrigger({
 
       <span className="flex items-center gap-1.5 min-w-0 flex-1">
         {selectedIcon && (
-          <span className="inline-flex items-center shrink-0 text-gray-500">{selectedIcon}</span>
+          <span className="inline-flex items-center shrink-0 text-tertiary">{selectedIcon}</span>
         )}
 
         <span
           className={classNames(
             "flex-1 min-w-0 block truncate",
-            !selectedLabel && "text-gray-400",
-            disabled && "text-gray-700",
-            !disabled && "text-gray-800",
+            !selectedLabel && "text-muted",
+            disabled && "text-secondary",
+            !disabled && selectedLabel && "text-primary",
             size === "sm" ? "text-xs" : "text-sm",
           )}
         >
@@ -93,7 +92,7 @@ const SelectTrigger = memo(function SelectTrigger({
       {!isLoading && (
         <span
           className={classNames(
-            "absolute right-3 inline-flex items-center pointer-events-none text-gray-500",
+            "absolute right-3 inline-flex items-center pointer-events-none text-tertiary",
           )}
         >
           <svg
@@ -108,7 +107,7 @@ const SelectTrigger = memo(function SelectTrigger({
       )}
 
       {isLoading && (
-        <span className="absolute right-3 inline-flex items-center justify-center text-gray-500">
+        <span className="absolute right-3 inline-flex items-center justify-center text-tertiary">
           <LoadingAnimation className="w-4 h-4" />
         </span>
       )}
@@ -217,13 +216,13 @@ export function Select<T = string>({
       {label && (
         <label
           className={classNames(
-            "block text-gray-700",
+            "block text-secondary",
             direction === "row" ? "flex items-center flex-shrink-0 w-32 text-sm" : "text-xs mb-1",
             size === "md" && direction === "row" && "h-9.5",
             size === "sm" && direction === "row" && "h-8.5",
           )}
         >
-          {required && <span className="text-red-500 mr-1">*</span>}
+          {required && <span className="text-error mr-1">*</span>}
           {label}
         </label>
       )}
@@ -259,7 +258,7 @@ export function Select<T = string>({
         >
           <div ref={listRef} className="flex flex-col w-full max-h-56 overflow-y-auto gap-1">
             {isSearchable && (
-              <div className="sticky top-0 bg-white pb-1">
+              <div className="sticky top-0 bg-secondary pb-1">
                 <SearchInput
                   ref={searchInputRef}
                   type="text"
@@ -275,7 +274,7 @@ export function Select<T = string>({
               </div>
             )}
             {filteredOptions.length === 0 ? (
-              <div className="px-3 py-2 text-sm text-gray-400">No options</div>
+              <div className="px-3 py-2 text-sm text-muted">No options</div>
             ) : (
               filteredOptions.map((option, index) => {
                 return (
@@ -290,9 +289,9 @@ export function Select<T = string>({
             )}
           </div>
         </Popover>
-        {message && <Caption className="text-slate-600 mt-1">{message}</Caption>}
-        {error && <Caption className="text-red-500 mt-1">{error}</Caption>}
-        {success && <Caption className="text-green-700 mt-1">{success}</Caption>}
+        {message && <Caption className="text-secondary mt-1">{message}</Caption>}
+        {error && <Caption className="text-error mt-1">{error}</Caption>}
+        {success && <Caption className="text-success mt-1">{success}</Caption>}
       </div>
     </div>
   );
@@ -325,11 +324,11 @@ function SelectItem<T>(props: SelectItemProps<T>) {
       <div
         className={classNames(
           "w-full px-3 py-2 text-left transition-colors rounded-md flex items-center justify-between",
-          option.disabled ? "cursor-disabled" : "hover:bg-indigo-50 cursor-pointer",
-          isSelected && "bg-indigo-100 text-indigo-700",
-          !isSelected && !option.disabled && "text-gray-800",
+          option.disabled ? "cursor-not-allowed" : "hover:bg-tertiary cursor-pointer",
+          isSelected && "bg-accent/10 text-accent",
+          !isSelected && !option.disabled && "text-primary",
           size === "sm" ? "text-xs" : "text-sm",
-          hasSubMenu && "hover:bg-gray-100 cursor-pointer",
+          hasSubMenu && "hover:bg-tertiary cursor-pointer",
           option.className,
         )}
         onClick={() => {
@@ -341,18 +340,18 @@ function SelectItem<T>(props: SelectItemProps<T>) {
         <button
           type="button"
           className={classNames(
-            option.disabled && !hasSubMenu && "text-gray-400",
+            option.disabled && !hasSubMenu && "text-muted",
             "flex items-center justify-center",
           )}
         >
           {option.icon && (
-            <span className="inline-flex items-center mr-2 text-gray-500">{option.icon}</span>
+            <span className="inline-flex items-center mr-2 text-tertiary">{option.icon}</span>
           )}
           {option.label}
         </button>
 
         {hasSubMenu && (
-          <div className="rounded-full hover:bg-indigo-50 w-[20px] h-[20px] flex items-center justify-center">
+          <div className="rounded-full hover:bg-tertiary w-[20px] h-[20px] flex items-center justify-center">
             <svg
               className={classNames("w-4 h-4 transition-transform", isOpen ? "" : "rotate-180")}
               fill="none"

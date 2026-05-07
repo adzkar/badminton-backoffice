@@ -144,13 +144,13 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
         <label
           htmlFor={name}
           className={classNames(
-            "block text-gray-700",
+            "block text-secondary",
             direction === "row" ? "flex items-center flex-shrink-0 w-32 text-sm" : "text-xs mb-1",
             size === "md" && direction === "row" && "h-9.5",
             size === "sm" && direction === "row" && "h-8.5",
           )}
         >
-          {required && <span className="text-red-500 mr-1">*</span>}
+          {required && <span className="text-error mr-1">*</span>}
           {label}
         </label>
       )}
@@ -162,10 +162,9 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
               type="button"
               disabled={disabled}
               className={classNames(
-                "appearance-none flex items-center w-full px-3 py-2 border border-gray-400/65 rounded-md focus-nd-border-primary text-sm text-left",
-                disabled ? "bg-gray-100 cursor-not-allowed" : "bg-white cursor-pointer",
-                error && "border-red-500",
-                success && "border-green-600",
+                "input text-left flex items-center",
+                error && "border-error",
+                success && "border-success",
               )}
               onClick={(e) => {
                 e.preventDefault();
@@ -175,15 +174,15 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
               <span
                 className={classNames(
                   "flex-1",
-                  !displayValue && "text-gray-400",
-                  disabled && "text-gray-700",
-                  !disabled && displayValue && "text-gray-800",
+                  !displayValue && "text-muted",
+                  disabled && "text-secondary",
+                  !disabled && displayValue && "text-primary",
                   size === "sm" && "text-xs",
                 )}
               >
                 {displayValue || placeholderText}
               </span>
-              <span className="i-ri-calendar-line text-md text-gray-500" />
+              <span className="i-ri-calendar-line text-md text-tertiary" />
             </button>
           }
           position="bottom-right"
@@ -220,21 +219,21 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
               className={classNames(
                 "rounded-full p-1",
                 prevDisabled
-                  ? "text-gray-300 cursor-not-allowed"
-                  : "text-gray-500 hover:bg-indigo-100/70 cursor-pointer",
+                  ? "text-muted cursor-not-allowed"
+                  : "text-tertiary hover:bg-tertiary cursor-pointer",
               )}
             >
               <span className="i-ri-arrow-left-s-line text-xl" />
             </div>
             {isSmallPhone || size === "sm" ? (
-              <div className="text-sm text-gray-700 text-center">
+              <div className="text-sm text-secondary text-center">
                 {showedMonth.toLocaleString("default", {
                   month: "long",
                   year: "numeric",
                 })}
               </div>
             ) : (
-              <div className="text-gray-700 flex-1">
+              <div className="text-secondary flex-1">
                 <div className="flex items-center justify-center gap-2">
                   <Select
                     options={monthOptions}
@@ -268,15 +267,15 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
               className={classNames(
                 "rounded-full p-1",
                 nextDisabled
-                  ? "text-gray-300 cursor-not-allowed"
-                  : "text-gray-500 hover:bg-indigo-100/70 cursor-pointer",
+                  ? "text-muted cursor-not-allowed"
+                  : "text-tertiary hover:bg-tertiary cursor-pointer",
               )}
             >
               <span className="i-ri-arrow-right-s-line text-xl" />
             </div>
           </div>
 
-          <div className="grid grid-cols-7 gap-1 text-center text-xs text-gray-500">
+          <div className="grid grid-cols-7 gap-1 text-center text-xs text-tertiary">
             {shortWeekNames("en").map((day, i) => (
               <div key={i} className="py-1 font-medium">
                 {isSmallPhone ? day.slice(0, 2) : day}
@@ -298,7 +297,7 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
             />
           </div>
 
-          <div className="mt-4 flex justify-end border-t pt-3 gap-x-2 border-gray-200 pb-1">
+          <div className="mt-4 flex justify-end border-t pt-3 gap-x-2 border-default pb-1">
             {isClearable && (
               <Button
                 className="!rounded-md cursor-pointer"
@@ -327,9 +326,9 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
             </Button>
           </div>
         </Popover>
-        {message && <Caption className="text-slate-600 mt-1">{message}</Caption>}
-        {error && <Caption className="text-red-500 mt-1">{error}</Caption>}
-        {success && <Caption className="text-green-700 mt-1">{success}</Caption>}
+        {message && <Caption className="text-secondary mt-1">{message}</Caption>}
+        {error && <Caption className="text-error mt-1">{error}</Caption>}
+        {success && <Caption className="text-success mt-1">{success}</Caption>}
       </div>
     </div>
   );

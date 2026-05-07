@@ -11,10 +11,10 @@ export function createRipple(container: HTMLElement, pointer: RipplePointer) {
   const y = pointer.clientY - rect.top;
 
   const ripple = document.createElement("span");
-  ripple.className = "nd-ripple";
-  ripple.style.setProperty("--nd-ripple-size", `${size}px`);
-  ripple.style.setProperty("--nd-ripple-x", `${x}px`);
-  ripple.style.setProperty("--nd-ripple-y", `${y}px`);
+  ripple.className = "ripple";
+  ripple.style.setProperty("--ripple-size", `${size}px`);
+  ripple.style.setProperty("--ripple-x", `${x}px`);
+  ripple.style.setProperty("--ripple-y", `${y}px`);
 
   container.appendChild(ripple);
 
