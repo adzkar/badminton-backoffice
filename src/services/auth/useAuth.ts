@@ -1,10 +1,10 @@
-import { useProfile } from "./useProfile";
+import { useGetProfile } from "./useProfile";
 import { useLogin } from "./useLogin";
 import { useRegister } from "./useRegister";
 import { useLogout } from "./useLogout";
 
 export const useAuth = () => {
-  const { data: user, isLoading, error } = useProfile();
+  const { data: user, isLoading, error } = useGetProfile();
   const loginMutation = useLogin();
   const registerMutation = useRegister();
   const logoutMutation = useLogout();

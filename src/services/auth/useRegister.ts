@@ -1,16 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { storage, StorageKey } from "@/utils/storage";
-import { ApiError, parseErrorMessage } from "../errorHandler";
 import { authEndpoints } from "@/services/endpoints";
+import { handleResponse } from "../utils";
+import { queryKeys } from "./queryKeys";
 import type { AuthResponse, RegisterCredentials } from "@/types/auth";
-
-async function handleResponse<T>(response: Response): Promise<T> {
-  if (!response.ok) {
-    const message = await parseErrorMessage(response);
-    throw new ApiError(message, response.status);
-  }
-  return response.json();
-}
 
 async function register(credentials: RegisterCredentials): Promise<AuthResponse> {
   const response = await fetch(authEndpoints.register(), {
@@ -38,7 +31,7 @@ export const useRegister = () => {
   return useMutation({
     mutationFn: register,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["auth", "profile"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.getProfile() });
     },
   });
 };
