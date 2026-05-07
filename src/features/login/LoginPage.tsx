@@ -1,0 +1,127 @@
+import { Icon } from "@iconify/react";
+import { useForm } from "@tanstack/react-form";
+import { Button } from "@/components/button/Button";
+import { Checkbox } from "@/components/input/Checkbox";
+import { Input } from "@/components/input/Input";
+
+interface LoginFormValues {
+  email: string;
+  password: string;
+  rememberMe: boolean;
+}
+
+export function LoginPage() {
+  const form = useForm({
+    defaultValues: {
+      email: "",
+      password: "",
+      rememberMe: false,
+    } as LoginFormValues,
+    onSubmit: async ({ value }) => {
+      // TODO: Implement login logic
+      console.log("Login submitted:", value);
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    form.handleSubmit();
+  };
+
+  return (
+    <div className="min-h-screen bg-[var(--color-bg-primary)] flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Background decoration */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-1/4 -left-20 w-96 h-96 bg-[var(--color-accent)]/5 rounded-full blur-3xl" />
+        <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-[var(--color-accent)]/5 rounded-full blur-3xl" />
+        {/* Court line pattern */}
+        <div className="absolute top-0 left-1/4 w-px h-full bg-gradient-to-b from-transparent via-[var(--color-accent)]/10 to-transparent" />
+        <div className="absolute top-0 right-1/4 w-px h-full bg-gradient-to-b from-transparent via-[var(--color-accent)]/10 to-transparent" />
+      </div>
+
+      {/* Login Card */}
+      <div className="w-full max-w-md animate-scale-in">
+        <div className="card card-featured card-loose">
+          {/* Logo */}
+          <div className="text-center mb-8">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-[var(--color-accent)] flex items-center justify-center mb-4 shadow-accent">
+              <Icon icon="lucide:circle-dot" className="w-8 h-8 text-[var(--color-bg-primary)]" />
+            </div>
+            <h1 className="font-display text-3xl">Badminton</h1>
+            <p className="text-secondary mt-1">Backoffice System</p>
+          </div>
+
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <form.Field
+              name="email"
+              children={(field) => (
+                <Input
+                  name={field.name}
+                  label="Email"
+                  type="email"
+                  placeholder="admin@badminton.id"
+                  required
+                  prefixIcon={<Icon icon="lucide:mail" className="w-5 h-5" />}
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                />
+              )}
+            />
+
+            <form.Field
+              name="password"
+              children={(field) => (
+                <Input
+                  name={field.name}
+                  label="Password"
+                  type="password"
+                  placeholder="••••••••"
+                  required
+                  prefixIcon={<Icon icon="lucide:lock" className="w-5 h-5" />}
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                />
+              )}
+            />
+
+            <div className="flex items-center justify-between text-sm">
+              <form.Field
+                name="rememberMe"
+                children={(field) => (
+                  <Checkbox
+                    id="rememberMe"
+                    label="Remember me"
+                    checked={field.state.value}
+                    onChecked={(value) => field.handleChange(value)}
+                  />
+                )}
+              />
+            </div>
+
+            <form.Subscribe
+              selector={(state) => [state.canSubmit, state.isSubmitting]}
+              children={([canSubmit, isSubmitting]) => (
+                <Button
+                  type="submit"
+                  variant="filled"
+                  color="primary"
+                  size="large"
+                  className="w-full mt-6"
+                  disabled={!canSubmit}
+                  isLoading={isSubmitting}
+                  icon={<Icon icon="lucide:log-in" className="w-4 h-4" />}
+                >
+                  Sign In
+                </Button>
+              )}
+            />
+          </form>
+        </div>
+
+        {/* Version */}
+        <p className="text-center text-xs text-muted mt-6">Version 1.0.0 • Badminton Backoffice</p>
+      </div>
+    </div>
+  );
+}

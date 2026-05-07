@@ -1,6 +1,16 @@
-import { createRoute, createRootRoute, createRouter, Outlet } from "@tanstack/react-router";
-import { LoginPage } from "./routes/login";
+import {
+  createRoute,
+  createRootRoute,
+  createRouter,
+  Outlet,
+} from "@tanstack/react-router";
+import { lazy } from "react";
 import { DashboardPage } from "./routes/_authenticated/index";
+
+// Lazy load login page
+const LoginPage = lazy(() =>
+  import("./features/login").then((module) => ({ default: module.LoginPage })),
+);
 
 // Root route
 const rootRoute = createRootRoute({
