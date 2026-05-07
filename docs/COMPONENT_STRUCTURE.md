@@ -727,3 +727,64 @@ When creating a new component, verify all of the following before committing:
 - [ ] Layout helpers extracted to `utils.ts`, not defined inline in the component body
 - [ ] No default exports anywhere in the folder
 - [ ] JSDoc comment on the exported component and any exported utilities
+
+---
+
+## 19. Existing Component Discovery Checklist
+
+**Before using any native HTML form element or UI pattern, check if a wrapped component already exists.**
+
+### The Rule
+
+Always prefer existing components over native HTML elements. The project maintains wrapped versions of common form elements with consistent styling, accessibility, and behavior.
+
+### Common Component Mappings
+
+| Native HTML                                                              | Use This Component Instead        | Import Path                                                  |
+| ------------------------------------------------------------------------ | --------------------------------- | ------------------------------------------------------------ |
+| `<input type="text">`, `<input type="email">`, `<input type="password">` | `Input`                           | `@/components/input/Input`                                   |
+| `<input type="checkbox">`                                                | `Checkbox`                        | `@/components/input/Checkbox`                                |
+| `<select>`                                                               | `Select`                          | `@/components/input/Select`                                  |
+| `<button>`                                                               | `Button`                          | `@/components/button/Button`                                 |
+| Native modal/overlay                                                     | `Popover`, `Drawer`               | `@/components/popover/Popover`, `@/components/drawer/Drawer` |
+| Text elements                                                            | `Paragraph`, `Caption`, `Heading` | `@/components/text/Paragraph`, etc.                          |
+
+### Verification Steps
+
+Before implementing any UI element, follow this checklist:
+
+- [ ] **Search `src/components/`** — List folders to see if a component exists for your use case
+- [ ] **Check the `input` folder** — Many form controls live in `src/components/input/` (Checkbox, Select, etc.)
+- [ ] **Read the component's `type.ts`** — Understand the props interface before usage
+- [ ] **Never assume absence** — The component may exist with a different name than expected
+
+### Anti-Patterns to Avoid
+
+```tsx
+// ❌ BAD: Using native checkbox
+<input
+  type="checkbox"
+  checked={value}
+  onChange={(e) => setValue(e.target.checked)}
+/>
+
+// ✅ GOOD: Using the existing Checkbox component
+<Checkbox
+  id="rememberMe"
+  label="Remember me"
+  checked={value}
+  onChecked={(value) => setValue(value)}
+/>
+```
+
+```tsx
+// ❌ BAD: Using native button with custom styling
+<button className="custom-btn">Submit</button>
+
+// ✅ GOOD: Using the existing Button component
+<Button variant="filled" color="primary">Submit</Button>
+```
+
+### Reminder
+
+> When in doubt, **ask** or **search** before implementing. Duplicating existing component functionality creates inconsistency and maintenance burden.
