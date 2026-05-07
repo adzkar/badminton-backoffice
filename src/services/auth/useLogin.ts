@@ -3,8 +3,9 @@ import { storage, StorageKey } from "@/utils/storage";
 import { authEndpoints } from "@/services/endpoints";
 import { handleResponse } from "../utils";
 import type { AuthResponse, LoginCredentials } from "@/types/auth";
+import { DetailResponse } from "@/types/common";
 
-async function login(credentials: LoginCredentials): Promise<AuthResponse> {
+async function login(credentials: LoginCredentials): Promise<DetailResponse<AuthResponse>> {
   const response = await fetch(authEndpoints.login(), {
     method: "POST",
     headers: {
@@ -13,13 +14,13 @@ async function login(credentials: LoginCredentials): Promise<AuthResponse> {
     body: JSON.stringify(credentials),
   });
 
-  const data = await handleResponse<AuthResponse>(response);
+  const data = await handleResponse<DetailResponse<AuthResponse>>(response);
 
-  storage.set(StorageKey.AuthToken, data.token);
-  storage.set(StorageKey.UserId, data.user.id);
-  storage.set(StorageKey.UserName, data.user.name);
-  storage.set(StorageKey.UserEmail, data.user.email);
-  storage.set(StorageKey.UserRoles, JSON.stringify(data.user.roles));
+  storage.set(StorageKey.AuthToken, data.data.token);
+  storage.set(StorageKey.UserId, data.data.user.id);
+  storage.set(StorageKey.UserName, data.data.user.name);
+  storage.set(StorageKey.UserEmail, data.data.user.email);
+  storage.set(StorageKey.UserRoles, JSON.stringify(data.data.user.roles));
 
   return data;
 }
