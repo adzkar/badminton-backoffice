@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "env": {
+    "browser": true,
+    "es2022": true
+  },
+  "rules": {
+    "no-unused-vars": "error",
+    "no-console": "warn",
+    "react/jsx-no-target-blank": "error",
+    "react/rules-of-hooks": "error",
+    "react-refresh/only-export-components": ["warn", { "allowConstantExport": true }]
+  },
+  "ignorePatterns": ["dist/**", "src/routeTree.gen.ts", "src/routes/**/*.tsx"],
+  "overrides": [
+    {
+      "files": ["scripts/**/*.js"],
+      "env": {
+        "node": true
+      }
+    },
+    {
+      "files": ["scripts/translations/**/*"],
+      "rules": {
+        "no-console": "off"
+      }
+    }
+  ]
+}

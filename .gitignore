@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Vite
+.vite/
+
+# TanStack Router generated file
+src/routeTree.gen.ts
+
+# TypeScript build info
+*.tsbuildinfo
+node_modules/.tmp/
+
+# OS
+.DS_Store
+
+# Env files
+.env
+.env.local
+.env.*.local
