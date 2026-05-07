@@ -4,19 +4,19 @@ A backoffice web application for managing badminton operations, built with React
 
 ## Tech Stack
 
-| Layer | Library |
-|---|---|
-| Framework | React 19 |
-| Language | TypeScript 5.8 |
-| Build tool | Vite 6 |
-| Routing | TanStack Router (file-based) |
-| Server state | TanStack Query |
-| Forms | TanStack Form |
-| Styling | Tailwind CSS v4 |
-| Icons | UnoCSS / Remix Icon (`i-ri-*`) |
-| Linter | oxlint |
-| Formatter | oxfmt |
-| Git hooks | Husky |
+| Layer        | Library                        |
+| ------------ | ------------------------------ |
+| Framework    | React 19                       |
+| Language     | TypeScript 5.8                 |
+| Build tool   | Vite 6                         |
+| Routing      | TanStack Router (file-based)   |
+| Server state | TanStack Query                 |
+| Forms        | TanStack Form                  |
+| Styling      | Tailwind CSS v4                |
+| Icons        | UnoCSS / Remix Icon (`i-ri-*`) |
+| Linter       | oxlint                         |
+| Formatter    | oxfmt                          |
+| Git hooks    | Husky                          |
 
 ## Getting Started
 
@@ -51,14 +51,14 @@ npm run preview
 
 ## Scripts
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start Vite dev server |
-| `npm run build` | Type-check and build for production |
-| `npm run preview` | Preview production build locally |
-| `npm run lint` | Run oxlint on `src/` |
-| `npm run format` | Auto-format `src/` with oxfmt |
-| `npm run format:check` | Check formatting without writing |
+| Command                | Description                         |
+| ---------------------- | ----------------------------------- |
+| `npm run dev`          | Start Vite dev server               |
+| `npm run build`        | Type-check and build for production |
+| `npm run preview`      | Preview production build locally    |
+| `npm run lint`         | Run oxlint on `src/`                |
+| `npm run format`       | Auto-format `src/` with oxfmt       |
+| `npm run format:check` | Check formatting without writing    |
 
 ## Project Structure
 
@@ -88,9 +88,11 @@ All components follow the conventions in [`docs/COMPONENT_STRUCTURE.md`](docs/CO
 ### Available components
 
 **Text**
+
 - `Caption`, `Paragraph`, `Title`, `Subtitle`
 
 **Inputs**
+
 - `Input`, `PasswordInput`, `SearchInput`, `TextAreaInput`
 - `Checkbox`, `Radio`, `Switch`
 - `Select`, `MultipleSelect`
@@ -99,10 +101,12 @@ All components follow the conventions in [`docs/COMPONENT_STRUCTURE.md`](docs/CO
 - `TimePicker`
 
 **Feedback / Overlay**
+
 - `Popover`, `Tooltip`
 - `LoadingAnimation`, `LoadingSpinner`, `Skeleton`
 
 **Other**
+
 - `Button`, `Chip`
 
 ### Key conventions
