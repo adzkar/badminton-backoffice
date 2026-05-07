@@ -1,0 +1,21 @@
+import { useQuery } from "@tanstack/react-query";
+import { courtEndpoints } from "@/services/endpoints";
+import { getAuthHeaders, handleResponse } from "../utils";
+import { queryKeys } from "./queryKeys";
+import type { Court } from "@/types/courts";
+
+async function getCourt(tournamentId: string, id: string): Promise<Court> {
+  const response = await fetch(courtEndpoints.getById(tournamentId, id), {
+    headers: getAuthHeaders(),
+  });
+
+  return handleResponse<Court>(response);
+}
+
+export const useGetCourt = (tournamentId: string, id: string) => {
+  return useQuery({
+    queryKey: queryKeys.getCourt(tournamentId, id),
+    queryFn: () => getCourt(tournamentId, id),
+    enabled: !!tournamentId && !!id,
+  });
+};

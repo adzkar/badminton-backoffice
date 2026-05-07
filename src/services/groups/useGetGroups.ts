@@ -1,0 +1,32 @@
+import { useQuery } from "@tanstack/react-query";
+import { groupEndpoints } from "@/services/endpoints";
+import { getAuthHeaders, handleResponse } from "../utils";
+import { queryKeys } from "./queryKeys";
+import type { Group, ListGroupsQuery } from "@/types/groups";
+import type { ListResponse } from "@/types/common";
+
+async function getGroups(
+  tournamentId: string,
+  query?: ListGroupsQuery,
+): Promise<ListResponse<Group>> {
+  const params = new URLSearchParams();
+  if (query?.page) params.set("page", String(query.page));
+  if (query?.page_size) params.set("page_size", String(query.page_size));
+  if (query?.search) params.set("search", query.search);
+
+  const url = `${groupEndpoints.list(tournamentId)}?${params.toString()}`;
+
+  const response = await fetch(url, {
+    headers: getAuthHeaders(),
+  });
+
+  return handleResponse<ListResponse<Group>>(response);
+}
+
+export const useGetGroups = (tournamentId: string, query?: ListGroupsQuery) => {
+  return useQuery({
+    queryKey: queryKeys.getGroups(tournamentId, query),
+    queryFn: () => getGroups(tournamentId, query),
+    enabled: !!tournamentId,
+  });
+};
