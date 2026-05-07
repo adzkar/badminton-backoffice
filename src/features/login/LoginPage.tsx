@@ -1,8 +1,11 @@
 import { Icon } from "@iconify/react";
 import { useForm } from "@tanstack/react-form";
+import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/button/Button";
 import { Checkbox } from "@/components/input/Checkbox";
 import { Input } from "@/components/input/Input";
+import { useAuth } from "@/services/auth";
+import { ApiError } from "@/services/errorHandler";
 
 interface LoginFormValues {
   email: string;
@@ -11,6 +14,9 @@ interface LoginFormValues {
 }
 
 export function LoginPage() {
+  const navigate = useNavigate();
+  const { login, isLoginPending, loginError } = useAuth();
+
   const form = useForm({
     defaultValues: {
       email: "",
@@ -18,8 +24,20 @@ export function LoginPage() {
       rememberMe: false,
     } as LoginFormValues,
     onSubmit: async ({ value }) => {
-      // TODO: Implement login logic
-      console.log("Login submitted:", value);
+      const data = await login({
+        email: value.email,
+        password: value.password,
+      });
+
+      const roles = data.user.roles;
+
+      if (roles.includes("superadmin")) {
+        navigate({ to: "/backoffice/tournaments" });
+      } else if (roles.includes("admin")) {
+        navigate({ to: "/backoffice/select-tournament" });
+      } else {
+        navigate({ to: "/login" });
+      }
     },
   });
 
@@ -53,6 +71,16 @@ export function LoginPage() {
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
+            {loginError && (
+              <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[var(--color-error)]/10 border border-[var(--color-error)]/20 text-sm text-[var(--color-error)]">
+                <Icon icon="lucide:alert-circle" className="w-4 h-4 flex-shrink-0" />
+                <span>
+                  {loginError instanceof ApiError
+                    ? loginError.message
+                    : "Login failed. Please try again."}
+                </span>
+              </div>
+            )}
             <form.Field
               name="email"
               children={(field) => (
@@ -108,8 +136,8 @@ export function LoginPage() {
                   color="primary"
                   size="large"
                   className="w-full mt-6"
-                  disabled={!canSubmit}
-                  isLoading={isSubmitting}
+                  disabled={!canSubmit || isLoginPending}
+                  isLoading={isSubmitting || isLoginPending}
                   icon={<Icon icon="lucide:log-in" className="w-4 h-4" />}
                 >
                   Sign In
