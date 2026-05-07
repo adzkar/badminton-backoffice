@@ -1,0 +1,257 @@
+/* Popover animations */
+:root {
+  --popover-duration: 80ms;
+}
+
+/* Entrance animations for different positions */
+@keyframes popoverInTop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes popoverInBottom {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes popoverInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes popoverInRight {
+  from {
+    opacity: 0;
+    transform: translateX(-8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes popoverInTopRight {
+  from {
+    opacity: 0;
+    transform: translate(8px, 8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes popoverInTopLeft {
+  from {
+    opacity: 0;
+    transform: translate(-8px, 8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes popoverInBottomRight {
+  from {
+    opacity: 0;
+    transform: translate(8px, -8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes popoverInBottomLeft {
+  from {
+    opacity: 0;
+    transform: translate(-8px, -8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+/* Exit animations for different positions */
+@keyframes popoverOutTop {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.95);
+  }
+}
+
+@keyframes popoverOutBottom {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
+  }
+}
+
+@keyframes popoverOutLeft {
+  from {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(8px) scale(0.95);
+  }
+}
+
+@keyframes popoverOutRight {
+  from {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-8px) scale(0.95);
+  }
+}
+
+@keyframes popoverOutTopRight {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(8px, 8px) scale(0.95);
+  }
+}
+
+@keyframes popoverOutTopLeft {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-8px, 8px) scale(0.95);
+  }
+}
+
+@keyframes popoverOutBottomRight {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(8px, -8px) scale(0.95);
+  }
+}
+
+@keyframes popoverOutBottomLeft {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-8px, -8px) scale(0.95);
+  }
+}
+
+/* Base popover classes */
+.popover-base {
+  opacity: 0;
+  will-change: opacity, transform;
+  animation-duration: var(--popover-duration, 100ms);
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+
+/* Entrance animations */
+.popover-enter-top {
+  animation-name: popoverInTop;
+}
+
+.popover-enter-top-right {
+  animation-name: popoverInTopRight;
+}
+
+.popover-enter-top-left {
+  animation-name: popoverInTopLeft;
+}
+
+.popover-enter-bottom {
+  animation-name: popoverInBottom;
+}
+
+.popover-enter-bottom-right {
+  animation-name: popoverInBottomRight;
+}
+
+.popover-enter-bottom-left {
+  animation-name: popoverInBottomLeft;
+}
+
+.popover-enter-left {
+  animation-name: popoverInLeft;
+}
+
+.popover-enter-right {
+  animation-name: popoverInRight;
+}
+
+/* Exit animations */
+.popover-exit-top {
+  animation-name: popoverOutTop;
+}
+
+.popover-exit-top-right {
+  animation-name: popoverOutTopRight;
+}
+
+.popover-exit-top-left {
+  animation-name: popoverOutTopLeft;
+}
+
+.popover-exit-bottom {
+  animation-name: popoverOutBottom;
+}
+
+.popover-exit-bottom-right {
+  animation-name: popoverOutBottomRight;
+}
+
+.popover-exit-bottom-left {
+  animation-name: popoverOutBottomLeft;
+}
+
+.popover-exit-left {
+  animation-name: popoverOutLeft;
+}
+
+.popover-exit-right {
+  animation-name: popoverOutRight;
+}
