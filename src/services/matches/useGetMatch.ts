@@ -1,0 +1,21 @@
+import { useQuery } from "@tanstack/react-query";
+import { matchEndpoints } from "@/services/endpoints";
+import { getAuthHeaders, handleResponse } from "../utils";
+import { queryKeys } from "./queryKeys";
+import type { MatchDetail } from "@/types/matches";
+
+async function getMatch(tournamentId: string, id: string): Promise<MatchDetail> {
+  const response = await fetch(matchEndpoints.getById(tournamentId, id), {
+    headers: getAuthHeaders(),
+  });
+
+  return handleResponse<MatchDetail>(response);
+}
+
+export const useGetMatch = (tournamentId: string, id: string) => {
+  return useQuery({
+    queryKey: queryKeys.getMatch(tournamentId, id),
+    queryFn: () => getMatch(tournamentId, id),
+    enabled: !!tournamentId && !!id,
+  });
+};
