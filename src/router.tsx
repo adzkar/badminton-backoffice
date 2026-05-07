@@ -1,9 +1,4 @@
-import {
-  createRoute,
-  createRootRoute,
-  createRouter,
-  Outlet,
-} from "@tanstack/react-router";
+import { createRoute, createRootRoute, createRouter, Outlet } from "@tanstack/react-router";
 import { lazy } from "react";
 import { DashboardPage } from "./routes/_authenticated/index";
 
