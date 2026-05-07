@@ -1,0 +1,26 @@
+import { useProfile } from "./useProfile";
+import { useLogin } from "./useLogin";
+import { useRegister } from "./useRegister";
+import { useLogout } from "./useLogout";
+
+export const useAuth = () => {
+  const { data: user, isLoading, error } = useProfile();
+  const loginMutation = useLogin();
+  const registerMutation = useRegister();
+  const logoutMutation = useLogout();
+
+  return {
+    user,
+    isLoading,
+    error,
+    isAuthenticated: !!user && !error,
+    login: loginMutation.mutateAsync,
+    register: registerMutation.mutateAsync,
+    logout: logoutMutation.mutateAsync,
+    isLoginPending: loginMutation.isPending,
+    isRegisterPending: registerMutation.isPending,
+    isLogoutPending: logoutMutation.isPending,
+    loginError: loginMutation.error,
+    registerError: registerMutation.error,
+  };
+};
