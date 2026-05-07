@@ -48,14 +48,14 @@ src/services/
 
 ### Hooks
 
-| Type      | Convention                          | Example                      |
-|-----------|-------------------------------------|------------------------------|
-| List/Get  | `useGet{Resource}`                  | `useGetUsers`, `useGetTournament` |
-| Create    | `useCreate{Resource}`               | `useCreateUser`              |
-| Update    | `useUpdate{Resource}`               | `useUpdateTournament`        |
-| Delete    | `useDelete{Resource}`               | `useDeleteUser`              |
-| Restore   | `useRestore{Resource}`              | `useRestoreTournament`       |
-| Other     | `use{Action}{Resource}`             | `useRegister`, `useLogin`    |
+| Type     | Convention              | Example                           |
+| -------- | ----------------------- | --------------------------------- |
+| List/Get | `useGet{Resource}`      | `useGetUsers`, `useGetTournament` |
+| Create   | `useCreate{Resource}`   | `useCreateUser`                   |
+| Update   | `useUpdate{Resource}`   | `useUpdateTournament`             |
+| Delete   | `useDelete{Resource}`   | `useDeleteUser`                   |
+| Restore  | `useRestore{Resource}`  | `useRestoreTournament`            |
+| Other    | `use{Action}{Resource}` | `useRegister`, `useLogin`         |
 
 ### Files
 
@@ -119,7 +119,7 @@ export function getAuthHeaders(): Record<string, string> {
   const token = storage.get(StorageKey.AuthToken);
   return {
     "Content-Type": "application/json",
-    ...(token && { "Authorization": `Bearer ${token}` }),
+    ...(token && { Authorization: `Bearer ${token}` }),
   };
 }
 ```
@@ -135,6 +135,7 @@ import { getAuthHeaders, handleResponse } from "../utils";
 ## 5. Hook Structure
 
 Each hook file contains:
+
 1. API function (async function that does the fetch)
 2. React Query hook (exports the `useQuery` or `useMutation`)
 
@@ -168,16 +169,15 @@ export const useGetUser = (id: string) => {
 
 ---
 
-## 6. Mutation with Invalidation
+## 6. Mutation Hooks (Service Layer)
 
-Mutations should invalidate related queries:
+Mutations in the service layer should be clean and not include cache invalidation logic. The service layer only handles the API call:
 
 ```typescript
 // src/services/users/useCreateUser.ts
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { userEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
-import { queryKeys } from "./queryKeys";
 import type { User, CreateUserRequest } from "@/types/users";
 
 async function createUser(data: CreateUserRequest): Promise<User> {
@@ -190,15 +190,33 @@ async function createUser(data: CreateUserRequest): Promise<User> {
 }
 
 export const useCreateUser = () => {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: createUser,
-    onSuccess: () => {
-      // Invalidate list after create
-      queryClient.invalidateQueries({ queryKey: queryKeys.getUsers() });
-    },
   });
+};
+```
+
+### Cache Invalidation at Component/Feature Layer
+
+Cache invalidation should happen in the component or feature layer where the mutation is used. This makes it easier to trace and understand when/why queries are invalidated:
+
+```typescript
+// src/features/users/CreateUserForm.tsx
+import { useQueryClient } from "@tanstack/react-query";
+import { useCreateUser } from "@/services/users";
+import { queryKeys } from "@/services/users/queryKeys";
+
+export const CreateUserForm = () => {
+  const queryClient = useQueryClient();
+  const createUser = useCreateUser();
+
+  const handleSubmit = async (data: CreateUserRequest) => {
+    await createUser.mutateAsync(data);
+    // Invalidate queries after successful mutation
+    queryClient.invalidateQueries({ queryKey: queryKeys.getUsers() });
+  };
+
+  return <form onSubmit={handleSubmit}>...</form>;
 };
 ```
 
@@ -254,7 +272,8 @@ export const userEndpoints = toUrls({
 export const playerEndpoints = toUrls({
   list: (tournamentId: string) => `/tournaments/${tournamentId}/players`,
   create: (tournamentId: string) => `/tournaments/${tournamentId}/players`,
-  getById: (tournamentId: string, id: string) => `/tournaments/${tournamentId}/players/${id}`,
+  getById: (tournamentId: string, id: string) =>
+    `/tournaments/${tournamentId}/players/${id}`,
   // ...
 });
 ```

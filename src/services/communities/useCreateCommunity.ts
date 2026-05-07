@@ -1,7 +1,6 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { communityEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
-import { queryKeys } from "./queryKeys";
 import type { Community, CreateCommunityRequest } from "@/types/communities";
 
 async function createCommunity(
@@ -18,12 +17,7 @@ async function createCommunity(
 }
 
 export const useCreateCommunity = (tournamentId: string) => {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: (data: CreateCommunityRequest) => createCommunity(tournamentId, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.getCommunities(tournamentId) });
-    },
   });
 };

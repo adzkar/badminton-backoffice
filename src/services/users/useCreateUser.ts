@@ -1,7 +1,6 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { userEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
-import { queryKeys } from "./queryKeys";
 import type { User, CreateUserRequest } from "@/types/users";
 
 async function createUser(data: CreateUserRequest): Promise<User> {
@@ -15,12 +14,7 @@ async function createUser(data: CreateUserRequest): Promise<User> {
 }
 
 export const useCreateUser = () => {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: createUser,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.getUsers() });
-    },
   });
 };

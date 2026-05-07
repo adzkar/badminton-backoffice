@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { authEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
-import { queryKeys } from "./queryKeys";
 import type { AuthResponse } from "@/types/auth";
 
 async function getProfile(): Promise<AuthResponse["user"]> {

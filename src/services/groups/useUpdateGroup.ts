@@ -1,7 +1,6 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { groupEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
-import { queryKeys } from "./queryKeys";
 import type { Group, UpdateGroupRequest } from "@/types/groups";
 
 async function updateGroup(
@@ -19,16 +18,8 @@ async function updateGroup(
 }
 
 export const useUpdateGroup = (tournamentId: string) => {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateGroupRequest }) =>
       updateGroup(tournamentId, id, data),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.getGroups(tournamentId) });
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.getGroup(tournamentId, variables.id),
-      });
-    },
   });
 };

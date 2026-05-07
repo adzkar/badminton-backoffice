@@ -1,7 +1,6 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { userEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
-import { queryKeys } from "./queryKeys";
 
 async function deleteUser(id: string): Promise<void> {
   const response = await fetch(userEndpoints.delete(id), {
@@ -13,12 +12,7 @@ async function deleteUser(id: string): Promise<void> {
 }
 
 export const useDeleteUser = () => {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: deleteUser,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.getUsers() });
-    },
   });
 };

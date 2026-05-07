@@ -1,7 +1,6 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { playerPairEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
-import { queryKeys } from "./queryKeys";
 import type { PlayerPair } from "@/types/player-pairs";
 
 async function restorePlayerPair(tournamentId: string, id: string): Promise<PlayerPair> {
@@ -14,13 +13,7 @@ async function restorePlayerPair(tournamentId: string, id: string): Promise<Play
 }
 
 export const useRestorePlayerPair = (tournamentId: string) => {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: (id: string) => restorePlayerPair(tournamentId, id),
-    onSuccess: (_, id) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.getPlayerPairs(tournamentId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.getPlayerPair(tournamentId, id) });
-    },
   });
 };

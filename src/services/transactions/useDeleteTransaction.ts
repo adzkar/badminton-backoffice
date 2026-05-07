@@ -1,7 +1,6 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { transactionEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
-import { queryKeys } from "./queryKeys";
 
 async function deleteTransaction(tournamentId: string, id: string): Promise<void> {
   const response = await fetch(transactionEndpoints.delete(tournamentId, id), {
@@ -13,12 +12,7 @@ async function deleteTransaction(tournamentId: string, id: string): Promise<void
 }
 
 export const useDeleteTransaction = (tournamentId: string) => {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: (id: string) => deleteTransaction(tournamentId, id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.getTransactions(tournamentId) });
-    },
   });
 };

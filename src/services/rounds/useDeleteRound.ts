@@ -1,7 +1,6 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { roundEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
-import { queryKeys } from "./queryKeys";
 
 async function deleteRound(phaseId: string, id: string): Promise<void> {
   const response = await fetch(roundEndpoints.delete(phaseId, id), {
@@ -13,12 +12,7 @@ async function deleteRound(phaseId: string, id: string): Promise<void> {
 }
 
 export const useDeleteRound = (phaseId: string) => {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: (id: string) => deleteRound(phaseId, id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.getRounds(phaseId) });
-    },
   });
 };

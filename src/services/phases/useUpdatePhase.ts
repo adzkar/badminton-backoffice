@@ -1,7 +1,6 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { phaseEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
-import { queryKeys } from "./queryKeys";
 import type { Phase, UpdatePhaseRequest } from "@/types/phases";
 
 async function updatePhase(
@@ -19,16 +18,8 @@ async function updatePhase(
 }
 
 export const useUpdatePhase = (tournamentId: string) => {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdatePhaseRequest }) =>
       updatePhase(tournamentId, id, data),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.getPhases(tournamentId) });
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.getPhase(tournamentId, variables.id),
-      });
-    },
   });
 };

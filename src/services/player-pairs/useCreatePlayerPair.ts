@@ -1,7 +1,6 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { playerPairEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
-import { queryKeys } from "./queryKeys";
 import type { PlayerPair, CreatePlayerPairRequest } from "@/types/player-pairs";
 
 async function createPlayerPair(
@@ -18,12 +17,7 @@ async function createPlayerPair(
 }
 
 export const useCreatePlayerPair = (tournamentId: string) => {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: (data: CreatePlayerPairRequest) => createPlayerPair(tournamentId, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.getPlayerPairs(tournamentId) });
-    },
   });
 };

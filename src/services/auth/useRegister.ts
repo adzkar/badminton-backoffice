@@ -1,8 +1,7 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { storage, StorageKey } from "@/utils/storage";
 import { authEndpoints } from "@/services/endpoints";
 import { handleResponse } from "../utils";
-import { queryKeys } from "./queryKeys";
 import type { AuthResponse, RegisterCredentials } from "@/types/auth";
 
 async function register(credentials: RegisterCredentials): Promise<AuthResponse> {
@@ -26,12 +25,7 @@ async function register(credentials: RegisterCredentials): Promise<AuthResponse>
 }
 
 export const useRegister = () => {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: register,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.getProfile() });
-    },
   });
 };

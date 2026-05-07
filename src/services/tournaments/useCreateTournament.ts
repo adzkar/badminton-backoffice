@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { tournamentEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import type { Tournament, CreateTournamentRequest } from "@/types/tournaments";
@@ -14,12 +14,7 @@ async function createTournament(data: CreateTournamentRequest): Promise<Tourname
 }
 
 export const useCreateTournament = () => {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: createTournament,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["tournaments", "list"] });
-    },
   });
 };
