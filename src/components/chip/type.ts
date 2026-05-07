@@ -1,15 +1,13 @@
 import type { CSSProperties, PropsWithChildren } from "react";
 
 export type ChipColorsType =
-  | "red"
-  | "yellow"
-  | "orange"
-  | "blue"
-  | "indigo"
-  | "default"
-  | "green"
-  | "grey"
-  | "pink";
+  | "success"
+  | "warning"
+  | "error"
+  | "info"
+  | "accent"
+  | "neutral"
+  | "default";
 
 export type ChipSizeType = "sm" | "md" | "lg";
 
