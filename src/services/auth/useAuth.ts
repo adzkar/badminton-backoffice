@@ -1,4 +1,4 @@
-import { useGetProfile } from "./useProfile";
+import { useGetProfile } from "./useGetProfile";
 import { useLogin } from "./useLogin";
 import { useRegister } from "./useRegister";
 import { useLogout } from "./useLogout";

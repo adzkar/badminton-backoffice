@@ -4,5 +4,5 @@ export { queryKeys } from "./queryKeys";
 export { useLogin } from "./useLogin";
 export { useRegister } from "./useRegister";
 export { useLogout } from "./useLogout";
-export { useGetProfile } from "./useProfile";
+export { useGetProfile } from "./useGetProfile";
 export { useAuth } from "./useAuth";
