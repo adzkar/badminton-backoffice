@@ -18,13 +18,13 @@ export const Sidebar = ({ items, collapsed = false }: SidebarProps) => {
   return (
     <aside
       className={classNames(
-        "nav-sidebar fixed left-0 top-[var(--header-height)] bottom-0 z-[var(--z-sticky)]",
+        "nav-sidebar fixed left-0 top-0 bottom-0 z-[var(--z-fixed)]",
         "flex flex-col transition-all duration-normal ease-out",
         collapsed ? "w-[var(--sidebar-collapsed-width)]" : "w-[var(--sidebar-width)]",
       )}
     >
       {/* Logo area */}
-      <div className="flex items-center gap-3 px-4 h-16 border-b border-[var(--color-border)]">
+      <div className="flex items-center gap-3 px-4 h-16">
         <div className="w-8 h-8 rounded-lg bg-[var(--color-accent)] flex items-center justify-center flex-shrink-0">
           <svg
             className="w-5 h-5 text-[var(--color-bg-primary)]"
@@ -72,11 +72,14 @@ export const Sidebar = ({ items, collapsed = false }: SidebarProps) => {
       </nav>
 
       {/* Bottom section */}
-      <div className="p-3 border-t border-[var(--color-border)]">
+      <div
+        className={classNames("border-t border-[var(--color-border)]", collapsed ? "p-2" : "p-3")}
+      >
         <div
           className={classNames(
-            "flex items-center gap-3 px-3 py-2 rounded-lg",
+            "flex items-center rounded-lg",
             "bg-[var(--color-bg-tertiary)] border border-[var(--color-border)]",
+            collapsed ? "justify-center p-1.5" : "gap-3 px-3 py-2",
           )}
         >
           <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-dim)] flex-shrink-0" />

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Icon } from "@iconify/react";
 import classNames from "classnames";
+import { Button } from "@/components/button/Button";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
 
@@ -61,6 +62,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
       <Header
         onMenuToggle={() => setSidebarOpen(!sidebarOpen)}
         breadcrumbs={[{ label: "Dashboard" }]}
+        sidebarCollapsed={sidebarCollapsed}
       />
 
       {/* Sidebar - Desktop */}
@@ -103,25 +105,30 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
       </main>
 
       {/* Collapse button - Desktop only */}
-      <button
-        onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+      <div
         className={classNames(
-          "hidden lg:flex fixed bottom-6 z-[var(--z-sticky)]",
-          "w-8 h-8 items-center justify-center",
-          "bg-[var(--color-bg-tertiary)] border border-[var(--color-border)]",
-          "rounded-full shadow-md hover:border-[var(--color-accent-dim)]",
+          "hidden lg:block fixed bottom-6 z-[var(--z-sticky)]",
           "transition-all duration-fast",
           sidebarCollapsed
             ? "left-[calc(var(--sidebar-collapsed-width)+1rem)]"
             : "left-[calc(var(--sidebar-width)+1rem)]",
         )}
-        aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
       >
-        <Icon
-          icon={sidebarCollapsed ? "lucide:chevron-right" : "lucide:chevron-left"}
-          className="w-4 h-4 text-[var(--color-text-secondary)]"
+        <Button
+          variant="outlined"
+          color="primary"
+          size="small"
+          onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+          className="!w-8 !h-8 !p-0 !rounded-full"
+          icon={
+            <Icon
+              icon={sidebarCollapsed ? "lucide:chevron-right" : "lucide:chevron-left"}
+              className="w-4 h-4"
+            />
+          }
+          aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
         />
-      </button>
+      </div>
     </div>
   );
 };
