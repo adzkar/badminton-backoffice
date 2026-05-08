@@ -337,18 +337,17 @@ function SelectItem<T>(props: SelectItemProps<T>) {
           }
         }}
       >
-        <button
-          type="button"
+        <span
           className={classNames(
             option.disabled && !hasSubMenu && "text-muted",
-            "flex items-center justify-center",
+            "flex items-center",
           )}
         >
           {option.icon && (
             <span className="inline-flex items-center mr-2 text-tertiary">{option.icon}</span>
           )}
           {option.label}
-        </button>
+        </span>
 
         {hasSubMenu && (
           <div className="rounded-full hover:bg-tertiary w-[20px] h-[20px] flex items-center justify-center">

@@ -214,10 +214,11 @@ export function Popover({
               top: `${popoverPosition.top}px`,
               left: `${popoverPosition.left}px`,
               width: fullWidth && popoverWidth ? `${popoverWidth}px` : undefined,
+              zIndex: "var(--z-popover)",
             }}
             className={classNames(
               // Base styles
-              "z-50 bg-white rounded-lg border border-gray-100",
+              "bg-white rounded-lg border border-gray-100",
               // Custom lighter and more diffuse shadow
               "shadow-[0_2px_8px_0_rgba(0,0,0,0.04)]",
 
