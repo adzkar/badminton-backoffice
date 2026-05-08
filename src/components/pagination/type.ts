@@ -1,4 +1,4 @@
-export const defaultPaginationOptions = [10, 25, 50, 80, 120];
+export const defaultPaginationOptions = [10, 25, 50, 80];
 
 export type PageSizeType = (typeof defaultPaginationOptions)[number];
 
