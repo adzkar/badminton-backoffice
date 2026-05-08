@@ -128,6 +128,18 @@ p {
 .text-accent {
   color: var(--color-accent);
 }
+.text-error {
+  color: var(--color-error);
+}
+.text-success {
+  color: var(--color-success);
+}
+.text-warning {
+  color: var(--color-warning);
+}
+.text-info {
+  color: var(--color-info);
+}
 
 /* Background colors */
 @utility bg-primary {
