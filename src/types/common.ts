@@ -4,10 +4,13 @@ export interface ApiErrorResponse {
 }
 
 export interface ListResponse<T> {
-  items: T[];
-  total: number;
-  page: number;
-  limit: number;
+  message: string;
+  data: {
+    items: T[];
+    total: number;
+    page: number;
+    limit: number;
+  };
 }
 
 export interface DetailResponse<T> {

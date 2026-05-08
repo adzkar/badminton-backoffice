@@ -33,7 +33,7 @@ export function LoginPage() {
       const roles = data.data.user.roles;
 
       if (roles.includes(ROLES.SUPERADMIN)) {
-        navigate({ to: "/tournaments" });
+        navigate({ to: "/" });
       } else if (roles.includes(ROLES.ADMIN)) {
         navigate({ to: "/select-tournament" });
       } else {

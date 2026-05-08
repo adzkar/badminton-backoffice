@@ -4,6 +4,8 @@ export enum StorageKey {
   UserName = "un",
   UserEmail = "ue",
   UserRoles = "ur",
+  ActiveTournamentId = "atid",
+  ActiveTournamentName = "atn",
 }
 
 const getCookieOptions = (days: number = 7): string => {
@@ -32,5 +34,7 @@ export const storage = {
     storage.remove(StorageKey.UserName);
     storage.remove(StorageKey.UserEmail);
     storage.remove(StorageKey.UserRoles);
+    storage.remove(StorageKey.ActiveTournamentId);
+    storage.remove(StorageKey.ActiveTournamentName);
   },
 };
