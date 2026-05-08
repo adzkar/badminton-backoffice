@@ -45,7 +45,7 @@ const SelectTrigger = memo(function SelectTrigger({
       disabled={disabled}
       className={classNames(
         "input text-left flex items-center",
-        isLoading ? "pr-14" : "pr-8",
+        isLoading ? "!pr-14" : "!pr-8",
         prefixIcon ? "!pl-9" : "",
         error && "border-error",
         success && "border-success",
@@ -217,7 +217,7 @@ export function Select<T = string>({
         <label
           className={classNames(
             "block text-secondary",
-            direction === "row" ? "flex items-center flex-shrink-0 w-32 text-sm" : "text-xs mb-1",
+            direction === "row" ? "flex items-center flex-shrink-0 text-sm" : "text-xs mb-1",
             size === "md" && direction === "row" && "h-9.5",
             size === "sm" && direction === "row" && "h-8.5",
           )}
