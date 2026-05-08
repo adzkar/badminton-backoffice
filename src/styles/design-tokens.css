@@ -1,6 +1,6 @@
 /* ========================================
    Badminton Backoffice - Design Tokens
-   Court-inspired light theme with lime accents
+   Court-inspired light theme with blue accents
    ======================================== */
 
 /* ----------------------------------------
@@ -14,10 +14,16 @@
   --color-bg-elevated: #e7e5e4;
 
   /* Accent Colors - Court Lines */
-  --color-accent: #65a30d;
-  --color-accent-hover: #84cc16;
-  --color-accent-dim: #4d7c0f;
-  --color-accent-glow: rgba(101, 163, 13, 0.2);
+  --color-accent: #2563eb;
+  --color-accent-hover: #3b82f6;
+  --color-accent-dim: #1d4ed8;
+  --color-accent-glow: rgba(37, 99, 235, 0.2);
+
+  /* Primary Colors - Blue */
+  --color-primary: #2563eb;
+  --color-primary-hover: #3b82f6;
+  --color-primary-dim: #1d4ed8;
+  --color-primary-glow: rgba(37, 99, 235, 0.2);
 
   /* Text Colors */
   --color-text-primary: #1c1917;
@@ -43,7 +49,7 @@
   /* ----------------------------------------
      2. TYPOGRAPHY
      ---------------------------------------- */
-  --font-display: "DM Serif Display", Georgia, "Times New Roman", serif;
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", "Fira Code", "SF Mono", Consolas, monospace;
 
@@ -114,10 +120,10 @@
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.05);
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.05);
   --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.05);
-  --shadow-accent: 0 0 20px -5px rgba(101, 163, 13, 0.25);
-  --shadow-accent-lg: 0 0 30px -5px rgba(101, 163, 13, 0.3);
+  --shadow-accent: 0 0 20px -5px rgba(37, 99, 235, 0.25);
+  --shadow-accent-lg: 0 0 30px -5px rgba(37, 99, 235, 0.3);
   --shadow-inner: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);
-  --shadow-inner-accent: inset 0 1px 0 0 rgba(101, 163, 13, 0.1);
+  --shadow-inner-accent: inset 0 1px 0 0 rgba(37, 99, 235, 0.1);
 
   /* ----------------------------------------
      6. ANIMATION TIMING
