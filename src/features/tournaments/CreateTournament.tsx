@@ -11,7 +11,7 @@ export const CreateTournament = (props: CreateTournamentProps) => {
 
   return (
     <Dialog isOpen={isOpen} onClose={onClose} title="Create Tournament" className="min-w-180">
-      <TournamentForm onCancel={onClose} />
+      <TournamentForm onCancel={onClose} onSubmit={(_value) => {}} />
     </Dialog>
   );
 };
