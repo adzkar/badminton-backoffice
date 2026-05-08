@@ -1,0 +1,1 @@
+export { SelectTournamentPage } from "./SelectTournamentPage";
