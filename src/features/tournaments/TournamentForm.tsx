@@ -13,6 +13,7 @@ interface TournamentFormProps {
   initialValues?: TournamentRequest;
   onSubmit?: (data: TournamentRequest) => void;
   onCancel: () => void;
+  isSubmitting?: boolean;
 }
 
 const STATUS_OPTIONS: { label: string; value: TournamentStatus }[] = [
@@ -23,7 +24,7 @@ const STATUS_OPTIONS: { label: string; value: TournamentStatus }[] = [
 ];
 
 export const TournamentForm = (props: TournamentFormProps) => {
-  const { initialValues, onSubmit, onCancel } = props;
+  const { initialValues, onSubmit, onCancel, isSubmitting = false } = props;
 
   const form = useForm({
     defaultValues: {
@@ -207,13 +208,17 @@ export const TournamentForm = (props: TournamentFormProps) => {
       </form.Field>
 
       <div className="flex gap-2 justify-end">
-        <Button variant="outlined" onClick={onCancel}>
+        <Button variant="outlined" onClick={onCancel} isLoading={isSubmitting}>
           Cancel
         </Button>
         <form.Subscribe
           selector={(state) => [state.canSubmit, state.isSubmitting]}
-          children={([canSubmit, isSubmitting]) => (
-            <Button type="submit" disabled={!canSubmit} isLoading={isSubmitting as boolean}>
+          children={([canSubmit, isSubmittingState]) => (
+            <Button
+              type="submit"
+              disabled={!canSubmit}
+              isLoading={(isSubmittingState as boolean) || isSubmitting}
+            >
               Save
             </Button>
           )}
