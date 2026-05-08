@@ -15,20 +15,10 @@ export interface Tournament {
   deleted_at: string | null;
 }
 
-export interface CreateTournamentRequest {
+export interface TournamentRequest {
   name: string;
   started_at?: string;
   ended_at?: string;
-  registration_fee?: number;
-  shuttle_deposit?: number;
-  shuttle_price?: number;
-  status?: TournamentStatus;
-}
-
-export interface UpdateTournamentRequest {
-  name?: string;
-  started_at?: string | null;
-  ended_at?: string | null;
   registration_fee?: number;
   shuttle_deposit?: number;
   shuttle_price?: number;

@@ -1,9 +1,9 @@
 import { useMutation } from "@tanstack/react-query";
 import { tournamentEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
-import type { Tournament, UpdateTournamentRequest } from "@/types/tournaments";
+import type { Tournament, TournamentRequest } from "@/types/tournaments";
 
-async function updateTournament(id: string, data: UpdateTournamentRequest): Promise<Tournament> {
+async function updateTournament(id: string, data: TournamentRequest): Promise<Tournament> {
   const response = await fetch(tournamentEndpoints.update(id), {
     method: "PUT",
     headers: getAuthHeaders(),
@@ -15,7 +15,7 @@ async function updateTournament(id: string, data: UpdateTournamentRequest): Prom
 
 export const useUpdateTournament = () => {
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: UpdateTournamentRequest }) =>
+    mutationFn: ({ id, data }: { id: string; data: TournamentRequest }) =>
       updateTournament(id, data),
   });
 };
