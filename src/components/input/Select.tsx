@@ -217,7 +217,7 @@ export function Select<T = string>({
         <label
           className={classNames(
             "block text-secondary",
-            direction === "row" ? "flex items-center flex-shrink-0 text-sm" : "text-xs mb-1",
+            direction === "row" ? "flex items-center flex-shrink-0 text-sm w-32" : "text-xs mb-1",
             size === "md" && direction === "row" && "h-9.5",
             size === "sm" && direction === "row" && "h-8.5",
           )}

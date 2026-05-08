@@ -1,0 +1,114 @@
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import classNames from "classnames";
+import { Icon } from "@iconify/react";
+import "./index.css";
+import { Subtitle } from "../text/Subtitle";
+import { createPortal } from "react-dom";
+
+type DialogProps = {
+  isOpen: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+  containerClassName?: string;
+  className?: string;
+  disableClickOutside?: boolean;
+};
+
+const DIALOG_DURATION = 150; // ms — should match --dialog-duration
+
+export function Dialog({
+  isOpen,
+  onClose,
+  title,
+  children,
+  containerClassName = "",
+  className = "",
+  disableClickOutside = false,
+}: DialogProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const [isExiting, setIsExiting] = useState(false);
+
+  const handleClose = useCallback(() => {
+    setIsExiting(true);
+    setTimeout(() => {
+      setIsExiting(false);
+      onClose();
+    }, DIALOG_DURATION);
+  }, [onClose]);
+
+  useEffect(() => {
+    const onClickOutside = () => {
+      if (!disableClickOutside) handleClose();
+    };
+
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+
+      // Ignore clicks on popovers (they're portaled siblings, not children)
+      const clickedInsidePopover = (target as Element).closest('[id^="popover-content-"]');
+      if (clickedInsidePopover) {
+        return;
+      }
+
+      // Ignore click inside another opened dialog (they're portaled siblings, not children)
+      const clickedInsideDialog = (target as Element).closest('[role="dialog"]');
+      if (clickedInsideDialog) {
+        return;
+      }
+
+      // Check if click is outside the dialog container
+      if (containerRef.current && !containerRef.current.contains(target)) {
+        onClickOutside();
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [disableClickOutside, handleClose]);
+
+  if (!isOpen && !isExiting) return null;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 overflow-y-auto flex justify-center"
+      style={{ zIndex: "var(--z-modal)" }}
+    >
+      <div
+        className={classNames(
+          "fixed inset-0 bg-black",
+          isExiting ? "dialog-backdrop-out" : "dialog-backdrop",
+        )}
+        aria-hidden="true"
+      />
+
+      <div ref={containerRef} className={containerClassName}>
+        <div
+          className={classNames(
+            "relative rounded-xl bg-secondary text-left shadow-xl p-6 sm:mt-40 mt-16 border border-default",
+            isExiting ? "dialog-panel-out" : "dialog-panel",
+            className,
+          )}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-headline"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <Subtitle className="leading-6" id="modal-headline">
+              {title}
+            </Subtitle>
+            <button onClick={handleClose} className="btn btn-ghost btn-icon" aria-label="Close">
+              <Icon icon="ri:close-line" className="w-5 h-5" />
+            </button>
+          </div>
+          <div className="mt-2">{children}</div>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}

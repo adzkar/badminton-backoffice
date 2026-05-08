@@ -1,0 +1,83 @@
+:root {
+  --dialog-duration: 150ms;
+}
+
+@keyframes dialogBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.6;
+  }
+}
+
+@keyframes dialogBackdropOut {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dialogPanelIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes dialogPanelOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+}
+
+/* Entrance */
+.dialog-backdrop {
+  opacity: 0;
+  will-change: opacity;
+  animation-name: dialogBackdropIn;
+  animation-duration: var(--dialog-duration, var(--duration-fast, 150ms));
+  animation-timing-function: var(--ease-out, cubic-bezier(0, 0, 0.2, 1));
+  animation-fill-mode: forwards;
+}
+
+.dialog-panel {
+  opacity: 0;
+  transform: scale(0.95) translateY(8px);
+  will-change: opacity, transform;
+  animation-name: dialogPanelIn;
+  animation-duration: var(--dialog-duration, var(--duration-fast, 150ms));
+  animation-timing-function: var(--ease-out, cubic-bezier(0, 0, 0.2, 1));
+  animation-fill-mode: forwards;
+}
+
+/* Exit */
+.dialog-backdrop-out {
+  opacity: 0.6;
+  will-change: opacity;
+  animation-name: dialogBackdropOut;
+  animation-duration: var(--dialog-duration, var(--duration-fast, 150ms));
+  animation-timing-function: var(--ease-out, cubic-bezier(0, 0, 0.2, 1));
+  animation-fill-mode: forwards;
+}
+
+.dialog-panel-out {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  will-change: opacity, transform;
+  animation-name: dialogPanelOut;
+  animation-duration: var(--dialog-duration, var(--duration-fast, 150ms));
+  animation-timing-function: var(--ease-out, cubic-bezier(0, 0, 0.2, 1));
+  animation-fill-mode: forwards;
+}
