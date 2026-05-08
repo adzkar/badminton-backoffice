@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Icon } from "@iconify/react";
-import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/button/Button";
 import { Chip } from "@/components/chip/Chip";
 
@@ -10,7 +9,7 @@ export const Route = createFileRoute("/_authenticated/")({
 
 export function DashboardPage() {
   return (
-    <DashboardLayout>
+    <>
       {/* Welcome Section */}
       <div className="mb-8 animate-shuttle-up">
         <h1 className="font-display text-4xl">Dashboard</h1>
@@ -161,7 +160,7 @@ export function DashboardPage() {
           </div>
         </div>
       </div>
-    </DashboardLayout>
+    </>
   );
 }
 
