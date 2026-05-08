@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Icon } from "@iconify/react";
 import { useGetTournaments } from "@/services/tournaments";
@@ -8,38 +8,20 @@ import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
 import type { TableColumn } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
-import type { Tournament, TournamentStatus } from "@/types/tournaments";
+import type { Tournament } from "@/types/tournaments";
 import { useDebounce } from "@/hooks/useDebounce";
-
-const STATUS_CONFIG: Record<TournamentStatus, { label: string; className: string }> = {
-  draft: { label: "Draft", className: "chip chip-neutral" },
-  active: { label: "Active", className: "chip chip-success" },
-  completed: { label: "Completed", className: "chip chip-primary" },
-  cancelled: { label: "Cancelled", className: "chip chip-danger" },
-};
-
-function formatDate(value: string | null): string {
-  if (!value) return "—";
-  return new Date(value).toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-function formatCurrency(value: number): string {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
+import { dataSourceFormatter } from "@/utils/table";
+import { STATUS_CONFIG, TournamentDataSource } from "./type";
+import { formatDate } from "@/utils/date";
+import { formatCurrency } from "@/utils/string";
+import { CreateTournament } from "./CreateTournament";
 
 export function TournamentsPage() {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<PageSizeType>(10);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const debouncedSearch = useDebounce(search);
 
@@ -49,10 +31,9 @@ export function TournamentsPage() {
     search: debouncedSearch || undefined,
   });
 
-  const tournaments = (data?.data.items ?? []).map((t) => ({
-    ...t,
-    key: t.id,
-  }));
+  const tournaments: TournamentDataSource[] = useMemo(() => {
+    return dataSourceFormatter(data?.data.items ?? [], (item) => item.id);
+  }, [data]);
   const total = data?.data.total ?? 0;
 
   function handleEnter(tournament: Tournament) {
@@ -61,7 +42,7 @@ export function TournamentsPage() {
     navigate({ to: "/" });
   }
 
-  const tournamentColumns: TableColumn<Tournament & { key: string }>[] = [
+  const tournamentColumns: TableColumn<TournamentDataSource>[] = [
     {
       label: "Name",
       fnDataIndex: (r) => r.name,
@@ -124,6 +105,8 @@ export function TournamentsPage() {
 
   return (
     <>
+      <CreateTournament isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)} />
+
       {/* Header */}
       <div className="mb-8 animate-shuttle-up">
         <div className="flex items-start justify-between gap-4 flex-wrap">
@@ -135,6 +118,7 @@ export function TournamentsPage() {
             variant="filled"
             color="primary"
             icon={<Icon icon="lucide:plus" className="w-4 h-4" />}
+            onClick={() => setIsCreateOpen(true)}
           >
             New Tournament
           </Button>
