@@ -38,11 +38,10 @@ export const PaginationItem = (props: PaginationItemProps) => {
       className={classNames(
         "relative overflow-hidden p-4 w-4 h-4 rounded-sm text-sm flex justify-center items-center cursor-pointer font-normal transition-all",
         {
-          "bg-indigo-500 text-white hover:bg-indigo-600/90 transition-colors duration-200":
-            isActive,
-          "bg-gray-100 hover:bg-gray-200 text-gray-800 transition-colors duration-200":
+          "bg-lime-600 text-white hover:bg-lime-500 transition-colors duration-200": isActive,
+          "bg-stone-100 hover:bg-stone-200 text-stone-800 transition-colors duration-200":
             !isActive && !disabled,
-          "cursor-disabled text-gray-400": disabled,
+          "cursor-not-allowed text-stone-400": disabled,
         },
       )}
       onClick={handleClick}

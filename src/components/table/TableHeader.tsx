@@ -19,7 +19,7 @@ export const TableHeader = <RecordType extends InitRecordType>(
         {hasExpandable && (
           <th
             className={classNames(
-              "text-sm text-left text-gray-800 font-normal bg-gray-200/60 border-solid border-gray-400/65 w-10",
+              "text-xs text-left text-stone-600 font-semibold uppercase tracking-wider bg-stone-100 border-solid border-stone-200 w-10",
               tableHeaderMapSize[size],
             )}
           />
@@ -29,11 +29,11 @@ export const TableHeader = <RecordType extends InitRecordType>(
             <th
               key={index}
               className={classNames(
-                "text-sm text-left text-gray-800 font-normal bg-gray-200/60 border-solid border-gray-400/65 transition-all",
+                "text-xs text-left text-stone-600 font-semibold uppercase tracking-wider bg-stone-100 border-solid border-stone-200 transition-all",
                 tableHeaderMapSize[size],
                 {
-                  "cursor-pointer hover:bg-gray-300/65": !!column?.onChangeSort,
-                  "bg-gray-300/55": column?.sort !== undefined,
+                  "cursor-pointer hover:bg-stone-200": !!column?.onChangeSort,
+                  "bg-stone-200": column?.sort !== undefined,
                 },
                 column.className,
               )}
@@ -57,7 +57,7 @@ export const TableHeader = <RecordType extends InitRecordType>(
               }}
             >
               <div className="flex items-center gap-1 inline-flex">
-                <div className="font-semibold text-gray-700/85">{column.label}</div>
+                <div className="font-semibold text-stone-600">{column.label}</div>
                 {Object.hasOwn(column, "sort") && <TableSorter sort={column.sort} />}
               </div>
             </th>

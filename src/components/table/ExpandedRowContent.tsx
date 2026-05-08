@@ -18,10 +18,10 @@ export const ExpandedRowContent = (props: ExpandedRowContentProps) => {
   }
 
   return (
-    <tr className="bg-indigo-50/40 border-solid">
+    <tr className="bg-lime-50/40 border-solid">
       <td
         colSpan={colSpan}
-        className="border-solid border-b-[1px] border-b-gray-400/65 overflow-hidden p-0"
+        className="border-solid border-b-[1px] border-b-stone-200 overflow-hidden p-0"
       >
         <div className="expanded-row-panel">{children}</div>
       </td>

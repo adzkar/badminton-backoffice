@@ -53,7 +53,7 @@ export const TableBody = <RecordType extends InitRecordType>(props: TableBodyPro
   return (
     <tbody
       id={`${tableId}-body`}
-      className="[&>tr:last-child>td:first-child]:rounded-bl-md [&>tr:last-child>td:last-child]:rounded-br-md [&>tr>td]:border-b-[1px] [&>tr:nth-child(even)>td]:bg-gray-50/90 [&>tr>td:first-child]:border-l-[1px] [&>tr>td:first-child]:border-l-gray-400/65 [&>tr>td:last-child]:border-r-[1px] [&>tr>td:last-child]:border-r-gray-400/65 [&>tr:last-child>td]:border-b-[1px] [&>tr:last-child>td]:border-b-gray-400/65 [&>tr:not(:last-child)>td]:border-b-gray-200"
+      className="[&>tr:last-child>td:first-child]:rounded-bl-md [&>tr:last-child>td:last-child]:rounded-br-md [&>tr>td]:border-b-[1px] [&>tr:nth-child(even)>td]:bg-stone-50 [&>tr>td:first-child]:border-l-[1px] [&>tr>td:first-child]:border-l-stone-200 [&>tr>td:last-child]:border-r-[1px] [&>tr>td:last-child]:border-r-stone-200 [&>tr:last-child>td]:border-b-[1px] [&>tr:last-child>td]:border-b-stone-200 [&>tr:not(:last-child)>td]:border-b-stone-100"
     >
       {!isLoading && dataSource.length === 0 && (
         <tr className="text-center">
@@ -85,9 +85,9 @@ export const TableBody = <RecordType extends InitRecordType>(props: TableBodyPro
               <tr
                 data-row="main"
                 className={classNames(
-                  "text-sm border-solid bg-white transition-all hover:bg-gray-50",
+                  "text-sm border-solid bg-white transition-all hover:bg-stone-50",
                   {
-                    "hover:bg-base-light cursor-pointer": !!onRowClick,
+                    "hover:bg-stone-100 cursor-pointer": !!onRowClick,
                   },
                 )}
                 onClick={(e) => {
@@ -101,7 +101,7 @@ export const TableBody = <RecordType extends InitRecordType>(props: TableBodyPro
                 {hasExpandable && (
                   <td
                     className={classNames(
-                      "border-solid text-gray-400",
+                      "border-solid text-stone-400",
                       tableBodyMapSize[size],
                       "w-10 text-center",
                       {
@@ -114,7 +114,7 @@ export const TableBody = <RecordType extends InitRecordType>(props: TableBodyPro
                       <Icon
                         icon="ri:arrow-right-s-line"
                         className={classNames(
-                          "text-lg text-indigo-500 transition-transform duration-300 ease-in-out",
+                          "text-lg text-lime-600 transition-transform duration-300 ease-in-out",
                           {
                             "rotate-90": isExpanded,
                           },
@@ -130,7 +130,7 @@ export const TableBody = <RecordType extends InitRecordType>(props: TableBodyPro
                     <td
                       key={index}
                       className={classNames(
-                        "text-gray-800 border-solid",
+                        "text-stone-900 border-solid",
                         tableBodyMapSize[size],
                         column.className,
                       )}

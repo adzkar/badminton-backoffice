@@ -9,6 +9,6 @@ export const PageInformation = (props: PageInformationProps) => {
   const lastItem = Math.min(currentPage * pageSize, total);
 
   return (
-    <div className="antialiased nowrap text-sm">{`${firstItem} - ${lastItem} of ${total}`}</div>
+    <div className="antialiased whitespace-nowrap text-sm text-stone-600">{`${firstItem} - ${lastItem} of ${total}`}</div>
   );
 };

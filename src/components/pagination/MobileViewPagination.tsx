@@ -38,8 +38,8 @@ export const MobileViewPagination = (props: MobileViewPaginationProps) => {
 
       <div
         className={classNames("whitespace-nowrap text-sm", {
-          "text-gray-400": isFetching,
-          "text-gray-600": !isFetching,
+          "text-stone-400": isFetching,
+          "text-stone-600": !isFetching,
         })}
       >{`${currentPage} / ${totalPage}`}</div>
 

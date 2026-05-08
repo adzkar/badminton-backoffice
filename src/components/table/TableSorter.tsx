@@ -11,7 +11,7 @@ export const TableSorter = (props: TableSorterProps) => {
 
   if (sort === undefined) {
     return (
-      <div className="relative ml-2 table-sorter text-gray-400">
+      <div className="relative ml-2 table-sorter text-stone-400">
         <Icon
           icon="ri:expand-up-down-line"
           className={classNames("text-md transition-all duration-300", {
@@ -26,7 +26,7 @@ export const TableSorter = (props: TableSorterProps) => {
     <div className="relative ml-2 table-sorter">
       <Icon
         icon="ri:arrow-drop-up-line"
-        className={classNames("text-xl transition-all duration-300 text-indigo-600", {
+        className={classNames("text-xl transition-all duration-300 text-lime-600", {
           "-rotate-180": sort === "ascending",
         })}
       />
