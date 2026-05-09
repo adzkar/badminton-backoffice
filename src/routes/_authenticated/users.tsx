@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { lazy } from "react";
+import { lazy, Suspense } from "react";
+import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
 
 const UsersPage = lazy(() =>
   import("@/features/users/UsersPage").then((module) => ({
@@ -8,5 +9,9 @@ const UsersPage = lazy(() =>
 );
 
 export const Route = createFileRoute("/_authenticated/users")({
-  component: UsersPage,
+  component: () => (
+    <Suspense fallback={<LoadingAnimation />}>
+      <UsersPage />
+    </Suspense>
+  ),
 });
