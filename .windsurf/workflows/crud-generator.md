@@ -212,6 +212,7 @@ The workflow automatically maps TypeScript types to form components:
 The workflow maps field types to display components in tables:
 
 - Status/enum fields: Use Chip component with status config
+- Role/array fields: Use colored Chip components with role mapping
 - Array fields: Show count with length display
 - Date fields: Formatted with `formatDate`
 - Currency fields: Formatted with `formatCurrency`
@@ -292,6 +293,45 @@ import { Chip } from "@/components/chip/Chip";
     const cfg = STATUS_CONFIG[r.status];
     return <Chip className={cfg.className}>{cfg.label}</Chip>;
   },
+},
+```
+
+### Role/Array Field Display with Colored Chips:
+
+```typescript
+// 1. Create role color mapping function
+const getRoleColor = (role: string): "success" | "info" | "warning" | "error" | "neutral" => {
+  switch (role.toLowerCase()) {
+    case "admin":
+    case "administrator":
+      return "error";
+    case "manager":
+    case "supervisor":
+      return "warning";
+    case "organizer":
+    case "coordinator":
+      return "info";
+    case "player":
+    case "participant":
+      return "success";
+    default:
+      return "neutral";
+  }
+};
+
+// 2. Use colored Chips for array fields
+{
+  label: "Roles",
+  fnDataIndex: (r) => r.roles.length,
+  render: (r) => (
+    <div className="flex gap-1 flex-wrap">
+      {r.roles.map((role, index) => (
+        <Chip key={index} color={getRoleColor(role)} size="sm">
+          {role}
+        </Chip>
+      ))}
+    </div>
+  ),
 },
 ```
 

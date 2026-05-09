@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useGetUsers } from "@/services/users";
 import { Button } from "@/components/button/Button";
+import { Chip } from "@/components/chip/Chip";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
 import type { TableColumn } from "@/components/table/type";
@@ -39,6 +40,26 @@ export function UsersPage() {
   }, [data]);
   const total = data?.data.total ?? 0;
 
+  // Role color mapping for chip styling
+  const getRoleColor = (role: string): "success" | "info" | "warning" | "error" | "neutral" => {
+    switch (role.toLowerCase()) {
+      case "admin":
+      case "administrator":
+        return "error";
+      case "manager":
+      case "supervisor":
+        return "warning";
+      case "organizer":
+      case "coordinator":
+        return "info";
+      case "player":
+      case "participant":
+        return "success";
+      default:
+        return "neutral";
+    }
+  };
+
   const userColumns: TableColumn<User & { key: string }>[] = [
     {
       label: "Name",
@@ -54,9 +75,9 @@ export function UsersPage() {
       render: (r) => (
         <div className="flex gap-1 flex-wrap">
           {r.roles.map((role, index) => (
-            <span key={index} className="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-md">
+            <Chip key={index} color={getRoleColor(role)}>
               {role}
-            </span>
+            </Chip>
           ))}
         </div>
       ),
