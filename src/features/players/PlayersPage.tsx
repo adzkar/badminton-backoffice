@@ -1,0 +1,189 @@
+import { useMemo, useState } from "react";
+import { Icon } from "@iconify/react";
+import { useGetPlayers } from "@/services/players";
+import { storage, StorageKey } from "@/utils/storage";
+import { Button } from "@/components/button/Button";
+import { Input } from "@/components/input/Input";
+import { Table } from "@/components/table/Table";
+import type { TableColumn } from "@/components/table/type";
+import type { PageSizeType } from "@/components/pagination/type";
+import { useDebounce } from "@/hooks/useDebounce";
+import { dataSourceFormatter } from "@/utils/table";
+import { formatDate } from "@/utils/date";
+import { Chip } from "@/components/chip/Chip";
+import type { PlayerDataSource } from "./type";
+import { CreatePlayer } from "./CreatePlayer";
+import { UpdatePlayer } from "./UpdatePlayer";
+import { DeletePlayer } from "./DeletePlayer";
+import { DetailPlayer } from "./DetailPlayer";
+
+export function PlayersPage() {
+  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<PageSizeType>(10);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [updatePlayerId, setUpdatePlayerId] = useState<string | null>(null);
+  const [detailPlayerId, setDetailPlayerId] = useState<string | null>(null);
+  const [deletePlayerId, setDeletePlayerId] = useState<string | null>(null);
+
+  const debouncedSearch = useDebounce(search);
+
+  const { data, isLoading } = useGetPlayers(tournamentId, {
+    page,
+    page_size: pageSize,
+    search: debouncedSearch || undefined,
+  });
+
+  const players: PlayerDataSource[] = useMemo(() => {
+    return dataSourceFormatter(data?.data.items ?? [], (item) => item.id);
+  }, [data]);
+  const total = data?.data.total ?? 0;
+
+  const playerColumns: TableColumn<PlayerDataSource>[] = [
+    {
+      label: "Name",
+      fnDataIndex: (r) => r.name,
+    },
+    {
+      label: "Community",
+      fnDataIndex: (r) => r.community.name,
+      render: (r) => <span className="text-secondary">{r.community.name}</span>,
+    },
+    {
+      label: "Phone",
+      fnDataIndex: (r) => r.phone ?? "",
+      render: (r) => <span className="text-secondary">{r.phone ?? "-"}</span>,
+    },
+    {
+      label: "Registered",
+      fnDataIndex: (r) => r.registration.registered,
+      render: (r) => (
+        <Chip color={r.registration.registered ? "success" : "neutral"} size="sm">
+          {r.registration.registered ? "Yes" : "No"}
+        </Chip>
+      ),
+    },
+    {
+      label: "Created At",
+      fnDataIndex: (r) => r.created_at,
+      render: (r) => <span className="text-secondary">{formatDate(r.created_at)}</span>,
+    },
+    {
+      label: "",
+      fnDataIndex: (r) => r.id,
+      render: (r) => (
+        <div className="flex items-center justify-end gap-2">
+          <Button
+            variant="outlined"
+            color="primary"
+            size="small"
+            icon={<Icon icon="lucide:info" className="w-4 h-4" />}
+            aria-label="Detail"
+            onClick={() => setDetailPlayerId(r.id)}
+          >
+            Detail
+          </Button>
+          <Button
+            variant="text"
+            color="primary"
+            size="small"
+            icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
+            aria-label="Edit"
+            onClick={() => setUpdatePlayerId(r.id)}
+          />
+          <Button
+            variant="text"
+            color="danger"
+            size="small"
+            icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
+            aria-label="Delete"
+            onClick={() => setDeletePlayerId(r.id)}
+          />
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <>
+      <CreatePlayer
+        isOpen={isCreateOpen}
+        onClose={() => setIsCreateOpen(false)}
+        tournamentId={tournamentId}
+      />
+      <UpdatePlayer
+        isOpen={!!updatePlayerId}
+        onClose={() => setUpdatePlayerId(null)}
+        id={updatePlayerId ?? ""}
+        tournamentId={tournamentId}
+      />
+      <DeletePlayer
+        isOpen={!!deletePlayerId}
+        onClose={() => setDeletePlayerId(null)}
+        id={deletePlayerId ?? ""}
+        tournamentId={tournamentId}
+      />
+      <DetailPlayer
+        isOpen={!!detailPlayerId}
+        onClose={() => setDetailPlayerId(null)}
+        id={detailPlayerId ?? ""}
+        tournamentId={tournamentId}
+      />
+
+      {/* Header */}
+      <div className="mb-8 animate-shuttle-up">
+        <div className="flex items-start justify-between gap-4 flex-wrap">
+          <div>
+            <h1 className="font-display text-4xl">Players</h1>
+            <p className="text-secondary mt-2">Manage players for the active tournament.</p>
+          </div>
+          <Button
+            variant="filled"
+            color="primary"
+            icon={<Icon icon="lucide:plus" className="w-4 h-4" />}
+            onClick={() => setIsCreateOpen(true)}
+          >
+            New Player
+          </Button>
+        </div>
+      </div>
+
+      {/* Search */}
+      <div className="mb-4 max-w-sm">
+        <Input
+          name="search"
+          type="text"
+          placeholder="Search players..."
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+          prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
+        />
+      </div>
+
+      {/* Table */}
+      <Table
+        tableId="players"
+        columns={playerColumns}
+        dataSource={players}
+        isLoading={isLoading}
+        emptyText="No players found."
+        pagination={{
+          total,
+          currentPage: page,
+          onChangeCurrentPage: (p) => setPage(p),
+          pageSize,
+          onChangePageSize: (s) => {
+            setPageSize(s);
+            setPage(1);
+          },
+          hideOnOnePage: true,
+        }}
+      />
+    </>
+  );
+}
