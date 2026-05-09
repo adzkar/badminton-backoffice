@@ -3,13 +3,14 @@ import { userEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import { queryKeys } from "./queryKeys";
 import type { User } from "@/types/users";
+import type { DetailResponse } from "@/types/common";
 
-async function getUser(id: string): Promise<User> {
+async function getUser(id: string): Promise<DetailResponse<User>> {
   const response = await fetch(userEndpoints.getById(id), {
     headers: getAuthHeaders(),
   });
 
-  return handleResponse<User>(response);
+  return handleResponse<DetailResponse<User>>(response);
 }
 
 export const useGetUser = (id: string) => {

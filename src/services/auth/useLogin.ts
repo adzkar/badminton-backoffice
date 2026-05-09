@@ -3,7 +3,7 @@ import { storage, StorageKey } from "@/utils/storage";
 import { authEndpoints } from "@/services/endpoints";
 import { handleResponse } from "../utils";
 import type { AuthResponse, LoginCredentials } from "@/types/auth";
-import { DetailResponse } from "@/types/common";
+import type { DetailResponse } from "@/types/common";
 
 async function login(credentials: LoginCredentials): Promise<DetailResponse<AuthResponse>> {
   const response = await fetch(authEndpoints.login(), {

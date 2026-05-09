@@ -3,13 +3,14 @@ import { courtEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import { queryKeys } from "./queryKeys";
 import type { Court } from "@/types/courts";
+import type { DetailResponse } from "@/types/common";
 
-async function getCourt(tournamentId: string, id: string): Promise<Court> {
+async function getCourt(tournamentId: string, id: string): Promise<DetailResponse<Court>> {
   const response = await fetch(courtEndpoints.getById(tournamentId, id), {
     headers: getAuthHeaders(),
   });
 
-  return handleResponse<Court>(response);
+  return handleResponse<DetailResponse<Court>>(response);
 }
 
 export const useGetCourt = (tournamentId: string, id: string) => {

@@ -2,19 +2,20 @@ import { useMutation } from "@tanstack/react-query";
 import { communityEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import type { Community, UpdateCommunityRequest } from "@/types/communities";
+import type { DetailResponse } from "@/types/common";
 
 async function updateCommunity(
   tournamentId: string,
   id: string,
   data: UpdateCommunityRequest,
-): Promise<Community> {
+): Promise<DetailResponse<Community>> {
   const response = await fetch(communityEndpoints.update(tournamentId, id), {
     method: "PUT",
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
   });
 
-  return handleResponse<Community>(response);
+  return handleResponse<DetailResponse<Community>>(response);
 }
 
 export const useUpdateCommunity = (tournamentId: string) => {

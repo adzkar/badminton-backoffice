@@ -3,13 +3,14 @@ import { phaseEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import { queryKeys } from "./queryKeys";
 import type { Phase } from "@/types/phases";
+import type { DetailResponse } from "@/types/common";
 
-async function getPhase(tournamentId: string, id: string): Promise<Phase> {
+async function getPhase(tournamentId: string, id: string): Promise<DetailResponse<Phase>> {
   const response = await fetch(phaseEndpoints.getById(tournamentId, id), {
     headers: getAuthHeaders(),
   });
 
-  return handleResponse<Phase>(response);
+  return handleResponse<DetailResponse<Phase>>(response);
 }
 
 export const useGetPhase = (tournamentId: string, id: string) => {

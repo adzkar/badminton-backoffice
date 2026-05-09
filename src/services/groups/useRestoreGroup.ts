@@ -2,14 +2,15 @@ import { useMutation } from "@tanstack/react-query";
 import { groupEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import type { Group } from "@/types/groups";
+import type { DetailResponse } from "@/types/common";
 
-async function restoreGroup(tournamentId: string, id: string): Promise<Group> {
+async function restoreGroup(tournamentId: string, id: string): Promise<DetailResponse<Group>> {
   const response = await fetch(groupEndpoints.restore(tournamentId, id), {
     method: "POST",
     headers: getAuthHeaders(),
   });
 
-  return handleResponse<Group>(response);
+  return handleResponse<DetailResponse<Group>>(response);
 }
 
 export const useRestoreGroup = (tournamentId: string) => {

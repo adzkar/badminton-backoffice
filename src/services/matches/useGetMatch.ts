@@ -3,13 +3,14 @@ import { matchEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import { queryKeys } from "./queryKeys";
 import type { MatchDetail } from "@/types/matches";
+import type { DetailResponse } from "@/types/common";
 
-async function getMatch(tournamentId: string, id: string): Promise<MatchDetail> {
+async function getMatch(tournamentId: string, id: string): Promise<DetailResponse<MatchDetail>> {
   const response = await fetch(matchEndpoints.getById(tournamentId, id), {
     headers: getAuthHeaders(),
   });
 
-  return handleResponse<MatchDetail>(response);
+  return handleResponse<DetailResponse<MatchDetail>>(response);
 }
 
 export const useGetMatch = (tournamentId: string, id: string) => {
