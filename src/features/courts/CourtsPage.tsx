@@ -45,11 +45,6 @@ export function CourtsPage() {
       fnDataIndex: (r) => r.name,
     },
     {
-      label: "Tournament ID",
-      fnDataIndex: (r) => r.tournament_id,
-      render: (r) => <span className="text-secondary font-mono text-sm">{r.tournament_id}</span>,
-    },
-    {
       label: "Status",
       fnDataIndex: (r) => (r.deleted_at ? "deleted" : "active"),
       render: (r) => (

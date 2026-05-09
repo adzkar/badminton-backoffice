@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useGetPlayers } from "@/services/players";
+import { useGetCommunities } from "@/services/communities";
 import { storage, StorageKey } from "@/utils/storage";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
+import { Select } from "@/components/input/Select";
 import { Table } from "@/components/table/Table";
 import type { TableColumn } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
@@ -16,11 +18,13 @@ import { CreatePlayer } from "./CreatePlayer";
 import { UpdatePlayer } from "./UpdatePlayer";
 import { DeletePlayer } from "./DeletePlayer";
 import { DetailPlayer } from "./DetailPlayer";
+import type { SelectOption } from "@/components/input/types";
 
 export function PlayersPage() {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
 
   const [search, setSearch] = useState("");
+  const [communityId, setCommunityId] = useState<string | undefined>(undefined);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<PageSizeType>(10);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -30,10 +34,27 @@ export function PlayersPage() {
 
   const debouncedSearch = useDebounce(search);
 
+  const { data: communitiesData } = useGetCommunities(tournamentId, {
+    page: 1,
+    page_size: 1000, // Get all communities for the dropdown
+  });
+
+  const communityOptions: SelectOption<string>[] = useMemo(() => {
+    const options = [
+      { value: "", label: "All Communities" },
+      ...(communitiesData?.data.items.map((community) => ({
+        value: community.id,
+        label: community.name,
+      })) ?? []),
+    ];
+    return options;
+  }, [communitiesData]);
+
   const { data, isLoading } = useGetPlayers(tournamentId, {
     page,
     page_size: pageSize,
     search: debouncedSearch || undefined,
+    community_id: communityId || undefined,
   });
 
   const players: PlayerDataSource[] = useMemo(() => {
@@ -150,19 +171,34 @@ export function PlayersPage() {
         </div>
       </div>
 
-      {/* Search */}
-      <div className="mb-4 max-w-sm">
-        <Input
-          name="search"
-          type="text"
-          placeholder="Search players..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-          prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
-        />
+      {/* Search and Filters */}
+      <div className="mb-4 flex flex-col sm:flex-row gap-4 max-w-2xl">
+        <div className="flex-1">
+          <Input
+            name="search"
+            type="text"
+            placeholder="Search players..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
+          />
+        </div>
+        <div className="w-full sm:w-64">
+          <Select
+            name="community"
+            placeholder="Filter by community"
+            value={communityId}
+            options={communityOptions}
+            onChange={(value) => {
+              setCommunityId(value || undefined);
+              setPage(1);
+            }}
+            prefixIcon={<Icon icon="lucide:users" className="w-4 h-4" />}
+          />
+        </div>
       </div>
 
       {/* Table */}
