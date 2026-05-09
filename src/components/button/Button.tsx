@@ -74,6 +74,7 @@ const getButtonVariantClass = (variant: ButtonVariant, color: ButtonColor): stri
   }
 
   if (variant === "text") {
+    if (color === "danger") return "btn-text-danger";
     return "btn-ghost";
   }
 

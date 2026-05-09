@@ -16,6 +16,7 @@ import { formatDate } from "@/utils/date";
 import { formatCurrency } from "@/utils/string";
 import { CreateTournament } from "./CreateTournament";
 import { UpdateTournament } from "./UpdateTournament";
+import { DeleteTournament } from "./DeleteTournament";
 
 export function TournamentsPage() {
   const navigate = useNavigate();
@@ -24,6 +25,7 @@ export function TournamentsPage() {
   const [pageSize, setPageSize] = useState<PageSizeType>(10);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [selectedTournamentId, setSelectedTournamentId] = useState<string | null>(null);
+  const [deleteTournamentId, setDeleteTournamentId] = useState<string | null>(null);
 
   const debouncedSearch = useDebounce(search);
 
@@ -100,6 +102,7 @@ export function TournamentsPage() {
             size="small"
             icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
             aria-label="Delete"
+            onClick={() => setDeleteTournamentId(r.id)}
           />
         </div>
       ),
@@ -113,6 +116,11 @@ export function TournamentsPage() {
         isOpen={!!selectedTournamentId}
         onClose={() => setSelectedTournamentId(null)}
         id={selectedTournamentId ?? ""}
+      />
+      <DeleteTournament
+        isOpen={!!deleteTournamentId}
+        onClose={() => setDeleteTournamentId(null)}
+        id={deleteTournamentId ?? ""}
       />
 
       {/* Header */}
