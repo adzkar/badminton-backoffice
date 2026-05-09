@@ -464,7 +464,7 @@ import { getRoleColor, formatRole } from "./utils";
 src/features/{module}/
 ├── {Module}Page.tsx      # List page with table
 ├── {Module}Form.tsx      # Shared form component
-├── Create{Module}.tsx    # Create modal
+├── Create{Module}.tsx    # Creation modal
 ├── Update{Module}.tsx    # Update modal
 ├── Delete{Module}.tsx    # Delete confirmation
 ├── Detail{Module}.tsx    # Detail view
@@ -473,6 +473,8 @@ src/features/{module}/
 src/routes/_authenticated/
 └── {module}.tsx         # Route definition
 ```
+
+**IMPORTANT**: No `index.ts` barrel file in feature folders per project rules. Import directly from component files.
 
 ## Troubleshooting
 
