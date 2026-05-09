@@ -3,7 +3,7 @@ import { lazy, Suspense } from "react";
 import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
 
 const TournamentsPage = lazy(() =>
-  import("@/features/tournaments").then((module) => ({
+  import("@/features/tournaments/TournamentsPage").then((module) => ({
     default: module.TournamentsPage,
   })),
 );
