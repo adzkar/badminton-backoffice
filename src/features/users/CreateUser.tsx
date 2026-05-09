@@ -3,7 +3,7 @@ import { UsersForm } from "./UsersForm";
 import { useCreateUser } from "@/services/users";
 import { useAlert } from "@/hooks/useAlert";
 import { useQueryClient } from "@tanstack/react-query";
-import type { CreateUserRequest } from "@/types/users";
+import type { CreateUserRequest, UpdateUserRequest } from "@/types/users";
 
 interface CreateUserProps {
   isOpen: boolean;

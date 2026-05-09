@@ -33,7 +33,9 @@ export function UsersPage() {
   });
 
   const users = useMemo(() => {
-    return dataSourceFormatter(data?.data.items ?? [], (item) => item.id);
+    return dataSourceFormatter(data?.data.items ?? [], (item) => item.id) as (User & {
+      key: string;
+    })[];
   }, [data]);
   const total = data?.data.total ?? 0;
 
@@ -48,6 +50,7 @@ export function UsersPage() {
     },
     {
       label: "Roles",
+      fnDataIndex: (r) => r.roles.length,
       render: (r) => (
         <div className="flex gap-1 flex-wrap">
           {r.roles.map((role, index) => (
@@ -60,6 +63,7 @@ export function UsersPage() {
     },
     {
       label: "Tournaments",
+      fnDataIndex: (r) => r.tournament_ids.length,
       render: (r) => (
         <span className="text-secondary">
           {r.tournament_ids.length} tournament
