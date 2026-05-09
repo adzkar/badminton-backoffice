@@ -122,10 +122,31 @@ export const Route = createFileRoute('/_authenticated/{module}/')({
 });
 ```
 
-### 5. Update Navigation (if needed)
+**Note**: Routes created under `_authenticated/` automatically inherit authentication protection from the parent layout's `beforeLoad` hook, which checks for auth tokens and redirects unauthenticated users to `/login`.
+
+### 5. Update Sidebar Navigation
 
 // turbo
-Add module to navigation menu in DashboardLayout if applicable.
+Add the new module to the sidebar navigation in `src/components/layout/DashboardLayout.tsx`:
+
+```typescript
+// Add to navigationItems array (before "Settings" if applicable):
+{
+  to: "/{module}",
+  label: "{Module}s",
+  icon: <Icon icon="lucide:[appropriate-icon]" className="w-5 h-5" />,
+},
+```
+
+**Common icon mappings:**
+
+- Users: `lucide:users`
+- Players: `lucide:users`
+- Communities: `lucide:building`
+- Courts: `lucide:grid-3x3`
+- Matches: `lucide:swords`
+- Reports: `lucide:bar-chart-3`
+- Settings: `lucide:settings-2`
 
 ### 6. Commit Each Step
 
@@ -147,6 +168,9 @@ git commit -m "feat: add {module} CRUD modals"
 
 git add src/routes/_authenticated/{module}.tsx
 git commit -m "feat: add {module} route configuration"
+
+git add src/components/layout/DashboardLayout.tsx
+git commit -m "feat: add {module} to sidebar navigation"
 
 git add src/features/{module}/type.ts src/features/{module}/index.ts
 git commit -m "feat: complete {module} CRUD functionality"
@@ -173,7 +197,9 @@ The workflow automatically maps TypeScript types to form components:
 ✅ **Cache invalidation** - Proper React Query cache management  
 ✅ **Error handling** - User-friendly error messages  
 ✅ **Loading states** - Proper loading indicators  
-✅ **Responsive design** - Mobile-friendly layout
+✅ **Responsive design** - Mobile-friendly layout  
+✅ **Sidebar navigation** - Automatic addition to navigation menu  
+✅ **Authentication protection** - Automatic auth via `_authenticated` route layout
 
 ## File Structure Generated
 
