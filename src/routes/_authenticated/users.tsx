@@ -1,5 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { UsersPage } from "@/features/users/UsersPage";
+import { lazy } from "react";
+
+const UsersPage = lazy(() =>
+  import("@/features/users/UsersPage").then((module) => ({
+    default: module.UsersPage,
+  })),
+);
 
 export const Route = createFileRoute("/_authenticated/users")({
   component: UsersPage,

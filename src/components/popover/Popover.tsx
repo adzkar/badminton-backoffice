@@ -186,12 +186,12 @@ export function Popover({
   }, [closePopover, isOpen]);
 
   return (
-    <div className={classNames("relative inline-block", rootClassName)}>
+    <div className={classNames("relative", rootClassName)}>
       <div
         ref={triggerRef}
         id={id ? `popover-trigger-${id}` : undefined}
         onClick={handleToggle}
-        className={classNames("cursor-pointer inline-flex", triggerClassName)}
+        className={classNames("cursor-pointer flex", triggerClassName)}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-controls={isOpen ? `popover-content-${id}` : undefined}
