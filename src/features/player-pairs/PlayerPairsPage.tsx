@@ -69,7 +69,7 @@ export function PlayerPairsPage() {
       render: (r) => (
         <div>
           <div>{r.player1.name}</div>
-          <div className="text-secondary text-sm">{r.player1.community.name}</div>
+          <div className="text-secondary text-xs">{r.player1.community.name}</div>
         </div>
       ),
     },
@@ -79,7 +79,7 @@ export function PlayerPairsPage() {
       render: (r) => (
         <div>
           <div>{r.player2.name}</div>
-          <div className="text-secondary text-sm">{r.player2.community.name}</div>
+          <div className="text-secondary text-xs">{r.player2.community.name}</div>
         </div>
       ),
     },
