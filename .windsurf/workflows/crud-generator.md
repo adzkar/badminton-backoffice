@@ -135,7 +135,25 @@ Add the new module to the sidebar navigation in `src/components/layout/Dashboard
 - Reports: `lucide:bar-chart-3`
 - Settings: `lucide:settings-2`
 
-### 6. Commit Each Step
+### 6. Build Validation
+
+// turbo
+After generating each major component, validate the build:
+
+```bash
+# Check TypeScript compilation
+npm run build
+
+# If build fails, fix errors before proceeding
+# Common issues to check:
+# - Import paths (use @/components/input/ for all input components)
+# - Validation rules (use "invalidEmail", "minLength" - not "email", "minLength:6")
+# - Type imports (import both CreateUserRequest and UpdateUserRequest)
+# - Table column requirements (fnDataIndex required if no render)
+# - Array fields (use MultipleSelect for string[]/number[])
+```
+
+### 7. Commit Each Step
 
 // turbo
 Make meaningful commits following conventional commits:
@@ -172,6 +190,87 @@ The workflow automatically maps TypeScript types to form components:
 - `Date | string` (containing 'at', 'date', 'time'): DatePicker component
 - `enum` or union types: Select component with auto-generated options
 - `boolean`: Toggle/Switch component
+- `string[]` or `number[]`: MultipleSelect component (for array fields)
+
+## Array Field Detection & Handling
+
+**CRITICAL**: Array fields must use MultipleSelect component, not individual checkboxes.
+
+### Detection Rules:
+
+- Look for fields ending with `[]` in the interface (e.g., `tournament_ids: string[]`)
+- Check if field type is `string[]` or `number[]`
+
+### Implementation Pattern:
+
+```typescript
+// Import
+import { MultipleSelect } from "@/components/input/MultipleSelect";
+
+// Options preparation
+const arrayOptions: { label: string; value: T }[] =
+  relatedData?.data.items.map((item) => ({
+    label: item.name,
+    value: item.id,
+  })) ?? [];
+
+// Form field
+<form.Field name="array_field">
+  {(field) => (
+    <MultipleSelect
+      name="array_field"
+      value={field.state.value}
+      options={arrayOptions}
+      onChange={(value) => field.handleChange(value)}
+      label="Array Field Label"
+      placeholder="Select items..."
+      direction="row"
+    />
+  )}
+</form.Field>
+```
+
+### Table Display for Arrays:
+
+```typescript
+// Use length for fnDataIndex, render for display
+{
+  label: "Array Field",
+  fnDataIndex: (r) => r.array_field.length,
+  render: (r) => (
+    <span className="text-secondary">
+      {r.array_field.length} item{r.array_field.length !== 1 ? 's' : ''}
+    </span>
+  ),
+},
+```
+
+## Component Import Guidelines
+
+**CRITICAL**: Use correct import paths and props:
+
+- **Checkbox**: `import { Checkbox } from "@/components/input/Checkbox"`
+  - Props: `onChecked`, `checked`, `id` (NOT `onCheckedChange`)
+- **MultipleSelect**: `import { MultipleSelect } from "@/components/input/MultipleSelect"`
+  - Props: `value: T[]`, `onChange: (value: T[]) => void`, `options: SelectOption<T>[]`
+- **Select**: `import { Select } from "@/components/input/Select"`
+  - Props: `value: T`, `onChange: (value: T) => void`, `options: SelectOption<T>[]`
+
+## Validation Rules
+
+**CRITICAL**: Use correct FormRules types:
+
+- Email: `"invalidEmail"` (NOT `"email"`)
+- Required: `"required"`
+- Min Length: `"minLength"` (NOT `"minLength:6"`)
+- Max Length: `"maxLength"`
+
+## Type Safety Requirements
+
+- Always import both `CreateUserRequest` and `UpdateUserRequest` for forms
+- Table columns must have `fnDataIndex` if they don't have `render`
+- Array fields in tables: use `fnDataIndex: (r) => r.array.length` + `render` for display
+- Use type casting for complex table dataSource: `as (Type & { key: string })[]`
 
 ## Generated Features
 
