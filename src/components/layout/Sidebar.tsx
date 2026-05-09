@@ -1,5 +1,8 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import classNames from "classnames";
+import { Skeleton } from "@/components/loadingAnimation/Skeleton";
+import { useGetProfile } from "@/services/auth";
+import { getInitials } from "@/utils/string";
 
 interface NavItem {
   to: string;
@@ -14,6 +17,8 @@ interface SidebarProps {
 
 export const Sidebar = ({ items, collapsed = false }: SidebarProps) => {
   const location = useLocation();
+  const { data: profileData, isLoading: isProfileLoading } = useGetProfile();
+  const profile = profileData?.data;
 
   return (
     <aside
@@ -82,15 +87,32 @@ export const Sidebar = ({ items, collapsed = false }: SidebarProps) => {
             collapsed ? "justify-center p-1.5" : "gap-3 px-3 py-2",
           )}
         >
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-dim)] flex-shrink-0" />
+          {isProfileLoading ? (
+            <Skeleton className="w-8 h-8 rounded-full flex-shrink-0" />
+          ) : (
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-dim)] flex-shrink-0 flex items-center justify-center">
+              <span className="text-xs font-semibold text-[var(--color-bg-primary)] leading-none">
+                {profile?.name ? getInitials(profile.name) : "?"}
+              </span>
+            </div>
+          )}
           {!collapsed && (
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-[var(--color-text-primary)] truncate">
-                Admin User
-              </p>
-              <p className="text-xs text-[var(--color-text-tertiary)] truncate">
-                admin@badminton.id
-              </p>
+            <div className="min-w-0 flex-1">
+              {isProfileLoading ? (
+                <>
+                  <Skeleton className="h-3.5 w-24 mb-1" />
+                  <Skeleton className="h-3 w-32" />
+                </>
+              ) : (
+                <>
+                  <p className="text-sm font-medium text-[var(--color-text-primary)] truncate">
+                    {profile?.name ?? "—"}
+                  </p>
+                  <p className="text-xs text-[var(--color-text-tertiary)] truncate">
+                    {profile?.email ?? "—"}
+                  </p>
+                </>
+              )}
             </div>
           )}
         </div>
