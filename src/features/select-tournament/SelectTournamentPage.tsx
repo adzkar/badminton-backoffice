@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Icon } from "@iconify/react";
 import { useGetTournaments } from "@/services/tournaments";
 import { storage, StorageKey } from "@/utils/storage";
+import { TOURNAMENT_CHANGE_EVENT } from "@/constants/tournament";
 import { Input } from "@/components/input/Input";
 import type { Tournament, TournamentStatus } from "@/types/tournaments";
 
@@ -105,6 +106,11 @@ export function SelectTournamentPage() {
   function handleSelect(tournament: Tournament) {
     storage.set(StorageKey.ActiveTournamentId, tournament.id);
     storage.set(StorageKey.ActiveTournamentName, tournament.name);
+    window.dispatchEvent(
+      new CustomEvent(TOURNAMENT_CHANGE_EVENT, {
+        detail: { tournamentId: tournament.id },
+      }),
+    );
     navigate({ to: "/" });
   }
 

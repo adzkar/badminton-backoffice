@@ -4,6 +4,7 @@ import { Button } from "@/components/button/Button";
 import { Select } from "@/components/input/Select";
 import { useGetTournaments } from "@/services/tournaments";
 import { storage, StorageKey } from "@/utils/storage";
+import { TOURNAMENT_CHANGE_EVENT } from "@/constants/tournament";
 import { useEffect, useMemo, useState } from "react";
 import type { Tournament } from "@/types/tournaments";
 
@@ -36,6 +37,11 @@ export const Header = ({ onMenuToggle, sidebarCollapsed }: HeaderProps) => {
       storage.set(StorageKey.ActiveTournamentId, selectedTournament.value);
       storage.set(StorageKey.ActiveTournamentName, selectedTournament.label);
       setSelectedTournamentId(selectedTournament.value);
+      window.dispatchEvent(
+        new CustomEvent(TOURNAMENT_CHANGE_EVENT, {
+          detail: { tournamentId: selectedTournament.value },
+        }),
+      );
     }
   };
 
@@ -44,6 +50,26 @@ export const Header = ({ onMenuToggle, sidebarCollapsed }: HeaderProps) => {
     if (storedId && storedId !== selectedTournamentId) {
       setSelectedTournamentId(storedId);
     }
+  }, []);
+
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === StorageKey.ActiveTournamentId) {
+        const newId = e.newValue ?? "";
+        setSelectedTournamentId(newId);
+      }
+    };
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
+
+  useEffect(() => {
+    const handleTournamentChange = (e: CustomEvent) => {
+      const newId = e.detail?.tournamentId ?? "";
+      setSelectedTournamentId(newId);
+    };
+    window.addEventListener(TOURNAMENT_CHANGE_EVENT as any, handleTournamentChange);
+    return () => window.removeEventListener(TOURNAMENT_CHANGE_EVENT as any, handleTournamentChange);
   }, []);
 
   return (
