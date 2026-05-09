@@ -32,6 +32,11 @@ const navigationItems = [
     icon: <Icon icon="lucide:users" className="w-5 h-5" />,
   },
   {
+    to: "/player-pairs",
+    label: "Player Pairs",
+    icon: <Icon icon="lucide:users-round" className="w-5 h-5" />,
+  },
+  {
     to: "/matches",
     label: "Matches",
     icon: <Icon icon="lucide:swords" className="w-5 h-5" />,
