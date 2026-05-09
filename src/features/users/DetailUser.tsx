@@ -3,8 +3,10 @@ import { Chip } from "@/components/chip/Chip";
 import { DataList } from "@/components/dataList/DataList";
 import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
 import { useGetUser } from "@/services/users";
+import { useGetTournaments } from "@/services/tournaments";
 import { formatDate } from "@/utils/date";
 import { getRoleColor, formatRole } from "./utils";
+import { useMemo } from "react";
 import type { User } from "@/types/users";
 import type { DataListItem } from "@/components/dataList/type";
 
@@ -14,7 +16,7 @@ interface DetailUserProps {
   id: string;
 }
 
-const userDetailItems: DataListItem<User>[] = [
+const userDetailItems = (tournamentMap: Map<string, string>): DataListItem<User>[] => [
   {
     label: "Name",
     fnDataIndex: (record) => record.name,
@@ -37,12 +39,20 @@ const userDetailItems: DataListItem<User>[] = [
   },
   {
     label: "Tournaments",
-    render: (record) => (
-      <span className="text-secondary">
-        {record.tournament_ids.length} tournament
-        {record.tournament_ids.length !== 1 ? "s" : ""}
-      </span>
-    ),
+    render: (record) => {
+      if (record.tournament_ids.length === 0) {
+        return <span className="text-secondary">No tournaments</span>;
+      }
+      return (
+        <div className="flex gap-1 flex-wrap">
+          {record.tournament_ids.map((id) => (
+            <Chip key={id} color="accent" size="sm">
+              {tournamentMap.get(id) ?? id}
+            </Chip>
+          ))}
+        </div>
+      );
+    },
   },
   {
     label: "Created At",
@@ -60,13 +70,24 @@ export const DetailUser = (props: DetailUserProps) => {
   const { isOpen, onClose, id } = props;
 
   const { data, isLoading } = useGetUser(id);
+  const { data: tournamentsData } = useGetTournaments();
+
+  const tournamentMap = useMemo(() => {
+    const map = new Map<string, string>();
+    tournamentsData?.data.items.forEach((t) => {
+      map.set(t.id, t.name);
+    });
+    return map;
+  }, [tournamentsData]);
+
+  const items = useMemo(() => userDetailItems(tournamentMap), [tournamentMap]);
 
   return (
     <Dialog isOpen={isOpen} onClose={onClose} title="User Details" className="min-w-120">
       {isLoading ? (
         <LoadingAnimation />
       ) : data?.data ? (
-        <DataList data={data.data} items={userDetailItems} />
+        <DataList data={data.data} items={items} />
       ) : (
         <p className="text-secondary">No data available.</p>
       )}

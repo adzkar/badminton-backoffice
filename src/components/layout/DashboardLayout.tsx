@@ -22,6 +22,11 @@ const navigationItems = [
     icon: <Icon icon="lucide:user-cog" className="w-5 h-5" />,
   },
   {
+    to: "/communities",
+    label: "Communities",
+    icon: <Icon icon="lucide:building" className="w-5 h-5" />,
+  },
+  {
     to: "/players",
     label: "Players",
     icon: <Icon icon="lucide:users" className="w-5 h-5" />,
