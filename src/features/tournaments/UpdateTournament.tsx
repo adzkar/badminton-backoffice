@@ -52,11 +52,11 @@ const UpdateTournamentContent = (props: UpdateTournamentContentProps) => {
   const { id, onClose, initialValues } = props;
 
   const alert = useAlert();
-  const { mutate: updateTournament } = useUpdateTournament();
+  const { mutateAsync: updateTournament } = useUpdateTournament();
   const queryClient = useQueryClient();
 
-  const handleSubmit = (value: TournamentRequest) => {
-    updateTournament(
+  const handleSubmit = async (value: TournamentRequest) => {
+    await updateTournament(
       {
         id,
         data: {

@@ -15,11 +15,11 @@ export const CreateTournament = (props: CreateTournamentProps) => {
   const { isOpen, onClose } = props;
 
   const alert = useAlert();
-  const { mutate: createTournament } = useCreateTournament();
+  const { mutateAsync: createTournament } = useCreateTournament();
   const queryClient = useQueryClient();
 
-  const handleSubmit = (value: TournamentRequest) => {
-    createTournament(
+  const handleSubmit = async (value: TournamentRequest) => {
+    await createTournament(
       {
         ...value,
         started_at: value.started_at
