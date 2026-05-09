@@ -369,18 +369,25 @@ Use `form.Field` with `name="fieldName[${index}]"` notation for per-item fields 
 
 ### Submission
 
-The `<form>` element always calls `form.handleSubmit` on `onSubmit`. Never call `form.handleSubmit` from a button's `onClick`:
+The `<form>` element always calls `form.handleSubmit` inline on `onSubmit`. Never extract it into a named wrapper function and never type the event as `React.FormEvent<HTMLFormElement>` (deprecated):
 
 ```typescript
 // ✅ Good
 <form
-  onSubmit={e => {
+  onSubmit={(e) => {
     e.preventDefault();
     form.handleSubmit();
   }}
 >
 
-// ❌ Bad
+// ❌ Bad — extracted wrapper with deprecated React.FormEvent
+const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+  form.handleSubmit();
+};
+<form onSubmit={handleSubmit}>
+
+// ❌ Bad — calling from button
 <button onClick={() => form.handleSubmit()}>Submit</button>
 ```
 

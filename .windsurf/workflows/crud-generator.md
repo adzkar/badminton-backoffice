@@ -63,6 +63,20 @@ Create shared form component with automatic field type inference:
 - Add validation rules
 - Follow TanStack Form patterns
 
+**CRITICAL — Form submission pattern**: Always inline the submit handler. Never create a named `handleSubmit` wrapper and never use `React.FormEvent<HTMLFormElement>` (deprecated):
+
+```typescript
+// ✅ Correct
+<form onSubmit={(e) => { e.preventDefault(); form.handleSubmit(); }}>
+
+// ❌ Wrong
+const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+  form.handleSubmit();
+};
+<form onSubmit={handleSubmit}>
+```
+
 #### Generate {Module}Page.tsx
 
 // turbo

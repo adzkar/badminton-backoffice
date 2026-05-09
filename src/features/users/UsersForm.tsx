@@ -51,13 +51,14 @@ export const UsersForm = (props: UsersFormProps) => {
     },
   });
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    form.handleSubmit();
-  };
-
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        form.handleSubmit();
+      }}
+      className="flex flex-col gap-4"
+    >
       <form.Field
         name="name"
         validators={{ onChange: (e) => validator(e.value, ["required"]) }}
