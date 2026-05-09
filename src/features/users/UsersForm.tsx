@@ -23,7 +23,7 @@ export const UsersForm = (props: UsersFormProps) => {
   const { initialValues, onSubmit, onCancel, isSubmitting = false, isUpdate = false } = props;
 
   const { data: rolesData } = useGetRoles();
-  const { data: tournamentsData } = useGetTournaments({ page_size: 100 });
+  const { data: tournamentsData } = useGetTournaments({ page_size: 50 });
 
   const roleOptions: { label: string; value: number }[] =
     rolesData?.data.items.map((role: Role) => ({
