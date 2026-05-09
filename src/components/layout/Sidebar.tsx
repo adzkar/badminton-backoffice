@@ -1,7 +1,9 @@
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import classNames from "classnames";
+import { Icon } from "@iconify/react";
 import { Skeleton } from "@/components/loadingAnimation/Skeleton";
-import { useGetProfile } from "@/services/auth";
+import { Popover } from "@/components/popover/Popover";
+import { useGetProfile, useLogout } from "@/services/auth";
 import { getInitials } from "@/utils/string";
 
 interface NavItem {
@@ -17,8 +19,10 @@ interface SidebarProps {
 
 export const Sidebar = ({ items, collapsed = false }: SidebarProps) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { data: profileData, isLoading: isProfileLoading } = useGetProfile();
   const profile = profileData?.data;
+  const logout = useLogout();
 
   return (
     <aside
@@ -80,42 +84,69 @@ export const Sidebar = ({ items, collapsed = false }: SidebarProps) => {
       <div
         className={classNames("border-t border-[var(--color-border)]", collapsed ? "p-2" : "p-3")}
       >
-        <div
-          className={classNames(
-            "flex items-center rounded-lg",
-            "bg-[var(--color-bg-tertiary)] border border-[var(--color-border)]",
-            collapsed ? "justify-center p-1.5" : "gap-3 px-3 py-2",
-          )}
-        >
-          {isProfileLoading ? (
-            <Skeleton className="w-8 h-8 rounded-full flex-shrink-0" />
-          ) : (
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-dim)] flex-shrink-0 flex items-center justify-center">
-              <span className="text-xs font-semibold text-[var(--color-bg-primary)] leading-none">
-                {profile?.name ? getInitials(profile.name) : "?"}
-              </span>
-            </div>
-          )}
-          {!collapsed && (
-            <div className="min-w-0 flex-1">
+        <Popover
+          id="profile-menu"
+          position={collapsed ? "right" : "top-right"}
+          triggerClassName="w-full"
+          trigger={
+            <div
+              className={classNames(
+                "flex items-center rounded-lg cursor-pointer w-full",
+                "bg-[var(--color-bg-tertiary)] border border-[var(--color-border)]",
+                "hover:bg-[var(--color-bg-secondary)] transition-colors",
+                collapsed ? "justify-center p-1.5" : "gap-3 px-3 py-2",
+              )}
+            >
               {isProfileLoading ? (
-                <>
-                  <Skeleton className="h-3.5 w-24 mb-1" />
-                  <Skeleton className="h-3 w-32" />
-                </>
+                <Skeleton className="w-8 h-8 rounded-full flex-shrink-0" />
               ) : (
-                <>
-                  <p className="text-sm font-medium text-[var(--color-text-primary)] truncate">
-                    {profile?.name ?? "—"}
-                  </p>
-                  <p className="text-xs text-[var(--color-text-tertiary)] truncate">
-                    {profile?.email ?? "—"}
-                  </p>
-                </>
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-dim)] flex-shrink-0 flex items-center justify-center">
+                  <span className="text-xs font-semibold text-[var(--color-bg-primary)] leading-none">
+                    {profile?.name ? getInitials(profile.name) : "?"}
+                  </span>
+                </div>
+              )}
+              {!collapsed && (
+                <div className="min-w-0 flex-1">
+                  {isProfileLoading ? (
+                    <>
+                      <Skeleton className="h-3.5 w-24 mb-1" />
+                      <Skeleton className="h-3 w-32" />
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm font-medium text-[var(--color-text-primary)] truncate">
+                        {profile?.name ?? "—"}
+                      </p>
+                      <p className="text-xs text-[var(--color-text-tertiary)] truncate">
+                        {profile?.email ?? "—"}
+                      </p>
+                    </>
+                  )}
+                </div>
               )}
             </div>
-          )}
-        </div>
+          }
+        >
+          <button
+            type="button"
+            onClick={() => {
+              logout.mutate(undefined, {
+                onSuccess: () => {
+                  navigate({ to: "/login" });
+                },
+              });
+            }}
+            className={classNames(
+              "w-full flex items-center gap-2 px-3 py-2 text-sm cursor-pointer",
+              "text-[var(--color-text-secondary)] hover:text-[var(--color-error)]",
+              "hover:bg-[var(--color-error)]/5 rounded-md transition-colors",
+            )}
+          >
+            <Icon icon="ri:logout-box-r-line" className="w-4 h-4 flex-shrink-0" />
+            <span>Logout</span>
+          </button>
+        </Popover>
       </div>
     </aside>
   );
