@@ -100,20 +100,29 @@ Create `src/routes/_authenticated/{module}.tsx`:
 
 ```typescript
 import { createFileRoute } from '@tanstack/react-router';
-import { lazy } from 'react';
+import { lazy, Suspense } from 'react';
+import { LoadingAnimation } from '@/components/loadingAnimation/LoadingDots';
 
 const {Module}Page = lazy(() =>
   import('@/features/{module}/{Module}Page').then((module) => ({ default: module.{Module}Page })),
 );
 
 export const Route = createFileRoute('/_authenticated/{module}/')({
-  component: {Module}Page,
+  component: () => (
+    <Suspense fallback={<LoadingAnimation />}>
+      <{Module}Page />
+    </Suspense>
+  ),
 });
 ```
 
 **Important**: Note the trailing slash `/` in the route path - this is required for proper TanStack Router file-based routing.
 
-**Lazy Loading**: Always use `lazy()` for route components to improve initial load performance and create separate code chunks.
+**Lazy Loading + Suspense**: Always use `lazy()` with `Suspense` boundaries for route components to:
+
+- Improve initial load performance with separate code chunks
+- Show loading states while components are being fetched
+- Provide better UX during navigation
 
 **Note**: Routes created under `_authenticated/` automatically inherit authentication protection from the parent layout's `beforeLoad` hook, which checks for auth tokens and redirects unauthenticated users to `/login`.
 
@@ -292,7 +301,7 @@ const arrayOptions: { label: string; value: T }[] =
 ✅ **Responsive design** - Mobile-friendly layout  
 ✅ **Sidebar navigation** - Automatic addition to navigation menu  
 ✅ **Authentication protection** - Automatic auth via `_authenticated` route layout  
-✅ **Lazy loading** - Route components are lazy-loaded for better performance
+✅ **Lazy loading + Suspense** - Route components are lazy-loaded with loading states
 
 ## File Structure Generated
 
