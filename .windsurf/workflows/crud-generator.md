@@ -207,6 +207,16 @@ The workflow automatically maps TypeScript types to form components:
 - `boolean`: Toggle/Switch component
 - `string[]` or `number[]`: MultipleSelect component (for array fields)
 
+## Display Type Mapping
+
+The workflow maps field types to display components in tables:
+
+- Status/enum fields: Use Chip component with status config
+- Array fields: Show count with length display
+- Date fields: Formatted with `formatDate`
+- Currency fields: Formatted with `formatCurrency`
+- Text fields: Direct display
+
 ## Array Field Detection & Handling
 
 **CRITICAL**: Array fields must use MultipleSelect component, not individual checkboxes.
@@ -257,6 +267,31 @@ const arrayOptions: { label: string; value: T }[] =
       {r.array_field.length} item{r.array_field.length !== 1 ? 's' : ''}
     </span>
   ),
+},
+```
+
+### Status/Enum Field Display with Chip:
+
+```typescript
+// 1. Create status config in type.ts
+export const STATUS_CONFIG: Record<StatusType, { label: string; className: string }> = {
+  draft: { label: "Draft", className: "chip chip-neutral" },
+  active: { label: "Active", className: "chip chip-success" },
+  completed: { label: "Completed", className: "chip chip-primary" },
+  cancelled: { label: "Cancelled", className: "chip chip-danger" },
+};
+
+// 2. Import Chip component in page
+import { Chip } from "@/components/chip/Chip";
+
+// 3. Use Chip in table column
+{
+  label: "Status",
+  fnDataIndex: (r) => r.status,
+  render: (r) => {
+    const cfg = STATUS_CONFIG[r.status];
+    return <Chip className={cfg.className}>{cfg.label}</Chip>;
+  },
 },
 ```
 

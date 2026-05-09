@@ -4,6 +4,7 @@ import { Icon } from "@iconify/react";
 import { useGetTournaments } from "@/services/tournaments";
 import { storage, StorageKey } from "@/utils/storage";
 import { Button } from "@/components/button/Button";
+import { Chip } from "@/components/chip/Chip";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
 import type { TableColumn } from "@/components/table/type";
@@ -58,7 +59,7 @@ export function TournamentsPage() {
       fnDataIndex: (r) => r.status,
       render: (r) => {
         const cfg = STATUS_CONFIG[r.status];
-        return <span className={cfg.className}>{cfg.label}</span>;
+        return <Chip className={cfg.className}>{cfg.label}</Chip>;
       },
     },
     {
