@@ -100,7 +100,11 @@ Create `src/routes/_authenticated/{module}.tsx`:
 
 ```typescript
 import { createFileRoute } from '@tanstack/react-router';
-import { {Module}Page } from '@/features/{module}';
+import { lazy } from 'react';
+
+const {Module}Page = lazy(() =>
+  import('@/features/{module}/{Module}Page').then((module) => ({ default: module.{Module}Page })),
+);
 
 export const Route = createFileRoute('/_authenticated/{module}/')({
   component: {Module}Page,
@@ -108,6 +112,8 @@ export const Route = createFileRoute('/_authenticated/{module}/')({
 ```
 
 **Important**: Note the trailing slash `/` in the route path - this is required for proper TanStack Router file-based routing.
+
+**Lazy Loading**: Always use `lazy()` for route components to improve initial load performance and create separate code chunks.
 
 **Note**: Routes created under `_authenticated/` automatically inherit authentication protection from the parent layout's `beforeLoad` hook, which checks for auth tokens and redirects unauthenticated users to `/login`.
 
@@ -285,7 +291,8 @@ const arrayOptions: { label: string; value: T }[] =
 ✅ **Loading states** - Proper loading indicators  
 ✅ **Responsive design** - Mobile-friendly layout  
 ✅ **Sidebar navigation** - Automatic addition to navigation menu  
-✅ **Authentication protection** - Automatic auth via `_authenticated` route layout
+✅ **Authentication protection** - Automatic auth via `_authenticated` route layout  
+✅ **Lazy loading** - Route components are lazy-loaded for better performance
 
 ## File Structure Generated
 
