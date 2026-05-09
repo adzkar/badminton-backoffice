@@ -9,7 +9,7 @@ import { validator } from "@/utils/form";
 import { useForm } from "@tanstack/react-form";
 import { useGetRoles } from "@/services/roles";
 import { useGetTournaments } from "@/services/tournaments";
-import { Checkbox } from "@/components/input/Checkbox";
+import { MultipleSelect } from "@/components/input/MultipleSelect";
 
 interface UsersFormProps {
   initialValues?: Partial<CreateUserRequest>;
@@ -161,34 +161,15 @@ export const UsersForm = (props: UsersFormProps) => {
 
       <form.Field name="tournament_ids">
         {(field) => (
-          <div>
-            <label className="block text-sm font-medium mb-2">Tournaments</label>
-            <div className="space-y-2 max-h-40 overflow-y-auto border rounded-md p-3">
-              {tournamentOptions.map((tournament) => (
-                <div key={tournament.value} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={`tournament-${tournament.value}`}
-                    checked={field.state.value.includes(tournament.value)}
-                    onChecked={(checked: boolean) => {
-                      if (checked) {
-                        field.handleChange([...field.state.value, tournament.value]);
-                      } else {
-                        field.handleChange(
-                          field.state.value.filter((id) => id !== tournament.value),
-                        );
-                      }
-                    }}
-                  />
-                  <label
-                    htmlFor={`tournament-${tournament.value}`}
-                    className="text-sm cursor-pointer"
-                  >
-                    {tournament.label}
-                  </label>
-                </div>
-              ))}
-            </div>
-          </div>
+          <MultipleSelect
+            name="tournament_ids"
+            value={field.state.value}
+            options={tournamentOptions}
+            onChange={(value) => field.handleChange(value)}
+            label="Tournaments"
+            placeholder="Select tournaments..."
+            direction="row"
+          />
         )}
       </form.Field>
 
