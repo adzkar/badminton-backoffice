@@ -77,7 +77,7 @@ const MultipleSelectTrigger = memo(function MultipleSelectTrigger({
         </span>
       )}
 
-      <span className="flex-1 flex flex-wrap gap-1 min-w-0 max-w-full overflow-hidden">
+      <span className="flex-1 w-0 flex flex-wrap gap-1">
         {hasSelected ? (
           selectedOptions.map((opt, i) => (
             <Chip key={i} size={size} onRemove={() => onRemove(opt.value)}>
