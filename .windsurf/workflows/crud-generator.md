@@ -93,21 +93,6 @@ Create `src/features/{module}/type.ts` with:
 - Status configurations if enum detected
 - Column definitions for table
 
-#### Create barrel export
-
-// turbo
-Create `src/features/{module}/index.ts`:
-
-```typescript
-export * from "./{Module}Page";
-export * from "./{Module}Form";
-export * from "./Create{Module}";
-export * from "./Update{Module}";
-export * from "./Delete{Module}";
-export * from "./Detail{Module}";
-export * from "./type";
-```
-
 ### 4. Generate Route File
 
 // turbo
@@ -172,7 +157,7 @@ git commit -m "feat: add {module} route configuration"
 git add src/components/layout/DashboardLayout.tsx
 git commit -m "feat: add {module} to sidebar navigation"
 
-git add src/features/{module}/type.ts src/features/{module}/index.ts
+git add src/features/{module}/type.ts
 git commit -m "feat: complete {module} CRUD functionality"
 ```
 
@@ -211,8 +196,7 @@ src/features/{module}/
 ├── Update{Module}.tsx    # Update modal
 ├── Delete{Module}.tsx    # Delete confirmation
 ├── Detail{Module}.tsx    # Detail view
-├── type.ts              # Local types
-└── index.ts             # Barrel export
+└── type.ts              # Local types
 
 src/routes/_authenticated/
 └── {module}.tsx         # Route definition
