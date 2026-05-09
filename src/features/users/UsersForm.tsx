@@ -9,7 +9,7 @@ import { validator } from "@/utils/form";
 import { useForm } from "@tanstack/react-form";
 import { useGetRoles } from "@/services/roles";
 import { useGetTournaments } from "@/services/tournaments";
-import { Checkbox } from "@/components/checkbox/Checkbox";
+import { Checkbox } from "@/components/input/Checkbox";
 
 interface UsersFormProps {
   initialValues?: Partial<CreateUserRequest>;
@@ -83,7 +83,9 @@ export const UsersForm = (props: UsersFormProps) => {
 
       <form.Field
         name="email"
-        validators={{ onChange: (e) => validator(e.value, ["required", "email"]) }}
+        validators={{
+          onChange: (e) => validator(e.value, ["required", "email"]),
+        }}
         children={(field) => (
           <FormValidator
             validationKey={field.state.meta.errors.join(",") as FormRules}
@@ -107,7 +109,9 @@ export const UsersForm = (props: UsersFormProps) => {
       {!isUpdate && (
         <form.Field
           name="password"
-          validators={{ onChange: (e) => validator(e.value, ["required", "minLength:6"]) }}
+          validators={{
+            onChange: (e) => validator(e.value, ["required", "minLength:6"]),
+          }}
           children={(field) => (
             <FormValidator
               validationKey={field.state.meta.errors.join(",") as FormRules}
@@ -132,7 +136,9 @@ export const UsersForm = (props: UsersFormProps) => {
 
       <form.Field
         name="role_id"
-        validators={{ onChange: (e) => validator(String(e.value), ["required"]) }}
+        validators={{
+          onChange: (e) => validator(String(e.value), ["required"]),
+        }}
         children={(field) => (
           <FormValidator
             validationKey={field.state.meta.errors.join(",") as FormRules}
