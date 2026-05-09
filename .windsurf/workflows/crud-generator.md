@@ -275,28 +275,46 @@ const arrayOptions: { label: string; value: T }[] =
 
 ### Status/Enum Field Display with Chip:
 
+**CRITICAL**: Use proper Chip `color` props, not custom CSS classes.
+
+#### 1. Create Status Config (src/features/{module}/type.ts)
+
 ```typescript
-// 1. Create status config in type.ts
-export const STATUS_CONFIG: Record<StatusType, { label: string; className: string }> = {
-  draft: { label: "Draft", className: "chip chip-neutral" },
-  active: { label: "Active", className: "chip chip-success" },
-  completed: { label: "Completed", className: "chip chip-primary" },
-  cancelled: { label: "Cancelled", className: "chip chip-danger" },
+export const STATUS_CONFIG: Record<
+  StatusType,
+  { label: string; color: "success" | "info" | "warning" | "error" | "neutral" }
+> = {
+  draft: { label: "Draft", color: "neutral" },
+  active: { label: "Active", color: "success" },
+  completed: { label: "Completed", color: "info" },
+  cancelled: { label: "Cancelled", color: "error" },
 };
+```
 
-// 2. Import Chip component in page
+#### 2. Import Chip Component
+
+```typescript
 import { Chip } from "@/components/chip/Chip";
+```
 
-// 3. Use Chip in table column
+#### 3. Use Chip with Color Props (Not className)
+
+```typescript
 {
   label: "Status",
   fnDataIndex: (r) => r.status,
   render: (r) => {
     const cfg = STATUS_CONFIG[r.status];
-    return <Chip className={cfg.className}>{cfg.label}</Chip>;
+    return <Chip color={cfg.color}>{cfg.label}</Chip>; // Use color prop, not className
   },
 },
 ```
+
+#### 4. Use in Both Page and Detail Components
+
+- **Page Component**: Table display with Chip color props
+- **Detail Component**: Detail view with same Chip color props
+- **Consistency**: Both use the same status config and color mapping
 
 ### Role/Array Field Display with Colored Chips:
 
@@ -401,6 +419,9 @@ import { getRoleColor, formatRole } from "./utils";
   - Props: `value: T[]`, `onChange: (value: T[]) => void`, `options: SelectOption<T>[]`
 - **Select**: `import { Select } from "@/components/input/Select"`
   - Props: `value: T`, `onChange: (value: T) => void`, `options: SelectOption<T>[]`
+- **Chip**: `import { Chip } from "@/components/chip/Chip"`
+  - Props: `color: "success" | "info" | "warning" | "error" | "neutral"`, `size: "sm" | "md" | "lg"`
+  - **IMPORTANT**: Use `color` prop, NOT `className` for styling
 
 ## Validation Rules
 
