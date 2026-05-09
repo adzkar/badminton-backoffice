@@ -107,6 +107,8 @@ export const Route = createFileRoute('/_authenticated/{module}/')({
 });
 ```
 
+**Important**: Note the trailing slash `/` in the route path - this is required for proper TanStack Router file-based routing.
+
 **Note**: Routes created under `_authenticated/` automatically inherit authentication protection from the parent layout's `beforeLoad` hook, which checks for auth tokens and redirects unauthenticated users to `/login`.
 
 ### 5. Update Sidebar Navigation
