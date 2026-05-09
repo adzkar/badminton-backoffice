@@ -64,6 +64,12 @@ export interface SelectProps<T = string> {
   isSearchable?: boolean;
   onSearch?: (value: string) => void;
   size?: "sm" | "md";
+  /** Callback when user scrolls to bottom - for infinite scroll */
+  onLoadMore?: () => void;
+  /** Whether there are more items to load - for infinite scroll */
+  hasMore?: boolean;
+  /** Loading state for next page - for infinite scroll */
+  isLoadingMore?: boolean;
 }
 
 export interface TextAreaInputProps {
@@ -161,6 +167,12 @@ export interface MultipleSelectProps<T = string> {
   onSearch?: (value: string) => void;
   size?: "sm" | "md";
   maxSelected?: number;
+  /** Callback when user scrolls to bottom - for infinite scroll */
+  onLoadMore?: () => void;
+  /** Whether there are more items to load - for infinite scroll */
+  hasMore?: boolean;
+  /** Loading state for next page - for infinite scroll */
+  isLoadingMore?: boolean;
 }
 
 export interface TimePickerProps {

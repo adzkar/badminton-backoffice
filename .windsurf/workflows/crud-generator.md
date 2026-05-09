@@ -234,6 +234,170 @@ The workflow maps field types to display components in tables:
 
 **IMPORTANT**: Always use constants for roles/statuses and utils separation for display logic.
 
+## Select/MultipleSelect with Large Datasets
+
+**CRITICAL**: When a Select/MultipleSelect field has 50+ options or data comes from paginated API, use infinite scroll + server-side search.
+
+### Detection Criteria:
+
+- Field references a large dataset (users, products, etc.)
+- API endpoint supports pagination (`page`, `limit` params)
+- API endpoint supports search (`search` or `q` param)
+
+### Implementation Pattern:
+
+```typescript
+// 1. Create service hook with pagination
+// src/services/{module}/use{RelatedEntity}Options.ts
+
+import { useState, useEffect, useCallback } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
+
+export function use{RelatedEntity}Options(searchQuery: string = "") {
+  const debouncedSearch = useDebounce(searchQuery, 300);
+  const [page, setPage] = useState(1);
+  const [allItems, setAllItems] = useState<{ label: string; value: string }[]>([]);
+
+  // Reset page when search changes
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch]);
+
+  const query = useQuery({
+    queryKey: ["{relatedEntity}", { search: debouncedSearch, page, limit: 20 }],
+    queryFn: async () => {
+      const response = await apiClient.get("/{relatedEndpoint}", {
+        params: { search: debouncedSearch, page, limit: 20 },
+      });
+      return {
+        items: response.data.items.map((item) => ({
+          label: item.name,
+          value: item.id,
+        })),
+        hasMore: response.data.items.length === 20,
+      };
+    },
+  });
+
+  // Accumulate data for infinite scroll
+  useEffect(() => {
+    if (query.data) {
+      if (page === 1) {
+        setAllItems(query.data.items);
+      } else {
+        setAllItems((prev) => [...prev, ...query.data.items]);
+      }
+    }
+  }, [query.data, page]);
+
+  const loadMore = useCallback(() => {
+    if (!query.isFetching && query.data?.hasMore) {
+      setPage((p) => p + 1);
+    }
+  }, [query.isFetching, query.data?.hasMore]);
+
+  return {
+    options: allItems,
+    isLoading: query.isLoading && page === 1,
+    isLoadingMore: query.isFetching && page > 1,
+    hasMore: query.data?.hasMore ?? false,
+    loadMore,
+  };
+}
+
+// 2. Create field component wrapper
+// src/features/{module}/components/{RelatedEntity}SelectField.tsx
+
+import { useState } from "react";
+import { Select } from "@/components/input/Select";
+import { use{RelatedEntity}Options } from "@/services/{module}/use{RelatedEntity}Options";
+
+interface {RelatedEntity}SelectFieldProps {
+  value: string;
+  onChange: (value: string) => void;
+  label?: string;
+  name?: string;
+}
+
+export function {RelatedEntity}SelectField({
+  value,
+  onChange,
+  label = "{RelatedEntity}",
+  name = "{relatedEntity}",
+}: {RelatedEntity}SelectFieldProps) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const { options, isLoading, isLoadingMore, hasMore, loadMore } =
+    use{RelatedEntity}Options(searchQuery);
+
+  return (
+    <Select
+      name={name}
+      label={label}
+      value={value}
+      onChange={onChange}
+      options={options}
+      isSearchable
+      onSearch={setSearchQuery}
+      isLoading={isLoading}
+      onLoadMore={loadMore}
+      hasMore={hasMore}
+      isLoadingMore={isLoadingMore}
+    />
+  );
+}
+```
+
+### Form Field Usage:
+
+```typescript
+<form.Field name="{fieldName}">
+  {(field) => (
+    <{RelatedEntity}SelectField
+      value={field.state.value}
+      onChange={(value) => field.handleChange(value)}
+      label="{FieldLabel}"
+    />
+  )}
+</form.Field>
+```
+
+### MultipleSelect with Infinite Scroll:
+
+For array fields (`string[]`), use the same pattern with `MultipleSelect`:
+
+```typescript
+import { MultipleSelect } from "@/components/input/MultipleSelect";
+
+<form.Field name="{arrayFieldName}">
+  {(field) => (
+    <MultipleSelect
+      name="{arrayFieldName}"
+      label="{FieldLabel}"
+      value={field.state.value}
+      onChange={(value) => field.handleChange(value)}
+      options={options}
+      isSearchable
+      onSearch={setSearchQuery}
+      isLoading={isLoading}
+      onLoadMore={loadMore}
+      hasMore={hasMore}
+      isLoadingMore={isLoadingMore}
+    />
+  )}
+</form.Field>
+```
+
+### Key Points:
+
+- **Always debounce** search queries using `useDebounce(searchQuery, 300)`
+- **Accumulate data** across pages for infinite scroll experience
+- **Reset page** to 1 when search query changes
+- **Separate loading states**: `isLoading` for initial, `isLoadingMore` for subsequent
+- Use `hasMore` from API response to determine if more data exists
+
+See full documentation: [Select Infinite Scroll](../docs/select-infinite-scroll.md)
+
 ## Array Field Detection & Handling
 
 **CRITICAL**: Array fields must use MultipleSelect component, not individual checkboxes.
@@ -431,11 +595,21 @@ import { getRoleColor, formatRole } from "./utils";
   - Props: `onChecked`, `checked`, `id` (NOT `onCheckedChange`)
 - **MultipleSelect**: `import { MultipleSelect } from "@/components/input/MultipleSelect"`
   - Props: `value: T[]`, `onChange: (value: T[]) => void`, `options: SelectOption<T>[]`
+  - **For large datasets (50+)**: Add `isSearchable`, `onSearch`, `onLoadMore`, `hasMore`, `isLoadingMore` props
 - **Select**: `import { Select } from "@/components/input/Select"`
   - Props: `value: T`, `onChange: (value: T) => void`, `options: SelectOption<T>[]`
+  - **For large datasets (50+)**: Add `isSearchable`, `onSearch`, `onLoadMore`, `hasMore`, `isLoadingMore` props
 - **Chip**: `import { Chip } from "@/components/chip/Chip"`
   - Props: `color: "success" | "info" | "warning" | "error" | "neutral"`, `size: "sm" | "md" | "lg"`
   - **IMPORTANT**: Use `color` prop, NOT `className` for styling
+
+### Large Dataset Handling
+
+When Select/MultipleSelect has 50+ options:
+
+1. Use `isSearchable` + `onSearch` for server-side search
+2. Use `onLoadMore` + `hasMore` + `isLoadingMore` for infinite scroll
+3. Create a service hook with pagination (see [Select Infinite Scroll](../docs/select-infinite-scroll.md))
 
 ## Validation Rules
 

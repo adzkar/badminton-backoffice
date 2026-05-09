@@ -33,8 +33,8 @@ export const MainPagination = (props: MainPaginationProps) => {
   }
 
   return (
-    <div className="flex-1">
-      <div className="flex justify-center">
+    <div className="flex w-full py-6">
+      <div className="flex justify-center flex-1">
         {!isSmallerThanTablet && (
           <DesktopViewPagination
             currentPage={currentPage}

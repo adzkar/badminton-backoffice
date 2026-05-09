@@ -36,12 +36,14 @@ export const PaginationItem = (props: PaginationItemProps) => {
       aria-label={ariaLabel}
       aria-current={ariaCurrent}
       className={classNames(
-        "relative overflow-hidden p-1 min-w-[1.75rem] min-h-[1.75rem] rounded-sm text-sm flex justify-center items-center cursor-pointer font-normal transition-all",
+        "relative overflow-hidden p-2 min-w-[2rem] min-h-[2rem] rounded-md text-sm flex justify-center items-center cursor-pointer font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2",
         {
-          "bg-lime-600 text-white hover:bg-lime-500 transition-colors duration-200": isActive,
-          "bg-stone-100 hover:bg-stone-200 text-stone-800 transition-colors duration-200":
+          "bg-[var(--color-accent)] text-[var(--color-bg-primary)] hover:bg-[var(--color-accent-hover)] shadow-sm":
+            isActive,
+          "bg-[var(--color-bg-tertiary)] border border-[var(--color-border)] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-secondary)] hover:border-[var(--color-accent-dim)]":
             !isActive && !disabled,
-          "cursor-not-allowed text-stone-400": disabled,
+          "bg-[var(--color-bg-secondary)] border border-[var(--color-border)] text-[var(--color-text-tertiary)] cursor-not-allowed":
+            disabled,
         },
       )}
       onClick={handleClick}

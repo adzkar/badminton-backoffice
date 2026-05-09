@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { useState, useEffect, useRef, memo, useMemo } from "react";
+import { useState, useEffect, useRef, memo, useMemo, useCallback } from "react";
 import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
 import { Popover } from "@/components/popover/Popover";
 import type { SelectOption, SelectProps } from "./types";
@@ -115,32 +115,38 @@ const SelectTrigger = memo(function SelectTrigger({
   );
 });
 
-export function Select<T = string>({
-  label,
-  placeholder,
-  name,
-  value,
-  options,
-  onChange,
-  disabled,
-  isLoading,
-  required,
-  message,
-  error,
-  success,
-  prefixIcon,
-  onPrefixIconClick,
-  direction = "column",
-  className,
-  isSearchable = false,
-  size = "md",
-  onSearch,
-}: SelectProps<T>) {
+export function Select<T = string>(props: SelectProps<T>) {
+  const {
+    label,
+    placeholder,
+    name,
+    value,
+    options,
+    onChange,
+    disabled,
+    isLoading,
+    required,
+    message,
+    error,
+    success,
+    prefixIcon,
+    onPrefixIconClick,
+    direction = "column",
+    className,
+    isSearchable = false,
+    size = "md",
+    onSearch,
+    onLoadMore,
+    hasMore,
+    isLoadingMore,
+  } = props;
+
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const hasScrolledToSelectedRef = useRef(false);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
 
   const flattenOptions = useMemo(() => {
     return flatten(options, (item) => item.options);
@@ -202,6 +208,31 @@ export function Select<T = string>({
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
+
+  // Infinite scroll - Intersection Observer for load more
+  const handleIntersection = useCallback(
+    (entries: IntersectionObserverEntry[]) => {
+      const [entry] = entries;
+      if (entry.isIntersecting && hasMore && !isLoadingMore && onLoadMore) {
+        onLoadMore();
+      }
+    },
+    [hasMore, isLoadingMore, onLoadMore],
+  );
+
+  useEffect(() => {
+    if (!onLoadMore || !loadMoreRef.current) return;
+
+    const observer = new IntersectionObserver(handleIntersection, {
+      root: listRef.current,
+      rootMargin: "0px 0px 50px 0px",
+      threshold: 0,
+    });
+
+    observer.observe(loadMoreRef.current);
+
+    return () => observer.disconnect();
+  }, [handleIntersection, onLoadMore]);
 
   const displayPlaceholder = placeholder || "Select a value";
 
@@ -273,19 +304,27 @@ export function Select<T = string>({
                 />
               </div>
             )}
-            {filteredOptions.length === 0 ? (
+            {filteredOptions.length === 0 && !isLoading ? (
               <div className="px-3 py-2 text-sm text-muted">No options</div>
             ) : (
-              filteredOptions.map((option, index) => {
-                return (
-                  <SelectItem
-                    key={index}
-                    handleSelect={handleSelect}
-                    option={option}
-                    value={value}
-                  />
-                );
-              })
+              <>
+                {filteredOptions.map((option, index) => {
+                  return (
+                    <SelectItem
+                      key={index}
+                      handleSelect={handleSelect}
+                      option={option}
+                      value={value}
+                    />
+                  );
+                })}
+                {/* Load more sentinel and loading indicator */}
+                {(hasMore || isLoadingMore) && (
+                  <div ref={loadMoreRef} className="py-2 flex justify-center items-center">
+                    {isLoadingMore && <LoadingAnimation className="w-4 h-4 text-tertiary" />}
+                  </div>
+                )}
+              </>
             )}
           </div>
         </Popover>

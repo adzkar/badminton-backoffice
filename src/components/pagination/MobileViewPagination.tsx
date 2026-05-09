@@ -1,4 +1,3 @@
-import { Icon } from "@iconify/react";
 import { PaginationItem } from "./PaginationItem";
 import type { PaginationProps } from "./type";
 import classNames from "classnames";
@@ -22,11 +21,7 @@ export const MobileViewPagination = (props: MobileViewPaginationProps) => {
   return (
     <div className="flex items-center gap-2">
       <PaginationItem
-        label={
-          <div>
-            <Icon icon="ri:arrow-drop-left-line" className="text-2xl" />
-          </div>
-        }
+        label={<span className="i-ri-arrow-left-s-line text-2xl" />}
         isActive={false}
         onChangeCurrentPage={() => {
           onChangeCurrentPage(currentPage - 1);
@@ -37,18 +32,14 @@ export const MobileViewPagination = (props: MobileViewPaginationProps) => {
       />
 
       <div
-        className={classNames("whitespace-nowrap text-sm", {
-          "text-stone-400": isFetching,
-          "text-stone-600": !isFetching,
+        className={classNames("whitespace-nowrap text-sm font-medium px-3", {
+          "text-[var(--color-text-tertiary)]": isFetching,
+          "text-[var(--color-text-secondary)]": !isFetching,
         })}
       >{`${currentPage} / ${totalPage}`}</div>
 
       <PaginationItem
-        label={
-          <div>
-            <Icon icon="ri:arrow-drop-right-line" className="text-2xl" />
-          </div>
-        }
+        label={<span className="i-ri-arrow-right-s-line text-2xl" />}
         isActive={false}
         onChangeCurrentPage={() => {
           onChangeCurrentPage(currentPage + 1);

@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { useState, useEffect, useRef, memo, useMemo } from "react";
+import { useState, useEffect, useRef, memo, useMemo, useCallback } from "react";
 import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
 import { Popover } from "@/components/popover/Popover";
 import type { MultipleSelectProps, SelectOption } from "./types";
@@ -26,21 +26,25 @@ interface MultipleSelectTriggerProps {
   onRemove: (value: unknown) => void;
 }
 
-const MultipleSelectTrigger = memo(function MultipleSelectTrigger({
-  name,
-  disabled,
-  isLoading,
-  isOpen,
-  error,
-  success,
-  prefixIcon,
-  onPrefixIconClick,
-  selectedOptions,
-  placeholder,
-  size = "md",
-  className,
-  onRemove,
-}: MultipleSelectTriggerProps) {
+const MultipleSelectTrigger = memo(function MultipleSelectTrigger(
+  props: MultipleSelectTriggerProps,
+) {
+  const {
+    name,
+    disabled,
+    isLoading,
+    isOpen,
+    error,
+    success,
+    prefixIcon,
+    onPrefixIconClick,
+    selectedOptions,
+    placeholder,
+    size = "md",
+    className,
+    onRemove,
+  } = props;
+
   const hasSelected = selectedOptions.length > 0;
 
   return (
@@ -192,11 +196,15 @@ export function MultipleSelect<T = string>({
   size = "md",
   onSearch,
   maxSelected,
+  onLoadMore,
+  hasMore,
+  isLoadingMore,
 }: MultipleSelectProps<T>) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
 
   const flattenOptions = useMemo(() => flatten(options, (item) => item.options), [options]);
 
@@ -284,6 +292,31 @@ export function MultipleSelect<T = string>({
     }
   }, [isOpen, isSearchable]);
 
+  // Infinite scroll - Intersection Observer for load more
+  const handleIntersection = useCallback(
+    (entries: IntersectionObserverEntry[]) => {
+      const [entry] = entries;
+      if (entry.isIntersecting && hasMore && !isLoadingMore && onLoadMore) {
+        onLoadMore();
+      }
+    },
+    [hasMore, isLoadingMore, onLoadMore],
+  );
+
+  useEffect(() => {
+    if (!onLoadMore || !loadMoreRef.current) return;
+
+    const observer = new IntersectionObserver(handleIntersection, {
+      root: listRef.current,
+      rootMargin: "0px 0px 50px 0px",
+      threshold: 0,
+    });
+
+    observer.observe(loadMoreRef.current);
+
+    return () => observer.disconnect();
+  }, [handleIntersection, onLoadMore]);
+
   const displayPlaceholder = placeholder || "Select a value";
 
   return (
@@ -349,18 +382,22 @@ export function MultipleSelect<T = string>({
               </div>
             )}
 
-            {filteredOptions.length === 0 ? (
+            {filteredOptions.length === 0 && !isLoading ? (
               <div className="px-3 py-2 text-sm text-gray-400">No options</div>
             ) : (
               <>
                 {/* ── Select All row ─────────────────────────────── */}
-                <SelectAllItem
-                  state={selectAllState}
-                  onClick={handleSelectAll}
-                  size={size}
-                  maxReached={maxReached}
-                />
-                <div className="border-t border-gray-100 mx-2" />
+                {filteredOptions.length > 0 && (
+                  <>
+                    <SelectAllItem
+                      state={selectAllState}
+                      onClick={handleSelectAll}
+                      size={size}
+                      maxReached={maxReached}
+                    />
+                    <div className="border-t border-gray-100 mx-2" />
+                  </>
+                )}
 
                 {/* ── Regular options ────────────────────────────── */}
                 {filteredOptions.map((option, index) => (
@@ -372,6 +409,13 @@ export function MultipleSelect<T = string>({
                     size={size}
                   />
                 ))}
+
+                {/* Load more sentinel and loading indicator */}
+                {(hasMore || isLoadingMore) && (
+                  <div ref={loadMoreRef} className="py-2 flex justify-center items-center">
+                    {isLoadingMore && <LoadingAnimation className="w-4 h-4 text-gray-400" />}
+                  </div>
+                )}
               </>
             )}
           </div>
