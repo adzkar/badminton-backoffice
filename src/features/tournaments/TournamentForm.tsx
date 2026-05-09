@@ -10,7 +10,7 @@ import { validator } from "@/utils/form";
 import { useForm } from "@tanstack/react-form";
 
 interface TournamentFormProps {
-  initialValues?: TournamentRequest;
+  initialValues?: Partial<TournamentRequest>;
   onSubmit?: (data: TournamentRequest) => void;
   onCancel: () => void;
   isSubmitting?: boolean;

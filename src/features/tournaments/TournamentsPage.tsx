@@ -15,6 +15,7 @@ import { STATUS_CONFIG, TournamentDataSource } from "./type";
 import { formatDate } from "@/utils/date";
 import { formatCurrency } from "@/utils/string";
 import { CreateTournament } from "./CreateTournament";
+import { UpdateTournament } from "./UpdateTournament";
 
 export function TournamentsPage() {
   const navigate = useNavigate();
@@ -22,6 +23,7 @@ export function TournamentsPage() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<PageSizeType>(10);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [selectedTournamentId, setSelectedTournamentId] = useState<string | null>(null);
 
   const debouncedSearch = useDebounce(search);
 
@@ -90,6 +92,7 @@ export function TournamentsPage() {
             size="small"
             icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
             aria-label="Edit"
+            onClick={() => setSelectedTournamentId(r.id)}
           />
           <Button
             variant="text"
@@ -106,6 +109,11 @@ export function TournamentsPage() {
   return (
     <>
       <CreateTournament isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)} />
+      <UpdateTournament
+        isOpen={!!selectedTournamentId}
+        onClose={() => setSelectedTournamentId(null)}
+        id={selectedTournamentId ?? ""}
+      />
 
       {/* Header */}
       <div className="mb-8 animate-shuttle-up">
