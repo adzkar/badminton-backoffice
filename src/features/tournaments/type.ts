@@ -3,9 +3,12 @@ import { Tournament, TournamentStatus } from "@/types/tournaments";
 
 export type TournamentDataSource = InitRecordType & Tournament;
 
-export const STATUS_CONFIG: Record<TournamentStatus, { label: string; className: string }> = {
-  draft: { label: "Draft", className: "chip chip-neutral" },
-  active: { label: "Active", className: "chip chip-success" },
-  completed: { label: "Completed", className: "chip chip-primary" },
-  cancelled: { label: "Cancelled", className: "chip chip-danger" },
+export const STATUS_CONFIG: Record<
+  TournamentStatus,
+  { label: string; color: "success" | "info" | "warning" | "error" | "neutral" }
+> = {
+  draft: { label: "Draft", color: "neutral" },
+  active: { label: "Active", color: "success" },
+  completed: { label: "Completed", color: "info" },
+  cancelled: { label: "Cancelled", color: "error" },
 };

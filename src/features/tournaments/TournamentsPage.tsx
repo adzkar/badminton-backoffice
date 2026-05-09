@@ -59,7 +59,7 @@ export function TournamentsPage() {
       fnDataIndex: (r) => r.status,
       render: (r) => {
         const cfg = STATUS_CONFIG[r.status];
-        return <Chip className={cfg.className}>{cfg.label}</Chip>;
+        return <Chip color={cfg.color}>{cfg.label}</Chip>;
       },
     },
     {

@@ -1,9 +1,11 @@
 import { Dialog } from "@/components/dialog/Dialog";
+import { Chip } from "@/components/chip/Chip";
 import { DataList } from "@/components/dataList/DataList";
 import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
 import { useGetTournament } from "@/services/tournaments";
 import { formatDate } from "@/utils/date";
 import { formatCurrency } from "@/utils/string";
+import { STATUS_CONFIG } from "./type";
 import type { Tournament } from "@/types/tournaments";
 import type { DataListItem } from "@/components/dataList/type";
 
@@ -21,6 +23,10 @@ const tournamentDetailItems: DataListItem<Tournament>[] = [
   {
     label: "Status",
     fnDataIndex: (record) => record.status,
+    render: (record) => {
+      const cfg = STATUS_CONFIG[record.status];
+      return <Chip color={cfg.color}>{cfg.label}</Chip>;
+    },
   },
   {
     label: "Start Date",

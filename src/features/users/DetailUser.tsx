@@ -1,8 +1,10 @@
 import { Dialog } from "@/components/dialog/Dialog";
+import { Chip } from "@/components/chip/Chip";
 import { DataList } from "@/components/dataList/DataList";
 import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
 import { useGetUser } from "@/services/users";
 import { formatDate } from "@/utils/date";
+import { getRoleColor, formatRole } from "./utils";
 import type { User } from "@/types/users";
 import type { DataListItem } from "@/components/dataList/type";
 
@@ -26,9 +28,9 @@ const userDetailItems: DataListItem<User>[] = [
     render: (record) => (
       <div className="flex gap-1 flex-wrap">
         {record.roles.map((role, index) => (
-          <span key={index} className="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-md">
-            {role}
-          </span>
+          <Chip key={index} color={getRoleColor(role)} size="sm">
+            {formatRole(role)}
+          </Chip>
         ))}
       </div>
     ),

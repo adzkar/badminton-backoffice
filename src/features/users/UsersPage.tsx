@@ -11,6 +11,7 @@ import type { User } from "@/types/users";
 import { useDebounce } from "@/hooks/useDebounce";
 import { dataSourceFormatter } from "@/utils/table";
 import { formatDate } from "@/utils/date";
+import { getRoleColor, formatRole } from "./utils";
 import { CreateUser } from "./CreateUser";
 import { UpdateUser } from "./UpdateUser";
 import { DeleteUser } from "./DeleteUser";
@@ -40,26 +41,6 @@ export function UsersPage() {
   }, [data]);
   const total = data?.data.total ?? 0;
 
-  // Role color mapping for chip styling
-  const getRoleColor = (role: string): "success" | "info" | "warning" | "error" | "neutral" => {
-    switch (role.toLowerCase()) {
-      case "admin":
-      case "administrator":
-        return "error";
-      case "manager":
-      case "supervisor":
-        return "warning";
-      case "organizer":
-      case "coordinator":
-        return "info";
-      case "player":
-      case "participant":
-        return "success";
-      default:
-        return "neutral";
-    }
-  };
-
   const userColumns: TableColumn<User & { key: string }>[] = [
     {
       label: "Name",
@@ -76,7 +57,7 @@ export function UsersPage() {
         <div className="flex gap-1 flex-wrap">
           {r.roles.map((role, index) => (
             <Chip key={index} color={getRoleColor(role)}>
-              {role}
+              {formatRole(role)}
             </Chip>
           ))}
         </div>

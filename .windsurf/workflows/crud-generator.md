@@ -211,12 +211,14 @@ The workflow automatically maps TypeScript types to form components:
 
 The workflow maps field types to display components in tables:
 
-- Status/enum fields: Use Chip component with status config
-- Role/array fields: Use colored Chip components with role mapping
+- Status/enum fields: Use Chip component with status config and proper color props
+- Role/array fields: Use colored Chip components with constants-based role mapping
 - Array fields: Show count with length display
 - Date fields: Formatted with `formatDate`
 - Currency fields: Formatted with `formatCurrency`
 - Text fields: Direct display
+
+**IMPORTANT**: Always use constants for roles/statuses and utils separation for display logic.
 
 ## Array Field Detection & Handling
 
@@ -298,28 +300,76 @@ import { Chip } from "@/components/chip/Chip";
 
 ### Role/Array Field Display with Colored Chips:
 
+**CRITICAL**: Always use constants for roles/statuses, never string literals.
+
+#### 1. Create Constants (src/constants/{module}.ts)
+
 ```typescript
-// 1. Create role color mapping function
-const getRoleColor = (role: string): "success" | "info" | "warning" | "error" | "neutral" => {
-  switch (role.toLowerCase()) {
-    case "admin":
-    case "administrator":
+export const USER_ROLES = {
+  VIEWER: "viewer",
+  ADMIN: "admin",
+  SUPER_ADMIN: "superadmin",
+} as const;
+
+export type UserRole = (typeof USER_ROLES)[keyof typeof USER_ROLES];
+```
+
+#### 2. Update Types (src/types/{module}/type.ts)
+
+```typescript
+import { UserRole } from "@/constants/user";
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  roles: UserRole[]; // Use UserRole[] instead of string[]
+  // ... other fields
+}
+```
+
+#### 3. Create Utils (src/features/{module}/utils.ts)
+
+```typescript
+import type { ChipColorsType } from "@/components/chip/type";
+import { USER_ROLES, UserRole } from "@/constants/user";
+
+/**
+ * Get color for role display in Chip components
+ */
+export const getRoleColor = (role: UserRole): ChipColorsType => {
+  switch (role) {
+    case USER_ROLES.SUPER_ADMIN:
       return "error";
-    case "manager":
-    case "supervisor":
+    case USER_ROLES.ADMIN:
       return "warning";
-    case "organizer":
-    case "coordinator":
-      return "info";
-    case "player":
-    case "participant":
+    case USER_ROLES.VIEWER:
       return "success";
-    default:
-      return "neutral";
   }
 };
 
-// 2. Use colored Chips for array fields
+/**
+ * Format role string for display (proper case)
+ */
+export const formatRole = (role: UserRole): string => {
+  switch (role) {
+    case USER_ROLES.SUPER_ADMIN:
+      return "Super Admin";
+    case USER_ROLES.ADMIN:
+      return "Admin";
+    case USER_ROLES.VIEWER:
+      return "Viewer";
+  }
+};
+```
+
+#### 4. Use in Components
+
+```typescript
+// Import utils
+import { getRoleColor, formatRole } from "./utils";
+
+// Use in table columns
 {
   label: "Roles",
   fnDataIndex: (r) => r.roles.length,
@@ -327,13 +377,19 @@ const getRoleColor = (role: string): "success" | "info" | "warning" | "error" | 
     <div className="flex gap-1 flex-wrap">
       {r.roles.map((role, index) => (
         <Chip key={index} color={getRoleColor(role)} size="sm">
-          {role}
+          {formatRole(role)}
         </Chip>
       ))}
     </div>
   ),
 },
 ```
+
+#### 5. Use in Both Page and Detail Components
+
+- **Page Component**: Import and use utils for table display
+- **Detail Component**: Import and use same utils for detail view
+- **Consistency**: Both use the same formatting and colors
 
 ## Component Import Guidelines
 
@@ -361,6 +417,9 @@ const getRoleColor = (role: string): "success" | "info" | "warning" | "error" | 
 - Table columns must have `fnDataIndex` if they don't have `render`
 - Array fields in tables: use `fnDataIndex: (r) => r.array.length` + `render` for display
 - Use type casting for complex table dataSource: `as (Type & { key: string })[]`
+- **CRITICAL**: Use constants for roles/statuses, never string literals
+- **Utils Separation**: Move helper functions to `utils.ts` files, not inline in components
+- **Shared Utils**: Use same utils across Page and Detail components for consistency
 
 ## Generated Features
 

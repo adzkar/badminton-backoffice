@@ -1,8 +1,10 @@
+import { UserRole } from "@/constants/user";
+
 export interface User {
   id: string;
   name: string;
   email: string;
-  roles: string[];
+  roles: UserRole[];
   tournament_ids: string[];
   created_at: string;
   updated_at: string;
