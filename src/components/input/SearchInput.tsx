@@ -1,6 +1,7 @@
 import { forwardRef } from "react";
 import { Input } from "./Input";
 import type { InputProps } from "./types";
+import { Icon } from "@iconify/react";
 
 interface SearchInputProps extends InputProps {
   onClear?: () => void;
@@ -12,9 +13,9 @@ const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
       <Input
         {...props}
         ref={ref}
-        prefixIcon={<span className="i-ri-search-line" />}
+        prefixIcon={<Icon icon="lucide:search" />}
         isLoading={props.isLoading}
-        suffixIcon={props.onClear && props.value ? <span className="i-ri-close-line" /> : undefined}
+        suffixIcon={props.onClear && props.value ? <Icon icon="lucide:x" /> : undefined}
         onSuffixIconClick={props.onClear}
         placeholder={props.placeholder || "Search"}
       />

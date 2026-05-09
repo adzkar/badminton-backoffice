@@ -46,6 +46,10 @@ body {
   outline-offset: 2px;
 }
 
+.input:focus-visible {
+  outline: none;
+}
+
 /* ========================================
    TYPOGRAPHY
    ======================================== */
