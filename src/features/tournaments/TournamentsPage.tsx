@@ -17,6 +17,7 @@ import { formatCurrency } from "@/utils/string";
 import { CreateTournament } from "./CreateTournament";
 import { UpdateTournament } from "./UpdateTournament";
 import { DeleteTournament } from "./DeleteTournament";
+import { DetailTournament } from "./DetailTournament";
 
 export function TournamentsPage() {
   const navigate = useNavigate();
@@ -24,7 +25,8 @@ export function TournamentsPage() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<PageSizeType>(10);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [selectedTournamentId, setSelectedTournamentId] = useState<string | null>(null);
+  const [updateTournamentId, setUpdateTournamentId] = useState<string | null>(null);
+  const [detailTournamentId, setDetailTournamentId] = useState<string | null>(null);
   const [deleteTournamentId, setDeleteTournamentId] = useState<string | null>(null);
 
   const debouncedSearch = useDebounce(search);
@@ -89,12 +91,22 @@ export function TournamentsPage() {
             Enter
           </Button>
           <Button
+            variant="outlined"
+            color="primary"
+            size="small"
+            icon={<Icon icon="lucide:info" className="w-4 h-4" />}
+            aria-label="Detail"
+            onClick={() => setDetailTournamentId(r.id)}
+          >
+            Detail
+          </Button>
+          <Button
             variant="text"
             color="primary"
             size="small"
             icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
             aria-label="Edit"
-            onClick={() => setSelectedTournamentId(r.id)}
+            onClick={() => setUpdateTournamentId(r.id)}
           />
           <Button
             variant="text"
@@ -113,14 +125,19 @@ export function TournamentsPage() {
     <>
       <CreateTournament isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)} />
       <UpdateTournament
-        isOpen={!!selectedTournamentId}
-        onClose={() => setSelectedTournamentId(null)}
-        id={selectedTournamentId ?? ""}
+        isOpen={!!updateTournamentId}
+        onClose={() => setUpdateTournamentId(null)}
+        id={updateTournamentId ?? ""}
       />
       <DeleteTournament
         isOpen={!!deleteTournamentId}
         onClose={() => setDeleteTournamentId(null)}
         id={deleteTournamentId ?? ""}
+      />
+      <DetailTournament
+        isOpen={!!detailTournamentId}
+        onClose={() => setDetailTournamentId(null)}
+        id={detailTournamentId ?? ""}
       />
 
       {/* Header */}
