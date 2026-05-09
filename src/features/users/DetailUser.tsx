@@ -23,7 +23,6 @@ const userDetailItems: DataListItem<User>[] = [
   },
   {
     label: "Roles",
-    fnDataIndex: (record) => record.roles,
     render: (record) => (
       <div className="flex gap-1 flex-wrap">
         {record.roles.map((role, index) => (
@@ -36,10 +35,10 @@ const userDetailItems: DataListItem<User>[] = [
   },
   {
     label: "Tournaments",
-    fnDataIndex: (record) => record.tournament_ids,
     render: (record) => (
       <span className="text-secondary">
-        {record.tournament_ids.length} tournament{record.tournament_ids.length !== 1 ? "s" : ""}
+        {record.tournament_ids.length} tournament
+        {record.tournament_ids.length !== 1 ? "s" : ""}
       </span>
     ),
   },

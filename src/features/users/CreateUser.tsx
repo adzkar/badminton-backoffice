@@ -17,8 +17,8 @@ export const CreateUser = (props: CreateUserProps) => {
   const { mutateAsync: createUser } = useCreateUser();
   const queryClient = useQueryClient();
 
-  const handleSubmit = async (value: CreateUserRequest) => {
-    await createUser(value, {
+  const handleSubmit = async (value: CreateUserRequest | UpdateUserRequest) => {
+    await createUser(value as CreateUserRequest, {
       onSuccess: () => {
         alert({
           message: "User created successfully",

@@ -37,7 +37,7 @@ export function UsersPage() {
   }, [data]);
   const total = data?.data.total ?? 0;
 
-  const userColumns: TableColumn<User>[] = [
+  const userColumns: TableColumn<User & { key: string }>[] = [
     {
       label: "Name",
       fnDataIndex: (r) => r.name,
@@ -48,7 +48,6 @@ export function UsersPage() {
     },
     {
       label: "Roles",
-      fnDataIndex: (r) => r.roles,
       render: (r) => (
         <div className="flex gap-1 flex-wrap">
           {r.roles.map((role, index) => (
@@ -61,10 +60,10 @@ export function UsersPage() {
     },
     {
       label: "Tournaments",
-      fnDataIndex: (r) => r.tournament_ids,
       render: (r) => (
         <span className="text-secondary">
-          {r.tournament_ids.length} tournament{r.tournament_ids.length !== 1 ? "s" : ""}
+          {r.tournament_ids.length} tournament
+          {r.tournament_ids.length !== 1 ? "s" : ""}
         </span>
       ),
     },

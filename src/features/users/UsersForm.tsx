@@ -84,7 +84,7 @@ export const UsersForm = (props: UsersFormProps) => {
       <form.Field
         name="email"
         validators={{
-          onChange: (e) => validator(e.value, ["required", "email"]),
+          onChange: (e) => validator(e.value, ["required", "invalidEmail"]),
         }}
         children={(field) => (
           <FormValidator
@@ -110,7 +110,7 @@ export const UsersForm = (props: UsersFormProps) => {
         <form.Field
           name="password"
           validators={{
-            onChange: (e) => validator(e.value, ["required", "minLength:6"]),
+            onChange: (e) => validator(e.value, ["required", "minLength"]),
           }}
           children={(field) => (
             <FormValidator
@@ -169,7 +169,7 @@ export const UsersForm = (props: UsersFormProps) => {
                   <Checkbox
                     id={`tournament-${tournament.value}`}
                     checked={field.state.value.includes(tournament.value)}
-                    onCheckedChange={(checked) => {
+                    onChecked={(checked: boolean) => {
                       if (checked) {
                         field.handleChange([...field.state.value, tournament.value]);
                       } else {
