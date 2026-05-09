@@ -124,6 +124,18 @@ All components follow the conventions in [`docs/COMPONENT_STRUCTURE.md`](docs/CO
 - Cache invalidation lives in the mutation hook's `onSuccess`, never in form submit handlers
 - Component prop types are defined in the component file itself, not in `src/types/`
 
+## Implementation Progress
+
+Track API endpoint implementation across the full stack:
+
+| Layer                     | Status   | Details                                                                  |
+| ------------------------- | -------- | ------------------------------------------------------------------------ |
+| **Service Layer** (hooks) | 86/87 ✅ | See [`docs/implementation-progress.md`](docs/implementation-progress.md) |
+| **Feature Layer** (UI)    | 2/17 ✅  | Tournaments, Users fully implemented                                     |
+| **Route Layer**           | 5/17 ✅  | Core routes active                                                       |
+
+Run `/track-implementation` in Windsurf to regenerate the progress report.
+
 ## Linting & Formatting
 
 The pre-commit hook (via Husky) runs both oxlint and oxfmt checks automatically. To fix before committing:
