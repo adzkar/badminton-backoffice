@@ -1,14 +1,51 @@
 import { Icon } from "@iconify/react";
 import classNames from "classnames";
 import { Button } from "@/components/button/Button";
+import { Select } from "@/components/input/Select";
+import { useGetTournaments } from "@/services/tournaments";
+import { storage, StorageKey } from "@/utils/storage";
+import { useEffect, useMemo, useState } from "react";
+import type { Tournament } from "@/types/tournaments";
 
 interface HeaderProps {
   onMenuToggle?: () => void;
-  breadcrumbs?: { label: string; to?: string }[];
   sidebarCollapsed?: boolean;
 }
 
-export const Header = ({ onMenuToggle, breadcrumbs, sidebarCollapsed }: HeaderProps) => {
+export const Header = ({ onMenuToggle, sidebarCollapsed }: HeaderProps) => {
+  const [selectedTournamentId, setSelectedTournamentId] = useState<string>(
+    () => storage.get(StorageKey.ActiveTournamentId) ?? "",
+  );
+
+  const { data: tournamentsData, isLoading } = useGetTournaments({
+    page: 1,
+    page_size: 50,
+  });
+
+  const tournamentOptions = useMemo(() => {
+    const items = tournamentsData?.data?.items ?? [];
+    return items.map((tournament: Tournament) => ({
+      value: tournament.id,
+      label: tournament.name,
+    }));
+  }, [tournamentsData]);
+
+  const handleTournamentChange = (value: string) => {
+    const selectedTournament = tournamentOptions.find((opt) => opt.value === value);
+    if (selectedTournament) {
+      storage.set(StorageKey.ActiveTournamentId, selectedTournament.value);
+      storage.set(StorageKey.ActiveTournamentName, selectedTournament.label);
+      setSelectedTournamentId(selectedTournament.value);
+    }
+  };
+
+  useEffect(() => {
+    const storedId = storage.get(StorageKey.ActiveTournamentId);
+    if (storedId && storedId !== selectedTournamentId) {
+      setSelectedTournamentId(storedId);
+    }
+  }, []);
+
   return (
     <header
       className={classNames(
@@ -31,33 +68,18 @@ export const Header = ({ onMenuToggle, breadcrumbs, sidebarCollapsed }: HeaderPr
             aria-label="Toggle menu"
           />
 
-          {/* Breadcrumbs */}
-          {breadcrumbs && breadcrumbs.length > 0 && (
-            <nav className="hidden md:flex items-center gap-2 text-sm">
-              {breadcrumbs.map((crumb, index) => (
-                <div key={index} className="flex items-center gap-2">
-                  {index > 0 && (
-                    <Icon
-                      icon="lucide:chevron-right"
-                      className="w-4 h-4 text-[var(--color-text-muted)]"
-                    />
-                  )}
-                  {crumb.to ? (
-                    <a
-                      href={crumb.to}
-                      className="text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors duration-fast"
-                    >
-                      {crumb.label}
-                    </a>
-                  ) : (
-                    <span className="font-medium text-[var(--color-text-primary)]">
-                      {crumb.label}
-                    </span>
-                  )}
-                </div>
-              ))}
-            </nav>
-          )}
+          {/* Tournament Selector */}
+          <Select<string>
+            name="tournament-selector"
+            value={selectedTournamentId}
+            options={tournamentOptions}
+            onChange={handleTournamentChange}
+            isLoading={isLoading}
+            placeholder="Select tournament"
+            prefixIcon={<Icon icon="lucide:trophy" className="w-4 h-4" />}
+            className="w-64"
+            size="sm"
+          />
         </div>
 
         {/* Right section */}

@@ -66,7 +66,6 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
       {/* Header */}
       <Header
         onMenuToggle={() => setSidebarOpen(!sidebarOpen)}
-        breadcrumbs={[{ label: "Dashboard" }]}
         sidebarCollapsed={sidebarCollapsed}
       />
 
