@@ -1,0 +1,87 @@
+import { Dialog } from "@/components/dialog/Dialog";
+import { UsersForm } from "./UsersForm";
+import { useUpdateUser } from "@/services/users";
+import { useAlert } from "@/hooks/useAlert";
+import { useQueryClient } from "@tanstack/react-query";
+import type { UpdateUserRequest } from "@/types/users";
+import { useGetUser } from "@/services/users";
+import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
+
+interface UpdateUserProps {
+  isOpen: boolean;
+  onClose: () => void;
+  id: string;
+}
+
+export const UpdateUser = (props: UpdateUserProps) => {
+  const { isOpen, onClose, id } = props;
+
+  const { data, isLoading } = useGetUser(id);
+
+  return (
+    <Dialog isOpen={isOpen} onClose={onClose} title="Update User" className="min-w-180">
+      {isLoading ? (
+        <LoadingAnimation />
+      ) : (
+        <UpdateUserContent
+          id={id}
+          onClose={onClose}
+          initialValues={{
+            name: data?.data.name ?? "",
+            email: data?.data.email ?? "",
+            role_id: 1, // Default role, will be updated based on actual role mapping
+            tournament_ids: data?.data.tournament_ids ?? [],
+          }}
+        />
+      )}
+    </Dialog>
+  );
+};
+
+interface UpdateUserContentProps {
+  id: string;
+  onClose: () => void;
+  initialValues: Partial<UpdateUserRequest>;
+}
+
+const UpdateUserContent = (props: UpdateUserContentProps) => {
+  const { id, onClose, initialValues } = props;
+
+  const alert = useAlert();
+  const { mutateAsync: updateUser } = useUpdateUser();
+  const queryClient = useQueryClient();
+
+  const handleSubmit = async (value: UpdateUserRequest) => {
+    await updateUser(
+      {
+        id,
+        data: value,
+      },
+      {
+        onSuccess: () => {
+          alert({
+            message: "User updated successfully",
+            severity: "success",
+          });
+          queryClient.invalidateQueries({ queryKey: ["users", "list"] });
+          onClose();
+        },
+        onError: () => {
+          alert({
+            message: "Failed to update user",
+            severity: "error",
+          });
+        },
+      },
+    );
+  };
+
+  return (
+    <UsersForm
+      onCancel={onClose}
+      onSubmit={handleSubmit}
+      initialValues={initialValues}
+      isUpdate={true}
+    />
+  );
+};
