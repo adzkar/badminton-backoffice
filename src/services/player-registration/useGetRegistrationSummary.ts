@@ -4,6 +4,7 @@ import { getAuthHeaders, handleResponse } from "../utils";
 import { queryKeys } from "./queryKeys";
 import type { RegistrationSummary } from "@/types/player-registration";
 
+// TODO: verify response format — may need DetailResponse<RegistrationSummary> wrapper
 async function getRegistrationSummary(tournamentId: string): Promise<RegistrationSummary> {
   const response = await fetch(playerRegistrationEndpoints.summary(tournamentId), {
     headers: getAuthHeaders(),

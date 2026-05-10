@@ -4,6 +4,7 @@ import { getAuthHeaders, handleResponse } from "../utils";
 import { queryKeys } from "./queryKeys";
 import type { PlayerOutstanding } from "@/types/billing";
 
+// TODO: verify response format — may need DetailResponse<PlayerOutstanding> wrapper
 async function getPlayerOutstanding(
   tournamentId: string,
   playerId: string,

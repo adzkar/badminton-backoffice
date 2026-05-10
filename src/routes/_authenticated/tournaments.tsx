@@ -1,6 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { TournamentsPage } from "@/features/tournaments";
+import { lazy, Suspense } from "react";
+import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
+
+const TournamentsPage = lazy(() =>
+  import("@/features/tournaments").then((module) => ({
+    default: module.TournamentsPage,
+  })),
+);
 
 export const Route = createFileRoute("/_authenticated/tournaments")({
-  component: TournamentsPage,
+  component: () => (
+    <Suspense fallback={<LoadingAnimation />}>
+      <TournamentsPage />
+    </Suspense>
+  ),
 });

@@ -1,12 +1,13 @@
 export function LoadingSpinner({ size = 40, className }: { size?: number; className?: string }) {
   return (
     <svg
-      className={`animate-spin text-indigo-500 ${className || ""}`}
+      className={`animate-spin ${className || ""}`}
       viewBox="0 0 24 24"
       style={{
         width: `${size}px`,
         height: `${size}px`,
         animationDuration: "0.8s",
+        color: "var(--color-primary)",
       }}
     >
       <circle

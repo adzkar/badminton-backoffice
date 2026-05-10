@@ -186,12 +186,12 @@ export function Popover({
   }, [closePopover, isOpen]);
 
   return (
-    <div className={classNames("relative inline-block", rootClassName)}>
+    <div className={classNames("relative", rootClassName)}>
       <div
         ref={triggerRef}
         id={id ? `popover-trigger-${id}` : undefined}
         onClick={handleToggle}
-        className={classNames("cursor-pointer inline-flex", triggerClassName)}
+        className={classNames("cursor-pointer flex", triggerClassName)}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-controls={isOpen ? `popover-content-${id}` : undefined}
@@ -214,10 +214,11 @@ export function Popover({
               top: `${popoverPosition.top}px`,
               left: `${popoverPosition.left}px`,
               width: fullWidth && popoverWidth ? `${popoverWidth}px` : undefined,
+              zIndex: "var(--z-popover)",
             }}
             className={classNames(
               // Base styles
-              "z-50 bg-white rounded-lg border border-gray-100",
+              "bg-white rounded-lg border border-gray-100",
               // Custom lighter and more diffuse shadow
               "shadow-[0_2px_8px_0_rgba(0,0,0,0.04)]",
 

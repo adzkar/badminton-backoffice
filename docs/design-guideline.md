@@ -2,11 +2,11 @@
 
 ## Design Philosophy
 
-The design draws inspiration from the badminton court itself — geometric precision, sharp contrasts, and dynamic energy. Like a bright indoor court with its light playing surface and crisp green boundary lines, the interface combines professional clarity with vibrant accents.
+The design draws inspiration from the badminton court itself — geometric precision, sharp contrasts, and dynamic energy. Like a bright indoor court with its light playing surface and crisp blue boundary lines, the interface combines professional clarity with vibrant accents.
 
 ### Core Principles
 
-1. **Court-Inspired Clarity** — Light, airy surfaces with sharp, green accents
+1. **Court-Inspired Clarity** — Light, airy surfaces with sharp, blue accents
 2. **Shuttlecock Speed** — Quick, purposeful animations that feel responsive
 3. **Net Geometry** — Grid-based layouts with clear hierarchy
 4. **Match Focus** — Content takes center stage, chrome stays subtle
@@ -22,9 +22,9 @@ The design draws inspiration from the badminton court itself — geometric preci
 | `--color-bg-primary`   | `#fafaf9` | Main background (warm white)                |
 | `--color-bg-secondary` | `#ffffff` | Card/section backgrounds                    |
 | `--color-bg-tertiary`  | `#f5f5f4` | Elevated surfaces, inputs                   |
-| `--color-accent`       | `#65a30d` | Primary accent (lime-600, court line color) |
-| `--color-accent-hover` | `#84cc16` | Accent hover state (lime-500)               |
-| `--color-accent-dim`   | `#4d7c0f` | Muted accent (lime-700)                     |
+| `--color-accent`       | `#2563eb` | Primary accent (blue-600, court line color) |
+| `--color-accent-hover` | `#3b82f6` | Accent hover state (blue-500)               |
+| `--color-accent-dim`   | `#1d4ed8` | Muted accent (blue-700)                     |
 
 ### Neutral Scale
 
@@ -51,7 +51,7 @@ Background patterns feature subtle geometric overlays:
 
 - Subtle radial gradients emanating from content focus points
 - Very faint court-line patterns (1px lines at 10% opacity)
-- Gradient overlays on cards: `linear-gradient(135deg, rgba(101,163,13,0.05) 0%, transparent 50%)`
+- Gradient overlays on cards: `linear-gradient(135deg, rgba(37,99,235,0.05) 0%, transparent 50%)`
 
 ---
 
@@ -60,7 +60,7 @@ Background patterns feature subtle geometric overlays:
 ### Font Stack
 
 ```css
---font-display: "DM Serif Display", Georgia, serif;
+--font-display: "Plus Jakarta Sans", system-ui, sans-serif;
 --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
 --font-mono: "JetBrains Mono", monospace;
 ```
@@ -69,8 +69,8 @@ Background patterns feature subtle geometric overlays:
 
 | Level      | Font              | Size            | Weight | Line Height | Letter Spacing |
 | ---------- | ----------------- | --------------- | ------ | ----------- | -------------- |
-| Display    | DM Serif Display  | 3rem (48px)     | 400    | 1.1         | -0.02em        |
-| H1         | DM Serif Display  | 2.25rem (36px)  | 400    | 1.2         | -0.01em        |
+| Display    | Plus Jakarta Sans | 3rem (48px)     | 400    | 1.1         | -0.02em        |
+| H1         | Plus Jakarta Sans | 2.25rem (36px)  | 400    | 1.2         | -0.01em        |
 | H2         | Plus Jakarta Sans | 1.5rem (24px)   | 700    | 1.3         | 0              |
 | H3         | Plus Jakarta Sans | 1.25rem (20px)  | 600    | 1.4         | 0              |
 | H4         | Plus Jakarta Sans | 1.125rem (18px) | 600    | 1.4         | 0              |
@@ -82,7 +82,7 @@ Background patterns feature subtle geometric overlays:
 
 ### Typography Patterns
 
-- **Display/Headlines**: Use DM Serif Display for page titles and major section headers — the serif contrast creates elegant tension against the modern geometric UI
+- **Display/Headlines**: Use Plus Jakarta Sans for page titles and major section headers
 - **Body Text**: Plus Jakarta Sans for all UI text, labels, and content
 - **All Caps Labels**: Use for navigation, buttons, badges with increased letter-spacing (0.05em)
 - **Numeric Data**: Use tabular figures for stats, scores, and tabular data
@@ -140,7 +140,7 @@ Based on a 4px grid with court-line proportions:
 | `--shadow-sm`     | `0 1px 2px 0 rgb(0 0 0 / 0.3)`                                       | Subtle elevation   |
 | `--shadow-md`     | `0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3)`   | Cards, dropdowns   |
 | `--shadow-lg`     | `0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.3)` | Modals, popovers   |
-| `--shadow-accent` | `0 0 20px -5px rgba(163, 230, 53, 0.3)`                              | Focus states, CTAs |
+| `--shadow-accent` | `0 0 20px -5px rgba(37, 99, 235, 0.3)`                               | Focus states, CTAs |
 | `--shadow-inner`  | `inset 0 2px 4px 0 rgb(0 0 0 / 0.3)`                                 | Pressed states     |
 
 ---
@@ -205,7 +205,7 @@ Staggered entrance sequence:
 
 **Primary Button**
 
-- Background: `var(--color-accent)` (lime-400)
+- Background: `var(--color-accent)` (blue-600)
 - Text: `var(--color-bg-primary)` (dark, for contrast)
 - Border-radius: `--radius-md`
 - Padding: 0.625rem 1.25rem
@@ -294,12 +294,12 @@ Staggered entrance sequence:
 ### Dashboard Layout
 
 ```
-┌─────────────────────────────────────┐
-│  Header (64px)                      │
-├──────────┬──────────────────────────┤
-│          │                          │
-│ Sidebar  │     Main Content         │
-│ (260px)  │     (fluid)              │
+┌──────────┬──────────────────────────┐
+│          │  Header (64px)           │
+│ Sidebar  ├──────────────────────────┤
+│ (260px)  │                          │
+│          │     Main Content         │
+│          │     (fluid)              │
 │          │                          │
 │          │                          │
 └──────────┴──────────────────────────┘
@@ -336,7 +336,7 @@ Staggered entrance sequence:
 ### Color Contrast
 
 - All text meets WCAG AA standards (4.5:1 for body, 3:1 for large text)
-- Accent color (lime-400) on dark backgrounds exceeds 7:1 contrast
+- Accent color (blue-600) on light backgrounds meets WCAG AA contrast requirements
 
 ### Focus States
 
@@ -381,7 +381,6 @@ colors: {
 
 Fonts are loaded via Google Fonts with `display: swap`:
 
-- DM Serif Display: 400
 - Plus Jakarta Sans: 400, 500, 600, 700
 - JetBrains Mono: 400, 500
 

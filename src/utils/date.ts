@@ -506,13 +506,14 @@ export const formatTime = (date: Date): string => {
 /**
  * Formats a date to a short readable string (e.g. `Mon, Jan 6`).
  */
-export const formatDate = (date: Date): string => {
-  return date.toLocaleDateString("en-US", {
-    weekday: "short",
+export function formatDate(value: string | null): string {
+  if (!value) return "—";
+  return new Date(value).toLocaleDateString("en-GB", {
+    day: "2-digit",
     month: "short",
-    day: "numeric",
+    year: "numeric",
   });
-};
+}
 
 /**
  * Formats a date to a month and year string (e.g. `January 2025`).

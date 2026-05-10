@@ -1,2 +1,3 @@
+npx oxfmt src
+git add -u
 npx oxlint src
-npx oxfmt --check src

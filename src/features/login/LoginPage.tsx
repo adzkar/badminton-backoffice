@@ -7,6 +7,9 @@ import { Input } from "@/components/input/Input";
 import { useAuth } from "@/services/auth";
 import { ApiError } from "@/services/errorHandler";
 import { ROLES } from "@/constants/auth";
+import FormValidator from "@/components/form/FormValidator";
+import { validator } from "@/utils/form";
+import type { FormRules } from "@/types/form";
 
 interface LoginFormValues {
   email: string;
@@ -84,34 +87,68 @@ export function LoginPage() {
             )}
             <form.Field
               name="email"
-              children={(field) => (
-                <Input
-                  name={field.name}
-                  label="Email"
-                  type="email"
-                  placeholder="admin@badminton.id"
-                  required
-                  prefixIcon={<Icon icon="lucide:mail" className="w-5 h-5" />}
-                  value={field.state.value}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                />
-              )}
+              validators={{
+                onChange: (e) => {
+                  return validator(e.value, ["required", "invalidEmail"]);
+                },
+              }}
+              children={(field) => {
+                return (
+                  <FormValidator
+                    validationKey={field.state.meta.errors.join(",") as FormRules}
+                    fieldAPI={field}
+                  >
+                    {(errorText) => {
+                      return (
+                        <Input
+                          name={field.name}
+                          label="Email"
+                          type="email"
+                          placeholder="admin@badminton.id"
+                          required
+                          prefixIcon={<Icon icon="lucide:mail" className="w-5 h-5" />}
+                          value={field.state.value}
+                          onChange={(e) => field.handleChange(e.target.value)}
+                          error={errorText}
+                        />
+                      );
+                    }}
+                  </FormValidator>
+                );
+              }}
             />
 
             <form.Field
               name="password"
-              children={(field) => (
-                <Input
-                  name={field.name}
-                  label="Password"
-                  type="password"
-                  placeholder="••••••••"
-                  required
-                  prefixIcon={<Icon icon="lucide:lock" className="w-5 h-5" />}
-                  value={field.state.value}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                />
-              )}
+              validators={{
+                onChange: (e) => {
+                  return validator(e.value, ["required"]);
+                },
+              }}
+              children={(field) => {
+                return (
+                  <FormValidator
+                    fieldAPI={field}
+                    validationKey={field.state.meta.errors.join(",") as FormRules}
+                  >
+                    {(errorText) => {
+                      return (
+                        <Input
+                          name={field.name}
+                          label="Password"
+                          type="password"
+                          placeholder="••••••••"
+                          required
+                          prefixIcon={<Icon icon="lucide:lock" className="w-5 h-5" />}
+                          value={field.state.value}
+                          onChange={(e) => field.handleChange(e.target.value)}
+                          error={errorText}
+                        />
+                      );
+                    }}
+                  </FormValidator>
+                );
+              }}
             />
 
             <div className="flex items-center justify-between text-sm">

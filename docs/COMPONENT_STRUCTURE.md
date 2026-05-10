@@ -765,6 +765,7 @@ Always prefer existing components over native HTML elements. The project maintai
 | Native HTML                                                              | Use This Component Instead        | Import Path                                                  |
 | ------------------------------------------------------------------------ | --------------------------------- | ------------------------------------------------------------ |
 | `<input type="text">`, `<input type="email">`, `<input type="password">` | `Input`                           | `@/components/input/Input`                                   |
+| `<input type="number">`                                                  | `InputNumber`                     | `@/components/input/InputNumber`                             |
 | `<input type="checkbox">`                                                | `Checkbox`                        | `@/components/input/Checkbox`                                |
 | `<select>`                                                               | `Select`                          | `@/components/input/Select`                                  |
 | `<button>`                                                               | `Button`                          | `@/components/button/Button`                                 |
@@ -810,3 +811,220 @@ Before implementing any UI element, follow this checklist:
 ### Reminder
 
 > When in doubt, **ask** or **search** before implementing. Duplicating existing component functionality creates inconsistency and maintenance burden.
+
+---
+
+## 20. Form Validation Pattern
+
+This project uses a three-layer validation system on top of TanStack Form. Every field follows the same wiring. Do **not** write inline validation logic — use this pattern exactly.
+
+### The three layers
+
+| Layer              | File                                    | Role                                                                                             |
+| ------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **Rules registry** | `src/types/form.d.ts`                   | Union type `FormRules` enumerating all valid rule names                                          |
+| **Rule executor**  | `src/utils/form.ts` → `validator()`     | Pure function: runs rules in order, returns the first failing rule key                           |
+| **Error renderer** | `src/components/form/FormValidator.tsx` | Render-prop component: maps a failing rule key to a human-readable string, passes it to children |
+
+### Step 1 — declare the form values interface
+
+Define the shape inline in the form component file. Never put form value types in `src/types/`.
+
+```typescript
+interface LoginFormValues {
+  email: string;
+  password: string;
+  rememberMe: boolean;
+}
+```
+
+### Step 2 — create the form instance
+
+```typescript
+import { useForm } from "@tanstack/react-form";
+
+const form = useForm({
+  defaultValues: {
+    email: "",
+    password: "",
+    rememberMe: false,
+  } as LoginFormValues,
+  onSubmit: async ({ value }) => {
+    await login({ email: value.email, password: value.password });
+  },
+});
+```
+
+### Step 3 — wire a validated field
+
+Wrap every `form.Field` that needs validation in `FormValidator`. The render-prop chain is:
+
+```
+form.Field (TanStack)
+  └── FormValidator (error resolver)
+        └── Input / Select / ... (UI component)
+```
+
+```typescript
+import { validator } from "@/utils/form";
+import { FormRules } from "@/types/form";
+import FormValidator from "@/components/form/FormValidator";
+
+<form.Field
+  name="email"
+  validators={{
+    onChange: (e) => validator(e.value, ["required", "invalidEmail"]),
+  }}
+  children={(field) => (
+    <FormValidator
+      validationKey={field.state.meta.errors.join(",") as FormRules}
+      fieldAPI={field}
+    >
+      {(errorText) => (
+        <Input
+          name={field.name}
+          label="Email"
+          type="email"
+          value={field.state.value}
+          onChange={(e) => field.handleChange(e.target.value)}
+          error={errorText}
+        />
+      )}
+    </FormValidator>
+  )}
+/>
+```
+
+Key points:
+
+- `validators.onChange` calls `validator(value, rules[])` — returns the first failing `FormRules` key, or `undefined` if valid.
+- `validationKey` is `field.state.meta.errors.join(",") as FormRules` — always cast this way; the join is safe because only one rule can fail at a time.
+- `fieldAPI={field}` gives `FormValidator` access to `isTouched` / `isValid` so it only shows errors after the user has interacted with the field.
+- The `children` render prop receives `errorText: string` (empty string when no error) — pass it directly to the `error` prop of the input component.
+
+### Step 4 — available rules
+
+All valid rule names are declared in `src/types/form.d.ts`:
+
+```typescript
+type FormRules =
+  | "required"
+  | "maxLength"
+  | "minLength"
+  | "containsUrl"
+  | "containsHtmlOrScript"
+  | "containsSuspiciousPattern"
+  | "containsDisallowedCharacters"
+  | "invalidEmail";
+```
+
+Rules are checked **in the order you pass them** to `validator()`. The first failing rule is returned — subsequent rules are not evaluated.
+
+For length rules, pass options as the third argument:
+
+```typescript
+validators={{
+  onChange: (e) => validator(e.value, ["required", "minLength", "maxLength"], {
+    minLength: 3,
+    maxLength: 100,
+  }),
+}}
+```
+
+### Number fields
+
+When a form field holds a `number` value, always use `InputNumber` instead of `Input`. It accepts `value: number` and `onChange: (value: number) => void` directly — no `String()`/`Number()` conversions needed at the call site. The component handles locale-formatted display (`1.000.000`) internally while keeping the state as a plain number.
+
+```typescript
+import { InputNumber } from "@/components/input/InputNumber";
+
+<form.Field
+  name="registration_fee"
+  validators={{ onChange: (e) => validator(String(e.value), ["required"]) }}
+  children={(field) => (
+    <FormValidator
+      validationKey={field.state.meta.errors.join(",") as FormRules}
+      fieldAPI={field}
+    >
+      {(errorText) => (
+        <InputNumber
+          name={field.name}
+          value={field.state.value ?? 0}
+          onChange={(value) => field.handleChange(value)}
+          label="Registration Fee"
+          placeholder="0"
+          direction="row"
+          error={errorText}
+        />
+      )}
+    </FormValidator>
+  )}
+/>
+```
+
+- ❌ Never use `<Input type="number">` or `<input type="number">` for numeric form fields.
+- ✅ `validator()` still requires a string — pass `String(e.value)` in `validators.onChange`.
+
+### Step 5 — password fields
+
+Password fields use a dedicated `PasswordFormValidator` instead of the generic one. It owns its own rule map and renders `PasswordInput` internally:
+
+```typescript
+import { passwordValidator } from "@/utils/form";
+import { PasswordFormValidator } from "@/components/form/PasswordFormValidator";
+
+<form.Field
+  name="password"
+  validators={{
+    onChange: (e) => passwordValidator(e.value),
+  }}
+  children={(field) => (
+    <PasswordFormValidator
+      validationKey={field.state.meta.errors.join(",") as PasswordRules}
+      fieldAPI={field}
+      name={field.name}
+      value={field.state.value}
+      onChange={(value) => field.handleChange(value)}
+    />
+  )}
+/>
+```
+
+`PasswordRules` covers: `required`, `minLength`, `containLetter`, `containLowercase`, `containUppercase`, `containNumber`, `containSpecialCharacter`.
+
+### Step 6 — submit wiring
+
+Always attach submission to the `<form>` element's `onSubmit`, never to a button `onClick`:
+
+```typescript
+const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+  form.handleSubmit();
+};
+
+<form onSubmit={handleSubmit}>
+  {/* fields */}
+  <form.Subscribe
+    selector={(state) => [state.canSubmit, state.isSubmitting]}
+    children={([canSubmit, isSubmitting]) => (
+      <Button
+        type="submit"
+        disabled={!canSubmit}
+        isLoading={isSubmitting}
+      >
+        Submit
+      </Button>
+    )}
+  />
+</form>
+```
+
+Use `form.Subscribe` to gate the submit button on `canSubmit` and `isSubmitting` — never read `form.state` directly outside a subscriber.
+
+### Rules summary
+
+- ❌ Never write inline validator functions inside `validators.onChange` — always call `validator()` or `passwordValidator()`.
+- ❌ Never skip `FormValidator` to render errors manually — the touch/valid guard lives inside it.
+- ❌ Never cast `field.state.meta.errors[0]` directly to a display string — that bypasses the human-readable message map.
+- ✅ To add a new rule, add it to `FormRules` in `src/types/form.d.ts`, implement it in `ruleCheckers` in `src/utils/form.ts`, and add its message in `FormValidator.tsx`.
+- ✅ `options` (`minLength`, `maxLength`, `disallowedCharacters`) are passed as the third argument to `validator()` and forwarded to `FormValidator` via its `options` prop when the error message needs to embed the value.

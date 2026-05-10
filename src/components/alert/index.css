@@ -1,0 +1,47 @@
+:root {
+  --alert-duration: 250ms;
+}
+
+@keyframes alertSlideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(110%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes alertSlideOutRight {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(110%);
+  }
+}
+
+.alert-base {
+  will-change: opacity, transform;
+}
+
+.alert-enter-right {
+  opacity: 0;
+  transform: translateX(110%);
+  animation-name: alertSlideInRight;
+  animation-duration: var(--alert-duration, 250ms);
+  animation-timing-function: var(--ease-out, cubic-bezier(0, 0, 0.2, 1));
+  animation-fill-mode: forwards;
+}
+
+.alert-exit-right {
+  opacity: 1;
+  transform: translateX(0);
+  animation-name: alertSlideOutRight;
+  animation-duration: var(--alert-duration, 250ms);
+  animation-timing-function: var(--ease-out, cubic-bezier(0, 0, 0.2, 1));
+  animation-fill-mode: forwards;
+}

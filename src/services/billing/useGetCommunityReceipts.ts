@@ -4,6 +4,7 @@ import { getAuthHeaders, handleResponse } from "../utils";
 import { queryKeys } from "./queryKeys";
 import type { CommunityReceipts } from "@/types/billing";
 
+// TODO: verify response format — may need DetailResponse<CommunityReceipts> wrapper
 async function getCommunityReceipts(
   tournamentId: string,
   communityId: string,

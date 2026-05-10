@@ -3,13 +3,17 @@ import { playerPairEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import { queryKeys } from "./queryKeys";
 import type { PlayerPair } from "@/types/player-pairs";
+import type { DetailResponse } from "@/types/common";
 
-async function getPlayerPair(tournamentId: string, id: string): Promise<PlayerPair> {
+async function getPlayerPair(
+  tournamentId: string,
+  id: string,
+): Promise<DetailResponse<PlayerPair>> {
   const response = await fetch(playerPairEndpoints.getById(tournamentId, id), {
     headers: getAuthHeaders(),
   });
 
-  return handleResponse<PlayerPair>(response);
+  return handleResponse<DetailResponse<PlayerPair>>(response);
 }
 
 export const useGetPlayerPair = (tournamentId: string, id: string) => {

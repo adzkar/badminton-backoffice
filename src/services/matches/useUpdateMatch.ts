@@ -2,19 +2,20 @@ import { useMutation } from "@tanstack/react-query";
 import { matchEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import type { MatchListItem, UpdateMatchRequest } from "@/types/matches";
+import type { DetailResponse } from "@/types/common";
 
 async function updateMatch(
   tournamentId: string,
   id: string,
   data: UpdateMatchRequest,
-): Promise<MatchListItem> {
+): Promise<DetailResponse<MatchListItem>> {
   const response = await fetch(matchEndpoints.update(tournamentId, id), {
     method: "PUT",
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
   });
 
-  return handleResponse<MatchListItem>(response);
+  return handleResponse<DetailResponse<MatchListItem>>(response);
 }
 
 export const useUpdateMatch = (tournamentId: string) => {

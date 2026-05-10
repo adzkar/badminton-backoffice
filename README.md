@@ -81,6 +81,19 @@ src/
 └── utils/            # Pure utility functions (date, array, ripple, etc.)
 ```
 
+## Documentation
+
+| Document                                                        | Purpose                                 |
+| --------------------------------------------------------------- | --------------------------------------- |
+| [`COMPONENT_STRUCTURE.md`](docs/COMPONENT_STRUCTURE.md)         | Component folder layout and conventions |
+| [`SERVICE_LAYER.md`](docs/SERVICE_LAYER.md)                     | React Query service layer patterns      |
+| [`api_endpoints.md`](docs/api_endpoints.md)                     | Full API endpoint specification         |
+| [`implementation-progress.md`](docs/implementation-progress.md) | Track hook/feature/route implementation |
+| [`design-guideline.md`](docs/design-guideline.md)               | Design system guidelines                |
+| [`design-system-readme.md`](docs/design-system-readme.md)       | Design system overview                  |
+| [`frontend_architecture.md`](docs/frontend_architecture.md)     | Frontend architecture decisions         |
+| [`rbac_system.md`](docs/rbac_system.md)                         | Role-based access control system        |
+
 ## Component Library
 
 All components follow the conventions in [`docs/COMPONENT_STRUCTURE.md`](docs/COMPONENT_STRUCTURE.md).
@@ -123,6 +136,18 @@ All components follow the conventions in [`docs/COMPONENT_STRUCTURE.md`](docs/CO
 - Mutations are called **only** from `onSubmit`, never from button `onClick`
 - Cache invalidation lives in the mutation hook's `onSuccess`, never in form submit handlers
 - Component prop types are defined in the component file itself, not in `src/types/`
+
+## Implementation Progress
+
+Track API endpoint implementation across the full stack:
+
+| Layer                     | Status   | Details                                                                  |
+| ------------------------- | -------- | ------------------------------------------------------------------------ |
+| **Service Layer** (hooks) | 86/87 ✅ | See [`docs/implementation-progress.md`](docs/implementation-progress.md) |
+| **Feature Layer** (UI)    | 2/17 ✅  | Tournaments, Users fully implemented                                     |
+| **Route Layer**           | 5/17 ✅  | Core routes active                                                       |
+
+Run `/track-implementation` in Windsurf to regenerate the progress report.
 
 ## Linting & Formatting
 

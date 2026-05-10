@@ -3,13 +3,14 @@ import { groupEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import { queryKeys } from "./queryKeys";
 import type { Group } from "@/types/groups";
+import type { DetailResponse } from "@/types/common";
 
-async function getGroup(tournamentId: string, id: string): Promise<Group> {
+async function getGroup(tournamentId: string, id: string): Promise<DetailResponse<Group>> {
   const response = await fetch(groupEndpoints.getById(tournamentId, id), {
     headers: getAuthHeaders(),
   });
 
-  return handleResponse<Group>(response);
+  return handleResponse<DetailResponse<Group>>(response);
 }
 
 export const useGetGroup = (tournamentId: string, id: string) => {

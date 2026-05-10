@@ -2,18 +2,19 @@ import { useMutation } from "@tanstack/react-query";
 import { matchEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import type { GeneratedBracket, GenerateBracketRequest } from "@/types/matches";
+import type { DetailResponse } from "@/types/common";
 
 async function generateBracket(
   tournamentId: string,
   data: GenerateBracketRequest,
-): Promise<GeneratedBracket> {
+): Promise<DetailResponse<GeneratedBracket>> {
   const response = await fetch(matchEndpoints.generateBracket(tournamentId), {
     method: "POST",
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
   });
 
-  return handleResponse<GeneratedBracket>(response);
+  return handleResponse<DetailResponse<GeneratedBracket>>(response);
 }
 
 export const useGenerateBracket = (tournamentId: string) => {

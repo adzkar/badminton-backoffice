@@ -4,6 +4,7 @@ import { getAuthHeaders, handleResponse } from "../utils";
 import { queryKeys } from "./queryKeys";
 import type { PlayerBillingSummary } from "@/types/billing";
 
+// TODO: verify response format — may need DetailResponse<PlayerBillingSummary> wrapper
 async function getPlayerSummary(
   tournamentId: string,
   playerId: string,

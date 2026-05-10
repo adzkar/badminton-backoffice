@@ -45,7 +45,7 @@ const SelectTrigger = memo(function SelectTrigger({
       disabled={disabled}
       className={classNames(
         "input text-left flex items-center",
-        isLoading ? "pr-14" : "pr-8",
+        isLoading ? "!pr-14" : "!pr-8",
         prefixIcon ? "!pl-9" : "",
         error && "border-error",
         success && "border-success",
@@ -217,7 +217,7 @@ export function Select<T = string>({
         <label
           className={classNames(
             "block text-secondary",
-            direction === "row" ? "flex items-center flex-shrink-0 w-32 text-sm" : "text-xs mb-1",
+            direction === "row" ? "flex items-center flex-shrink-0 text-sm w-32" : "text-xs mb-1",
             size === "md" && direction === "row" && "h-9.5",
             size === "sm" && direction === "row" && "h-8.5",
           )}
@@ -337,18 +337,17 @@ function SelectItem<T>(props: SelectItemProps<T>) {
           }
         }}
       >
-        <button
-          type="button"
+        <span
           className={classNames(
             option.disabled && !hasSubMenu && "text-muted",
-            "flex items-center justify-center",
+            "flex items-center",
           )}
         >
           {option.icon && (
             <span className="inline-flex items-center mr-2 text-tertiary">{option.icon}</span>
           )}
           {option.label}
-        </button>
+        </span>
 
         {hasSubMenu && (
           <div className="rounded-full hover:bg-tertiary w-[20px] h-[20px] flex items-center justify-center">

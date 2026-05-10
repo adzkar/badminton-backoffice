@@ -16,7 +16,7 @@ export const Route = createFileRoute("/login")({
     } else if (roles.includes(ROLES.ADMIN)) {
       throw redirect({ to: "/select-tournament" });
     } else {
-      throw redirect({ to: "/" });
+      throw redirect({ to: "/login" });
     }
   },
   component: LoginPage,

@@ -49,7 +49,7 @@ const MultipleSelectTrigger = memo(function MultipleSelectTrigger({
       id={`select-${name}`}
       disabled={disabled}
       className={classNames(
-        "appearance-none flex items-center w-full px-3 py-2 border border-gray-400/65 rounded-md focus-nd-border-primary text-sm text-left min-h-[38px]",
+        "relative appearance-none flex items-start w-full px-3 py-2 border border-gray-400/65 rounded-md focus-nd-border-primary text-sm text-left min-h-[38px]",
         disabled ? "bg-gray-100 cursor-not-allowed" : "bg-white cursor-pointer",
         isLoading ? "pr-14" : "pr-8",
         prefixIcon ? "pl-9" : "",
@@ -77,7 +77,7 @@ const MultipleSelectTrigger = memo(function MultipleSelectTrigger({
         </span>
       )}
 
-      <span className="flex-1 flex flex-wrap gap-1 min-w-0">
+      <span className="flex-1 w-0 flex flex-wrap gap-1">
         {hasSelected ? (
           selectedOptions.map((opt, i) => (
             <Chip key={i} size={size} onRemove={() => onRemove(opt.value)}>

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Icon } from "@iconify/react";
 import { Button } from "@/components/button/Button";
 import { Chip } from "@/components/chip/Chip";
+import { RecentMatches } from "./RecentMatches";
 
 export const Route = createFileRoute("/_authenticated/")({
   component: DashboardPage,
@@ -32,87 +33,7 @@ export function DashboardPage() {
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent Matches */}
-        <div className="lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold">Recent Matches</h2>
-            <Button
-              variant="text"
-              color="primary"
-              size="small"
-              icon={<Icon icon="lucide:arrow-right" className="w-4 h-4" />}
-              iconPosition="right"
-            >
-              View All
-            </Button>
-          </div>
-
-          <div className="card">
-            <div className="table-container -mx-6 -my-6">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Match</th>
-                    <th>Score</th>
-                    <th>Status</th>
-                    <th>Court</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-[var(--color-bg-tertiary)]" />
-                        <div>
-                          <p className="font-medium">A. Ginting vs J. Christie</p>
-                          <p className="text-xs text-tertiary">Men's Singles - Quarter Final</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="font-mono font-medium">21-18, 19-21</td>
-                    <td>
-                      <Chip color="error" className="animate-live">
-                        Live
-                      </Chip>
-                    </td>
-                    <td>Court 3</td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-[var(--color-bg-tertiary)]" />
-                        <div>
-                          <p className="font-medium">G. Polii / A. Rahayu</p>
-                          <p className="text-xs text-tertiary">Women's Doubles - Semi Final</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="font-mono font-medium">21-15, 21-17</td>
-                    <td>
-                      <Chip color="success">Completed</Chip>
-                    </td>
-                    <td>Court 1</td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-[var(--color-bg-tertiary)]" />
-                        <div>
-                          <p className="font-medium">M. Ahsan / H. Setiawan</p>
-                          <p className="text-xs text-tertiary">Men's Doubles - Round of 16</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="font-mono font-medium text-tertiary">-</td>
-                    <td>
-                      <Chip color="neutral">Scheduled</Chip>
-                    </td>
-                    <td>Court 2</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+        <RecentMatches />
 
         {/* Sidebar Content */}
         <div className="space-y-4">

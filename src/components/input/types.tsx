@@ -200,6 +200,11 @@ export interface SegmentedControlProps<T extends string | number> {
   size?: SegmentedControlSize;
 }
 
+export interface InputNumberProps extends Omit<InputProps, "value" | "onChange" | "type" | "step"> {
+  value: number;
+  onChange: (value: number) => void;
+}
+
 export interface RadioProps {
   label?: string;
   name: string;
