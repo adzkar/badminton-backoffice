@@ -147,12 +147,24 @@ Add the new module to the sidebar navigation in `src/components/layout/Dashboard
 
 ```typescript
 // Add to navigationItems array (before "Settings" if applicable):
+// Ensure ROLES and Role are imported at the top of DashboardLayout.tsx:
+// import { ROLES } from "@/constants/auth";
+// import type { Role } from "@/types/auth";
 {
   to: "/{module}",
   label: "{Module}s",
   icon: <Icon icon="lucide:[appropriate-icon]" className="w-5 h-5" />,
+  roles: [ROLES.SUPERADMIN, ROLES.ADMIN], // adjust per RBAC: superadmin-only → [ROLES.SUPERADMIN]
 },
 ```
+
+**RBAC visibility rules** (per `docs/rbac_system.md`):
+
+- `[ROLES.SUPERADMIN]` — user management, roles, superadmin-only actions
+- `[ROLES.SUPERADMIN, ROLES.ADMIN]` — tournament-scoped resources (players, matches, courts, etc.)
+- Omit `roles` field — visible to all authenticated users
+
+Items without a matching role are automatically filtered out by `DashboardLayout` before being passed to `Sidebar`.
 
 **Common icon mappings:**
 
@@ -642,7 +654,7 @@ When Select/MultipleSelect has 50+ options:
 ✅ **Error handling** - User-friendly error messages  
 ✅ **Loading states** - Proper loading indicators  
 ✅ **Responsive design** - Mobile-friendly layout  
-✅ **Sidebar navigation** - Automatic addition to navigation menu  
+✅ **Sidebar navigation** - Automatic addition to navigation menu with RBAC role visibility  
 ✅ **Authentication protection** - Automatic auth via `_authenticated` route layout  
 ✅ **Lazy loading + Suspense** - Route components are lazy-loaded with loading states
 

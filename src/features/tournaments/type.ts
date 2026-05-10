@@ -8,6 +8,7 @@ export const STATUS_CONFIG: Record<
   { label: string; color: "success" | "info" | "warning" | "error" | "neutral" }
 > = {
   draft: { label: "Draft", color: "neutral" },
+  upcoming: { label: "Upcoming", color: "info" },
   active: { label: "Active", color: "success" },
   completed: { label: "Completed", color: "info" },
   cancelled: { label: "Cancelled", color: "error" },

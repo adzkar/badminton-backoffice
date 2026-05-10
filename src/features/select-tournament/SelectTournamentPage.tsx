@@ -13,6 +13,11 @@ const STATUS_CONFIG: Record<TournamentStatus, { label: string; dot: string; badg
     dot: "bg-[var(--color-text-muted)]",
     badge: "chip chip-neutral",
   },
+  upcoming: {
+    label: "Upcoming",
+    dot: "bg-[var(--color-info)]",
+    badge: "chip chip-info",
+  },
   active: {
     label: "Active",
     dot: "bg-[var(--color-success)] animate-live",
@@ -46,7 +51,11 @@ function TournamentCard({
   tournament: Tournament;
   onSelect: (t: Tournament) => void;
 }) {
-  const cfg = STATUS_CONFIG[tournament.status];
+  const cfg = STATUS_CONFIG[tournament.status] ?? {
+    label: tournament.status,
+    dot: "bg-[var(--color-text-muted)]",
+    badge: "chip chip-neutral",
+  };
 
   return (
     <button

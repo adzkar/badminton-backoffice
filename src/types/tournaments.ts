@@ -1,4 +1,4 @@
-export type TournamentStatus = "draft" | "active" | "completed" | "cancelled";
+export type TournamentStatus = "draft" | "upcoming" | "active" | "completed" | "cancelled";
 
 export interface Tournament {
   id: string;
