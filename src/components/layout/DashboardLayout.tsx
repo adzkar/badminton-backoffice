@@ -4,52 +4,71 @@ import classNames from "classnames";
 import { Button } from "@/components/button/Button";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
+import { useGetProfile } from "@/services/auth";
+import { ROLES } from "@/constants/auth";
+import type { Role } from "@/types/auth";
 
-const navigationItems = [
+interface NavItemConfig {
+  to: string;
+  label: string;
+  icon: React.ReactNode;
+  roles?: Role[];
+}
+
+const navigationItems: NavItemConfig[] = [
   {
     to: "/",
     label: "Dashboard",
     icon: <Icon icon="lucide:layout-dashboard" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
   },
   {
     to: "/tournaments",
     label: "Tournaments",
     icon: <Icon icon="lucide:trophy" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
   },
   {
     to: "/users",
     label: "Users",
     icon: <Icon icon="lucide:user-cog" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN],
   },
   {
     to: "/players",
     label: "Players",
     icon: <Icon icon="lucide:users" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
   },
   {
     to: "/matches",
     label: "Matches",
     icon: <Icon icon="lucide:swords" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
   },
   {
     to: "/courts",
     label: "Courts",
     icon: <Icon icon="lucide:grid-3x3" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
   },
   {
     to: "/schedule",
     label: "Schedule",
     icon: <Icon icon="lucide:calendar" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
   },
   {
     to: "/reports",
     label: "Reports",
     icon: <Icon icon="lucide:bar-chart-3" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
   },
   {
     to: "/settings",
     label: "Settings",
     icon: <Icon icon="lucide:settings-2" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
   },
 ];
 
@@ -60,6 +79,12 @@ interface DashboardLayoutProps {
 export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const { data: profileData } = useGetProfile();
+  const userRoles = profileData?.data?.roles ?? [];
+
+  const visibleNavItems = navigationItems.filter(
+    (item) => !item.roles || item.roles.some((role) => userRoles.includes(role)),
+  );
 
   return (
     <div className="min-h-screen bg-[var(--color-bg-primary)]">
@@ -72,7 +97,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
       {/* Sidebar - Desktop */}
       <div className="hidden lg:block">
-        <Sidebar items={navigationItems} collapsed={sidebarCollapsed} />
+        <Sidebar items={visibleNavItems} collapsed={sidebarCollapsed} />
       </div>
 
       {/* Sidebar - Mobile Drawer */}
@@ -93,7 +118,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
             sidebarOpen ? "translate-x-0" : "-translate-x-full",
           )}
         >
-          <Sidebar items={navigationItems} />
+          <Sidebar items={visibleNavItems} />
         </div>
       </div>
 

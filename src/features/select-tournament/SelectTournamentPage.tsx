@@ -45,7 +45,11 @@ function TournamentCard({
   tournament: Tournament;
   onSelect: (t: Tournament) => void;
 }) {
-  const cfg = STATUS_CONFIG[tournament.status];
+  const cfg = STATUS_CONFIG[tournament.status] ?? {
+    label: tournament.status,
+    dot: "bg-[var(--color-text-muted)]",
+    badge: "chip chip-neutral",
+  };
 
   return (
     <button
