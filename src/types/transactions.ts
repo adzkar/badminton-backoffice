@@ -3,6 +3,7 @@ export interface Transaction {
   tournament_id: string;
   player_id: string;
   player_name: string;
+  community_name: string;
   transaction_type: number;
   transaction_type_name: string;
   payment_method: string;

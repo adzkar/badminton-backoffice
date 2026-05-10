@@ -150,6 +150,12 @@ export function TransactionsPage() {
     {
       label: "Player",
       fnDataIndex: (r) => r.player_name,
+      render: (r) => (
+        <div>
+          <div className="capitalize">{r.player_name}</div>
+          <div className="text-xs text-secondary capitalize">{r.community_name}</div>
+        </div>
+      ),
     },
     {
       label: "Type",
