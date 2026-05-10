@@ -1,0 +1,1 @@
+export { GroupStandingsPage } from "./GroupStandingsPage";

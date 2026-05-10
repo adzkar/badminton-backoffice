@@ -1,0 +1,293 @@
+import { useMemo } from "react";
+import { Icon } from "@iconify/react";
+import { useGetAllGroupStandings } from "@/services/group-standings";
+import { useGetGroups } from "@/services/groups";
+import { storage, StorageKey } from "@/utils/storage";
+import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
+import { Chip } from "@/components/chip/Chip";
+import type { AllGroupStandings, GroupStanding } from "@/types/group-standings";
+import type { Group } from "@/types/groups";
+
+interface MergedGroupStandings {
+  group_id: string;
+  group_name: string;
+  standings: GroupStanding[];
+  members: Group["members"];
+  hasStandings: boolean;
+}
+
+function StandingRow({
+  rank,
+  playerNames,
+  community,
+  standing,
+  isLast,
+}: {
+  rank: number;
+  playerNames: string;
+  community?: string;
+  standing: GroupStanding | null;
+  isLast: boolean;
+}) {
+  const rankColors: Record<number, string> = {
+    1: "text-amber-500",
+    2: "text-stone-400",
+    3: "text-amber-700",
+  };
+  const rankColor = rankColors[rank] ?? "text-[var(--color-text-tertiary)]";
+
+  return (
+    <div
+      className={`grid grid-cols-[2rem_1fr_repeat(6,2.5rem)] items-center gap-x-3 py-2.5 px-4 ${
+        !isLast ? "border-b border-[var(--color-border-subtle)]" : ""
+      } hover:bg-[var(--color-bg-tertiary)] transition-colors duration-[var(--duration-instant)]`}
+    >
+      <span className={`text-sm font-bold tabular-nums ${rankColor}`}>{rank}</span>
+
+      <div className="flex flex-col min-w-0">
+        <span className="text-sm font-medium truncate capitalize">{playerNames}</span>
+        {community && (
+          <span className="text-xs text-[var(--color-text-tertiary)] truncate">{community}</span>
+        )}
+      </div>
+
+      {standing ? (
+        <>
+          <StatCell value={standing.matches_played} />
+          <StatCell value={standing.wins} highlight="success" />
+          <StatCell value={standing.losses} highlight="error" />
+          <StatCell value={standing.pf} />
+          <StatCell value={standing.pa} />
+          <PDCell value={standing.pd} />
+        </>
+      ) : (
+        <>
+          {Array.from({ length: 6 }).map((_, i) => (
+            <span key={i} className="text-center text-xs text-[var(--color-text-tertiary)]">
+              —
+            </span>
+          ))}
+        </>
+      )}
+    </div>
+  );
+}
+
+function StatCell({ value, highlight }: { value: number; highlight?: "success" | "error" }) {
+  const colorMap = {
+    success: "text-[var(--color-success)]",
+    error: "text-[var(--color-error)]",
+  };
+  return (
+    <span
+      className={`text-center text-sm tabular-nums font-medium ${
+        highlight ? colorMap[highlight] : "text-[var(--color-text-secondary)]"
+      }`}
+    >
+      {value}
+    </span>
+  );
+}
+
+function PDCell({ value }: { value: number }) {
+  const color =
+    value > 0
+      ? "text-[var(--color-success)]"
+      : value < 0
+        ? "text-[var(--color-error)]"
+        : "text-[var(--color-text-tertiary)]";
+  return (
+    <span className={`text-center text-sm tabular-nums font-medium ${color}`}>
+      {value > 0 ? `+${value}` : value}
+    </span>
+  );
+}
+
+function TableHeader() {
+  const headers = ["MP", "W", "L", "PF", "PA", "PD"];
+  return (
+    <div className="grid grid-cols-[2rem_1fr_repeat(6,2.5rem)] items-center gap-x-3 py-2 px-4 bg-[var(--color-bg-tertiary)] border-b border-[var(--color-border)]">
+      <span />
+      <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-tertiary)]">
+        Pair
+      </span>
+      {headers.map((h) => (
+        <span
+          key={h}
+          className="text-center text-xs font-semibold uppercase tracking-wider text-[var(--color-text-tertiary)]"
+        >
+          {h}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function GroupCard({ group }: { group: MergedGroupStandings }) {
+  return (
+    <div className="bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-[var(--radius-lg)] overflow-hidden shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)] transition-shadow duration-[var(--duration-normal)]">
+      <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[var(--color-border)] bg-gradient-to-r from-[rgba(37,99,235,0.04)] to-transparent">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-[var(--radius-md)] bg-[var(--color-accent)]/10 flex items-center justify-center flex-shrink-0">
+            <Icon icon="lucide:layout-grid" className="w-4 h-4 text-[var(--color-accent)]" />
+          </div>
+          <span className="font-semibold text-base">{group.group_name}</span>
+          <Chip color="neutral" size="sm">
+            {group.members.length} pairs
+          </Chip>
+        </div>
+
+        {group.hasStandings ? (
+          <Chip color="success" size="sm">
+            <span className="flex items-center gap-1">
+              <Icon icon="lucide:check-circle" className="w-3 h-3" />
+              Live
+            </span>
+          </Chip>
+        ) : (
+          <Chip color="warning" size="sm">
+            <span className="flex items-center gap-1">
+              <Icon icon="lucide:clock" className="w-3 h-3" />
+              Pending
+            </span>
+          </Chip>
+        )}
+      </div>
+
+      <TableHeader />
+
+      {group.hasStandings
+        ? group.standings
+            .slice()
+            .sort((a, b) => a.position - b.position)
+            .map((s, idx, arr) => {
+              const member = group.members.find((m) => m.pair_id === s.pair_id);
+              const playerNames = member
+                ? `${member.player1.name} / ${member.player2.name}`
+                : s.pair_id;
+              const community =
+                member?.player1.community === member?.player2.community
+                  ? member?.player1.community
+                  : `${member?.player1.community} · ${member?.player2.community}`;
+
+              return (
+                <StandingRow
+                  key={s.id}
+                  rank={s.position}
+                  playerNames={playerNames}
+                  community={community}
+                  standing={s}
+                  isLast={idx === arr.length - 1}
+                />
+              );
+            })
+        : group.members.map((member, idx) => (
+            <StandingRow
+              key={member.id}
+              rank={idx + 1}
+              playerNames={`${member.player1.name} / ${member.player2.name}`}
+              community={
+                member.player1.community === member.player2.community
+                  ? member.player1.community
+                  : `${member.player1.community} · ${member.player2.community}`
+              }
+              standing={null}
+              isLast={idx === group.members.length - 1}
+            />
+          ))}
+    </div>
+  );
+}
+
+function EmptyState() {
+  return (
+    <div className="flex flex-col items-center justify-center py-20 text-center">
+      <div className="w-16 h-16 rounded-full bg-[var(--color-bg-tertiary)] flex items-center justify-center mb-4">
+        <Icon icon="lucide:trophy" className="w-8 h-8 text-[var(--color-text-tertiary)]" />
+      </div>
+      <p className="text-[var(--color-text-secondary)] font-medium">No groups found</p>
+      <p className="text-sm text-[var(--color-text-tertiary)] mt-1">
+        Create groups first to see standings here.
+      </p>
+    </div>
+  );
+}
+
+export function GroupStandingsPage() {
+  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+
+  const { data: standingsData, isLoading: isLoadingStandings } =
+    useGetAllGroupStandings(tournamentId);
+
+  const { data: groupsData, isLoading: isLoadingGroups } = useGetGroups(tournamentId, {
+    page: 1,
+    page_size: 100,
+  });
+
+  const isLoading = isLoadingStandings || isLoadingGroups;
+
+  const mergedGroups: MergedGroupStandings[] = useMemo(() => {
+    const groups: Group[] = groupsData?.data.items ?? [];
+    const standings: AllGroupStandings[] = standingsData?.data ?? [];
+
+    return groups.map((group) => {
+      const found = standings.find((s) => s.group_id === group.id);
+      return {
+        group_id: group.id,
+        group_name: group.name,
+        standings: found?.standings ?? [],
+        members: group.members,
+        hasStandings: !!(found && found.standings.length > 0),
+      };
+    });
+  }, [groupsData, standingsData]);
+
+  const liveCount = mergedGroups.filter((g) => g.hasStandings).length;
+  const pendingCount = mergedGroups.length - liveCount;
+
+  return (
+    <>
+      <div className="mb-8">
+        <div className="flex items-start justify-between gap-4 flex-wrap">
+          <div>
+            <h1 className="font-display text-4xl">Group Standings</h1>
+            <p className="text-secondary mt-2">
+              Live rankings for all groups in the active tournament.
+            </p>
+          </div>
+
+          {!isLoading && mergedGroups.length > 0 && (
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-md)] bg-[var(--color-bg-secondary)] border border-[var(--color-border)]">
+                <span className="w-2 h-2 rounded-full bg-[var(--color-success)]" />
+                <span className="text-xs text-[var(--color-text-secondary)]">{liveCount} live</span>
+              </div>
+              {pendingCount > 0 && (
+                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-md)] bg-[var(--color-bg-secondary)] border border-[var(--color-border)]">
+                  <span className="w-2 h-2 rounded-full bg-[var(--color-warning)]" />
+                  <span className="text-xs text-[var(--color-text-secondary)]">
+                    {pendingCount} pending
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div className="flex justify-center py-20">
+          <LoadingAnimation className="w-8 h-8" />
+        </div>
+      ) : mergedGroups.length === 0 ? (
+        <EmptyState />
+      ) : (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          {mergedGroups.map((group) => (
+            <GroupCard key={group.group_id} group={group} />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
