@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
+import { useNavigate } from "@tanstack/react-router";
 import { useGetPhases } from "@/services/phases";
 import { storage, StorageKey } from "@/utils/storage";
 import { Button } from "@/components/button/Button";
@@ -18,6 +19,7 @@ import { DeletePhase } from "./DeletePhase";
 import { DetailPhase } from "./DetailPhase";
 
 export function PhasesPage() {
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<PageSizeType>(10);
@@ -75,6 +77,16 @@ export function PhasesPage() {
       fnDataIndex: (r) => r.id,
       render: (r) => (
         <div className="flex items-center justify-end gap-2">
+          <Button
+            variant="outlined"
+            color="primary"
+            size="small"
+            icon={<Icon icon="lucide:list" className="w-4 h-4" />}
+            aria-label="Rounds"
+            onClick={() => navigate({ to: "/rounds/$phaseId", params: { phaseId: r.id } })}
+          >
+            Rounds
+          </Button>
           <Button
             variant="outlined"
             color="primary"
