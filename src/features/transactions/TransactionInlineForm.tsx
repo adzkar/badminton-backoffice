@@ -7,11 +7,11 @@ import { InputNumber } from "@/components/input/InputNumber";
 import { Select } from "@/components/input/Select";
 import { DatePicker } from "@/components/input/DatePicker";
 import { usePlayersInfinite } from "@/services/players/usePlayersInfinite";
-import { useGetTransactionTypes } from "@/services/transaction-types";
 import { validator } from "@/utils/form";
 import type { CreateTransactionRequest, UpdateTransactionRequest } from "@/types/transactions";
 import type { TransactionDataSource, PaymentMethod } from "./type";
 import { PAYMENT_METHOD_OPTIONS } from "./type";
+import { TRANSACTION_TYPE_OPTIONS } from "@/constants/transaction";
 
 type TransactionFormValues = {
   player_id: string;
@@ -54,16 +54,13 @@ export function TransactionInlineForm(props: TransactionInlineFormProps) {
     loadMore,
   } = usePlayersInfinite({ tournamentId, search: playerSearch });
 
-  const { data: transactionTypesData, isLoading: isLoadingTypes } = useGetTransactionTypes();
-
   const playerOptions = useMemo(
-    () => players.map((p) => ({ value: p.id, label: `${p.name} (${p.community.name})` })),
+    () =>
+      players.map((p) => ({
+        value: p.id,
+        label: `${p.name} (${p.community.name})`,
+      })),
     [players],
-  );
-
-  const transactionTypeOptions = useMemo(
-    () => (transactionTypesData?.data.items ?? []).map((t) => ({ value: t.id, label: t.name })),
-    [transactionTypesData],
   );
 
   const form = useForm({
@@ -77,12 +74,14 @@ export function TransactionInlineForm(props: TransactionInlineFormProps) {
     } satisfies TransactionFormValues,
     onSubmit: async ({ value }) => {
       const payload: CreateTransactionRequest | UpdateTransactionRequest = {
-        ...(isNewRow && { player_id: value.player_id }),
+        player_id: value.player_id,
         transaction_type: value.transaction_type,
         payment_method: value.payment_method,
         amount: value.amount,
         notes: value.notes || undefined,
-        transacted_at: value.transacted_at ? value.transacted_at.toISOString() : undefined,
+        transacted_at: value.transacted_at
+          ? value.transacted_at.toLocaleDateString("en-CA")
+          : undefined,
       };
       onSubmit(payload);
     },
@@ -93,7 +92,7 @@ export function TransactionInlineForm(props: TransactionInlineFormProps) {
   return (
     <tr className="text-sm border-solid bg-indigo-50/40">
       {/* Player */}
-      {isNewRow && (
+      {(isNewRow || initialValues?.player_id) && (
         <td className={tdClass}>
           <form.Field
             name="player_id"
@@ -121,18 +120,19 @@ export function TransactionInlineForm(props: TransactionInlineFormProps) {
       )}
 
       {/* Transaction Type */}
-      <td className={tdClass} colSpan={isNewRow ? 1 : 2}>
+      <td className={tdClass} colSpan={isNewRow || initialValues?.player_id ? 1 : 2}>
         <form.Field
           name="transaction_type"
-          validators={{ onChange: (e) => validator(String(e.value ?? ""), ["required"]) }}
+          validators={{
+            onChange: (e) => validator(String(e.value ?? ""), ["required"]),
+          }}
           children={(field) => (
             <Select<number>
               name={field.name}
               value={field.state.value}
-              options={transactionTypeOptions}
+              options={TRANSACTION_TYPE_OPTIONS}
               onChange={(val) => field.handleChange(val)}
               placeholder="Type"
-              isLoading={isLoadingTypes}
               error={
                 field.state.meta.isTouched && !field.state.meta.isValid ? "Required" : undefined
               }
@@ -145,7 +145,9 @@ export function TransactionInlineForm(props: TransactionInlineFormProps) {
       <td className={tdClass}>
         <form.Field
           name="payment_method"
-          validators={{ onChange: (e) => validator(e.value ?? "", ["required"]) }}
+          validators={{
+            onChange: (e) => validator(e.value ?? "", ["required"]),
+          }}
           children={(field) => (
             <Select<PaymentMethod>
               name={field.name}
@@ -165,7 +167,9 @@ export function TransactionInlineForm(props: TransactionInlineFormProps) {
       <td className={tdClass}>
         <form.Field
           name="amount"
-          validators={{ onChange: (e) => validator(String(e.value), ["required"]) }}
+          validators={{
+            onChange: (e) => validator(String(e.value), ["required"]),
+          }}
           children={(field) => (
             <InputNumber
               name={field.name}
@@ -200,7 +204,9 @@ export function TransactionInlineForm(props: TransactionInlineFormProps) {
       <td className={tdClass}>
         <form.Field
           name="transacted_at"
-          validators={{ onChange: (e) => validator(e.value ? "x" : "", ["required"]) }}
+          validators={{
+            onChange: (e) => validator(e.value ? "x" : "", ["required"]),
+          }}
           children={(field) => (
             <DatePicker
               name={field.name}

@@ -10,6 +10,7 @@ import {
 } from "@/services/transactions";
 import { storage, StorageKey } from "@/utils/storage";
 import { Button } from "@/components/button/Button";
+import { Dialog } from "@/components/dialog/Dialog";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
 import type { TableColumn } from "@/components/table/type";
@@ -21,6 +22,7 @@ import { intlFormatDate } from "@/utils/date";
 import type { CreateTransactionRequest, UpdateTransactionRequest } from "@/types/transactions";
 import type { TransactionDataSource, PaymentMethod } from "./type";
 import { TransactionInlineForm } from "./TransactionInlineForm";
+import { TRANSACTION_TYPE_OPTIONS } from "@/constants/transaction";
 
 const ACTIONS_COL_SPAN = 1;
 
@@ -30,6 +32,7 @@ export function TransactionsPage() {
   const [pageSize, setPageSize] = useState<PageSizeType>(10);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isAddingRow, setIsAddingRow] = useState(false);
+  const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null);
 
   const debouncedSearch = useDebounce(search);
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
@@ -56,12 +59,21 @@ export function TransactionsPage() {
   const total = data?.data.total ?? 0;
 
   const invalidateList = () =>
-    queryClient.invalidateQueries({ queryKey: queryKeys.getTransactions(tournamentId) });
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.getTransactions(tournamentId, {
+        page,
+        page_size: pageSize,
+        search: debouncedSearch || undefined,
+      }),
+    });
 
   const handleCreate = async (values: CreateTransactionRequest | UpdateTransactionRequest) => {
     await createTransaction(values as CreateTransactionRequest, {
       onSuccess: () => {
-        alert({ message: "Transaction created successfully", severity: "success" });
+        alert({
+          message: "Transaction created successfully",
+          severity: "success",
+        });
         invalidateList();
         setIsAddingRow(false);
       },
@@ -79,7 +91,10 @@ export function TransactionsPage() {
       { id, data: values as UpdateTransactionRequest },
       {
         onSuccess: () => {
-          alert({ message: "Transaction updated successfully", severity: "success" });
+          alert({
+            message: "Transaction updated successfully",
+            severity: "success",
+          });
           invalidateList();
           setEditingId(null);
         },
@@ -93,7 +108,10 @@ export function TransactionsPage() {
   const handleDelete = async (id: string) => {
     await deleteTransaction(id, {
       onSuccess: () => {
-        alert({ message: "Transaction deleted successfully", severity: "success" });
+        alert({
+          message: "Transaction deleted successfully",
+          severity: "success",
+        });
         invalidateList();
       },
       onError: () => {
@@ -110,6 +128,12 @@ export function TransactionsPage() {
     {
       label: "Type",
       fnDataIndex: (r) => r.transaction_type_name,
+      render: (r) => {
+        const typeOption = TRANSACTION_TYPE_OPTIONS.find(
+          (option) => option.value === r.transaction_type,
+        );
+        return typeOption ? typeOption.label : r.transaction_type_name;
+      },
     },
     {
       label: "Method",
@@ -121,7 +145,10 @@ export function TransactionsPage() {
       fnDataIndex: (r) => r.amount,
       render: (r) => (
         <span className="font-mono">
-          {r.amount.toLocaleString("id-ID", { style: "currency", currency: "IDR" })}
+          {r.amount.toLocaleString("id-ID", {
+            style: "currency",
+            currency: "IDR",
+          })}
         </span>
       ),
     },
@@ -159,7 +186,7 @@ export function TransactionsPage() {
             icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
             aria-label="Delete"
             disabled={isDeleting || !!editingId || isAddingRow}
-            onClick={() => handleDelete(r.id)}
+            onClick={() => setConfirmingDeleteId(r.id)}
           />
         </div>
       ),
@@ -261,6 +288,39 @@ export function TransactionsPage() {
           hideOnOnePage: true,
         }}
       />
+      <Dialog
+        isOpen={!!confirmingDeleteId}
+        onClose={() => setConfirmingDeleteId(null)}
+        title="Delete Transaction"
+        className="w-full max-w-sm"
+      >
+        <p className="text-secondary text-sm">
+          Are you sure you want to delete this transaction? This action cannot be undone.
+        </p>
+        <div className="flex justify-end gap-2 mt-6">
+          <Button
+            variant="outlined"
+            color="other"
+            size="small"
+            onClick={() => setConfirmingDeleteId(null)}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="filled"
+            color="danger"
+            size="small"
+            isLoading={isDeleting}
+            onClick={async () => {
+              if (!confirmingDeleteId) return;
+              await handleDelete(confirmingDeleteId);
+              setConfirmingDeleteId(null);
+            }}
+          >
+            Delete
+          </Button>
+        </div>
+      </Dialog>
     </>
   );
 }
