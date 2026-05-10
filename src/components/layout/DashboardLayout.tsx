@@ -63,6 +63,12 @@ const navigationItems: NavItemConfig[] = [
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
   },
   {
+    to: "/second-place-rankings",
+    label: "2nd Place Rankings",
+    icon: <Icon icon="lucide:medal" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+  },
+  {
     to: "/matches",
     label: "Matches",
     icon: <Icon icon="lucide:swords" className="w-5 h-5" />,
