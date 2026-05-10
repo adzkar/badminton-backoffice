@@ -1,0 +1,266 @@
+import { useMemo, useState } from "react";
+import { Icon } from "@iconify/react";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  useGetTransactions,
+  useCreateTransaction,
+  useUpdateTransaction,
+  useDeleteTransaction,
+  queryKeys,
+} from "@/services/transactions";
+import { storage, StorageKey } from "@/utils/storage";
+import { Button } from "@/components/button/Button";
+import { Input } from "@/components/input/Input";
+import { Table } from "@/components/table/Table";
+import type { TableColumn } from "@/components/table/type";
+import type { PageSizeType } from "@/components/pagination/type";
+import { useDebounce } from "@/hooks/useDebounce";
+import { useAlert } from "@/hooks/useAlert";
+import { dataSourceFormatter } from "@/utils/table";
+import { intlFormatDate } from "@/utils/date";
+import type { CreateTransactionRequest, UpdateTransactionRequest } from "@/types/transactions";
+import type { TransactionDataSource, PaymentMethod } from "./type";
+import { TransactionInlineForm } from "./TransactionInlineForm";
+
+const ACTIONS_COL_SPAN = 1;
+
+export function TransactionsPage() {
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<PageSizeType>(10);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [isAddingRow, setIsAddingRow] = useState(false);
+
+  const debouncedSearch = useDebounce(search);
+  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const alert = useAlert();
+  const queryClient = useQueryClient();
+
+  const { data, isLoading } = useGetTransactions(tournamentId, {
+    page,
+    page_size: pageSize,
+    search: debouncedSearch || undefined,
+  });
+
+  const { mutateAsync: createTransaction, isPending: isCreating } =
+    useCreateTransaction(tournamentId);
+  const { mutateAsync: updateTransaction, isPending: isUpdating } =
+    useUpdateTransaction(tournamentId);
+  const { mutateAsync: deleteTransaction, isPending: isDeleting } =
+    useDeleteTransaction(tournamentId);
+
+  const transactions: TransactionDataSource[] = useMemo(
+    () => dataSourceFormatter(data?.data.items ?? [], (item) => item.id),
+    [data],
+  );
+  const total = data?.data.total ?? 0;
+
+  const invalidateList = () =>
+    queryClient.invalidateQueries({ queryKey: queryKeys.getTransactions(tournamentId) });
+
+  const handleCreate = async (values: CreateTransactionRequest | UpdateTransactionRequest) => {
+    await createTransaction(values as CreateTransactionRequest, {
+      onSuccess: () => {
+        alert({ message: "Transaction created successfully", severity: "success" });
+        invalidateList();
+        setIsAddingRow(false);
+      },
+      onError: () => {
+        alert({ message: "Failed to create transaction", severity: "error" });
+      },
+    });
+  };
+
+  const handleUpdate = async (
+    id: string,
+    values: CreateTransactionRequest | UpdateTransactionRequest,
+  ) => {
+    await updateTransaction(
+      { id, data: values as UpdateTransactionRequest },
+      {
+        onSuccess: () => {
+          alert({ message: "Transaction updated successfully", severity: "success" });
+          invalidateList();
+          setEditingId(null);
+        },
+        onError: () => {
+          alert({ message: "Failed to update transaction", severity: "error" });
+        },
+      },
+    );
+  };
+
+  const handleDelete = async (id: string) => {
+    await deleteTransaction(id, {
+      onSuccess: () => {
+        alert({ message: "Transaction deleted successfully", severity: "success" });
+        invalidateList();
+      },
+      onError: () => {
+        alert({ message: "Failed to delete transaction", severity: "error" });
+      },
+    });
+  };
+
+  const columns: TableColumn<TransactionDataSource>[] = [
+    {
+      label: "Player",
+      fnDataIndex: (r) => r.player_name,
+    },
+    {
+      label: "Type",
+      fnDataIndex: (r) => r.transaction_type_name,
+    },
+    {
+      label: "Method",
+      fnDataIndex: (r) => r.payment_method,
+      render: (r) => <span className="capitalize">{r.payment_method}</span>,
+    },
+    {
+      label: "Amount",
+      fnDataIndex: (r) => r.amount,
+      render: (r) => (
+        <span className="font-mono">
+          {r.amount.toLocaleString("id-ID", { style: "currency", currency: "IDR" })}
+        </span>
+      ),
+    },
+    {
+      label: "Notes",
+      fnDataIndex: (r) => r.notes ?? "-",
+      render: (r) => <span className="text-secondary">{r.notes || "-"}</span>,
+    },
+    {
+      label: "Date",
+      fnDataIndex: (r) => r.transacted_at,
+      render: (r) => intlFormatDate(new Date(r.transacted_at), "en"),
+    },
+    {
+      label: "",
+      fnDataIndex: (r) => r.id,
+      render: (r) => (
+        <div className="flex items-center justify-end gap-1">
+          <Button
+            variant="text"
+            color="primary"
+            size="small"
+            icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
+            aria-label="Edit"
+            disabled={isDeleting || isAddingRow}
+            onClick={() => {
+              setIsAddingRow(false);
+              setEditingId(r.id);
+            }}
+          />
+          <Button
+            variant="text"
+            color="danger"
+            size="small"
+            icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
+            aria-label="Delete"
+            disabled={isDeleting || !!editingId || isAddingRow}
+            onClick={() => handleDelete(r.id)}
+          />
+        </div>
+      ),
+    },
+  ];
+
+  const newRow = isAddingRow ? (
+    <TransactionInlineForm
+      tournamentId={tournamentId}
+      colSpan={ACTIONS_COL_SPAN}
+      onCancel={() => setIsAddingRow(false)}
+      onSubmit={handleCreate}
+      isSubmitting={isCreating}
+      isNewRow
+    />
+  ) : null;
+
+  const editableRow = {
+    editingKey: editingId,
+    newRow,
+    renderEditRow: (record: TransactionDataSource) => (
+      <TransactionInlineForm
+        tournamentId={tournamentId}
+        colSpan={ACTIONS_COL_SPAN}
+        initialValues={{
+          player_id: record.player_id,
+          transaction_type: record.transaction_type,
+          payment_method: record.payment_method as PaymentMethod,
+          amount: record.amount,
+          notes: record.notes ?? "",
+          transacted_at: record.transacted_at ? new Date(record.transacted_at) : null,
+        }}
+        onCancel={() => setEditingId(null)}
+        onSubmit={(values) => handleUpdate(record.id, values)}
+        isSubmitting={isUpdating}
+        record={record}
+      />
+    ),
+  };
+
+  return (
+    <>
+      {/* Header */}
+      <div className="mb-8 animate-shuttle-up">
+        <div className="flex items-start justify-between gap-4 flex-wrap">
+          <div>
+            <h1 className="font-display text-4xl">Transactions</h1>
+            <p className="text-secondary mt-2">
+              Manage financial transactions for this tournament.
+            </p>
+          </div>
+          <Button
+            variant="filled"
+            color="primary"
+            icon={<Icon icon="lucide:plus" className="w-4 h-4" />}
+            disabled={!tournamentId || !!editingId}
+            onClick={() => {
+              setEditingId(null);
+              setIsAddingRow(true);
+            }}
+          >
+            Add Transaction
+          </Button>
+        </div>
+      </div>
+
+      {/* Search */}
+      <div className="mb-4 max-w-sm">
+        <Input
+          name="search"
+          type="text"
+          placeholder="Search transactions..."
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+          prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
+        />
+      </div>
+
+      {/* Table */}
+      <Table
+        tableId="transactions"
+        columns={columns}
+        dataSource={transactions}
+        isLoading={isLoading}
+        emptyText={tournamentId ? "No transactions found." : "No active tournament selected."}
+        editableRow={editableRow}
+        pagination={{
+          total,
+          currentPage: page,
+          onChangeCurrentPage: (p) => setPage(p),
+          pageSize,
+          onChangePageSize: (s) => {
+            setPageSize(s as PageSizeType);
+            setPage(1);
+          },
+          hideOnOnePage: true,
+        }}
+      />
+    </>
+  );
+}
