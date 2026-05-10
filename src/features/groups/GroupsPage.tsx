@@ -1,0 +1,194 @@
+import { useMemo, useState } from "react";
+import { Icon } from "@iconify/react";
+import { useGetGroups } from "@/services/groups";
+import { storage, StorageKey } from "@/utils/storage";
+import { Button } from "@/components/button/Button";
+import { Input } from "@/components/input/Input";
+import { Table } from "@/components/table/Table";
+import type { TableColumn } from "@/components/table/type";
+import type { PageSizeType } from "@/components/pagination/type";
+import { useDebounce } from "@/hooks/useDebounce";
+import { dataSourceFormatter } from "@/utils/table";
+import { formatDate } from "@/utils/date";
+import type { GroupDataSource } from "./type";
+import { CreateGroup } from "./CreateGroup";
+import { UpdateGroup } from "./UpdateGroup";
+import { DeleteGroup } from "./DeleteGroup";
+import { DetailGroup } from "./DetailGroup";
+import { memberColumns } from "./columns";
+
+export function GroupsPage() {
+  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<PageSizeType>(10);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [updateGroupId, setUpdateGroupId] = useState<string | null>(null);
+  const [detailGroupId, setDetailGroupId] = useState<string | null>(null);
+  const [deleteGroupId, setDeleteGroupId] = useState<string | null>(null);
+
+  const debouncedSearch = useDebounce(search);
+
+  const { data, isLoading } = useGetGroups(tournamentId, {
+    page,
+    page_size: pageSize,
+    search: debouncedSearch || undefined,
+  });
+
+  const groups: GroupDataSource[] = useMemo(() => {
+    return dataSourceFormatter(data?.data.items ?? [], (item) => item.id);
+  }, [data]);
+  const total = data?.data.total ?? 0;
+
+  const groupColumns: TableColumn<GroupDataSource>[] = [
+    {
+      label: "Name",
+      fnDataIndex: (r) => r.name,
+    },
+    {
+      label: "Members",
+      fnDataIndex: (r) => r.id,
+      render: (r) => <span className="text-secondary">{r.members.length} pairs</span>,
+    },
+    {
+      label: "Created At",
+      fnDataIndex: (r) => r.created_at,
+      render: (r) => <span className="text-secondary">{formatDate(r.created_at)}</span>,
+    },
+    {
+      label: "",
+      fnDataIndex: (r) => r.id,
+      render: (r) => (
+        <div className="flex items-center justify-end gap-2">
+          <Button
+            variant="outlined"
+            color="primary"
+            size="small"
+            icon={<Icon icon="lucide:info" className="w-4 h-4" />}
+            aria-label="Detail"
+            onClick={() => setDetailGroupId(r.id)}
+          >
+            Detail
+          </Button>
+          <Button
+            variant="text"
+            color="primary"
+            size="small"
+            icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
+            aria-label="Edit"
+            onClick={() => setUpdateGroupId(r.id)}
+          />
+          <Button
+            variant="text"
+            color="danger"
+            size="small"
+            icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
+            aria-label="Delete"
+            onClick={() => setDeleteGroupId(r.id)}
+          />
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <>
+      <CreateGroup
+        isOpen={isCreateOpen}
+        onClose={() => setIsCreateOpen(false)}
+        tournamentId={tournamentId}
+      />
+      <UpdateGroup
+        isOpen={!!updateGroupId}
+        onClose={() => setUpdateGroupId(null)}
+        id={updateGroupId ?? ""}
+        tournamentId={tournamentId}
+      />
+      <DeleteGroup
+        isOpen={!!deleteGroupId}
+        onClose={() => setDeleteGroupId(null)}
+        id={deleteGroupId ?? ""}
+        tournamentId={tournamentId}
+      />
+      <DetailGroup
+        isOpen={!!detailGroupId}
+        onClose={() => setDetailGroupId(null)}
+        id={detailGroupId ?? ""}
+        tournamentId={tournamentId}
+      />
+
+      {/* Header */}
+      <div className="mb-8 animate-shuttle-up">
+        <div className="flex items-start justify-between gap-4 flex-wrap">
+          <div>
+            <h1 className="font-display text-4xl">Groups</h1>
+            <p className="text-secondary mt-2">Manage groups for the active tournament.</p>
+          </div>
+          <Button
+            variant="filled"
+            color="primary"
+            icon={<Icon icon="lucide:plus" className="w-4 h-4" />}
+            onClick={() => setIsCreateOpen(true)}
+          >
+            New Group
+          </Button>
+        </div>
+      </div>
+
+      {/* Search */}
+      <div className="mb-4 max-w-sm">
+        <Input
+          name="search"
+          type="text"
+          placeholder="Search groups..."
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+          prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
+        />
+      </div>
+
+      {/* Table */}
+      <Table
+        tableId="groups"
+        columns={groupColumns}
+        dataSource={groups}
+        isLoading={isLoading}
+        emptyText="No groups found."
+        expandable={{
+          expandedRowRender: (group) => {
+            return (
+              <div className="p-4 bg-[var(--color-bg-secondary)] rounded-md">
+                <p className="text-sm font-medium mb-2">Members ({group.members.length} pairs)</p>
+                <Table
+                  tableId={`group-${group.id}-members`}
+                  columns={memberColumns}
+                  dataSource={group.members.map((member, index) => ({
+                    ...member,
+                    key: member.id,
+                    index,
+                  }))}
+                  size="small"
+                />
+              </div>
+            );
+          },
+        }}
+        pagination={{
+          total,
+          currentPage: page,
+          onChangeCurrentPage: (p) => setPage(p),
+          pageSize,
+          onChangePageSize: (s) => {
+            setPageSize(s);
+            setPage(1);
+          },
+          hideOnOnePage: true,
+        }}
+      />
+    </>
+  );
+}
