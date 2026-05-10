@@ -51,6 +51,12 @@ const navigationItems: NavItemConfig[] = [
     icon: <Icon icon="lucide:users-round" className="w-5 h-5" />,
   },
   {
+    to: "/groups",
+    label: "Groups",
+    icon: <Icon icon="lucide:layout-grid" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+  },
+  {
     to: "/matches",
     label: "Matches",
     icon: <Icon icon="lucide:swords" className="w-5 h-5" />,
