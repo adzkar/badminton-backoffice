@@ -1,0 +1,225 @@
+import { useState, useMemo } from "react";
+import { Icon } from "@iconify/react";
+import { useGetPhases } from "@/services/phases";
+import { useGetMatches, useGenerateBracket } from "@/services/matches";
+import { storage, StorageKey } from "@/utils/storage";
+import { Button } from "@/components/button/Button";
+import { Tabs } from "@/components/tabs/Tabs";
+import type { TabItem } from "@/components/tabs/type";
+import { Chip } from "@/components/chip/Chip";
+import { GroupPhaseView } from "./GroupPhaseView";
+import { KnockoutPhaseView } from "./KnockoutPhaseView";
+import { PlayoffPhaseView } from "./PlayoffPhaseView";
+import { MatchesList } from "./MatchesList";
+import { CreateMatch } from "./CreateMatch";
+import { UpdateMatch } from "./UpdateMatch";
+import { DeleteMatch } from "./DeleteMatch";
+import { DetailMatch } from "./DetailMatch";
+import type { PageSizeType } from "@/components/pagination/type";
+
+export function MatchesPage() {
+  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+
+  const [activePhaseId, setActivePhaseId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<PageSizeType>(10);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [updateMatchId, setUpdateMatchId] = useState<string | null>(null);
+  const [detailMatchId, setDetailMatchId] = useState<string | null>(null);
+  const [deleteMatchId, setDeleteMatchId] = useState<string | null>(null);
+
+  const { data: phasesData, isLoading: phasesLoading } = useGetPhases(tournamentId, {
+    page: 1,
+    page_size: 100,
+  });
+
+  const { data: matchesData, isLoading: matchesLoading } = useGetMatches(tournamentId, {
+    page,
+    page_size: pageSize,
+    phase_id: activePhaseId || undefined,
+  });
+
+  const generateBracket = useGenerateBracket(tournamentId);
+
+  const phases = phasesData?.data.items ?? [];
+
+  // Set first phase as active if none selected
+  useMemo(() => {
+    if (phases.length > 0 && !activePhaseId) {
+      setActivePhaseId(phases[0].id);
+    }
+  }, [phases, activePhaseId]);
+
+  const activePhase = phases.find((p) => p.id === activePhaseId);
+
+  const tabs: TabItem[] = phases.map((phase) => ({
+    key: phase.id,
+    label: (
+      <div className="flex items-center gap-2">
+        {phase.name}
+        <Chip
+          color={
+            phase.phase_type === "group"
+              ? "info"
+              : phase.phase_type === "knockout"
+                ? "accent"
+                : "neutral"
+          }
+          size="sm"
+        >
+          {phase.phase_type}
+        </Chip>
+      </div>
+    ),
+  }));
+
+  const handleGenerateBracket = async (
+    rounds: { name: string; sequence: number; match_count: number; points_to_win: number }[],
+    secondPlaceSlots: number,
+    includeThirdPlaceMatch: boolean,
+  ) => {
+    if (!activePhaseId) return;
+
+    await generateBracket.mutateAsync({
+      phase_id: activePhaseId,
+      rounds,
+      second_place_slots: secondPlaceSlots,
+      include_third_place_match: includeThirdPlaceMatch,
+    });
+  };
+
+  const renderPhaseContent = () => {
+    if (!activePhase) {
+      return (
+        <div className="bg-secondary rounded-lg border border-default p-8 text-center">
+          <Icon icon="lucide:inbox" className="w-12 h-12 mx-auto text-muted mb-4" />
+          <p className="text-secondary">Select a phase to view matches</p>
+        </div>
+      );
+    }
+
+    switch (activePhase.phase_type) {
+      case "group":
+        return (
+          <GroupPhaseView
+            phaseId={activePhase.id}
+            tournamentId={tournamentId}
+            onMatchClick={(id) => setDetailMatchId(id)}
+          />
+        );
+      case "knockout":
+        return (
+          <KnockoutPhaseView
+            phaseId={activePhase.id}
+            tournamentId={tournamentId}
+            onMatchClick={(id) => setDetailMatchId(id)}
+            onGenerateBracket={handleGenerateBracket}
+            isGenerating={generateBracket.isPending}
+          />
+        );
+      case "playoff":
+        return (
+          <PlayoffPhaseView
+            phaseId={activePhase.id}
+            tournamentId={tournamentId}
+            onMatchClick={(id) => setDetailMatchId(id)}
+            onGenerateBracket={handleGenerateBracket}
+            isGenerating={generateBracket.isPending}
+          />
+        );
+      default:
+        return (
+          <div className="bg-secondary rounded-lg border border-default p-4">
+            <MatchesList
+              matches={matchesData?.data.items ?? []}
+              isLoading={matchesLoading}
+              total={matchesData?.data.total ?? 0}
+              page={page}
+              pageSize={pageSize}
+              onPageChange={setPage}
+              onPageSizeChange={setPageSize}
+              onViewDetail={(id) => setDetailMatchId(id)}
+              onEdit={(id) => setUpdateMatchId(id)}
+              onDelete={(id) => setDeleteMatchId(id)}
+            />
+          </div>
+        );
+    }
+  };
+
+  return (
+    <>
+      <CreateMatch
+        isOpen={isCreateOpen}
+        onClose={() => setIsCreateOpen(false)}
+        tournamentId={tournamentId}
+        phaseId={activePhaseId || undefined}
+      />
+      <UpdateMatch
+        isOpen={!!updateMatchId}
+        onClose={() => setUpdateMatchId(null)}
+        id={updateMatchId ?? ""}
+        tournamentId={tournamentId}
+      />
+      <DeleteMatch
+        isOpen={!!deleteMatchId}
+        onClose={() => setDeleteMatchId(null)}
+        id={deleteMatchId ?? ""}
+        tournamentId={tournamentId}
+      />
+      <DetailMatch
+        isOpen={!!detailMatchId}
+        onClose={() => setDetailMatchId(null)}
+        id={detailMatchId ?? ""}
+        tournamentId={tournamentId}
+      />
+
+      {/* Header */}
+      <div className="mb-8 animate-shuttle-up">
+        <div className="flex items-start justify-between gap-4 flex-wrap">
+          <div>
+            <h1 className="font-display text-4xl">Matches</h1>
+            <p className="text-secondary mt-2">
+              Manage matches by phase for the active tournament.
+            </p>
+          </div>
+          <Button
+            variant="filled"
+            color="primary"
+            icon={<Icon icon="lucide:plus" className="w-4 h-4" />}
+            onClick={() => setIsCreateOpen(true)}
+            disabled={!tournamentId || !activePhaseId}
+          >
+            New Match
+          </Button>
+        </div>
+      </div>
+
+      {/* Phase Tabs */}
+      {phasesLoading ? (
+        <div className="h-12 bg-tertiary rounded animate-pulse mb-6" />
+      ) : phases.length > 0 ? (
+        <div className="mb-6">
+          <Tabs
+            tabs={tabs}
+            activeKey={activePhaseId ?? ""}
+            onChange={(key) => {
+              setActivePhaseId(key);
+              setPage(1);
+            }}
+            variant="underline"
+            fullWidth={false}
+          />
+        </div>
+      ) : (
+        <div className="bg-secondary rounded-lg border border-default p-6 text-center mb-6">
+          <Icon icon="lucide:alert-circle" className="w-8 h-8 mx-auto text-warning mb-2" />
+          <p className="text-secondary">No phases found. Create phases first.</p>
+        </div>
+      )}
+
+      {/* Phase Content */}
+      {renderPhaseContent()}
+    </>
+  );
+}
