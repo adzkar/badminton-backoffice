@@ -12,6 +12,7 @@ import { storage, StorageKey } from "@/utils/storage";
 import { Button } from "@/components/button/Button";
 import { Dialog } from "@/components/dialog/Dialog";
 import { Input } from "@/components/input/Input";
+import { Select } from "@/components/input/Select";
 import { Table } from "@/components/table/Table";
 import type { TableColumn } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
@@ -23,6 +24,7 @@ import type { CreateTransactionRequest, UpdateTransactionRequest } from "@/types
 import type { TransactionDataSource, PaymentMethod } from "./type";
 import { TransactionInlineForm } from "./TransactionInlineForm";
 import { TRANSACTION_TYPE_OPTIONS } from "@/constants/transaction";
+import { usePlayersInfinite } from "@/services/players/usePlayersInfinite";
 
 const ACTIONS_COL_SPAN = 1;
 
@@ -33,16 +35,38 @@ export function TransactionsPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isAddingRow, setIsAddingRow] = useState(false);
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null);
+  const [filterPlayerId, setFilterPlayerId] = useState<string | undefined>(undefined);
+  const [filterTransactionType, setFilterTransactionType] = useState<number | undefined>(undefined);
+  const [playerFilterSearch, setPlayerFilterSearch] = useState("");
 
   const debouncedSearch = useDebounce(search);
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
   const alert = useAlert();
   const queryClient = useQueryClient();
 
+  const {
+    players: filterPlayers,
+    isLoading: isLoadingFilterPlayers,
+    isLoadingMore: isLoadingMoreFilterPlayers,
+    hasMore: hasMoreFilterPlayers,
+    loadMore: loadMoreFilterPlayers,
+  } = usePlayersInfinite({ tournamentId, search: playerFilterSearch });
+
+  const filterPlayerOptions = useMemo(
+    () =>
+      filterPlayers.map((p) => ({
+        value: p.id,
+        label: `${p.name} (${p.community.name})`,
+      })),
+    [filterPlayers],
+  );
+
   const { data, isLoading } = useGetTransactions(tournamentId, {
     page,
     page_size: pageSize,
     search: debouncedSearch || undefined,
+    player_id: filterPlayerId,
+    transaction_type: filterTransactionType,
   });
 
   const { mutateAsync: createTransaction, isPending: isCreating } =
@@ -64,6 +88,8 @@ export function TransactionsPage() {
         page,
         page_size: pageSize,
         search: debouncedSearch || undefined,
+        player_id: filterPlayerId,
+        transaction_type: filterTransactionType,
       }),
     });
 
@@ -253,19 +279,51 @@ export function TransactionsPage() {
         </div>
       </div>
 
-      {/* Search */}
-      <div className="mb-4 max-w-sm">
-        <Input
-          name="search"
-          type="text"
-          placeholder="Search transactions..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-          prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
-        />
+      {/* Search & Filters */}
+      <div className="mb-4 flex flex-wrap gap-3">
+        <div className="w-full max-w-sm">
+          <Input
+            name="search"
+            type="text"
+            placeholder="Search transactions..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
+          />
+        </div>
+        <div className="w-56">
+          <Select
+            name="filter_player_id"
+            value={filterPlayerId ?? ""}
+            options={[{ value: "", label: "All players" }, ...filterPlayerOptions]}
+            onChange={(val) => {
+              setFilterPlayerId(val || undefined);
+              setPage(1);
+            }}
+            placeholder="Filter by player"
+            isSearchable
+            onSearch={setPlayerFilterSearch}
+            isLoading={isLoadingFilterPlayers}
+            onLoadMore={loadMoreFilterPlayers}
+            hasMore={hasMoreFilterPlayers}
+            isLoadingMore={isLoadingMoreFilterPlayers}
+          />
+        </div>
+        <div className="w-52">
+          <Select<number | "">
+            name="filter_transaction_type"
+            value={filterTransactionType ?? ""}
+            options={[{ value: "", label: "All types" }, ...TRANSACTION_TYPE_OPTIONS]}
+            onChange={(val) => {
+              setFilterTransactionType(val !== "" ? (val as number) : undefined);
+              setPage(1);
+            }}
+            placeholder="Filter by type"
+          />
+        </div>
       </div>
 
       {/* Table */}
