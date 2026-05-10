@@ -3,14 +3,16 @@ import { groupEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import { queryKeys } from "./queryKeys";
 import type { AllGroupStandings } from "@/types/group-standings";
+import type { DetailResponse } from "@/types/common";
 
-// TODO: verify response format — may need ListResponse<AllGroupStandings> or DetailResponse wrapper
-async function getAllGroupStandings(tournamentId: string): Promise<AllGroupStandings[]> {
+async function getAllGroupStandings(
+  tournamentId: string,
+): Promise<DetailResponse<AllGroupStandings[]>> {
   const response = await fetch(groupEndpoints.standings(tournamentId), {
     headers: getAuthHeaders(),
   });
 
-  return handleResponse<AllGroupStandings[]>(response);
+  return handleResponse<DetailResponse<AllGroupStandings[]>>(response);
 }
 
 export const useGetAllGroupStandings = (tournamentId: string) => {

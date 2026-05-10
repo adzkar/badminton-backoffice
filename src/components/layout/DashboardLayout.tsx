@@ -57,6 +57,12 @@ const navigationItems: NavItemConfig[] = [
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
   },
   {
+    to: "/group-standings",
+    label: "Standings",
+    icon: <Icon icon="lucide:bar-chart-2" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+  },
+  {
     to: "/matches",
     label: "Matches",
     icon: <Icon icon="lucide:swords" className="w-5 h-5" />,
