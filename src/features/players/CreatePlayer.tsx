@@ -1,10 +1,8 @@
 import { Dialog } from "@/components/dialog/Dialog";
 import { useAlert } from "@/hooks/useAlert";
 import { useCreatePlayer } from "@/services/players";
-import { useGetCommunities } from "@/services/communities";
 import { useQueryClient } from "@tanstack/react-query";
 import type { CreatePlayerRequest } from "@/types/players";
-import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
 import { PlayerForm } from "./PlayerForm";
 
 interface CreatePlayerProps {
@@ -19,15 +17,6 @@ export const CreatePlayer = (props: CreatePlayerProps) => {
   const alert = useAlert();
   const { mutateAsync: createPlayer, isPending } = useCreatePlayer(tournamentId);
   const queryClient = useQueryClient();
-
-  const { data: communitiesData, isLoading: isLoadingCommunities } = useGetCommunities(
-    tournamentId,
-    {
-      page_size: 100,
-    },
-  );
-
-  const communities = communitiesData?.data.items ?? [];
 
   const handleSubmit = async (value: CreatePlayerRequest) => {
     await createPlayer(value, {
@@ -52,16 +41,12 @@ export const CreatePlayer = (props: CreatePlayerProps) => {
 
   return (
     <Dialog isOpen={isOpen} onClose={onClose} title="Create Player" className="min-w-120">
-      {isLoadingCommunities ? (
-        <LoadingAnimation />
-      ) : (
-        <PlayerForm
-          onCancel={onClose}
-          onSubmit={handleSubmit}
-          isSubmitting={isPending}
-          communities={communities}
-        />
-      )}
+      <PlayerForm
+        onCancel={onClose}
+        onSubmit={handleSubmit}
+        isSubmitting={isPending}
+        tournamentId={tournamentId}
+      />
     </Dialog>
   );
 };

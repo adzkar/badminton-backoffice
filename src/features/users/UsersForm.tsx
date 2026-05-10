@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Button } from "@/components/button/Button";
 import FormValidator from "@/components/form/FormValidator";
 import { Input } from "@/components/input/Input";
@@ -8,8 +9,9 @@ import type { Role } from "@/types/roles";
 import { validator } from "@/utils/form";
 import { useForm } from "@tanstack/react-form";
 import { useGetRoles } from "@/services/roles";
-import { useGetTournaments } from "@/services/tournaments";
+import { useTournamentsInfinite } from "@/services/tournaments/useTournamentsInfinite";
 import { MultipleSelect } from "@/components/input/MultipleSelect";
+import { useDebounce } from "@/hooks/useDebounce";
 
 interface UsersFormProps {
   initialValues?: Partial<CreateUserRequest>;
@@ -23,7 +25,20 @@ export const UsersForm = (props: UsersFormProps) => {
   const { initialValues, onSubmit, onCancel, isSubmitting = false, isUpdate = false } = props;
 
   const { data: rolesData } = useGetRoles();
-  const { data: tournamentsData } = useGetTournaments({ page_size: 50 });
+
+  const [tournamentSearch, setTournamentSearch] = useState("");
+  const debouncedTournamentSearch = useDebounce(tournamentSearch, 300);
+
+  const {
+    tournaments,
+    isLoading: isLoadingTournaments,
+    isLoadingMore: isLoadingMoreTournaments,
+    hasMore: hasMoreTournaments,
+    loadMore: loadMoreTournaments,
+  } = useTournamentsInfinite({
+    search: debouncedTournamentSearch,
+    limit: 20,
+  });
 
   const roleOptions: { label: string; value: number }[] =
     rolesData?.data.items.map((role: Role) => ({
@@ -31,11 +46,10 @@ export const UsersForm = (props: UsersFormProps) => {
       value: role.id,
     })) ?? [];
 
-  const tournamentOptions: { label: string; value: string }[] =
-    tournamentsData?.data.items.map((tournament) => ({
-      label: tournament.name,
-      value: tournament.id,
-    })) ?? [];
+  const tournamentOptions: { label: string; value: string }[] = tournaments.map((tournament) => ({
+    label: tournament.name,
+    value: tournament.id,
+  }));
 
   const form = useForm({
     defaultValues: {
@@ -170,6 +184,12 @@ export const UsersForm = (props: UsersFormProps) => {
             label="Tournaments"
             placeholder="Select tournaments..."
             direction="row"
+            isSearchable
+            onSearch={setTournamentSearch}
+            isLoading={isLoadingTournaments}
+            onLoadMore={loadMoreTournaments}
+            hasMore={hasMoreTournaments}
+            isLoadingMore={isLoadingMoreTournaments}
           />
         )}
       </form.Field>

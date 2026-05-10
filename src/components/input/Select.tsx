@@ -23,21 +23,23 @@ interface SelectTriggerProps {
   selectedIcon?: React.ReactNode;
 }
 
-const SelectTrigger = memo(function SelectTrigger({
-  name,
-  disabled,
-  isLoading,
-  isOpen,
-  error,
-  success,
-  prefixIcon,
-  onPrefixIconClick,
-  selectedLabel,
-  placeholder,
-  size = "md",
-  className,
-  selectedIcon,
-}: SelectTriggerProps) {
+const SelectTrigger = memo(function SelectTrigger(props: SelectTriggerProps) {
+  const {
+    name,
+    disabled,
+    isLoading,
+    isOpen,
+    error,
+    success,
+    prefixIcon,
+    onPrefixIconClick,
+    selectedLabel,
+    placeholder,
+    size = "md",
+    className,
+    selectedIcon,
+  } = props;
+
   return (
     <button
       type="button"

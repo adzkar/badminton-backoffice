@@ -1,7 +1,6 @@
 import { Dialog } from "@/components/dialog/Dialog";
 import { useAlert } from "@/hooks/useAlert";
 import { useGetPlayerPair, useUpdatePlayerPair } from "@/services/player-pairs";
-import { useGetPlayers } from "@/services/players";
 import { useQueryClient } from "@tanstack/react-query";
 import type { UpdatePlayerPairRequest } from "@/types/player-pairs";
 import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
@@ -18,16 +17,10 @@ export const UpdatePlayerPair = (props: UpdatePlayerPairProps) => {
   const { isOpen, onClose, id, tournamentId } = props;
 
   const { data, isLoading } = useGetPlayerPair(tournamentId, id);
-  const { data: playersData, isLoading: isLoadingPlayers } = useGetPlayers(tournamentId, {
-    page_size: 1000,
-  });
-
-  const isLoadingData = isLoading || isLoadingPlayers;
-  const players = playersData?.data.items ?? [];
 
   return (
     <Dialog isOpen={isOpen} onClose={onClose} title="Update Player Pair" className="min-w-120">
-      {isLoadingData ? (
+      {isLoading ? (
         <LoadingAnimation />
       ) : (
         <UpdatePlayerPairContent
@@ -40,7 +33,6 @@ export const UpdatePlayerPair = (props: UpdatePlayerPairProps) => {
             status: data?.data.status,
             notes: data?.data.notes ?? "",
           }}
-          players={players}
         />
       )}
     </Dialog>
@@ -52,11 +44,10 @@ interface UpdatePlayerPairContentProps {
   tournamentId: string;
   onClose: () => void;
   initialValues: Partial<UpdatePlayerPairRequest>;
-  players: import("@/types/players").Player[];
 }
 
 const UpdatePlayerPairContent = (props: UpdatePlayerPairContentProps) => {
-  const { id, tournamentId, onClose, initialValues, players } = props;
+  const { id, tournamentId, onClose, initialValues } = props;
 
   const alert = useAlert();
   const { mutateAsync: updatePlayerPair, isPending } = useUpdatePlayerPair(tournamentId);
@@ -95,7 +86,7 @@ const UpdatePlayerPairContent = (props: UpdatePlayerPairContentProps) => {
       onSubmit={handleSubmit}
       initialValues={initialValues}
       isSubmitting={isPending}
-      players={players}
+      tournamentId={tournamentId}
     />
   );
 };

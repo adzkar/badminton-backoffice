@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/button/Button";
 import FormValidator from "@/components/form/FormValidator";
 import { Input } from "@/components/input/Input";
@@ -6,20 +6,36 @@ import { Select } from "@/components/input/Select";
 import type { SelectOption } from "@/components/input/types";
 import type { FormRules } from "@/types/form";
 import type { CreatePlayerRequest } from "@/types/players";
-import type { Community } from "@/types/communities";
 import { validator } from "@/utils/form";
 import { useForm } from "@tanstack/react-form";
+import { useCommunitiesInfinite } from "@/services/communities/useCommunitiesInfinite";
+import { useDebounce } from "@/hooks/useDebounce";
 
 interface PlayerFormProps {
   initialValues?: Partial<CreatePlayerRequest>;
   onSubmit?: (data: CreatePlayerRequest) => void;
   onCancel: () => void;
   isSubmitting?: boolean;
-  communities: Community[];
+  tournamentId: string;
 }
 
 export const PlayerForm = (props: PlayerFormProps) => {
-  const { initialValues, onSubmit, onCancel, isSubmitting = false, communities } = props;
+  const { initialValues, onSubmit, onCancel, isSubmitting = false, tournamentId } = props;
+
+  const [communitySearch, setCommunitySearch] = useState("");
+  const debouncedCommunitySearch = useDebounce(communitySearch, 300);
+
+  const {
+    communities,
+    isLoading: isLoadingCommunities,
+    isLoadingMore: isLoadingMoreCommunities,
+    hasMore: hasMoreCommunities,
+    loadMore: loadMoreCommunities,
+  } = useCommunitiesInfinite({
+    tournamentId,
+    search: debouncedCommunitySearch,
+    limit: 20,
+  });
 
   const communityOptions: SelectOption<string>[] = useMemo(() => {
     return communities.map((community) => ({
@@ -66,6 +82,11 @@ export const PlayerForm = (props: PlayerFormProps) => {
                 direction="row"
                 error={errorText}
                 isSearchable
+                onSearch={setCommunitySearch}
+                isLoading={isLoadingCommunities}
+                onLoadMore={loadMoreCommunities}
+                hasMore={hasMoreCommunities}
+                isLoadingMore={isLoadingMoreCommunities}
               />
             )}
           </FormValidator>

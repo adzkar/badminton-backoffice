@@ -2,11 +2,12 @@ import { Icon } from "@iconify/react";
 import classNames from "classnames";
 import { Button } from "@/components/button/Button";
 import { Select } from "@/components/input/Select";
-import { useGetTournaments } from "@/services/tournaments";
+import { useTournamentsInfinite } from "@/services/tournaments/useTournamentsInfinite";
 import { storage, StorageKey } from "@/utils/storage";
 import { TOURNAMENT_CHANGE_EVENT } from "@/constants/tournament";
 import { useEffect, useMemo, useState } from "react";
 import type { Tournament } from "@/types/tournaments";
+import { useDebounce } from "@/hooks/useDebounce";
 
 interface HeaderProps {
   onMenuToggle?: () => void;
@@ -18,18 +19,20 @@ export const Header = ({ onMenuToggle, sidebarCollapsed }: HeaderProps) => {
     () => storage.get(StorageKey.ActiveTournamentId) ?? "",
   );
 
-  const { data: tournamentsData, isLoading } = useGetTournaments({
-    page: 1,
-    page_size: 50,
+  const [tournamentSearch, setTournamentSearch] = useState("");
+  const debouncedTournamentSearch = useDebounce(tournamentSearch, 300);
+
+  const { tournaments, isLoading, isLoadingMore, hasMore, loadMore } = useTournamentsInfinite({
+    search: debouncedTournamentSearch,
+    limit: 20,
   });
 
   const tournamentOptions = useMemo(() => {
-    const items = tournamentsData?.data?.items ?? [];
-    return items.map((tournament: Tournament) => ({
+    return tournaments.map((tournament: Tournament) => ({
       value: tournament.id,
       label: tournament.name,
     }));
-  }, [tournamentsData]);
+  }, [tournaments]);
 
   const handleTournamentChange = (value: string) => {
     const selectedTournament = tournamentOptions.find((opt) => opt.value === value);
@@ -105,6 +108,11 @@ export const Header = ({ onMenuToggle, sidebarCollapsed }: HeaderProps) => {
             prefixIcon={<Icon icon="lucide:trophy" className="w-4 h-4" />}
             className="w-64"
             size="sm"
+            isSearchable
+            onSearch={setTournamentSearch}
+            onLoadMore={loadMore}
+            hasMore={hasMore}
+            isLoadingMore={isLoadingMore}
           />
         </div>
 

@@ -175,31 +175,33 @@ function SelectAllItem({ state, onClick, size = "md", maxReached }: SelectAllIte
   );
 }
 
-export function MultipleSelect<T = string>({
-  label,
-  placeholder,
-  name,
-  value,
-  options,
-  onChange,
-  disabled,
-  isLoading,
-  required,
-  message,
-  error,
-  success,
-  prefixIcon,
-  onPrefixIconClick,
-  direction = "column",
-  className,
-  isSearchable = false,
-  size = "md",
-  onSearch,
-  maxSelected,
-  onLoadMore,
-  hasMore,
-  isLoadingMore,
-}: MultipleSelectProps<T>) {
+export function MultipleSelect<T = string>(props: MultipleSelectProps<T>) {
+  const {
+    label,
+    placeholder,
+    name,
+    value,
+    options,
+    onChange,
+    disabled,
+    isLoading,
+    required,
+    message,
+    error,
+    success,
+    prefixIcon,
+    onPrefixIconClick,
+    direction = "column",
+    className,
+    isSearchable = false,
+    size = "md",
+    onSearch,
+    maxSelected,
+    onLoadMore,
+    hasMore,
+    isLoadingMore,
+  } = props;
+
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
