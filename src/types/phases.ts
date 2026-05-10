@@ -1,4 +1,4 @@
-export type PhaseType = "group" | "knockout";
+export type PhaseType = "group" | "knockout" | "playoff";
 
 export interface Phase {
   id: string;
