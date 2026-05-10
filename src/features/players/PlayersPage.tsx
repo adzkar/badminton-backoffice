@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useGetPlayers } from "@/services/players";
-import { useGetCommunities } from "@/services/communities";
+import { useCommunitiesInfinite } from "@/services/communities/useCommunitiesInfinite";
 import { storage, StorageKey } from "@/utils/storage";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
@@ -34,21 +34,29 @@ export function PlayersPage() {
 
   const debouncedSearch = useDebounce(search);
 
-  const { data: communitiesData } = useGetCommunities(tournamentId, {
-    page: 1,
-    page_size: 1000, // Get all communities for the dropdown
+  const [communitySearch, setCommunitySearch] = useState("");
+  const debouncedCommunitySearch = useDebounce(communitySearch);
+
+  const {
+    communities,
+    isLoading: isCommunitiesLoading,
+    isLoadingMore: isCommunitiesLoadingMore,
+    hasMore: hasMoreCommunities,
+    loadMore: loadMoreCommunities,
+  } = useCommunitiesInfinite({
+    tournamentId,
+    search: debouncedCommunitySearch,
   });
 
   const communityOptions: SelectOption<string>[] = useMemo(() => {
-    const options = [
+    return [
       { value: "", label: "All Communities" },
-      ...(communitiesData?.data.items.map((community) => ({
+      ...communities.map((community) => ({
         value: community.id,
         label: community.name,
-      })) ?? []),
+      })),
     ];
-    return options;
-  }, [communitiesData]);
+  }, [communities]);
 
   const { data, isLoading } = useGetPlayers(tournamentId, {
     page,
@@ -197,6 +205,12 @@ export function PlayersPage() {
               setPage(1);
             }}
             prefixIcon={<Icon icon="lucide:users" className="w-4 h-4" />}
+            isSearchable
+            onSearch={setCommunitySearch}
+            isLoading={isCommunitiesLoading}
+            onLoadMore={loadMoreCommunities}
+            hasMore={hasMoreCommunities}
+            isLoadingMore={isCommunitiesLoadingMore}
           />
         </div>
       </div>
