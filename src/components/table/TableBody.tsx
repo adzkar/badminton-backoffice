@@ -21,6 +21,7 @@ export const TableBody = <RecordType extends InitRecordType>(props: TableBodyPro
     emptyText,
     size = "middle",
     expandable,
+    editableRow,
   } = props;
 
   const hasExpandable = !!expandable;
@@ -55,7 +56,7 @@ export const TableBody = <RecordType extends InitRecordType>(props: TableBodyPro
       id={`${tableId}-body`}
       className="[&>tr:last-child>td:first-child]:rounded-bl-md [&>tr:last-child>td:last-child]:rounded-br-md [&>tr>td]:border-b-[1px] [&>tr:nth-child(even)>td]:bg-stone-50 [&>tr>td:first-child]:border-l-[1px] [&>tr>td:first-child]:border-l-stone-200 [&>tr>td:last-child]:border-r-[1px] [&>tr>td:last-child]:border-r-stone-200 [&>tr:last-child>td]:border-b-[1px] [&>tr:last-child>td]:border-b-stone-200 [&>tr:not(:last-child)>td]:border-b-stone-100"
     >
-      {!isLoading && dataSource.length === 0 && (
+      {!isLoading && dataSource.length === 0 && !editableRow?.newRow && (
         <tr className="text-center">
           <td colSpan={totalColSpan}>
             <EmptyData className="py-10" text={emptyText} />
@@ -73,11 +74,19 @@ export const TableBody = <RecordType extends InitRecordType>(props: TableBodyPro
         </tr>
       )}
 
+      {!isLoading && editableRow?.newRow}
+
       {!isLoading &&
         dataSource.map((record) => {
           const isExpandable =
             hasExpandable && (expandable.rowExpandable ? expandable.rowExpandable(record) : true);
           const isExpanded = expandedKeys.has(record.key);
+
+          const isEditing = editableRow?.editingKey === record.key;
+
+          if (isEditing) {
+            return <Fragment key={record.key}>{editableRow.renderEditRow(record)}</Fragment>;
+          }
 
           return (
             <Fragment key={record.key}>

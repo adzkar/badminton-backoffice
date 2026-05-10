@@ -90,6 +90,22 @@ export interface TableExpandable<RecordType extends InitRecordType> {
   renderMode?: TableExpandRenderMode;
 }
 
+/**
+ * Inline editable row configuration.
+ *
+ * - `editingKey`: the key of the row currently in edit mode (null = none)
+ * - `renderEditRow`: returns a `<tr>` replacement for the row in edit mode
+ * - `newRow`: optional `<tr>` rendered at the very top of the tbody for "Add" mode
+ */
+export interface TableEditableRow<RecordType extends InitRecordType> {
+  /** Key of the row currently in edit mode. null means no row is being edited. */
+  editingKey: string | number | null;
+  /** Returns a full `<tr>` element replacing the normal row when it is in edit mode */
+  renderEditRow: (record: RecordType) => JSX.Element;
+  /** Optional new-row `<tr>` rendered at the top of the table body */
+  newRow?: JSX.Element | null;
+}
+
 /** Table Body Props */
 export interface TableBodyProps<RecordType extends InitRecordType>
   extends CoreTable, ExposedTableHeaderProps<RecordType> {
@@ -101,12 +117,14 @@ export interface TableBodyProps<RecordType extends InitRecordType>
   onRowClick?: (record: RecordType) => void;
   /** Expandable row configuration */
   expandable?: TableExpandable<RecordType>;
+  /** Inline editable row configuration */
+  editableRow?: TableEditableRow<RecordType>;
 }
 
 /** Exposed table body props */
 export type ExposedTableBodyProps<RecordType extends InitRecordType> = Pick<
   TableBodyProps<RecordType>,
-  "dataSource" | "emptyText" | "onRowClick" | "expandable"
+  "dataSource" | "emptyText" | "onRowClick" | "expandable" | "editableRow"
 >;
 
 export interface RowProps<RecordType extends InitRecordType> {

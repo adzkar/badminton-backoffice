@@ -16,6 +16,7 @@ export const Table = <RecordType extends InitRecordType>(props: TableProps<Recor
     size = "middle",
     emptyText,
     expandable,
+    editableRow,
     tableRef,
   } = props;
 
@@ -41,6 +42,7 @@ export const Table = <RecordType extends InitRecordType>(props: TableProps<Recor
             emptyText={emptyText}
             size={size}
             expandable={expandable}
+            editableRow={editableRow}
           />
         </table>
       </div>

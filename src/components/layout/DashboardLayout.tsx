@@ -75,6 +75,12 @@ const navigationItems: NavItemConfig[] = [
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
   },
   {
+    to: "/transactions",
+    label: "Transactions",
+    icon: <Icon icon="lucide:receipt" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+  },
+  {
     to: "/phases",
     label: "Phases",
     icon: <Icon icon="lucide:layers" className="w-5 h-5" />,
