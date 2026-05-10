@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { UpdateUserRequest } from "@/types/users";
 import { useGetUser } from "@/services/users";
 import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
+import { ROLE_NAME_TO_ID } from "@/constants/user";
 
 interface UpdateUserProps {
   isOpen: boolean;
@@ -29,7 +30,7 @@ export const UpdateUser = (props: UpdateUserProps) => {
           initialValues={{
             name: data?.data.name ?? "",
             email: data?.data.email ?? "",
-            role_id: 1, // Default role, will be updated based on actual role mapping
+            role_id: ROLE_NAME_TO_ID[data?.data.roles?.[0] ?? ""] ?? 3,
             tournament_ids: data?.data.tournament_ids ?? [],
           }}
         />

@@ -7,3 +7,9 @@ export const USER_ROLES = {
 } as const;
 
 export type UserRole = (typeof USER_ROLES)[keyof typeof USER_ROLES];
+
+export const ROLE_NAME_TO_ID: Record<string, number> = {
+  superadmin: 1,
+  admin: 2,
+  viewer: 3,
+};
