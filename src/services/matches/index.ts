@@ -3,6 +3,7 @@ export { useGetMatches } from "./useGetMatches";
 export { useGetMatch } from "./useGetMatch";
 export { useCreateMatch } from "./useCreateMatch";
 export { useUpdateMatch } from "./useUpdateMatch";
+export { useDeleteMatch } from "./useDeleteMatch";
 export { useSeedMatch } from "./useSeedMatch";
 export { useStartMatch } from "./useStartMatch";
 export { useCompleteMatch } from "./useCompleteMatch";

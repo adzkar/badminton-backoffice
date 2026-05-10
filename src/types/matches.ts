@@ -3,29 +3,29 @@ export type MatchStatus = "scheduled" | "in_progress" | "completed" | "walkover"
 export interface MatchListItem {
   id: string;
   tournament_id: string;
-  round_id: string;
-  pair_a_id: string;
-  pair_b_id: string;
+  round_id: {
+    id: string;
+    name: string;
+  };
+  pair_a: MatchPair;
+  pair_b: MatchPair;
   winner_id: string | null;
   loser_id: string | null;
   winner_score: number | null;
   loser_score: number | null;
   next_match_id: string | null;
   next_match_slot: string | null;
-  court_id: string | null;
+  court: {
+    id: string;
+    name: string;
+  } | null;
   points_to_win: number;
-  shuttles_used: number;
+  shuttles_used: number | null;
   scheduled_at: string | null;
   started_at: string | null;
   completed_at: string | null;
   status: MatchStatus;
   walkover_reason: string | null;
-  player_a_id: string;
-  player_a2_id: string | null;
-  player_b_id: string;
-  player_b2_id: string | null;
-  community_a_id: string;
-  community_b_id: string;
   created_at: string;
   updated_at: string;
 }
