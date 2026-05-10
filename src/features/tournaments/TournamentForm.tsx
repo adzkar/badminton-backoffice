@@ -18,6 +18,7 @@ interface TournamentFormProps {
 
 const STATUS_OPTIONS: { label: string; value: TournamentStatus }[] = [
   { label: "Draft", value: "draft" },
+  { label: "Upcoming", value: "upcoming" },
   { label: "Active", value: "active" },
   { label: "Completed", value: "completed" },
   { label: "Cancelled", value: "cancelled" },

@@ -12,6 +12,11 @@ const STATUS_CONFIG: Record<TournamentStatus, { label: string; dot: string; badg
     dot: "bg-[var(--color-text-muted)]",
     badge: "chip chip-neutral",
   },
+  upcoming: {
+    label: "Upcoming",
+    dot: "bg-[var(--color-info)]",
+    badge: "chip chip-info",
+  },
   active: {
     label: "Active",
     dot: "bg-[var(--color-success)] animate-live",

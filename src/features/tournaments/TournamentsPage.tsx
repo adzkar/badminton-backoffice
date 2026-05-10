@@ -57,7 +57,10 @@ export function TournamentsPage() {
       label: "Status",
       fnDataIndex: (r) => r.status,
       render: (r) => {
-        const cfg = STATUS_CONFIG[r.status];
+        const cfg = STATUS_CONFIG[r.status] ?? {
+          label: r.status,
+          className: "chip chip-neutral",
+        };
         return <span className={cfg.className}>{cfg.label}</span>;
       },
     },
