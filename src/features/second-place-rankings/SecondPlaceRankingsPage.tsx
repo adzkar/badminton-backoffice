@@ -27,7 +27,7 @@ export function SecondPlaceRankingsPage() {
     useGenerateSecondPlaceRankings(tournamentId);
 
   const rankings: SecondPlaceRankingDataSource[] = useMemo(() => {
-    return dataSourceFormatter(data ?? [], (item) => item.id);
+    return dataSourceFormatter(data?.data.items ?? [], (item) => item.id);
   }, [data]);
 
   const advancementConfig: Record<
