@@ -1,6 +1,6 @@
 # API Implementation Progress
 
-**Last Updated:** May 9, 2026
+**Last Updated:** May 11, 2026
 
 ## Summary
 
@@ -13,37 +13,49 @@
 | Pending         | 1     |
 | Coverage        | 98.9% |
 
+> ⏳ Pending: `GET /` (Health Check) — no hook needed, not applicable.
+
 ### Feature Layer (UI Components)
 
-| Feature               | Page | Form | Create | Update | Delete | Detail | Status |
-| --------------------- | ---- | ---- | ------ | ------ | ------ | ------ | ------ |
-| Tournaments           | ✅   | ✅   | ✅     | ✅     | ✅     | ✅     | ✅     |
-| Users                 | ✅   | ✅   | ✅     | ✅     | ✅     | ✅     | ✅     |
-| Communities           | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳     |
-| Courts                | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳     |
-| Groups                | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳     |
-| Players               | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳     |
-| Player Pairs          | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳     |
-| Phases                | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳     |
-| Rounds                | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳     |
-| Player Registration   | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳     |
-| Matches               | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳     |
-| Group Standings       | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳     |
-| Second Place Rankings | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳     |
-| Transactions          | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳     |
-| Billing               | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳     |
-| Roles                 | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳     |
-| Transaction Types     | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳     |
+| Feature               | Page | Form | Create | Update | Delete | Detail | Route |
+| --------------------- | ---- | ---- | ------ | ------ | ------ | ------ | ----- |
+| Tournaments           | ✅   | ✅   | ✅     | ✅     | ✅     | ✅     | ✅    |
+| Users                 | ✅   | ✅   | ✅     | ✅     | ✅     | ✅     | ✅    |
+| Communities           | ✅   | ✅   | ✅     | ✅     | ✅     | ✅     | ✅    |
+| Courts                | ✅   | ✅   | ✅     | ✅     | ✅     | ✅     | ✅    |
+| Players               | ✅   | ✅   | ✅     | ✅     | ✅     | ✅     | ✅    |
+| Player Pairs          | ✅   | ✅   | ✅     | ✅     | ✅     | ✅     | ✅    |
+| Phases                | ✅   | ✅   | ✅     | ✅     | ✅     | ✅     | ✅    |
+| Rounds                | ✅   | ✅   | ✅     | ✅     | ✅     | ✅     | ✅    |
+| Groups                | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳    |
+| Player Registration   | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳    |
+| Matches               | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳    |
+| Group Standings       | ⏳   | —    | —      | —      | —      | ⏳     | ⏳    |
+| Second Place Rankings | ⏳   | —    | —      | —      | —      | ⏳     | ⏳    |
+| Transactions          | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳    |
+| Billing               | ⏳   | —    | —      | —      | —      | ⏳     | ⏳    |
+| Roles                 | ⏳   | —    | —      | —      | —      | —      | ⏳    |
+| Transaction Types     | ⏳   | —    | —      | —      | —      | —      | ⏳    |
 
 ### Route Layer
 
-| Route                | File                                              | Lazy Loaded | Status |
-| -------------------- | ------------------------------------------------- | ----------- | ------ |
-| `/login`             | `src/routes/login.tsx`                            | —           | ✅     |
-| `/` (index)          | `src/routes/_authenticated/index.tsx`             | —           | ✅     |
-| `/select-tournament` | `src/routes/_authenticated/select-tournament.tsx` | ✅          | ✅     |
-| `/tournaments`       | `src/routes/_authenticated/tournaments.tsx`       | ✅          | ✅     |
-| `/users`             | `src/routes/_authenticated/users.tsx`             | ✅          | ✅     |
+| Route                | File                                              | Status |
+| -------------------- | ------------------------------------------------- | ------ |
+| `/login`             | `src/routes/login.tsx`                            | ✅     |
+| `/` (index)          | `src/routes/_authenticated/index.tsx`             | ✅     |
+| `/select-tournament` | `src/routes/_authenticated/select-tournament.tsx` | ✅     |
+| `/tournaments`       | `src/routes/_authenticated/tournaments.tsx`       | ✅     |
+| `/users`             | `src/routes/_authenticated/users.tsx`             | ✅     |
+| `/communities`       | `src/routes/_authenticated/communities.tsx`       | ✅     |
+| `/courts`            | `src/routes/_authenticated/courts.tsx`            | ✅     |
+| `/players`           | `src/routes/_authenticated/players.tsx`           | ✅     |
+| `/player-pairs`      | `src/routes/_authenticated/player-pairs.tsx`      | ✅     |
+| `/phases`            | `src/routes/_authenticated/phases.tsx`            | ✅     |
+| `/rounds/$phaseId`   | `src/routes/_authenticated/rounds.$phaseId.tsx`   | ✅     |
+| `/groups`            | —                                                 | ⏳     |
+| `/matches`           | —                                                 | ⏳     |
+| `/transactions`      | —                                                 | ⏳     |
+| `/billing`           | —                                                 | ⏳     |
 
 ---
 
@@ -174,9 +186,9 @@
 
 | Endpoint                                                                        | Hook                        | Status |
 | ------------------------------------------------------------------------------- | --------------------------- | ------ |
-| `GET /tournaments/{tournament_id}/player-registrations/{player_id}`             | `useGetPlayerRegistration`  | ✅     |
+| `GET /tournaments/{tournament_id}/player-registrations/{player_id}`             | `useGetTournamentPlayer`    | ✅     |
 | `POST /tournaments/{tournament_id}/player-registrations/{player_id}/register`   | `useRegisterPlayer`         | ✅     |
-| `GET /tournaments/{tournament_id}/player-registrations`                         | `useGetPlayerRegistrations` | ✅     |
+| `GET /tournaments/{tournament_id}/player-registrations`                         | `useGetTournamentPlayers`   | ✅     |
 | `DELETE /tournaments/{tournament_id}/player-registrations/{player_id}/register` | `useUnregisterPlayer`       | ✅     |
 | `GET /tournaments/{tournament_id}/player-registrations/summary`                 | `useGetRegistrationSummary` | ✅     |
 
@@ -274,8 +286,7 @@
 
 ```
 src/services/
-├── auth/ (5 hooks)
-│   ├── useAuth.ts
+├── auth/ (4 hooks)
 │   ├── useGetProfile.ts
 │   ├── useLogin.ts
 │   ├── useLogout.ts
@@ -287,7 +298,8 @@ src/services/
 │   ├── useGetPlayerOutstanding.ts
 │   ├── useGetPlayerReceipts.ts
 │   └── useGetPlayerSummary.ts
-├── communities/ (6 hooks)
+├── communities/ (7 hooks)
+│   ├── useCommunitiesInfinite.ts
 │   ├── useCreateCommunity.ts
 │   ├── useDeleteCommunity.ts
 │   ├── useGetCommunities.ts
@@ -337,16 +349,17 @@ src/services/
 │   ├── useRestorePlayerPair.ts
 │   └── useUpdatePlayerPair.ts
 ├── player-registration/ (5 hooks)
-│   ├── useGetPlayerRegistration.ts
-│   ├── useGetPlayerRegistrations.ts
 │   ├── useGetRegistrationSummary.ts
+│   ├── useGetTournamentPlayer.ts
+│   ├── useGetTournamentPlayers.ts
 │   ├── useRegisterPlayer.ts
 │   └── useUnregisterPlayer.ts
-├── players/ (6 hooks)
+├── players/ (7 hooks)
 │   ├── useCreatePlayer.ts
 │   ├── useDeletePlayer.ts
 │   ├── useGetPlayer.ts
 │   ├── useGetPlayers.ts
+│   ├── usePlayersInfinite.ts
 │   ├── useRestorePlayer.ts
 │   └── useUpdatePlayer.ts
 ├── roles/ (1 hook)
@@ -361,12 +374,13 @@ src/services/
 ├── second-place-rankings/ (2 hooks)
 │   ├── useGenerateSecondPlaceRankings.ts
 │   └── useGetSecondPlaceRankings.ts
-├── tournaments/ (6 hooks)
+├── tournaments/ (7 hooks)
 │   ├── useCreateTournament.ts
 │   ├── useDeleteTournament.ts
 │   ├── useGetTournament.ts
 │   ├── useGetTournaments.ts
 │   ├── useRestoreTournament.ts
+│   ├── useTournamentsInfinite.ts
 │   └── useUpdateTournament.ts
 ├── transaction-types/ (2 hooks)
 │   ├── useGetTransactionType.ts
