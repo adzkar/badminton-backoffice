@@ -4,6 +4,8 @@ import { createRoot } from "react-dom/client";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { routeTree } from "./routeTree.gen";
+import { setupUnauthorizedHandler } from "./services/errorHandler";
+import { storage } from "./utils/storage";
 import "./index.css";
 
 const queryClient = new QueryClient();
@@ -12,6 +14,11 @@ const router = createRouter({
   routeTree,
   defaultPreload: "intent",
   context: { queryClient },
+});
+
+setupUnauthorizedHandler(queryClient, () => {
+  storage.clearAuth();
+  router.navigate({ to: "/login" });
 });
 
 declare module "@tanstack/react-router" {
