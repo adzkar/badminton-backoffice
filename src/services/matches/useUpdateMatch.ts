@@ -10,7 +10,7 @@ async function updateMatch(
   data: UpdateMatchRequest,
 ): Promise<DetailResponse<MatchListItem>> {
   const response = await fetch(matchEndpoints.update(tournamentId, id), {
-    method: "PUT",
+    method: "PATCH",
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
   });

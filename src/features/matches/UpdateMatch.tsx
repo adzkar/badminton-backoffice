@@ -1,6 +1,6 @@
 import { Dialog } from "@/components/dialog/Dialog";
 import { useGetMatch, useUpdateMatch } from "@/services/matches";
-import { MatchForm } from "./MatchForm";
+import { UpdateMatchForm } from "./UpdateMatchForm";
 import type { UpdateMatchRequest } from "@/types/matches";
 import { useAlert } from "@/hooks/useAlert";
 
@@ -9,11 +9,10 @@ interface UpdateMatchProps {
   onClose: () => void;
   id: string;
   tournamentId: string;
-  phaseId?: string;
 }
 
 export const UpdateMatch = (props: UpdateMatchProps) => {
-  const { isOpen, onClose, id, tournamentId, phaseId } = props;
+  const { isOpen, onClose, id, tournamentId } = props;
   const alert = useAlert();
 
   const { data: matchData, isLoading: matchLoading } = useGetMatch(tournamentId, id);
@@ -46,17 +45,18 @@ export const UpdateMatch = (props: UpdateMatchProps) => {
       }
     : undefined;
 
+  console.log(initialValues);
+
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Update Match">
+    <Dialog isOpen={isOpen} onClose={onClose} title="Update Match" className="min-w-150">
       <div className="py-4">
         {!matchLoading && match && (
-          <MatchForm
+          <UpdateMatchForm
             initialValues={initialValues}
             onSubmit={handleSubmit}
             onCancel={onClose}
             isSubmitting={updateMatch.isPending}
             tournamentId={tournamentId}
-            phaseId={phaseId}
           />
         )}
       </div>

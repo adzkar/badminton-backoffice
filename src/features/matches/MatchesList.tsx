@@ -182,7 +182,7 @@ export const MatchesList = (props: MatchesListProps) => {
               />
             </Tooltip>
           )}
-          {onEditMatch && (
+          {onEditMatch && r.status === "pending" && (
             <Tooltip id={`edit-match-${r.id}`} content="Edit match">
               <Button
                 variant="text"
