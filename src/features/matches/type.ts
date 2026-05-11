@@ -23,8 +23,8 @@ export const MATCH_STATUS_CONFIG: Record<
     color: "info" | "success" | "warning" | "error" | "neutral";
   }
 > = {
-  scheduled: { label: "Scheduled", color: "neutral" },
-  in_progress: { label: "In Progress", color: "warning" },
+  pending: { label: "Pending", color: "neutral" },
+  ongoing: { label: "Ongoing", color: "warning" },
   completed: { label: "Completed", color: "success" },
   walkover: { label: "Walkover", color: "error" },
 };

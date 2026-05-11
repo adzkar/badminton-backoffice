@@ -58,7 +58,7 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
   const hasPairA = !!match.pair_a;
   const hasPairB = !!match.pair_b;
   const isEmpty = !hasPairA && !hasPairB;
-  const status = match.status ?? "scheduled";
+  const status = match.status ?? "pending";
   const statusConfig = MATCH_STATUS_CONFIG[status];
 
   return (

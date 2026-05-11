@@ -74,7 +74,12 @@ export function MatchesPage() {
   }));
 
   const handleGenerateBracket = async (
-    rounds: { name: string; sequence: number; match_count: number; points_to_win: number }[],
+    rounds: {
+      name: string;
+      sequence: number;
+      match_count: number;
+      points_to_win: number;
+    }[],
     secondPlaceSlots: number,
     includeThirdPlaceMatch: boolean,
   ) => {
@@ -139,8 +144,6 @@ export function MatchesPage() {
               onPageChange={setPage}
               onPageSizeChange={setPageSize}
               onViewDetail={(id) => setDetailMatchId(id)}
-              onEdit={(id) => setUpdateMatchId(id)}
-              onDelete={(id) => setDeleteMatchId(id)}
             />
           </div>
         );

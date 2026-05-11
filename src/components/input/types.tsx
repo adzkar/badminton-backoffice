@@ -191,6 +191,29 @@ export interface TimePickerProps {
   className?: string;
 }
 
+export interface DateTimePickerProps {
+  className?: string;
+  triggerClassName?: string;
+  placeholder?: string;
+  maxDate?: Date | null;
+  minDate?: Date | null;
+  name: string;
+  value: Date | null;
+  onChange: (value: Date | null) => void;
+  isClearable?: boolean;
+  disabled?: boolean;
+  error?: string;
+  label?: ReactNode;
+  direction?: "row" | "column";
+  size?: "sm" | "md";
+  required?: boolean;
+  message?: string;
+  success?: string;
+  prefixIcon?: ReactNode;
+  suffixIcon?: ReactNode;
+  minuteStep?: 1 | 5 | 10 | 15;
+}
+
 export type SegmentedControlSize = "sm" | "md" | "lg";
 
 export interface SegmentedControlOption<T extends string | number> {

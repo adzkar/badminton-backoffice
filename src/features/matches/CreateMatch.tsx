@@ -40,7 +40,7 @@ export const CreateMatch = (props: CreateMatchProps) => {
   };
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Create Match">
+    <Dialog isOpen={isOpen} onClose={onClose} title="Create Match" className="min-w-150">
       <div className="py-4">
         <MatchForm
           onSubmit={handleSubmit}

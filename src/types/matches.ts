@@ -1,4 +1,4 @@
-export type MatchStatus = "scheduled" | "in_progress" | "completed" | "walkover";
+export type MatchStatus = "pending" | "ongoing" | "completed" | "walkover";
 
 export interface MatchListItem {
   id: string;
