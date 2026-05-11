@@ -25,6 +25,7 @@ interface MatchesListProps {
   onCorrectScore?: (id: string) => void;
   onSeedMatch?: (id: string) => void;
   emptyText?: string;
+  onEditMatch?: (id: string) => void;
 }
 
 export const MatchesList = (props: MatchesListProps) => {
@@ -42,6 +43,7 @@ export const MatchesList = (props: MatchesListProps) => {
     onWalkoverMatch,
     onCorrectScore,
     onSeedMatch,
+    onEditMatch,
     emptyText = "No matches found.",
   } = props;
 
@@ -177,6 +179,18 @@ export const MatchesList = (props: MatchesListProps) => {
                 icon={<Icon icon="lucide:git-branch" className="w-4 h-4" />}
                 aria-label="Seed match"
                 onClick={() => onSeedMatch(r.id)}
+              />
+            </Tooltip>
+          )}
+          {onEditMatch && (
+            <Tooltip id={`edit-match-${r.id}`} content="Edit match">
+              <Button
+                variant="text"
+                color="primary"
+                size="small"
+                icon={<Icon icon="lucide:edit" className="w-4 h-4" />}
+                aria-label="Edit match"
+                onClick={() => onEditMatch(r.id)}
               />
             </Tooltip>
           )}

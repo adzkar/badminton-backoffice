@@ -5,3 +5,4 @@ export { useCreateCourt } from "./useCreateCourt";
 export { useUpdateCourt } from "./useUpdateCourt";
 export { useDeleteCourt } from "./useDeleteCourt";
 export { useRestoreCourt } from "./useRestoreCourt";
+export { useCourtsInfinite } from "./useCourtsInfinite";

@@ -1,25 +1,26 @@
+import { useState } from "react";
 import { Button } from "@/components/button/Button";
 import FormValidator from "@/components/form/FormValidator";
 import { InputNumber } from "@/components/input/InputNumber";
 import { Select } from "@/components/input/Select";
 import type { FormRules } from "@/types/form";
 import type { CreateMatchRequest, UpdateMatchRequest } from "@/types/matches";
-import type { Round } from "@/types/rounds";
-import type { Court } from "@/types/courts";
-import type { PlayerPair } from "@/types/player-pairs";
 import { validator } from "@/utils/form";
 import { useForm } from "@tanstack/react-form";
 import type { SelectOption } from "@/components/input/types";
 import { DateTimePicker } from "@/components/input/DateTimePicker";
+import { useDebounce } from "@/hooks/useDebounce";
+import { useRoundsInfinite } from "@/services/rounds";
+import { useCourtsInfinite } from "@/services/courts";
+import { usePlayerPairsInfinite } from "@/services/player-pairs";
 
 interface MatchFormProps {
   initialValues?: Partial<CreateMatchRequest & UpdateMatchRequest>;
   onSubmit?: (data: CreateMatchRequest) => void;
   onCancel: () => void;
   isSubmitting?: boolean;
-  rounds: Round[];
-  courts: Court[];
-  playerPairs: PlayerPair[];
+  tournamentId: string;
+  phaseId?: string;
 }
 
 export const MatchForm = (props: MatchFormProps) => {
@@ -28,10 +29,41 @@ export const MatchForm = (props: MatchFormProps) => {
     onSubmit,
     onCancel,
     isSubmitting = false,
-    rounds,
-    courts,
-    playerPairs,
+    tournamentId,
+    phaseId = "",
   } = props;
+
+  const [roundSearch, setRoundSearch] = useState("");
+  const [courtSearch, setCourtSearch] = useState("");
+  const [pairSearch, setPairSearch] = useState("");
+
+  const debouncedRoundSearch = useDebounce(roundSearch, 300);
+  const debouncedCourtSearch = useDebounce(courtSearch, 300);
+  const debouncedPairSearch = useDebounce(pairSearch, 300);
+
+  const {
+    rounds,
+    isLoading: isRoundsLoading,
+    isLoadingMore: isRoundsLoadingMore,
+    hasMore: hasMoreRounds,
+    loadMore: loadMoreRounds,
+  } = useRoundsInfinite({ phaseId, search: debouncedRoundSearch });
+
+  const {
+    courts,
+    isLoading: isCourtsLoading,
+    isLoadingMore: isCourtsLoadingMore,
+    hasMore: hasMoreCourts,
+    loadMore: loadMoreCourts,
+  } = useCourtsInfinite({ tournamentId, search: debouncedCourtSearch });
+
+  const {
+    playerPairs,
+    isLoading: isPairsLoading,
+    isLoadingMore: isPairsLoadingMore,
+    hasMore: hasMorePairs,
+    loadMore: loadMorePairs,
+  } = usePlayerPairsInfinite({ tournamentId, search: debouncedPairSearch });
 
   const form = useForm({
     defaultValues: {
@@ -89,6 +121,12 @@ export const MatchForm = (props: MatchFormProps) => {
                 placeholder="Select round"
                 direction="row"
                 error={errorText}
+                isSearchable
+                onSearch={setRoundSearch}
+                isLoading={isRoundsLoading}
+                onLoadMore={loadMoreRounds}
+                hasMore={hasMoreRounds}
+                isLoadingMore={isRoundsLoadingMore}
               />
             )}
           </FormValidator>
@@ -106,6 +144,12 @@ export const MatchForm = (props: MatchFormProps) => {
             label="Pair A"
             placeholder="Select pair A (optional)"
             direction="row"
+            isSearchable
+            onSearch={setPairSearch}
+            isLoading={isPairsLoading}
+            onLoadMore={loadMorePairs}
+            hasMore={hasMorePairs}
+            isLoadingMore={isPairsLoadingMore}
           />
         )}
       />
@@ -121,6 +165,12 @@ export const MatchForm = (props: MatchFormProps) => {
             label="Pair B"
             placeholder="Select pair B (optional)"
             direction="row"
+            isSearchable
+            onSearch={setPairSearch}
+            isLoading={isPairsLoading}
+            onLoadMore={loadMorePairs}
+            hasMore={hasMorePairs}
+            isLoadingMore={isPairsLoadingMore}
           />
         )}
       />
@@ -136,6 +186,12 @@ export const MatchForm = (props: MatchFormProps) => {
             label="Court"
             placeholder="Select court (optional)"
             direction="row"
+            isSearchable
+            onSearch={setCourtSearch}
+            isLoading={isCourtsLoading}
+            onLoadMore={loadMoreCourts}
+            hasMore={hasMoreCourts}
+            isLoadingMore={isCourtsLoadingMore}
           />
         )}
       />

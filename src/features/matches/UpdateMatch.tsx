@@ -1,8 +1,5 @@
 import { Dialog } from "@/components/dialog/Dialog";
 import { useGetMatch, useUpdateMatch } from "@/services/matches";
-import { useGetRounds } from "@/services/rounds";
-import { useGetCourts } from "@/services/courts";
-import { useGetPlayerPairs } from "@/services/player-pairs";
 import { MatchForm } from "./MatchForm";
 import type { UpdateMatchRequest } from "@/types/matches";
 import { useAlert } from "@/hooks/useAlert";
@@ -12,22 +9,18 @@ interface UpdateMatchProps {
   onClose: () => void;
   id: string;
   tournamentId: string;
+  phaseId?: string;
 }
 
 export const UpdateMatch = (props: UpdateMatchProps) => {
-  const { isOpen, onClose, id, tournamentId } = props;
+  const { isOpen, onClose, id, tournamentId, phaseId } = props;
   const alert = useAlert();
 
   const { data: matchData, isLoading: matchLoading } = useGetMatch(tournamentId, id);
+
   const updateMatch = useUpdateMatch(tournamentId);
-  const { data: roundsData } = useGetRounds(matchData?.data.round_id.id || "");
-  const { data: courtsData } = useGetCourts(tournamentId);
-  const { data: pairsData } = useGetPlayerPairs(tournamentId);
 
   const match = matchData?.data;
-  const rounds = roundsData?.data.items ?? [];
-  const courts = courtsData?.data.items ?? [];
-  const playerPairs = pairsData?.data.items ?? [];
 
   const handleSubmit = (data: UpdateMatchRequest) => {
     updateMatch.mutate(
@@ -62,9 +55,8 @@ export const UpdateMatch = (props: UpdateMatchProps) => {
             onSubmit={handleSubmit}
             onCancel={onClose}
             isSubmitting={updateMatch.isPending}
-            rounds={rounds}
-            courts={courts}
-            playerPairs={playerPairs}
+            tournamentId={tournamentId}
+            phaseId={phaseId}
           />
         )}
       </div>

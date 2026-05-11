@@ -1,8 +1,5 @@
 import { Dialog } from "@/components/dialog/Dialog";
 import { useCreateMatch } from "@/services/matches";
-import { useGetRounds } from "@/services/rounds";
-import { useGetCourts } from "@/services/courts";
-import { useGetPlayerPairs } from "@/services/player-pairs";
 import { MatchForm } from "./MatchForm";
 import type { CreateMatchRequest } from "@/types/matches";
 import { useAlert } from "@/hooks/useAlert";
@@ -19,13 +16,6 @@ export const CreateMatch = (props: CreateMatchProps) => {
   const alert = useAlert();
 
   const createMatch = useCreateMatch(tournamentId);
-  const { data: roundsData } = useGetRounds(phaseId || "");
-  const { data: courtsData } = useGetCourts(tournamentId);
-  const { data: pairsData } = useGetPlayerPairs(tournamentId);
-
-  const rounds = roundsData?.data.items ?? [];
-  const courts = courtsData?.data.items ?? [];
-  const playerPairs = pairsData?.data.items ?? [];
 
   const handleSubmit = (data: CreateMatchRequest) => {
     createMatch.mutate(data, {
@@ -46,9 +36,8 @@ export const CreateMatch = (props: CreateMatchProps) => {
           onSubmit={handleSubmit}
           onCancel={onClose}
           isSubmitting={createMatch.isPending}
-          rounds={rounds}
-          courts={courts}
-          playerPairs={playerPairs}
+          tournamentId={tournamentId}
+          phaseId={phaseId}
         />
       </div>
     </Dialog>

@@ -83,6 +83,7 @@ export type PhaseViewProps = {
   phaseId: string;
   tournamentId: string;
   onMatchClick?: (matchId: string) => void;
+  onEditMatch?: (matchId: string) => void;
   onGenerateBracket?: (
     rounds: GenerateBracketRound[],
     secondPlaceSlots: number,

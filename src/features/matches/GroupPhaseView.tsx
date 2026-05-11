@@ -21,7 +21,7 @@ import type { PageSizeType } from "@/components/pagination/type";
 import type { SelectOption } from "@/components/input/types";
 
 export const GroupPhaseView = (props: PhaseViewProps) => {
-  const { phaseId, tournamentId, onMatchClick } = props;
+  const { phaseId, tournamentId, onMatchClick, onEditMatch } = props;
 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<PageSizeType>(10);
@@ -168,6 +168,7 @@ export const GroupPhaseView = (props: PhaseViewProps) => {
           onWalkoverMatch={handleWalkoverMatch}
           onCorrectScore={handleCorrectScore}
           onSeedMatch={handleSeedMatch}
+          onEditMatch={onEditMatch}
         />
       </div>
 

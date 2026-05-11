@@ -13,7 +13,6 @@ import { PlayoffPhaseView } from "./PlayoffPhaseView";
 import { MatchesList } from "./MatchesList";
 import { CreateMatch } from "./CreateMatch";
 import { UpdateMatch } from "./UpdateMatch";
-import { DeleteMatch } from "./DeleteMatch";
 import { DetailMatch } from "./DetailMatch";
 import type { PageSizeType } from "@/components/pagination/type";
 
@@ -26,7 +25,6 @@ export function MatchesPage() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [updateMatchId, setUpdateMatchId] = useState<string | null>(null);
   const [detailMatchId, setDetailMatchId] = useState<string | null>(null);
-  const [deleteMatchId, setDeleteMatchId] = useState<string | null>(null);
 
   const { data: phasesData, isLoading: phasesLoading } = useGetPhases(tournamentId, {
     page: 1,
@@ -110,6 +108,7 @@ export function MatchesPage() {
             phaseId={activePhase.id}
             tournamentId={tournamentId}
             onMatchClick={(id) => setDetailMatchId(id)}
+            onEditMatch={(id) => setUpdateMatchId(id)}
           />
         );
       case "knockout":
@@ -162,12 +161,6 @@ export function MatchesPage() {
         isOpen={!!updateMatchId}
         onClose={() => setUpdateMatchId(null)}
         id={updateMatchId ?? ""}
-        tournamentId={tournamentId}
-      />
-      <DeleteMatch
-        isOpen={!!deleteMatchId}
-        onClose={() => setDeleteMatchId(null)}
-        id={deleteMatchId ?? ""}
         tournamentId={tournamentId}
       />
       <DetailMatch
