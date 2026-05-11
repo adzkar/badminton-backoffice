@@ -183,7 +183,7 @@ export const DateTimePicker = (props: DateTimePickerProps) => {
               setShowedMonthState(value);
             }
           }}
-          className="w-60 sm:w-72"
+          className="w-80 sm:w-96"
           rootClassName="w-full"
           triggerClassName="w-full"
         >
@@ -259,46 +259,50 @@ export const DateTimePicker = (props: DateTimePickerProps) => {
             </div>
           </div>
 
-          {/* Week day headers */}
-          <div className="grid grid-cols-7 gap-1 text-center text-xs text-tertiary">
-            {shortWeekNames("en").map((day, i) => (
-              <div key={i} className="py-1 font-medium">
-                {isSmallPhone ? day.slice(0, 2) : day}
+          {/* Calendar + Time side by side */}
+          <div className="flex gap-3 items-stretch">
+            {/* Calendar days */}
+            <div className="flex-1">
+              {/* Week day headers */}
+              <div className="grid grid-cols-7 gap-1 text-center text-xs text-tertiary">
+                {shortWeekNames("en").map((day, i) => (
+                  <div key={i} className="py-1 font-medium">
+                    {isSmallPhone ? day.slice(0, 2) : day}
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-
-          {/* Calendar days */}
-          <div className="mt-2 grid grid-cols-7 gap-2 pb-2">
-            <GeneratedDays
-              currentMonth={showedMonth}
-              handleDateClick={handleDateClick}
-              maxDate={maxDate}
-              minDate={minDate}
-              dateRange={{ startDate: value, endDate: null }}
-              size={size}
-            />
-          </div>
-
-          {/* Time picker section */}
-          <div className="border-t border-default pt-3 mt-1">
-            <div className="flex items-center gap-1 mb-2">
-              <span className="i-ri-time-line text-sm text-tertiary" />
-              <span className="text-xs text-tertiary font-medium">Time</span>
+              <div className="mt-2 grid grid-cols-7 gap-2 pb-2">
+                <GeneratedDays
+                  currentMonth={showedMonth}
+                  handleDateClick={handleDateClick}
+                  maxDate={maxDate}
+                  minDate={minDate}
+                  dateRange={{ startDate: value, endDate: null }}
+                  size={size}
+                />
+              </div>
             </div>
-            <div className="flex w-full divide-x divide-default border border-default rounded-md overflow-hidden">
-              <DateTimePickerTimeColumn
-                label="HH"
-                items={hours}
-                selected={selectedHH}
-                onSelect={handleHourSelect}
-              />
-              <DateTimePickerTimeColumn
-                label="mm"
-                items={minutes}
-                selected={selectedMM}
-                onSelect={handleMinuteSelect}
-              />
+
+            {/* Time picker section */}
+            <div className="border-l border-default pl-3 flex flex-col overflow-hidden">
+              <div className="flex items-center gap-1 mb-2 mt-2 flex-shrink-0">
+                <span className="i-ri-time-line text-sm text-tertiary" />
+                <span className="text-xs text-tertiary font-medium">Time</span>
+              </div>
+              <div className="flex min-h-0 flex-1 divide-x divide-default rounded-md overflow-hidden max-h-50">
+                <DateTimePickerTimeColumn
+                  label="HH"
+                  items={hours}
+                  selected={selectedHH}
+                  onSelect={handleHourSelect}
+                />
+                <DateTimePickerTimeColumn
+                  label="mm"
+                  items={minutes}
+                  selected={selectedMM}
+                  onSelect={handleMinuteSelect}
+                />
+              </div>
             </div>
           </div>
 

@@ -2,7 +2,6 @@ import { Button } from "@/components/button/Button";
 import FormValidator from "@/components/form/FormValidator";
 import { InputNumber } from "@/components/input/InputNumber";
 import { Select } from "@/components/input/Select";
-import { DatePicker } from "@/components/input/DatePicker";
 import type { FormRules } from "@/types/form";
 import type { CreateMatchRequest, UpdateMatchRequest } from "@/types/matches";
 import type { Round } from "@/types/rounds";
@@ -11,6 +10,7 @@ import type { PlayerPair } from "@/types/player-pairs";
 import { validator } from "@/utils/form";
 import { useForm } from "@tanstack/react-form";
 import type { SelectOption } from "@/components/input/types";
+import { DateTimePicker } from "@/components/input/DateTimePicker";
 
 interface MatchFormProps {
   initialValues?: Partial<CreateMatchRequest & UpdateMatchRequest>;
@@ -157,7 +157,7 @@ export const MatchForm = (props: MatchFormProps) => {
       <form.Field
         name="scheduled_at"
         children={(field) => (
-          <DatePicker
+          <DateTimePicker
             name={field.name}
             value={field.state.value ? new Date(field.state.value) : null}
             onChange={(value) => field.handleChange(value ? value.toISOString() : "")}

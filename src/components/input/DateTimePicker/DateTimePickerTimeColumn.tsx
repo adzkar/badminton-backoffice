@@ -21,11 +21,11 @@ export const DateTimePickerTimeColumn = memo(function DateTimePickerTimeColumn(
   }, [selected]);
 
   return (
-    <div className="flex flex-col flex-1 min-w-0">
+    <div className="flex flex-col flex-1 min-w-0 min-h-0 h-full">
       <div className="text-xs text-tertiary font-medium text-center py-1 border-b border-default sticky top-0 bg-primary z-10">
         {label}
       </div>
-      <div ref={listRef} className="overflow-y-auto max-h-36 flex flex-col gap-0.5 p-1">
+      <div ref={listRef} className="overflow-y-auto h-full flex flex-col gap-0.5 p-1">
         {items.map((item) => {
           const isSelected = item === selected;
           return (
