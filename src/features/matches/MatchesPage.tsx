@@ -127,6 +127,7 @@ export function MatchesPage() {
             phaseId={activePhase.id}
             tournamentId={tournamentId}
             onMatchClick={(id) => setDetailMatchId(id)}
+            onEditMatch={(id) => setUpdateMatchId(id)}
             onGenerateBracket={handleGenerateBracket}
             isGenerating={generateBracket.isPending}
           />

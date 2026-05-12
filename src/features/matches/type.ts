@@ -59,7 +59,8 @@ export interface BracketMatchData {
       community: { id: string; name: string };
     };
   };
-  winner_id?: string;
+  winner_id?: string | null;
+  winner_score?: number | null;
   status?: MatchStatus;
   scheduled_at?: string | null;
   court?: { id: string; name: string } | null;
