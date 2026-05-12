@@ -103,6 +103,18 @@ export const BracketTree = (props: BracketTreeProps) => {
   // Sort rounds by sequence ascending (R1/QF/SF first, Final on the right)
   const sortedRounds = [...rounds].sort((a, b) => a.sequence - b.sequence);
 
+  // Compute the cumulative paddingTop for each round so its first card is
+  // vertically centered relative to the pair of cards that feed into it.
+  // At round i, offset = sum over j=0..i-1 of (CARD_HEIGHT_PX + gap(j)) / 2
+  const roundPaddingTop = sortedRounds.map((_, i) => {
+    let offset = 0;
+    for (let j = 0; j < i; j++) {
+      const gap = Math.pow(2, j) * GAP_BASE_PX;
+      offset += (CARD_HEIGHT_PX + gap) / 2;
+    }
+    return offset;
+  });
+
   return (
     <div className="overflow-x-auto pb-4">
       <div className="flex items-start min-w-max px-4 py-8">
@@ -125,6 +137,7 @@ export const BracketTree = (props: BracketTreeProps) => {
                 className="flex flex-col"
                 style={{
                   gap: `${Math.pow(2, roundIndex) * 1.5}rem`,
+                  paddingTop: `${roundPaddingTop[roundIndex]}px`,
                 }}
               >
                 {round.matches.map((match) => (
