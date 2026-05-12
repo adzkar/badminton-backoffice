@@ -100,14 +100,25 @@ export const MatchesList = (props: MatchesListProps) => {
     },
     {
       label: "Score",
-      fnDataIndex: (r) => `${r.winner_score ?? "-"} - ${r.loser_score ?? "-"}`,
+      fnDataIndex: (r) => {
+        if (r.winner_score === null || r.loser_score === null) {
+          return "-";
+        }
+        const isPairAWinner = r.winner_id === r.pair_a?.id;
+        const leftScore = isPairAWinner ? r.winner_score : r.loser_score;
+        const rightScore = isPairAWinner ? r.loser_score : r.winner_score;
+        return `${leftScore} - ${rightScore}`;
+      },
       render: (r) => {
         if (r.winner_score === null || r.loser_score === null) {
           return <span className="text-muted">-</span>;
         }
+        const isPairAWinner = r.winner_id === r.pair_a?.id;
+        const leftScore = isPairAWinner ? r.winner_score : r.loser_score;
+        const rightScore = isPairAWinner ? r.loser_score : r.winner_score;
         return (
           <span className="font-mono">
-            {r.winner_score} - {r.loser_score}
+            {leftScore} - {rightScore}
           </span>
         );
       },
