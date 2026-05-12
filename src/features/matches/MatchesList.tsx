@@ -61,21 +61,42 @@ export const MatchesList = (props: MatchesListProps) => {
     },
     {
       label: "Players",
-      fnDataIndex: (r) =>
-        `${r.pair_a.player_1.name}/${r.pair_a.player_2.name} vs ${r.pair_b.player_1.name}/${r.pair_b.player_2.name}`,
-      render: (r) => (
-        <div className="text-sm">
-          <div className="font-medium">
-            {r.pair_a.player_1.name} / {r.pair_a.player_2.name}
-            <span className="text-muted mx-1">vs</span>
-            {r.pair_b.player_1.name} / {r.pair_b.player_2.name}
+      fnDataIndex: (r) => {
+        const pairA = r.pair_a;
+        const pairB = r.pair_b;
+        if (!pairA || !pairB) return "TBD";
+        const p1 = pairA.player_1?.name ?? "TBD";
+        const p2 = pairA.player_2?.name ?? "TBD";
+        const p3 = pairB.player_1?.name ?? "TBD";
+        const p4 = pairB.player_2?.name ?? "TBD";
+        return `${p1}/${p2} vs ${p3}/${p4}`;
+      },
+      render: (r) => {
+        const pairA = r.pair_a;
+        const pairB = r.pair_b;
+        if (!pairA || !pairB) {
+          return <span className="text-muted text-sm">TBD</span>;
+        }
+        const p1Name = pairA.player_1?.name ?? "TBD";
+        const p2Name = pairA.player_2?.name ?? "TBD";
+        const p3Name = pairB.player_1?.name ?? "TBD";
+        const p4Name = pairB.player_2?.name ?? "TBD";
+        const communityA = pairA.player_1?.community?.name ?? "-";
+        const communityB = pairB.player_1?.community?.name ?? "-";
+        const groupName = pairA.group?.name ?? "-";
+        return (
+          <div className="text-sm">
+            <div className="font-medium">
+              {p1Name} / {p2Name}
+              <span className="text-muted mx-1">vs</span>
+              {p3Name} / {p4Name}
+            </div>
+            <div className="text-secondary text-xs">
+              {communityA} vs {communityB} · {groupName}
+            </div>
           </div>
-          <div className="text-secondary text-xs">
-            {r.pair_a.player_1.community.name} vs {r.pair_b.player_1.community.name} ·{" "}
-            {r.pair_a.group.name}
-          </div>
-        </div>
-      ),
+        );
+      },
     },
     {
       label: "Score",

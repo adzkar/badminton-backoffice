@@ -45,8 +45,6 @@ export const UpdateMatch = (props: UpdateMatchProps) => {
       }
     : undefined;
 
-  console.log(initialValues);
-
   return (
     <Dialog isOpen={isOpen} onClose={onClose} title="Update Match" className="min-w-150">
       <div className="py-4">
