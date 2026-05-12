@@ -4,6 +4,7 @@ import { Chip } from "@/components/chip/Chip";
 import { Tooltip } from "@/components/tooltip/Tooltip";
 import type { BracketRoundData, BracketMatchData } from "./type";
 import { MATCH_STATUS_CONFIG } from "./type";
+import { intlFormatDateWithTime } from "@/utils/date";
 
 interface BracketTreeProps {
   rounds: BracketRoundData[];
@@ -265,7 +266,7 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
 
         {/* Footer - Court & Schedule Info */}
         {(match.court || match.scheduled_at) && (
-          <div className="px-3 py-2 bg-tertiary/50 border-t border-default flex items-center gap-3 text-xs text-secondary">
+          <div className="px-3 py-2 bg-tertiary/50 border-t border-default flex flex-col gap-3 text-xs text-secondary">
             {match.court && (
               <div className="flex items-center gap-1">
                 <Icon icon="lucide:map-pin" className="w-3 h-3" />
@@ -275,7 +276,7 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
             {match.scheduled_at && (
               <div className="flex items-center gap-1">
                 <Icon icon="lucide:clock" className="w-3 h-3" />
-                <span>{new Date(match.scheduled_at).toLocaleDateString()}</span>
+                <span>{intlFormatDateWithTime(new Date(match.scheduled_at), "en-US")}</span>
               </div>
             )}
           </div>

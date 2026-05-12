@@ -90,10 +90,16 @@ export const MatchForm = (props: MatchFormProps) => {
     label: c.name,
   }));
 
-  const pairOptions: SelectOption<string>[] = playerPairs.map((p) => ({
-    value: p.id,
-    label: `${p.player1.name} & ${p.player2.name}`,
-  }));
+  const pairOptions: SelectOption<string>[] = playerPairs.map((p) => {
+    const sameCommunity = p.player1.community.id === p.player2.community.id;
+    const label = sameCommunity
+      ? `${p.player1.name} / ${p.player2.name} (${p.player1.community.name})`
+      : `${p.player1.name} (${p.player1.community.name}) / ${p.player2.name} (${p.player2.community.name})`;
+    return {
+      value: p.id,
+      label,
+    };
+  });
 
   return (
     <form

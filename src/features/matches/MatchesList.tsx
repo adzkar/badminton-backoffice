@@ -84,6 +84,7 @@ export const MatchesList = (props: MatchesListProps) => {
         const communityA = pairA.player_1?.community?.name ?? "-";
         const communityB = pairB.player_1?.community?.name ?? "-";
         const groupName = pairA.group?.name ?? "-";
+
         return (
           <div className="text-sm">
             <div className="font-medium">
