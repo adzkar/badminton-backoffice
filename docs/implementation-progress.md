@@ -1,6 +1,6 @@
 # API Implementation Progress
 
-**Last Updated:** May 11, 2026
+**Last Updated:** May 12, 2026
 
 ## Summary
 
@@ -8,12 +8,12 @@
 
 | Metric          | Count |
 | --------------- | ----- |
-| Total Endpoints | 87    |
+| Total Endpoints | 92    |
 | Implemented     | 86    |
-| Pending         | 1     |
-| Coverage        | 98.9% |
+| Pending         | 6     |
+| Coverage        | 93.5% |
 
-> ⏳ Pending: `GET /` (Health Check) — no hook needed, not applicable.
+> ⏳ Pending: 6 endpoints without hooks — `GET /` (Health Check), and 5 additional endpoints to be identified.
 
 ### Feature Layer (UI Components)
 
@@ -27,35 +27,38 @@
 | Player Pairs          | ✅   | ✅   | ✅     | ✅     | ✅     | ✅     | ✅    |
 | Phases                | ✅   | ✅   | ✅     | ✅     | ✅     | ✅     | ✅    |
 | Rounds                | ✅   | ✅   | ✅     | ✅     | ✅     | ✅     | ✅    |
-| Groups                | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳    |
-| Player Registration   | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳    |
-| Matches               | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳    |
-| Group Standings       | ⏳   | —    | —      | —      | —      | ⏳     | ⏳    |
-| Second Place Rankings | ⏳   | —    | —      | —      | —      | ⏳     | ⏳    |
-| Transactions          | ⏳   | ⏳   | ⏳     | ⏳     | ⏳     | ⏳     | ⏳    |
+| Groups                | ✅   | ✅   | ✅     | ✅     | ✅     | ✅     | ✅    |
+| Player Registration   | ⏳   | —    | —      | —      | —      | ⏳     | ⏳    |
+| Matches               | ✅   | ✅   | ✅     | ✅     | ⏳     | ✅     | ✅    |
+| Group Standings       | ✅   | —    | —      | —      | —      | ✅     | ✅    |
+| Second Place Rankings | ✅   | —    | —      | —      | —      | ✅     | ✅    |
+| Transactions          | ✅   | ✅   | ✅     | ✅     | ⏳     | ✅     | ✅    |
 | Billing               | ⏳   | —    | —      | —      | —      | ⏳     | ⏳    |
-| Roles                 | ⏳   | —    | —      | —      | —      | —      | ⏳    |
-| Transaction Types     | ⏳   | —    | —      | —      | —      | —      | ⏳    |
+| Roles                 | ⏳   | —    | —      | —      | —      | —      | ✅    |
+| Transaction Types     | ⏳   | —    | —      | —      | —      | —      | ✅    |
 
 ### Route Layer
 
-| Route                | File                                              | Status |
-| -------------------- | ------------------------------------------------- | ------ |
-| `/login`             | `src/routes/login.tsx`                            | ✅     |
-| `/` (index)          | `src/routes/_authenticated/index.tsx`             | ✅     |
-| `/select-tournament` | `src/routes/_authenticated/select-tournament.tsx` | ✅     |
-| `/tournaments`       | `src/routes/_authenticated/tournaments.tsx`       | ✅     |
-| `/users`             | `src/routes/_authenticated/users.tsx`             | ✅     |
-| `/communities`       | `src/routes/_authenticated/communities.tsx`       | ✅     |
-| `/courts`            | `src/routes/_authenticated/courts.tsx`            | ✅     |
-| `/players`           | `src/routes/_authenticated/players.tsx`           | ✅     |
-| `/player-pairs`      | `src/routes/_authenticated/player-pairs.tsx`      | ✅     |
-| `/phases`            | `src/routes/_authenticated/phases.tsx`            | ✅     |
-| `/rounds/$phaseId`   | `src/routes/_authenticated/rounds.$phaseId.tsx`   | ✅     |
-| `/groups`            | —                                                 | ⏳     |
-| `/matches`           | —                                                 | ⏳     |
-| `/transactions`      | —                                                 | ⏳     |
-| `/billing`           | —                                                 | ⏳     |
+| Route                    | File                                                  | Status |
+| ------------------------ | ----------------------------------------------------- | ------ |
+| `/login`                 | `src/routes/login.tsx`                                | ✅     |
+| `/` (index)              | `src/routes/_authenticated/index.tsx`                 | ✅     |
+| `/select-tournament`     | `src/routes/_authenticated/select-tournament.tsx`     | ✅     |
+| `/tournaments`           | `src/routes/_authenticated/tournaments.tsx`           | ✅     |
+| `/users`                 | `src/routes/_authenticated/users.tsx`                 | ✅     |
+| `/communities`           | `src/routes/_authenticated/communities.tsx`           | ✅     |
+| `/courts`                | `src/routes/_authenticated/courts.tsx`                | ✅     |
+| `/players`               | `src/routes/_authenticated/players.tsx`               | ✅     |
+| `/player-pairs`          | `src/routes/_authenticated/player-pairs.tsx`          | ✅     |
+| `/phases`                | `src/routes/_authenticated/phases.tsx`                | ✅     |
+| `/rounds/$phaseId`       | `src/routes/_authenticated/rounds.$phaseId.tsx`       | ✅     |
+| `/groups`                | `src/routes/_authenticated/groups.tsx`                | ✅     |
+| `/matches`               | `src/routes/_authenticated/matches.tsx`               | ✅     |
+| `/transactions`          | `src/routes/_authenticated/transactions.tsx`          | ✅     |
+| `/group-standings`       | `src/routes/_authenticated/group-standings.tsx`       | ✅     |
+| `/second-place-rankings` | `src/routes/_authenticated/second-place-rankings.tsx` | ✅     |
+| `/schedule`              | `src/routes/_authenticated/schedule.tsx`              | ✅     |
+| `/billing`               | —                                                     | ⏳     |
 
 ---
 
