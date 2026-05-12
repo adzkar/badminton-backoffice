@@ -6,7 +6,6 @@ import { Checkbox } from "@/components/input/Checkbox";
 import { Input } from "@/components/input/Input";
 import { useAuth } from "@/services/auth";
 import { ApiError } from "@/services/errorHandler";
-import { ROLES } from "@/constants/auth";
 import FormValidator from "@/components/form/FormValidator";
 import { validator } from "@/utils/form";
 import type { FormRules } from "@/types/form";
@@ -35,10 +34,8 @@ export function LoginPage() {
 
       const roles = data.data.user.roles;
 
-      if (roles.includes(ROLES.SUPERADMIN)) {
+      if (!!roles) {
         navigate({ to: "/" });
-      } else if (roles.includes(ROLES.ADMIN)) {
-        navigate({ to: "/select-tournament" });
       } else {
         navigate({ to: "/login" });
       }

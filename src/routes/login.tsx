@@ -1,5 +1,4 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { LoginPage } from "@/features/login";
 import { storage, StorageKey } from "@/utils/storage";
 import { ROLES } from "@/constants/auth";
 
@@ -14,10 +13,10 @@ export const Route = createFileRoute("/login")({
     if (roles.includes(ROLES.SUPERADMIN)) {
       throw redirect({ to: "/tournaments" });
     } else if (roles.includes(ROLES.ADMIN)) {
-      throw redirect({ to: "/select-tournament" });
+      throw redirect({ to: "/" });
     } else {
       throw redirect({ to: "/login" });
     }
   },
-  component: LoginPage,
+  component: () => import("@/features/login").then((m) => <m.LoginPage />),
 });

@@ -5,9 +5,9 @@ import "./index.css";
 import { Subtitle } from "../text/Subtitle";
 import { createPortal } from "react-dom";
 
-type DialogProps = {
+export type DialogProps = {
   isOpen: boolean;
-  onClose: () => void;
+  onClose?: () => void;
   title: string;
   children: ReactNode;
   containerClassName?: string;
@@ -34,7 +34,7 @@ export function Dialog({
     setIsExiting(true);
     setTimeout(() => {
       setIsExiting(false);
-      onClose();
+      onClose?.();
     }, DIALOG_DURATION);
   }, [onClose]);
 
@@ -101,9 +101,11 @@ export function Dialog({
             <Subtitle className="leading-6" id="modal-headline">
               {title}
             </Subtitle>
-            <button onClick={handleClose} className="btn btn-ghost btn-icon" aria-label="Close">
-              <Icon icon="ri:close-line" className="w-5 h-5" />
-            </button>
+            {!!onClose && (
+              <button onClick={handleClose} className="btn btn-ghost btn-icon" aria-label="Close">
+                <Icon icon="ri:close-line" className="w-5 h-5" />
+              </button>
+            )}
           </div>
           <div className="mt-2">{children}</div>
         </div>

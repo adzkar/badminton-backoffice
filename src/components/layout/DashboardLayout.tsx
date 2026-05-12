@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Icon } from "@iconify/react";
 import classNames from "classnames";
 import { Button } from "@/components/button/Button";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
 import { useGetProfile } from "@/services/auth";
+import { storage, StorageKey } from "@/utils/storage";
 import { ROLES } from "@/constants/auth";
+import { SelectTournamentDialog } from "@/features/select-tournament/SelectTournamentPage";
 import type { Role } from "@/types/auth";
 
 interface NavItemConfig {
@@ -119,8 +121,20 @@ interface DashboardLayoutProps {
 export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [showTournamentDialog, setShowTournamentDialog] = useState(false);
   const { data: profileData } = useGetProfile();
   const userRoles = profileData?.data?.roles ?? [];
+
+  // Check if user needs to select a tournament
+  useEffect(() => {
+    const activeTournamentId = storage.get(StorageKey.ActiveTournamentId);
+    const isAuthorized = userRoles.includes(ROLES.ADMIN) || userRoles.includes(ROLES.SUPERADMIN);
+
+    // Show dialog for admin users who don't have a tournament selected
+    if (isAuthorized && !activeTournamentId) {
+      setShowTournamentDialog(true);
+    }
+  }, [userRoles]);
 
   const visibleNavItems = navigationItems.filter(
     (item) => !item.roles || item.roles.some((role) => userRoles.includes(role)),
@@ -198,6 +212,12 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
         />
       </div>
+
+      {/* Tournament Selection Dialog */}
+      <SelectTournamentDialog
+        isOpen={showTournamentDialog}
+        onClose={() => setShowTournamentDialog(false)}
+      />
     </div>
   );
 };

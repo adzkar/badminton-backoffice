@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
 import { Icon } from "@iconify/react";
 import { useGetTournaments } from "@/services/tournaments";
 import { storage, StorageKey } from "@/utils/storage";
 import { TOURNAMENT_CHANGE_EVENT } from "@/constants/tournament";
 import { Input } from "@/components/input/Input";
+import { Dialog } from "@/components/dialog";
 import type { Tournament, TournamentStatus } from "@/types/tournaments";
 
 const STATUS_CONFIG: Record<TournamentStatus, { label: string; dot: string; badge: string }> = {
@@ -100,8 +100,12 @@ function TournamentCard({
   );
 }
 
-export function SelectTournamentPage() {
-  const navigate = useNavigate();
+type SelectTournamentDialogProps = {
+  isOpen: boolean;
+  onClose: () => void;
+};
+
+export function SelectTournamentDialog({ isOpen, onClose }: SelectTournamentDialogProps) {
   const [search, setSearch] = useState("");
 
   const { data, isLoading, isError } = useGetTournaments({
@@ -120,24 +124,24 @@ export function SelectTournamentPage() {
         detail: { tournamentId: tournament.id },
       }),
     );
-    navigate({ to: "/" });
+    onClose();
   }
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg-primary)] flex flex-col items-center justify-start px-4 py-16">
-      {/* Header */}
-      <div className="text-center mb-10 animate-shuttle-up">
-        <div className="w-14 h-14 mx-auto rounded-2xl bg-[var(--color-accent)] flex items-center justify-center mb-4 shadow-accent">
-          <Icon icon="lucide:trophy" className="w-7 h-7 text-[var(--color-bg-primary)]" />
-        </div>
-        <h1 className="font-display text-3xl">Select Tournament</h1>
-        <p className="text-secondary mt-2 max-w-sm mx-auto">
-          Choose a tournament to manage. You can switch at any time from the header.
-        </p>
-      </div>
+    <Dialog
+      isOpen={isOpen}
+      title="Select Tournament"
+      className="max-w-4xl w-full max-h-[80vh] overflow-y-auto"
+      containerClassName="w-full max-w-4xl mx-4"
+      disableClickOutside
+    >
+      {/* Description */}
+      <p className="text-secondary mb-6">
+        Choose a tournament to manage. You can switch at any time from the header.
+      </p>
 
       {/* Search */}
-      <div className="w-full max-w-2xl mb-6">
+      <div className="mb-6">
         <Input
           name="search"
           type="text"
@@ -149,30 +153,28 @@ export function SelectTournamentPage() {
       </div>
 
       {/* Content */}
-      <div className="w-full max-w-2xl">
-        {isLoading ? (
-          <div className="flex items-center justify-center py-20 gap-3 text-secondary">
-            <Icon icon="lucide:loader-circle" className="w-5 h-5 animate-spin" />
-            <span>Loading tournaments...</span>
-          </div>
-        ) : isError ? (
-          <div className="flex flex-col items-center justify-center py-20 gap-2 text-[var(--color-error)]">
-            <Icon icon="lucide:alert-circle" className="w-8 h-8" />
-            <p>Failed to load tournaments. Please try again.</p>
-          </div>
-        ) : tournaments.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 gap-2 text-secondary">
-            <Icon icon="lucide:trophy" className="w-8 h-8 opacity-40" />
-            <p>No tournaments assigned to your account.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 animate-shuttle-up">
-            {tournaments.map((t) => (
-              <TournamentCard key={t.id} tournament={t} onSelect={handleSelect} />
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+      {isLoading ? (
+        <div className="flex items-center justify-center py-20 gap-3 text-secondary">
+          <Icon icon="lucide:loader-circle" className="w-5 h-5 animate-spin" />
+          <span>Loading tournaments...</span>
+        </div>
+      ) : isError ? (
+        <div className="flex flex-col items-center justify-center py-20 gap-2 text-[var(--color-error)]">
+          <Icon icon="lucide:alert-circle" className="w-8 h-8" />
+          <p>Failed to load tournaments. Please try again.</p>
+        </div>
+      ) : tournaments.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-20 gap-2 text-secondary">
+          <Icon icon="lucide:trophy" className="w-8 h-8 opacity-40" />
+          <p>No tournaments assigned to your account.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {tournaments.map((t) => (
+            <TournamentCard key={t.id} tournament={t} onSelect={handleSelect} />
+          ))}
+        </div>
+      )}
+    </Dialog>
   );
 }
