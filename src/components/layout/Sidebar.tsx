@@ -10,6 +10,7 @@ interface NavItem {
   to: string;
   label: string;
   icon: React.ReactNode;
+  group?: string;
 }
 
 interface SidebarProps {
@@ -53,11 +54,24 @@ export const Sidebar = ({ items, collapsed = false }: SidebarProps) => {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
-        {items.map((item) => {
+      <nav className="flex-1 py-4 px-3 overflow-y-auto">
+        {items.reduce<React.ReactNode[]>((acc, item, index) => {
           const isActive = location.pathname === item.to;
+          const prevItem = items[index - 1];
+          const isNewGroup = item.group && prevItem?.group !== item.group;
 
-          return (
+          if (isNewGroup && !collapsed) {
+            acc.push(
+              <div
+                key={`group-${item.group}`}
+                className="mt-4 mb-2 px-3 text-xs font-medium text-[var(--color-text-tertiary)] uppercase tracking-wider"
+              >
+                {item.group}
+              </div>,
+            );
+          }
+
+          acc.push(
             <Link
               key={item.to}
               to={item.to}
@@ -75,9 +89,11 @@ export const Sidebar = ({ items, collapsed = false }: SidebarProps) => {
                 {item.icon}
               </span>
               {!collapsed && <span className="truncate">{item.label}</span>}
-            </Link>
+            </Link>,
           );
-        })}
+
+          return acc;
+        }, [])}
       </nav>
 
       {/* Bottom section */}

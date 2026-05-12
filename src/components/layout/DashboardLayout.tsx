@@ -15,102 +15,107 @@ interface NavItemConfig {
   label: string;
   icon: React.ReactNode;
   roles?: Role[];
+  group?: string;
 }
 
 const navigationItems: NavItemConfig[] = [
+  // Overview
   {
     to: "/",
     label: "Dashboard",
     icon: <Icon icon="lucide:layout-dashboard" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+    group: "Overview",
   },
+
+  // Tournament
   {
     to: "/tournaments",
     label: "Tournaments",
     icon: <Icon icon="lucide:trophy" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
-  },
-  {
-    to: "/users",
-    label: "Users",
-    icon: <Icon icon="lucide:user-cog" className="w-5 h-5" />,
-    roles: [ROLES.SUPERADMIN],
-  },
-  {
-    to: "/communities",
-    label: "Communities",
-    icon: <Icon icon="lucide:building" className="w-5 h-5" />,
-  },
-  {
-    to: "/players",
-    label: "Players",
-    icon: <Icon icon="lucide:users" className="w-5 h-5" />,
-    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
-  },
-  {
-    to: "/player-pairs",
-    label: "Player Pairs",
-    icon: <Icon icon="lucide:users-round" className="w-5 h-5" />,
-  },
-  {
-    to: "/groups",
-    label: "Groups",
-    icon: <Icon icon="lucide:layout-grid" className="w-5 h-5" />,
-    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
-  },
-  {
-    to: "/group-standings",
-    label: "Standings",
-    icon: <Icon icon="lucide:bar-chart-2" className="w-5 h-5" />,
-    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
-  },
-  {
-    to: "/second-place-rankings",
-    label: "2nd Place Rankings",
-    icon: <Icon icon="lucide:medal" className="w-5 h-5" />,
-    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
-  },
-  {
-    to: "/matches",
-    label: "Matches",
-    icon: <Icon icon="lucide:swords" className="w-5 h-5" />,
-    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
-  },
-  {
-    to: "/courts",
-    label: "Courts",
-    icon: <Icon icon="lucide:grid-3x3" className="w-5 h-5" />,
-    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
-  },
-  {
-    to: "/transactions",
-    label: "Transactions",
-    icon: <Icon icon="lucide:receipt" className="w-5 h-5" />,
-    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+    group: "Tournament",
   },
   {
     to: "/phases",
     label: "Phases",
     icon: <Icon icon="lucide:layers" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+    group: "Tournament",
   },
   {
-    to: "/schedule",
-    label: "Schedule",
-    icon: <Icon icon="lucide:calendar" className="w-5 h-5" />,
+    to: "/courts",
+    label: "Courts",
+    icon: <Icon icon="lucide:grid-3x3" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+    group: "Tournament",
+  },
+
+  // Players
+  {
+    to: "/communities",
+    label: "Communities",
+    icon: <Icon icon="lucide:building" className="w-5 h-5" />,
+    group: "Players",
   },
   {
-    to: "/reports",
-    label: "Reports",
-    icon: <Icon icon="lucide:bar-chart-3" className="w-5 h-5" />,
+    to: "/players",
+    label: "Players",
+    icon: <Icon icon="lucide:users" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+    group: "Players",
   },
   {
-    to: "/settings",
-    label: "Settings",
-    icon: <Icon icon="lucide:settings-2" className="w-5 h-5" />,
+    to: "/player-pairs",
+    label: "Player Pairs",
+    icon: <Icon icon="lucide:users-round" className="w-5 h-5" />,
+    group: "Players",
+  },
+
+  // Competition
+  {
+    to: "/groups",
+    label: "Groups",
+    icon: <Icon icon="lucide:layout-grid" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+    group: "Competition",
+  },
+  {
+    to: "/group-standings",
+    label: "Standings",
+    icon: <Icon icon="lucide:bar-chart-2" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+    group: "Competition",
+  },
+  {
+    to: "/second-place-rankings",
+    label: "2nd Place Rankings",
+    icon: <Icon icon="lucide:medal" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+    group: "Competition",
+  },
+  {
+    to: "/matches",
+    label: "Matches",
+    icon: <Icon icon="lucide:swords" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+    group: "Competition",
+  },
+
+  // Admin
+  {
+    to: "/users",
+    label: "Users",
+    icon: <Icon icon="lucide:user-cog" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN],
+    group: "Admin",
+  },
+  {
+    to: "/transactions",
+    label: "Transactions",
+    icon: <Icon icon="lucide:receipt" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+    group: "Admin",
   },
 ];
 
