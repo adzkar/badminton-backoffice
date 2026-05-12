@@ -38,7 +38,7 @@ const navigationItems: NavItemConfig[] = [
   },
   {
     to: "/phases",
-    label: "Phases",
+    label: "Phases & Rounds",
     icon: <Icon icon="lucide:layers" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
     group: "Tournament",
