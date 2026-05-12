@@ -1,4 +1,6 @@
-import { useState, useMemo } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { Route } from "@/routes/_authenticated/matches";
 import { Icon } from "@iconify/react";
 import { useGetPhases } from "@/services/phases";
 import { useGetMatches, useGenerateBracket } from "@/services/matches";
@@ -18,8 +20,10 @@ import type { PageSizeType } from "@/components/pagination/type";
 
 export function MatchesPage() {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const navigate = useNavigate({ from: "/matches" });
+  const search = Route.useSearch();
 
-  const [activePhaseId, setActivePhaseId] = useState<string | null>(null);
+  const [activePhaseId, setActivePhaseId] = useState<string | null>(search.phase ?? null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<PageSizeType>(10);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -41,12 +45,18 @@ export function MatchesPage() {
 
   const phases = phasesData?.data.items ?? [];
 
-  // Set first phase as active if none selected
-  useMemo(() => {
+  // Set first phase as active if none selected (URL or state)
+  useEffect(() => {
     if (phases.length > 0 && !activePhaseId) {
-      setActivePhaseId(phases[0].id);
+      const firstPhaseId = phases[0].id;
+      setActivePhaseId(firstPhaseId);
+      // Update URL to reflect the default selection
+      navigate({
+        search: (prev) => ({ ...prev, phase: firstPhaseId }),
+        replace: true,
+      });
     }
-  }, [phases, activePhaseId]);
+  }, [phases, activePhaseId, navigate]);
 
   const activePhase = phases.find((p) => p.id === activePhaseId);
 
@@ -202,6 +212,9 @@ export function MatchesPage() {
             onChange={(key) => {
               setActivePhaseId(key);
               setPage(1);
+              navigate({
+                search: (prev) => ({ ...prev, phase: key }),
+              });
             }}
             variant="underline"
             fullWidth={false}
