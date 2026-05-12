@@ -35,7 +35,7 @@ export const UpdateMatchForm = (props: UpdateMatchFormProps) => {
     defaultValues: {
       court_id: initialValues?.court_id ?? "",
       points_to_win: initialValues?.points_to_win ?? 21,
-      scheduled_at: initialValues?.scheduled_at ?? "",
+      scheduled_at: initialValues?.scheduled_at ?? undefined,
       shuttles_used: initialValues?.shuttles_used ?? 0,
     } satisfies UpdateMatchRequest,
     onSubmit: async ({ value }) => {

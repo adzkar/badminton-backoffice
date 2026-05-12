@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Route } from "@/routes/_authenticated/matches";
 import { Icon } from "@iconify/react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useGetPhases } from "@/services/phases";
 import { useGetMatches, useGenerateBracket } from "@/services/matches";
 import { storage, StorageKey } from "@/utils/storage";
@@ -22,6 +23,7 @@ export function MatchesPage() {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
   const navigate = useNavigate({ from: "/matches" });
   const search = Route.useSearch();
+  const queryClient = useQueryClient();
 
   const [activePhaseId, setActivePhaseId] = useState<string | null>(search.phase ?? null);
   const [page, setPage] = useState(1);
@@ -98,6 +100,9 @@ export function MatchesPage() {
       rounds,
       second_place_slots: secondPlaceSlots,
       include_third_place_match: includeThirdPlaceMatch,
+    });
+    queryClient.invalidateQueries({
+      queryKey: ["tournaments", tournamentId, "matches", "list"],
     });
   };
 

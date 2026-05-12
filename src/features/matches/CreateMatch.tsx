@@ -1,4 +1,5 @@
 import { Dialog } from "@/components/dialog/Dialog";
+import { useQueryClient } from "@tanstack/react-query";
 import { useCreateMatch } from "@/services/matches";
 import { MatchForm } from "./MatchForm";
 import type { CreateMatchRequest } from "@/types/matches";
@@ -14,12 +15,16 @@ interface CreateMatchProps {
 export const CreateMatch = (props: CreateMatchProps) => {
   const { isOpen, onClose, tournamentId, phaseId } = props;
   const alert = useAlert();
+  const queryClient = useQueryClient();
 
   const createMatch = useCreateMatch(tournamentId);
 
   const handleSubmit = (data: CreateMatchRequest) => {
     createMatch.mutate(data, {
       onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: ["tournaments", tournamentId, "matches", "list"],
+        });
         alert({ severity: "success", message: "Match created successfully" });
         onClose();
       },

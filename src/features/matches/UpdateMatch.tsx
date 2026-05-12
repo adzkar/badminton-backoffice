@@ -1,4 +1,5 @@
 import { Dialog } from "@/components/dialog/Dialog";
+import { useQueryClient } from "@tanstack/react-query";
 import { useGetMatch, useUpdateMatch } from "@/services/matches";
 import { UpdateMatchForm } from "./UpdateMatchForm";
 import type { UpdateMatchRequest } from "@/types/matches";
@@ -14,6 +15,7 @@ interface UpdateMatchProps {
 export const UpdateMatch = (props: UpdateMatchProps) => {
   const { isOpen, onClose, id, tournamentId } = props;
   const alert = useAlert();
+  const queryClient = useQueryClient();
 
   const { data: matchData, isLoading: matchLoading } = useGetMatch(tournamentId, id);
 
@@ -26,6 +28,9 @@ export const UpdateMatch = (props: UpdateMatchProps) => {
       { id, data },
       {
         onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: ["tournaments", tournamentId, "matches", "list"],
+          });
           alert({ severity: "success", message: "Match updated successfully" });
           onClose();
         },

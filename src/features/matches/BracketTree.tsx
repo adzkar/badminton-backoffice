@@ -259,7 +259,7 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
             {match.court && (
               <div className="flex items-center gap-1">
                 <Icon icon="lucide:map-pin" className="w-3 h-3" />
-                <span className="truncate max-w-[80px]">{match.court.name}</span>
+                <span className="truncate max-w-full">{match.court.name}</span>
               </div>
             )}
             {match.scheduled_at && (
