@@ -101,6 +101,13 @@ const navigationItems: NavItemConfig[] = [
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
     group: "Competition",
   },
+  {
+    to: "/schedule",
+    label: "Schedule",
+    icon: <Icon icon="lucide:calendar" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+    group: "Competition",
+  },
 
   // Admin
   {

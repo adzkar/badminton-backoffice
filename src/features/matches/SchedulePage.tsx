@@ -1,0 +1,112 @@
+import { useState, useEffect } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { Icon } from "@iconify/react";
+import { useGetPhases } from "@/services/phases";
+import { storage, StorageKey } from "@/utils/storage";
+import { Tabs } from "@/components/tabs/Tabs";
+import { Chip } from "@/components/chip/Chip";
+import type { TabItem } from "@/components/tabs/type";
+import { Route } from "@/routes/_authenticated/schedule";
+import { SchedulePhaseView } from "./SchedulePhaseView";
+
+export function SchedulePage() {
+  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const navigate = useNavigate({ from: "/schedule" });
+  const search = Route.useSearch();
+
+  const [activePhaseId, setActivePhaseId] = useState<string | null>(search.phase ?? null);
+
+  const { data: phasesData, isLoading: phasesLoading } = useGetPhases(tournamentId, {
+    page: 1,
+    page_size: 100,
+  });
+
+  const phases = phasesData?.data.items ?? [];
+
+  useEffect(() => {
+    if (phases.length > 0 && !activePhaseId) {
+      const firstPhaseId = phases[0].id;
+      setActivePhaseId(firstPhaseId);
+      navigate({
+        search: (prev) => ({ ...prev, phase: firstPhaseId }),
+        replace: true,
+      });
+    }
+  }, [phases, activePhaseId, navigate]);
+
+  const activePhase = phases.find((p) => p.id === activePhaseId);
+
+  const phaseTabs: TabItem[] = phases.map((phase) => ({
+    key: phase.id,
+    label: (
+      <div className="flex items-center gap-2">
+        {phase.name}
+        <Chip
+          color={
+            phase.phase_type === "group"
+              ? "info"
+              : phase.phase_type === "knockout"
+                ? "accent"
+                : "neutral"
+          }
+          size="sm"
+        >
+          {phase.phase_type}
+        </Chip>
+      </div>
+    ),
+  }));
+
+  return (
+    <>
+      {/* Header */}
+      <div className="mb-8 animate-shuttle-up">
+        <div className="flex items-start gap-4 flex-wrap">
+          <div>
+            <h1 className="font-display text-4xl">Schedule</h1>
+            <p className="text-secondary mt-2">
+              View the match schedule by court or group for each phase.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Phase Tabs */}
+      {phasesLoading ? (
+        <div className="h-12 bg-tertiary rounded animate-pulse mb-6" />
+      ) : phases.length > 0 ? (
+        <div className="mb-6">
+          <Tabs
+            tabs={phaseTabs}
+            activeKey={activePhaseId ?? ""}
+            onChange={(key) => {
+              setActivePhaseId(key);
+              navigate({
+                search: (prev) => ({ ...prev, phase: key }),
+              });
+            }}
+            variant="underline"
+          />
+        </div>
+      ) : (
+        <div className="bg-secondary rounded-lg border border-default p-6 text-center mb-6">
+          <Icon icon="lucide:alert-circle" className="w-8 h-8 mx-auto text-warning mb-2" />
+          <p className="text-secondary">No phases found. Create phases first.</p>
+        </div>
+      )}
+
+      {/* Phase Content */}
+      {activePhase ? (
+        <SchedulePhaseView phase={activePhase} tournamentId={tournamentId} />
+      ) : (
+        !phasesLoading &&
+        phases.length > 0 && (
+          <div className="bg-secondary rounded-lg border border-default p-8 text-center">
+            <Icon icon="lucide:inbox" className="w-12 h-12 mx-auto text-muted mb-4" />
+            <p className="text-secondary">Select a phase to view the schedule.</p>
+          </div>
+        )
+      )}
+    </>
+  );
+}
