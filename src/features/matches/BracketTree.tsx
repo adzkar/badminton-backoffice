@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Icon } from "@iconify/react";
 import { Button } from "@/components/button/Button";
 import { Chip } from "@/components/chip/Chip";
@@ -17,6 +18,72 @@ interface BracketTreeProps {
   onEditMatch?: (matchId: string) => void;
 }
 
+// Approximate rendered card height in px (header + content + footer + actions)
+const CARD_HEIGHT_PX = 236;
+// Gap base unit in px (1.5rem = 24px, matches the gap formula)
+const GAP_BASE_PX = 24;
+// Horizontal stub length on each side of the connector
+const STUB_PX = 24;
+
+interface BracketConnectorColumnProps {
+  /** Number of matches in the LEFT (source) round */
+  sourceMatchCount: number;
+  /** roundIndex of the LEFT (source) round */
+  roundIndex: number;
+}
+
+const BracketConnectorColumn = ({ sourceMatchCount, roundIndex }: BracketConnectorColumnProps) => {
+  const gap = Math.pow(2, roundIndex) * GAP_BASE_PX;
+  const pairCount = Math.floor(sourceMatchCount / 2);
+
+  // Full height of the source column (cards + gaps between them)
+  const columnHeight = sourceMatchCount * CARD_HEIGHT_PX + (sourceMatchCount - 1) * gap;
+
+  // Height each pair occupies: 2 cards + 1 gap between them
+  const pairSpan = 2 * CARD_HEIGHT_PX + gap;
+  // Gap between consecutive pairs
+  const pairGap =
+    columnHeight > pairSpan
+      ? (columnHeight - pairCount * pairSpan) / Math.max(pairCount - 1, 1)
+      : 0;
+
+  const svgWidth = STUB_PX * 2 + 1; // stubs on both sides + 1px for vertical line
+  const svgHeight = columnHeight;
+
+  return (
+    <svg
+      width={svgWidth}
+      height={svgHeight}
+      className="flex-shrink-0 overflow-visible"
+      style={{ marginTop: "68px" }} // offset matches round header height: text-sm(20) + mt-2(8) + text-xs(16) + mb-6(24)
+    >
+      {Array.from({ length: pairCount }).map((_, pairIdx) => {
+        const pairTop = pairIdx * (pairSpan + pairGap);
+        // Midpoint of first card in pair
+        const y1 = pairTop + CARD_HEIGHT_PX / 2;
+        // Midpoint of second card in pair
+        const y2 = pairTop + CARD_HEIGHT_PX + gap + CARD_HEIGHT_PX / 2;
+        // Midpoint between y1 and y2 → where the line meets the next-round card
+        const yMid = (y1 + y2) / 2;
+        const x = svgWidth - 1; // right edge (vertical line x)
+
+        return (
+          <g key={pairIdx} stroke="var(--color-border, #e2e8f0)" strokeWidth="1.5" fill="none">
+            {/* Stub right from card 1 */}
+            <line x1={0} y1={y1} x2={x} y2={y1} />
+            {/* Stub right from card 2 */}
+            <line x1={0} y1={y2} x2={x} y2={y2} />
+            {/* Vertical bridge */}
+            <line x1={x} y1={y1} x2={x} y2={y2} />
+            {/* Stub right toward next-round card */}
+            <line x1={x} y1={yMid} x2={svgWidth + STUB_PX} y2={yMid} />
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
 export const BracketTree = (props: BracketTreeProps) => {
   const {
     rounds,
@@ -33,51 +100,63 @@ export const BracketTree = (props: BracketTreeProps) => {
     return <div className="text-center py-8 text-secondary">No bracket data available.</div>;
   }
 
-  // Sort rounds by sequence descending (Final first, then Semifinal, etc.)
-  const sortedRounds = [...rounds].sort((a, b) => b.sequence - a.sequence);
+  // Sort rounds by sequence ascending (R1/QF/SF first, Final on the right)
+  const sortedRounds = [...rounds].sort((a, b) => a.sequence - b.sequence);
 
   return (
     <div className="overflow-x-auto pb-4">
-      <div className="flex gap-12 min-w-max px-4 py-8">
+      <div className="flex items-start min-w-max px-4 py-8">
         {sortedRounds.map((round, roundIndex) => (
-          <div key={round.id} className="flex flex-col">
-            {/* Round Header */}
-            <div className="text-center mb-6">
-              <h3 className="font-semibold text-sm text-secondary uppercase tracking-wider">
-                {round.name}
-              </h3>
-              <div className="mt-2 text-xs text-muted">
-                {round.matches.length} match
-                {round.matches.length !== 1 ? "es" : ""}
+          <Fragment key={round.id}>
+            <div className="flex flex-col flex-shrink-0">
+              {/* Round Header */}
+              <div className="text-center mb-6">
+                <h3 className="font-semibold text-sm text-secondary uppercase tracking-wider">
+                  {round.name}
+                </h3>
+                <div className="mt-2 text-xs text-muted">
+                  {round.matches.length} match
+                  {round.matches.length !== 1 ? "es" : ""}
+                </div>
+              </div>
+
+              {/* Matches Column */}
+              <div
+                className="flex flex-col"
+                style={{
+                  gap: `${Math.pow(2, roundIndex) * 1.5}rem`,
+                }}
+              >
+                {round.matches.map((match) => (
+                  <BracketMatchCard
+                    key={match.id}
+                    match={match}
+                    onClick={() => onMatchClick?.(match.id)}
+                    onSeed={() => onSeedMatch?.(match.id)}
+                    onStart={() => onStartMatch?.(match.id)}
+                    onComplete={() => onCompleteMatch?.(match.id)}
+                    onWalkover={() => onWalkoverMatch?.(match.id)}
+                    onCorrectScore={() => onCorrectScore?.(match.id)}
+                    onEdit={() => onEditMatch?.(match.id)}
+                  />
+                ))}
               </div>
             </div>
 
-            {/* Matches Column */}
-            <div
-              className="flex flex-col flex-1 justify-around gap-8"
-              style={{
-                gap: `${Math.pow(2, roundIndex) * 1.5}rem`,
-              }}
-            >
-              {round.matches.map((match, matchIndex) => (
-                <BracketMatchCard
-                  key={match.id}
-                  match={match}
-                  roundIndex={roundIndex}
-                  isLastRound={roundIndex === sortedRounds.length - 1}
-                  matchIndex={matchIndex}
-                  totalMatchesInRound={round.matches.length}
-                  onClick={() => onMatchClick?.(match.id)}
-                  onSeed={() => onSeedMatch?.(match.id)}
-                  onStart={() => onStartMatch?.(match.id)}
-                  onComplete={() => onCompleteMatch?.(match.id)}
-                  onWalkover={() => onWalkoverMatch?.(match.id)}
-                  onCorrectScore={() => onCorrectScore?.(match.id)}
-                  onEdit={() => onEditMatch?.(match.id)}
-                />
-              ))}
-            </div>
-          </div>
+            {/* Connector column between this round and the next */}
+            {roundIndex < sortedRounds.length - 1 && round.matches.length > 1 && (
+              <BracketConnectorColumn
+                key={`connector-${round.id}`}
+                sourceMatchCount={round.matches.length}
+                roundIndex={roundIndex}
+              />
+            )}
+
+            {/* Spacer between last connector stub and next round column */}
+            {roundIndex < sortedRounds.length - 1 && (
+              <div key={`spacer-${round.id}`} className="w-6 flex-shrink-0" />
+            )}
+          </Fragment>
         ))}
       </div>
     </div>
@@ -86,10 +165,6 @@ export const BracketTree = (props: BracketTreeProps) => {
 
 interface BracketMatchCardProps {
   match: BracketMatchData;
-  roundIndex: number;
-  isLastRound: boolean;
-  matchIndex: number;
-  totalMatchesInRound: number;
   onClick?: () => void;
   onSeed?: () => void;
   onStart?: () => void;
@@ -100,18 +175,7 @@ interface BracketMatchCardProps {
 }
 
 const BracketMatchCard = (props: BracketMatchCardProps) => {
-  const {
-    match,
-    roundIndex,
-    isLastRound,
-    onClick,
-    onSeed,
-    onStart,
-    onComplete,
-    onWalkover,
-    onCorrectScore,
-    onEdit,
-  } = props;
+  const { match, onClick, onSeed, onStart, onComplete, onWalkover, onCorrectScore, onEdit } = props;
 
   const hasPairA = !!match.pair_a;
   const hasPairB = !!match.pair_b;
@@ -119,36 +183,8 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
   const status = match.status ?? "pending";
   const statusConfig = MATCH_STATUS_CONFIG[status];
 
-  // Calculate connector line styles based on round index
-  const connectorHeight = `${Math.pow(2, roundIndex) * 3}rem`;
-
   return (
-    <div className="relative flex items-center">
-      {/* UEFA-style Connector lines to next round */}
-      {!isLastRound && match.next_match_id && (
-        <div className="absolute right-[-48px] top-1/2 w-12 flex items-center">
-          {/* Horizontal line */}
-          <div className="flex-1 h-px bg-border" />
-          {/* Vertical connector - up or down based on match index */}
-          <div
-            className="absolute right-0 w-px bg-border"
-            style={{
-              height: connectorHeight,
-              top: `calc(50% - ${connectorHeight})`,
-            }}
-          >
-            {/* The other half of the connector going the opposite direction */}
-            <div
-              className="absolute w-px bg-border"
-              style={{
-                height: `calc(${connectorHeight} * 2)`,
-                top: `calc(-1 * ${connectorHeight})`,
-              }}
-            />
-          </div>
-        </div>
-      )}
-
+    <div className="relative">
       {/* Match Card - UEFA Style */}
       <div
         className={`
