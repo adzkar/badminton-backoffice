@@ -61,6 +61,7 @@ export interface BracketMatchData {
   };
   winner_id?: string | null;
   winner_score?: number | null;
+  loser_score?: number | null;
   status?: MatchStatus;
   scheduled_at?: string | null;
   court?: { id: string; name: string } | null;

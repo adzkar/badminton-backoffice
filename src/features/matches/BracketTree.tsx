@@ -193,9 +193,14 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
                     {match.pair_a?.player_2.name}
                   </div>
                 </div>
-                {match.winner_id === match.pair_a?.id && match.winner_score !== undefined && (
+                {match.winner_id === match.pair_a?.id && match.winner_score != null && (
                   <div className="text-sm font-bold text-success">{match.winner_score}</div>
                 )}
+                {match.winner_id &&
+                  match.winner_id !== match.pair_a?.id &&
+                  match.loser_score != null && (
+                    <div className="text-sm font-medium text-secondary">{match.loser_score}</div>
+                  )}
               </>
             ) : (
               <div className="flex items-center gap-3 text-muted w-full">
@@ -238,9 +243,14 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
                     {match.pair_b?.player_2.name}
                   </div>
                 </div>
-                {match.winner_id === match.pair_b?.id && match.winner_score !== undefined && (
+                {match.winner_id === match.pair_b?.id && match.winner_score != null && (
                   <div className="text-sm font-bold text-success">{match.winner_score}</div>
                 )}
+                {match.winner_id &&
+                  match.winner_id !== match.pair_b?.id &&
+                  match.loser_score != null && (
+                    <div className="text-sm font-medium text-secondary">{match.loser_score}</div>
+                  )}
               </>
             ) : (
               <div className="flex items-center gap-3 text-muted w-full">

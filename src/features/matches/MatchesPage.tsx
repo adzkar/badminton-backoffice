@@ -4,7 +4,7 @@ import { Route } from "@/routes/_authenticated/matches";
 import { Icon } from "@iconify/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useGetPhases } from "@/services/phases";
-import { useGetMatches, useGenerateBracket } from "@/services/matches";
+import { useGenerateBracket } from "@/services/matches";
 import { storage, StorageKey } from "@/utils/storage";
 import { Button } from "@/components/button/Button";
 import { Tabs } from "@/components/tabs/Tabs";
@@ -13,11 +13,10 @@ import { Chip } from "@/components/chip/Chip";
 import { GroupPhaseView } from "./GroupPhaseView";
 import { KnockoutPhaseView } from "./KnockoutPhaseView";
 import { PlayoffPhaseView } from "./PlayoffPhaseView";
-import { MatchesList } from "./MatchesList";
+import { KnockoutListView } from "./KnockoutListView";
 import { CreateMatch } from "./CreateMatch";
 import { UpdateMatch } from "./UpdateMatch";
 import { DetailMatch } from "./DetailMatch";
-import type { PageSizeType } from "@/components/pagination/type";
 
 export function MatchesPage() {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
@@ -26,8 +25,6 @@ export function MatchesPage() {
   const queryClient = useQueryClient();
 
   const [activePhaseId, setActivePhaseId] = useState<string | null>(search.phase ?? null);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState<PageSizeType>(10);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [updateMatchId, setUpdateMatchId] = useState<string | null>(null);
   const [detailMatchId, setDetailMatchId] = useState<string | null>(null);
@@ -35,12 +32,6 @@ export function MatchesPage() {
   const { data: phasesData, isLoading: phasesLoading } = useGetPhases(tournamentId, {
     page: 1,
     page_size: 100,
-  });
-
-  const { data: matchesData, isLoading: matchesLoading } = useGetMatches(tournamentId, {
-    page,
-    page_size: pageSize,
-    phase_id: activePhaseId || undefined,
   });
 
   const generateBracket = useGenerateBracket(tournamentId);
@@ -143,6 +134,7 @@ export function MatchesPage() {
             phaseId={activePhase.id}
             tournamentId={tournamentId}
             onMatchClick={(id) => setDetailMatchId(id)}
+            onEditMatch={(id) => setUpdateMatchId(id)}
             onGenerateBracket={handleGenerateBracket}
             isGenerating={generateBracket.isPending}
           />
@@ -150,15 +142,11 @@ export function MatchesPage() {
       default:
         return (
           <div className="bg-secondary rounded-lg border border-default p-4">
-            <MatchesList
-              matches={matchesData?.data.items ?? []}
-              isLoading={matchesLoading}
-              total={matchesData?.data.total ?? 0}
-              page={page}
-              pageSize={pageSize}
-              onPageChange={setPage}
-              onPageSizeChange={setPageSize}
-              onViewDetail={(id) => setDetailMatchId(id)}
+            <KnockoutListView
+              phaseId={activePhase.id}
+              tournamentId={tournamentId}
+              onMatchClick={(id) => setDetailMatchId(id)}
+              onEditMatch={(id) => setUpdateMatchId(id)}
             />
           </div>
         );
@@ -217,7 +205,6 @@ export function MatchesPage() {
             activeKey={activePhaseId ?? ""}
             onChange={(key) => {
               setActivePhaseId(key);
-              setPage(1);
               navigate({
                 search: (prev) => ({ ...prev, phase: key }),
               });

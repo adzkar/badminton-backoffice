@@ -90,6 +90,7 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
         pair_b: m.pair_b,
         winner_id: m.winner_id,
         winner_score: m.winner_score,
+        loser_score: m.loser_score,
       })),
   }));
 
