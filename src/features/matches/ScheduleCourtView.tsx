@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import { Icon } from "@iconify/react";
 import { useGetMatches } from "@/services/matches";
 import { useGetCourts } from "@/services/courts";
@@ -41,7 +41,11 @@ function slotKey(date: Date): string {
 }
 
 function formatSlotLabel(date: Date): string {
-  return date.toLocaleTimeString("en", { hour: "2-digit", minute: "2-digit", hour12: false });
+  return date.toLocaleTimeString("en", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
 }
 
 export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
@@ -292,9 +296,8 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
               const slotMatches = slotMatchMap[sk] ?? {};
 
               return (
-                <>
+                <Fragment key={`time-${sk}`}>
                   <div
-                    key={`time-${sk}`}
                     className="border-b border-r border-[var(--color-border)] px-2 py-2 text-xs text-[var(--color-text-tertiary)] flex items-start"
                     style={{ minHeight: `${SLOT_HEIGHT_PX}px` }}
                   >
@@ -314,7 +317,7 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
                       </div>
                     );
                   })}
-                </>
+                </Fragment>
               );
             })}
           </div>

@@ -34,7 +34,7 @@ export function LoginPage() {
 
       const roles = data.data.user.roles;
 
-      if (!!roles) {
+      if (roles) {
         navigate({ to: "/" });
       } else {
         navigate({ to: "/login" });
