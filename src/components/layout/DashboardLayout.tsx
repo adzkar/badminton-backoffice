@@ -124,6 +124,13 @@ const navigationItems: NavItemConfig[] = [
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
     group: "Admin",
   },
+  {
+    to: "/billing",
+    label: "Billing",
+    icon: <Icon icon="lucide:wallet" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+    group: "Admin",
+  },
 ];
 
 interface DashboardLayoutProps {

@@ -8,6 +8,7 @@ import type { MatchStatus } from "@/types/matches";
 import { useGetMatches } from "@/services/matches";
 import { storage, StorageKey } from "@/utils/storage";
 import { dataSourceFormatter } from "@/utils/table";
+import { useNavigate } from "@tanstack/react-router";
 
 interface MatchRow extends InitRecordType {
   id: string;
@@ -84,6 +85,7 @@ const matchColumns: TableColumn<MatchRow>[] = [
 
 export function DashboardRecentMatches() {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const navigate = useNavigate();
 
   const { data, isLoading } = useGetMatches(tournamentId, {
     page: 1,
@@ -114,6 +116,14 @@ export function DashboardRecentMatches() {
           size="small"
           icon={<Icon icon="lucide:arrow-right" className="w-4 h-4" />}
           iconPosition="right"
+          onClick={() => {
+            navigate({
+              to: "/matches",
+              search: {
+                phase: undefined,
+              },
+            });
+          }}
         >
           View All
         </Button>
