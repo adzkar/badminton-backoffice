@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Icon } from "@iconify/react";
-import { Button } from "@/components/button/Button";
-import { Chip } from "@/components/chip/Chip";
-import { RecentMatches } from "./RecentMatches";
+import { DashboardStatsGrid } from "./DashboardStatsGrid";
+import { DashboardRecentMatches } from "./DashboardRecentMatches";
+import { DashboardQuickActions } from "./DashboardQuickActions";
+import { DashboardCourtStatus } from "./DashboardCourtStatus";
 
 export const Route = createFileRoute("/_authenticated/")({
   component: DashboardPage,
@@ -18,143 +18,17 @@ export function DashboardPage() {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 stagger-children">
-        <StatCard icon="lucide:trophy" label="Active Tournaments" value="3" trend="+1 this week" />
-        <StatCard
-          icon="lucide:users"
-          label="Registered Players"
-          value="256"
-          trend="+24 this month"
-        />
-        <StatCard icon="lucide:swords" label="Matches Today" value="48" trend="12 completed" />
-        <StatCard icon="lucide:crown" label="Champions" value="12" trend="4 tournaments" />
-      </div>
+      <DashboardStatsGrid />
 
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Recent Matches */}
-        <RecentMatches />
+        <DashboardRecentMatches />
 
-        {/* Sidebar Content */}
         <div className="space-y-4">
-          <h2 className="text-xl font-semibold">Quick Actions</h2>
-
-          <div className="card card-featured space-y-3">
-            <Button
-              variant="filled"
-              color="primary"
-              size="medium"
-              className="w-full justify-start"
-              icon={<Icon icon="lucide:plus-circle" className="w-5 h-5" />}
-            >
-              New Tournament
-            </Button>
-            <Button
-              variant="filled"
-              color="primary"
-              size="medium"
-              className="w-full justify-start"
-              icon={<Icon icon="lucide:user-plus" className="w-5 h-5" />}
-            >
-              Add Player
-            </Button>
-            <Button
-              variant="filled"
-              color="primary"
-              size="medium"
-              className="w-full justify-start"
-              icon={<Icon icon="lucide:calendar-plus" className="w-5 h-5" />}
-            >
-              Schedule Match
-            </Button>
-          </div>
-
-          <h2 className="text-xl font-semibold pt-4">Court Status</h2>
-          <div className="card space-y-3">
-            <CourtStatus court="Court 1" status="occupied" match="G. Polii / A. Rahayu" />
-            <div className="divider" />
-            <CourtStatus court="Court 2" status="available" />
-            <div className="divider" />
-            <CourtStatus court="Court 3" status="live" match="A. Ginting vs J. Christie" />
-            <div className="divider" />
-            <CourtStatus court="Court 4" status="maintenance" />
-          </div>
+          <DashboardQuickActions />
+          <DashboardCourtStatus />
         </div>
       </div>
     </>
-  );
-}
-
-// Sub-components for the dashboard
-
-interface StatCardProps {
-  icon: string;
-  label: string;
-  value: string;
-  trend: string;
-}
-
-function StatCard({ icon, label, value, trend }: StatCardProps) {
-  return (
-    <div className="card card-interactive hover-lift">
-      <div className="flex items-start justify-between">
-        <div className="w-10 h-10 rounded-lg bg-[var(--color-accent)]/10 flex items-center justify-center">
-          <Icon icon={icon} className="w-5 h-5 text-[var(--color-accent)]" />
-        </div>
-        <span className="text-xs text-tertiary bg-[var(--color-bg-tertiary)] px-2 py-1 rounded">
-          {trend}
-        </span>
-      </div>
-      <div className="mt-4">
-        <p className="font-display text-3xl">{value}</p>
-        <p className="text-sm text-secondary mt-1">{label}</p>
-      </div>
-    </div>
-  );
-}
-
-interface CourtStatusProps {
-  court: string;
-  status: "available" | "occupied" | "live" | "maintenance";
-  match?: string;
-}
-
-function CourtStatus({ court, status, match }: CourtStatusProps) {
-  const statusConfig = {
-    available: {
-      label: "Available",
-      color: "success" as const,
-      dot: "bg-[var(--color-success)]",
-    },
-    occupied: {
-      label: "Occupied",
-      color: "neutral" as const,
-      dot: "bg-[var(--color-text-muted)]",
-    },
-    live: {
-      label: "Live Match",
-      color: "accent" as const,
-      dot: "bg-[var(--color-accent)] animate-live",
-    },
-    maintenance: {
-      label: "Maintenance",
-      color: "warning" as const,
-      dot: "bg-[var(--color-warning)]",
-    },
-  };
-
-  const config = statusConfig[status];
-
-  return (
-    <div className="flex items-center justify-between">
-      <div>
-        <p className="font-medium">{court}</p>
-        {match && <p className="text-xs text-tertiary truncate max-w-[180px]">{match}</p>}
-      </div>
-      <div className="flex items-center gap-2">
-        <span className={`w-2 h-2 rounded-full ${config.dot}`} />
-        <Chip color={config.color}>{config.label}</Chip>
-      </div>
-    </div>
   );
 }

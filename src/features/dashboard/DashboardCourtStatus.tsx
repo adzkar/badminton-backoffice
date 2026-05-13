@@ -1,0 +1,136 @@
+import { useMemo } from "react";
+import { Chip } from "@/components/chip/Chip";
+import { useGetCourts } from "@/services/courts";
+import { useGetMatches } from "@/services/matches";
+import { storage, StorageKey } from "@/utils/storage";
+
+type CourtStatusType = "available" | "live" | "maintenance";
+
+interface CourtStatusItem {
+  id: string;
+  name: string;
+  status: CourtStatusType;
+  matchLabel?: string;
+}
+
+const STATUS_CONFIG = {
+  available: {
+    label: "Available",
+    color: "success" as const,
+    dot: "bg-[var(--color-success)]",
+  },
+  live: {
+    label: "Live Match",
+    color: "accent" as const,
+    dot: "bg-[var(--color-accent)] animate-live",
+  },
+  maintenance: {
+    label: "Maintenance",
+    color: "warning" as const,
+    dot: "bg-[var(--color-warning)]",
+  },
+} as const;
+
+function CourtStatusRow({ court }: { court: CourtStatusItem }) {
+  const config = STATUS_CONFIG[court.status];
+
+  return (
+    <div className="flex items-center justify-between">
+      <div>
+        <p className="font-medium">{court.name}</p>
+        {court.matchLabel && (
+          <p className="text-xs text-tertiary truncate max-w-[180px]">{court.matchLabel}</p>
+        )}
+      </div>
+      <div className="flex items-center gap-2">
+        <span className={`w-2 h-2 rounded-full ${config.dot}`} />
+        <Chip color={config.color}>{config.label}</Chip>
+      </div>
+    </div>
+  );
+}
+
+function LoadingSkeleton() {
+  return (
+    <div className="card space-y-3">
+      {Array.from({ length: 3 }).map((_, i) => (
+        <div key={i}>
+          {i > 0 && <div className="divider mb-3" />}
+          <div className="flex items-center justify-between">
+            <div className="space-y-1.5">
+              <div className="h-4 w-20 rounded bg-[var(--color-bg-tertiary)] animate-pulse" />
+              <div className="h-3 w-32 rounded bg-[var(--color-bg-tertiary)] animate-pulse" />
+            </div>
+            <div className="h-6 w-20 rounded bg-[var(--color-bg-tertiary)] animate-pulse" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function formatPairLabel(pair: { player_1: { name: string }; player_2: { name: string } }): string {
+  return `${pair.player_1.name} / ${pair.player_2.name}`;
+}
+
+export function DashboardCourtStatus() {
+  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+
+  const { data: courtsData, isLoading: courtsLoading } = useGetCourts(tournamentId, {
+    page: 1,
+    page_size: 50,
+  });
+
+  const { data: ongoingData, isLoading: matchesLoading } = useGetMatches(tournamentId, {
+    page: 1,
+    page_size: 100,
+    status: "ongoing",
+  });
+
+  const isLoading = courtsLoading || matchesLoading;
+
+  const courts: CourtStatusItem[] = useMemo(() => {
+    const courtItems = courtsData?.data.items ?? [];
+    const ongoingMatches = ongoingData?.data.items ?? [];
+
+    const courtMatchMap = new Map<string, string>();
+    for (const match of ongoingMatches) {
+      if (match.court) {
+        const pairALabel = match.pair_a ? formatPairLabel(match.pair_a) : "TBD";
+        const pairBLabel = match.pair_b ? formatPairLabel(match.pair_b) : "TBD";
+        courtMatchMap.set(match.court.id, `${pairALabel} vs ${pairBLabel}`);
+      }
+    }
+
+    return courtItems.map((court) => {
+      if (court.deleted_at) {
+        return { id: court.id, name: court.name, status: "maintenance" as const };
+      }
+      const matchLabel = courtMatchMap.get(court.id);
+      if (matchLabel) {
+        return { id: court.id, name: court.name, status: "live" as const, matchLabel };
+      }
+      return { id: court.id, name: court.name, status: "available" as const };
+    });
+  }, [courtsData, ongoingData]);
+
+  return (
+    <>
+      <h2 className="text-xl font-semibold pt-4">Court Status</h2>
+      {isLoading ? (
+        <LoadingSkeleton />
+      ) : courts.length === 0 ? (
+        <div className="card py-8 text-center text-secondary">No courts configured</div>
+      ) : (
+        <div className="card space-y-3">
+          {courts.map((court, index) => (
+            <div key={court.id}>
+              {index > 0 && <div className="divider" />}
+              <CourtStatusRow court={court} />
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
