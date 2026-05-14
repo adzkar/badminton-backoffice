@@ -32,6 +32,13 @@ VITE_TOURNAMENT_ID=your-tournament-uuid
 - `VITE_TOURNAMENT_ID` is read once at startup and passed through a context or a shared constant — never fetched dynamically.
 - **No auth token** — all fetch calls use plain `Content-Type: application/json` with no `Authorization` header.
 
+The **backoffice** also needs this env var to generate the correct QR URL:
+
+```env
+# In the backoffice .env
+VITE_PUBLIC_APP_BASE_URL=https://your-public-app-domain.com
+```
+
 ---
 
 ## Endpoints Required (All Must Be Public)
@@ -259,6 +266,7 @@ All service hooks and page components use this hook instead of reading the env d
 - Searchable, paginated list of all player pairs
 - Filter by community (dropdown populated from `GET /communities`)
 - Each pair card: player 1 name, player 2 name, community, status badge (`active` / `disqualified`)
+- Pagination: **load-more button** (not infinite scroll, not page numbers) — fetch `page_size=20`, show "Load more" if `total > items.length`
 - API: `GET /player-pairs`, `GET /communities`
 
 ### `/schedule/*` — Schedule
@@ -291,6 +299,7 @@ All three sub-routes share a **phase tab bar** at the top (populated from `GET /
 
 ### `/matches/$matchId` — Match Detail
 
+- Navigated to by tapping a match card on any schedule view (`/schedule/court`, `/schedule/group`, `/schedule/bracket`)
 - Pair A vs Pair B with full names and communities
 - Score, status, court, scheduled time, completed time
 - Winner highlighted
@@ -304,6 +313,118 @@ All three sub-routes share a **phase tab bar** at the top (populated from `GET /
 - If already registered: shows confirmation with timestamp — button is disabled
 - On button click: calls `POST /player-registrations/{playerId}/register` with `device_info` set to `navigator.userAgent`
 - API: `GET /player-registrations/{playerId}`, `POST /player-registrations/{playerId}/register`
+
+---
+
+## Error & Loading States
+
+### Loading
+
+- Use **skeleton loaders** (not spinners) for page-level data — match cards, pair cards, standings rows
+- Use a centered **spinner** only for the `/register/$playerId` mutation (the register button itself shows a loading state)
+- Phase tabs show skeleton placeholder bars while phases are loading
+
+### Errors
+
+- API fetch failure → show an inline error card with a "Try again" retry button — never a blank screen
+- `/register/$playerId` not found (404) → show a clear "Player not found" message — this page is hit directly from a QR scan with no prior navigation context
+- `/register/$playerId` already registered (re-scan) → do not show an error — show the success/confirmed state with the registration timestamp
+- Network offline → show a persistent banner: "You're offline — data may be outdated"
+
+---
+
+## Empty States
+
+Empty states are distinct from errors — they mean the API succeeded but returned no data. Every list or data-driven view must handle this explicitly. Never show a blank area.
+
+| Page / View         | Condition                            | Message                                                          |
+| ------------------- | ------------------------------------ | ---------------------------------------------------------------- |
+| `/pairs`            | No pairs registered yet              | "No player pairs registered yet."                                |
+| `/pairs`            | Search/filter returns nothing        | "No pairs match your search." — with a "Clear filter" action     |
+| `/schedule/court`   | No matches for selected phase        | "No matches scheduled for this phase yet."                       |
+| `/schedule/group`   | No groups for selected phase         | "No groups have been set up for this phase yet."                 |
+| `/schedule/bracket` | No rounds/matches for selected phase | "The bracket hasn't been generated yet."                         |
+| `/standings`        | No standings data for a group        | "Standings will appear once matches are completed."              |
+| `/matches/$matchId` | Match has no pairs assigned          | Show TBD placeholders in place of pair names — never leave empty |
+
+### General Rules
+
+- Empty state messages should be **informative, not generic** — explain _why_ it's empty when possible (e.g. "bracket not generated" vs. just "no data")
+- Never use the word "Error" for an empty state — it's not an error
+- Empty state UI: centered icon (`i-ri-inbox-line`) + short message + optional action button
+- Do **not** show a load-more button or pagination when the list is empty
+
+---
+
+## Responsive Design
+
+This app is **mobile-first**. The majority of users will be players on their phones. Design for mobile as the primary target, then adapt for larger screens.
+
+### Breakpoints
+
+| Name    | Width    | Description                     |
+| ------- | -------- | ------------------------------- |
+| mobile  | < 640px  | Default — primary target        |
+| tablet  | ≥ 640px  | Two-column layouts where useful |
+| desktop | ≥ 1024px | Full expanded layouts           |
+
+Use Tailwind responsive prefixes: `sm:` (640px), `lg:` (1024px).
+
+### General Rules
+
+- Minimum tap target size: **44×44px** for all buttons, links, and tab items
+- Page horizontal padding: `px-4` mobile, `px-6` tablet, `px-8` desktop
+- `<meta name="viewport" content="width=device-width, initial-scale=1">` must be present in `index.html`
+- No horizontal overflow on any page — test at 375px viewport width
+
+### Per-Page Responsive Behavior
+
+#### `/` — Home
+
+- Single column on mobile; quick nav cards stack vertically
+- `sm:grid-cols-3` for the nav cards on tablet+
+
+#### `/pairs`
+
+- Single column card list on mobile
+- `sm:grid-cols-2` on tablet+
+- Search input and community filter stack vertically on mobile, inline on `sm:`
+
+#### `/schedule/court`
+
+- **Mobile**: court grid is unusable at small widths — render as a **time-sorted flat list** of match cards grouped by time slot; each card shows the court name as a label
+- **Desktop** (`lg:`): full grid — columns = courts, rows = time slots
+- Use a toggle button (list / grid icon) on tablet to let users switch manually if desired
+
+#### `/schedule/group`
+
+- **Mobile**: groups stack vertically, each as a titled section
+- **Desktop**: groups side-by-side in a multi-column layout
+
+#### `/schedule/bracket`
+
+- Bracket is inherently wide — wrap the entire bracket in a horizontally scrollable container: `overflow-x-auto`
+- Set a `min-width` on the bracket tree so it never collapses (each match card minimum `160px` wide)
+- Do not attempt to reflow the bracket into a vertical layout — horizontal scroll is the correct pattern
+- Show a hint on mobile: "Scroll sideways to see the full bracket"
+
+#### `/standings`
+
+- Full table on desktop
+- **Mobile**: condense table — hide `PF`, `PA`, `PD` columns by default; show only `Pos`, `Pair`, `MP`, `W`, `L`
+- Add an expandable row or a "Show all stats" toggle if needed
+
+#### `/matches/$matchId`
+
+- Single column, centered card — works naturally on all screen sizes
+- Score display: large numerals, centered
+
+#### `/register/$playerId`
+
+- **Designed exclusively for mobile** — this page is only ever opened by scanning a QR code on a phone
+- Full-screen centered card with large tap target for the register button (minimum height `56px`)
+- No navigation header on this page
+- Font sizes should be larger than standard to aid readability at arm's length
 
 ---
 
@@ -363,10 +484,44 @@ For the bracket view, build the bracket tree client-side using `next_match_id` a
 
 ## QR Code Generation
 
-QR codes are **generated in the backoffice**, not in this public app. The QR encodes the URL:
+QR codes are **generated in the backoffice**, not in this public app.
+
+### Package
+
+Use **`qrcode.react`** in the backoffice:
+
+```bash
+npm install qrcode.react
+```
+
+Use the `QRCodeSVG` named export (SVG-based, no canvas, no file import):
+
+```tsx
+import { QRCodeSVG } from "qrcode.react";
+
+<QRCodeSVG
+  value={`${import.meta.env.VITE_PUBLIC_APP_BASE_URL}/register/${playerId}`}
+  size={200}
+/>;
+```
+
+### Where It Lives in the Backoffice
+
+- Location: `src/features/player-pairs/` — as a modal or inline expandable on the player pairs list
+- Trigger: a QR icon button on each pair's row → opens a modal showing both players' QR codes side by side (one per player, since registration is per-player not per-pair)
+- The modal should include a **Print / Download** button (`window.print()` or canvas-to-PNG via `qrcode.react`'s ref API)
+- Component name: `PlayerQRModal.tsx` inside `src/features/player-pairs/`
+
+### URL Encoded in the QR
 
 ```
-{PUBLIC_APP_BASE_URL}/register/{playerId}
+{VITE_PUBLIC_APP_BASE_URL}/register/{playerId}
 ```
 
-The public app only needs to handle the landing at that URL.
+- `VITE_PUBLIC_APP_BASE_URL` comes from the backoffice `.env`
+- `playerId` is the individual player UUID (not the pair UUID) — since `POST /player-registrations/{player_id}/register` takes a `player_id`
+- Each pair generates **two QR codes** — one per player
+
+### Public App
+
+The public app has no QR generation logic — it only handles the `/register/$playerId` route that the QR points to.
