@@ -18,7 +18,10 @@ import { CreatePlayer } from "./CreatePlayer";
 import { UpdatePlayer } from "./UpdatePlayer";
 import { DeletePlayer } from "./DeletePlayer";
 import { DetailPlayer } from "./DetailPlayer";
+import { RegisterPlayer } from "./RegisterPlayer";
+import { UnregisterPlayer } from "./UnregisterPlayer";
 import type { SelectOption } from "@/components/input/types";
+import { Tooltip } from "@/components/tooltip/Tooltip";
 
 export function PlayersPage() {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
@@ -31,6 +34,8 @@ export function PlayersPage() {
   const [updatePlayerId, setUpdatePlayerId] = useState<string | null>(null);
   const [detailPlayerId, setDetailPlayerId] = useState<string | null>(null);
   const [deletePlayerId, setDeletePlayerId] = useState<string | null>(null);
+  const [registerPlayerId, setRegisterPlayerId] = useState<string | null>(null);
+  const [unregisterPlayerId, setUnregisterPlayerId] = useState<string | null>(null);
 
   const debouncedSearch = useDebounce(search);
 
@@ -104,32 +109,59 @@ export function PlayersPage() {
       fnDataIndex: (r) => r.id,
       render: (r) => (
         <div className="flex items-center justify-end gap-2">
-          <Button
-            variant="outlined"
-            color="primary"
-            size="small"
-            icon={<Icon icon="lucide:info" className="w-4 h-4" />}
-            aria-label="Detail"
-            onClick={() => setDetailPlayerId(r.id)}
+          <Tooltip id={`detail-${r.id}`} content="Detail">
+            <Button
+              variant="outlined"
+              color="primary"
+              size="small"
+              icon={<Icon icon="lucide:info" className="w-4 h-4" />}
+              aria-label="Detail"
+              onClick={() => setDetailPlayerId(r.id)}
+            >
+              Detail
+            </Button>
+          </Tooltip>
+          <Tooltip id={`edit-${r.id}`} content="Edit">
+            <Button
+              variant="text"
+              color="primary"
+              size="small"
+              icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
+              aria-label="Edit"
+              onClick={() => setUpdatePlayerId(r.id)}
+            />
+          </Tooltip>
+          <Tooltip
+            id={`register-${r.id}`}
+            content={r.registration.registered ? "Unregister" : "Register"}
           >
-            Detail
-          </Button>
-          <Button
-            variant="text"
-            color="primary"
-            size="small"
-            icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
-            aria-label="Edit"
-            onClick={() => setUpdatePlayerId(r.id)}
-          />
-          <Button
-            variant="text"
-            color="danger"
-            size="small"
-            icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
-            aria-label="Delete"
-            onClick={() => setDeletePlayerId(r.id)}
-          />
+            <Button
+              variant="text"
+              color={r.registration.registered ? "danger" : "primary"}
+              size="small"
+              icon={
+                r.registration.registered ? (
+                  <Icon icon="lucide:user-minus" className="w-4 h-4" />
+                ) : (
+                  <Icon icon="lucide:user-check" className="w-4 h-4" />
+                )
+              }
+              aria-label={r.registration.registered ? "Unregister" : "Register"}
+              onClick={() =>
+                r.registration.registered ? setUnregisterPlayerId(r.id) : setRegisterPlayerId(r.id)
+              }
+            />
+          </Tooltip>
+          <Tooltip id={`delete-${r.id}`} content="Delete">
+            <Button
+              variant="text"
+              color="danger"
+              size="small"
+              icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
+              aria-label="Delete"
+              onClick={() => setDeletePlayerId(r.id)}
+            />
+          </Tooltip>
         </div>
       ),
     },
@@ -158,6 +190,18 @@ export function PlayersPage() {
         isOpen={!!detailPlayerId}
         onClose={() => setDetailPlayerId(null)}
         id={detailPlayerId ?? ""}
+        tournamentId={tournamentId}
+      />
+      <RegisterPlayer
+        isOpen={!!registerPlayerId}
+        onClose={() => setRegisterPlayerId(null)}
+        id={registerPlayerId ?? ""}
+        tournamentId={tournamentId}
+      />
+      <UnregisterPlayer
+        isOpen={!!unregisterPlayerId}
+        onClose={() => setUnregisterPlayerId(null)}
+        id={unregisterPlayerId ?? ""}
         tournamentId={tournamentId}
       />
 

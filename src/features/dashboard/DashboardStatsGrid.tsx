@@ -70,9 +70,9 @@ export function DashboardStatsGrid() {
   });
 
   const totalTournaments = tournamentsData?.data.total ?? 0;
-  const registeredPlayers = registrationData?.registered ?? 0;
-  const totalPlayers = registrationData?.total_players ?? 0;
-  const registrationRate = registrationData?.registration_rate ?? 0;
+  const registeredPlayers = registrationData?.data?.registered ?? 0;
+  const totalPlayers = registrationData?.data?.total_players ?? 0;
+  const registrationRate = registrationData?.data?.registration_rate ?? 0;
   const matchesToday = matchesTodayData?.data.total ?? 0;
   const completedMatches = completedData?.data.total ?? 0;
 

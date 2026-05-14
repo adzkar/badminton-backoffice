@@ -5,7 +5,6 @@ import { queryKeys } from "./queryKeys";
 import type { GroupStanding } from "@/types/group-standings";
 import { DetailResponse } from "@/types/common";
 
-// TODO: verify response format — may need ListResponse<GroupStanding> or DetailResponse wrapper
 async function getGroupStandings(
   tournamentId: string,
   groupId: string,
