@@ -1,17 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
-import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
-
-const BillingPage = lazy(() =>
-  import("@/features/billing/BillingPage").then((module) => ({
-    default: module.BillingPage,
-  })),
-);
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authenticated/billing/")({
-  component: () => (
-    <Suspense fallback={<LoadingAnimation />}>
-      <BillingPage />
-    </Suspense>
-  ),
+  beforeLoad: () => {
+    throw redirect({ to: "/billing/players" });
+  },
 });

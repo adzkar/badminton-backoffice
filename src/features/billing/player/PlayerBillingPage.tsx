@@ -53,11 +53,19 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
     <>
       <div className="mb-8 animate-shuttle-up">
         <div className="flex items-center gap-2 mb-1 text-sm text-secondary">
-          <Link to="/billing" className="hover:text-[var(--color-accent)] transition-colors">
+          <Link
+            to="/billing/players"
+            className="hover:text-[var(--color-accent)] transition-colors"
+          >
             Billing
           </Link>
           <Icon icon="lucide:chevron-right" className="w-3.5 h-3.5" />
-          <span>Players</span>
+          <Link
+            to="/billing/players"
+            className="hover:text-[var(--color-accent)] transition-colors"
+          >
+            Players
+          </Link>
           <Icon icon="lucide:chevron-right" className="w-3.5 h-3.5" />
           {isLoadingSummary ? (
             <Skeleton className="h-4 w-24" />
@@ -82,21 +90,24 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             <SummaryCard
               label="Registration Fee"
-              value={formatCurrency(summary.total_registration_fee)}
+              value={formatCurrency(summary.registration_fee.required)}
             />
             <SummaryCard
               label="Shuttle Deposit"
-              value={formatCurrency(summary.total_shuttle_deposit)}
+              value={formatCurrency(summary.shuttle_cock_usage.deposit_paid)}
             />
             <SummaryCard
               label="Shuttle Usage"
-              value={formatCurrency(summary.total_shuttle_usage)}
+              value={formatCurrency(summary.shuttle_cock_usage.deposit_used)}
             />
-            <SummaryCard label="Total Paid" value={formatCurrency(summary.total_paid)} />
+            <SummaryCard
+              label="Total Paid"
+              value={formatCurrency(summary.overall_balance.total_paid)}
+            />
             <SummaryCard
               label="Outstanding Balance"
-              value={formatCurrency(summary.outstanding_balance)}
-              highlight={(summary.outstanding_balance ?? 0) > 0}
+              value={formatCurrency(summary.overall_balance.total_outstanding)}
+              highlight={(summary.overall_balance.total_outstanding ?? 0) > 0}
             />
           </div>
         ) : (
@@ -149,12 +160,15 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
               <Skeleton key={i} className="h-12 rounded-[var(--radius-md)]" />
             ))}
           </div>
-        ) : receipts && receipts.length > 0 ? (
+        ) : receipts && receipts.data.receipts.length > 0 ? (
           <div className="card divide-y divide-[var(--color-border)]">
-            {receipts.map((receipt) => (
-              <div key={receipt.id} className="flex items-center justify-between py-3 px-4">
+            {receipts.data.receipts.map((receipt) => (
+              <div
+                key={receipt.transaction_id}
+                className="flex items-center justify-between py-3 px-4"
+              >
                 <div>
-                  <p className="text-sm font-medium capitalize">{receipt.transaction_type}</p>
+                  <p className="text-sm font-medium capitalize">{receipt.item_type}</p>
                   <p className="text-xs text-secondary">
                     <span className="capitalize">{receipt.payment_method}</span>
                     {receipt.notes && <span> · {receipt.notes}</span>}
@@ -165,7 +179,7 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
                     {formatCurrency(receipt.amount)}
                   </p>
                   <p className="text-xs text-secondary">
-                    {intlFormatDate(new Date(receipt.transacted_at), "en")}
+                    {intlFormatDate(new Date(receipt.paid_at), "en")}
                   </p>
                 </div>
               </div>

@@ -54,11 +54,19 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
     <>
       <div className="mb-8 animate-shuttle-up">
         <div className="flex items-center gap-2 mb-1 text-sm text-secondary">
-          <Link to="/billing" className="hover:text-[var(--color-accent)] transition-colors">
+          <Link
+            to="/billing/communities"
+            className="hover:text-[var(--color-accent)] transition-colors"
+          >
             Billing
           </Link>
           <Icon icon="lucide:chevron-right" className="w-3.5 h-3.5" />
-          <span>Communities</span>
+          <Link
+            to="/billing/communities"
+            className="hover:text-[var(--color-accent)] transition-colors"
+          >
+            Communities
+          </Link>
           <Icon icon="lucide:chevron-right" className="w-3.5 h-3.5" />
           {isLoadingSummary ? (
             <Skeleton className="h-4 w-24" />
@@ -146,7 +154,7 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
             <div className="flex items-center justify-end gap-2 pt-1">
               <span className="text-sm text-secondary">Total Community Outstanding</span>
               <span className="font-mono font-semibold text-[var(--color-error)]">
-                {formatCurrency(outstanding.total_community_outstanding)}
+                {formatCurrency(outstanding.summary.total_outstanding_amount)}
               </span>
             </div>
           </div>
@@ -176,9 +184,12 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
                 </div>
                 <div className="divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">
                   {player.receipts.map((receipt) => (
-                    <div key={receipt.id} className="flex items-center justify-between py-2.5 px-4">
+                    <div
+                      key={receipt.transaction_id}
+                      className="flex items-center justify-between py-2.5 px-4"
+                    >
                       <div>
-                        <p className="text-sm capitalize">{receipt.transaction_type}</p>
+                        <p className="text-sm capitalize">{receipt.item_type}</p>
                         <p className="text-xs text-secondary">
                           <span className="capitalize">{receipt.payment_method}</span>
                           {receipt.notes && <span> · {receipt.notes}</span>}
@@ -189,7 +200,7 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
                           {formatCurrency(receipt.amount)}
                         </p>
                         <p className="text-xs text-secondary">
-                          {intlFormatDate(new Date(receipt.transacted_at), "en")}
+                          {intlFormatDate(new Date(receipt.paid_at), "en")}
                         </p>
                       </div>
                     </div>
@@ -200,7 +211,7 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
             <div className="flex items-center justify-end gap-2 pt-1">
               <span className="text-sm text-secondary">Total Community Paid</span>
               <span className="font-mono font-semibold text-[var(--color-success)]">
-                {formatCurrency(receipts.total_community_paid)}
+                {formatCurrency(receipts.players.reduce((sum, p) => sum + p.total_paid, 0))}
               </span>
             </div>
           </div>
