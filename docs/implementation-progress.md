@@ -28,12 +28,12 @@
 | Phases                | ✅   | ✅   | ✅     | ✅     | ✅     | ✅     | ✅    |
 | Rounds                | ✅   | ✅   | ✅     | ✅     | ✅     | ✅     | ✅    |
 | Groups                | ✅   | ✅   | ✅     | ✅     | ✅     | ✅     | ✅    |
-| Player Registration   | ⏳   | —    | —      | —      | —      | ⏳     | ⏳    |
+| Player Registration   | ⏳   | —    | —      | —      | —      | ✅     | ✅    |
 | Matches               | ✅   | ✅   | ✅     | ✅     | ⏳     | ✅     | ✅    |
 | Group Standings       | ✅   | —    | —      | —      | —      | ✅     | ✅    |
 | Second Place Rankings | ✅   | —    | —      | —      | —      | ✅     | ✅    |
 | Transactions          | ✅   | ✅   | ✅     | ✅     | ⏳     | ✅     | ✅    |
-| Billing               | ⏳   | —    | —      | —      | —      | ⏳     | ⏳    |
+| Billing               | ⏳   | —    | —      | —      | —      | ✅     | ✅    |
 | Roles                 | ⏳   | —    | —      | —      | —      | —      | ✅    |
 | Transaction Types     | ⏳   | —    | —      | —      | —      | —      | ✅    |
 
