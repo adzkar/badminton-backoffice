@@ -46,6 +46,7 @@ export interface ShuttleCockUsage {
   overflow_payment: number;
   remaining_deposit: number;
   status: string;
+  shuttles_used: number;
 }
 
 export interface OverallBalance {

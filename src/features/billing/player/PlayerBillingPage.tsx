@@ -101,6 +101,10 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
               value={formatCurrency(summary.shuttle_cock_usage.deposit_used)}
             />
             <SummaryCard
+              label="Shuttles Used"
+              value={String(summary.shuttle_cock_usage.shuttles_used)}
+            />
+            <SummaryCard
               label="Total Paid"
               value={formatCurrency(summary.overall_balance.total_paid)}
             />
