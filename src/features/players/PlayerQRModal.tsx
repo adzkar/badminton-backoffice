@@ -34,15 +34,11 @@ export function PlayerQRModal({ isOpen, onClose, playerId, playerName }: PlayerQ
     URL.revokeObjectURL(url);
   };
 
-  const handlePrint = () => {
-    window.print();
-  };
-
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Registration QR Code" className="w-80">
+    <Dialog isOpen={isOpen} onClose={onClose} title="Registration QR Code" className="w-120">
       <div className="flex flex-col items-center gap-4">
         <div className="text-center">
-          <p className="font-semibold text-base">{playerName}</p>
+          <p className="font-semibold text-base capitalize">{playerName}</p>
           <p className="text-secondary text-sm mt-1">
             Player scans this to register their attendance
           </p>
@@ -63,15 +59,6 @@ export function PlayerQRModal({ isOpen, onClose, playerId, playerName }: PlayerQ
             className="flex-1"
           >
             Download
-          </Button>
-          <Button
-            variant="outlined"
-            color="primary"
-            icon={<Icon icon="lucide:printer" className="w-4 h-4" />}
-            onClick={handlePrint}
-            className="flex-1"
-          >
-            Print
           </Button>
         </div>
       </div>
