@@ -2,32 +2,67 @@ export interface OutstandingItem {
   type: string;
   description: string;
   amount: number;
+  due_date: string;
 }
 
 export interface PlayerOutstanding {
   player_id: string;
   player_name: string;
-  items: OutstandingItem[];
+  community_id: string;
+  community_name: string;
+  outstanding_items: OutstandingItem[];
   total_outstanding: number;
 }
 
-export interface PlayerReceipt {
-  id: string;
-  transaction_type: string;
-  payment_method: string;
+export interface ReceiptItem {
+  transaction_id: string;
+  item_type: string;
   amount: number;
+  payment_method: string;
+  paid_at: string;
   notes: string | null;
-  transacted_at: string;
+}
+
+export interface PlayerReceipt {
+  player_id: string;
+  player_name: string;
+  community_id: string;
+  community_name: string;
+  receipts: ReceiptItem[];
+  total_paid: number;
+}
+
+export interface RegistrationFee {
+  required: number;
+  paid: number;
+  outstanding: number;
+  status: string;
+}
+
+export interface ShuttleCockUsage {
+  deposit_required: number;
+  deposit_paid: number;
+  deposit_used: number;
+  overflow_payment: number;
+  remaining_deposit: number;
+  status: string;
+}
+
+export interface OverallBalance {
+  total_required: number;
+  total_paid: number;
+  total_outstanding: number;
+  status: string;
 }
 
 export interface PlayerBillingSummary {
   player_id: string;
   player_name: string;
-  total_registration_fee: number;
-  total_shuttle_deposit: number;
-  total_shuttle_usage: number;
-  total_paid: number;
-  outstanding_balance: number;
+  community_id: string;
+  community_name: string;
+  registration_fee: RegistrationFee;
+  shuttle_cock_usage: ShuttleCockUsage;
+  overall_balance: OverallBalance;
 }
 
 export interface CommunityOutstandingPlayer {
@@ -37,34 +72,84 @@ export interface CommunityOutstandingPlayer {
   total_outstanding: number;
 }
 
+export interface CommunityOutstandingSummary {
+  total_players: number;
+  players_with_outstanding: number;
+  total_outstanding_amount: number;
+}
+
+export interface Pagination {
+  page: number;
+  page_size: number;
+  total_items: number;
+  total_pages: number;
+}
+
 export interface CommunityOutstanding {
   community_id: string;
   community_name: string;
+  summary: CommunityOutstandingSummary;
   players: CommunityOutstandingPlayer[];
-  total_community_outstanding: number;
+  pagination: Pagination;
 }
 
 export interface CommunityReceiptPlayer {
   player_id: string;
   player_name: string;
-  receipts: PlayerReceipt[];
   total_paid: number;
+  receipts: ReceiptItem[];
+}
+
+export interface CommunityReceiptsSummary {
+  total_players: number;
+  players_with_outstanding: number;
+  total_outstanding_amount: number;
 }
 
 export interface CommunityReceipts {
   community_id: string;
   community_name: string;
+  summary: CommunityReceiptsSummary;
   players: CommunityReceiptPlayer[];
-  total_community_paid: number;
+  pagination: Pagination;
+}
+
+export interface CommunityBillingSummaryPlayer {
+  player_id: string;
+  player_name: string;
+  status: string;
+  total_paid: number;
+  total_outstanding: number;
+}
+
+export interface CommunityBillingSummaryFees {
+  total_required: number;
+  total_paid: number;
+  total_outstanding: number;
+}
+
+export interface CommunityBillingSummaryDeposits {
+  total_deposits_paid: number;
+  total_deposits_used: number;
+  total_remaining: number;
+}
+
+export interface CommunityBillingSummaryBalance {
+  total_required: number;
+  total_paid: number;
+  total_outstanding: number;
+}
+
+export interface CommunityBillingSummaryDetail {
+  total_players: number;
+  registration_fees: CommunityBillingSummaryFees;
+  shuttle_deposits: CommunityBillingSummaryDeposits;
+  overall_balance: CommunityBillingSummaryBalance;
 }
 
 export interface CommunityBillingSummary {
   community_id: string;
   community_name: string;
-  total_players: number;
-  total_registration_fees: number;
-  total_shuttle_deposits: number;
-  total_shuttle_usage: number;
-  total_paid: number;
-  outstanding_balance: number;
+  summary: CommunityBillingSummaryDetail;
+  players: CommunityBillingSummaryPlayer[];
 }

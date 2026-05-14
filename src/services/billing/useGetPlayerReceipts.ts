@@ -3,14 +3,17 @@ import { billingEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import { queryKeys } from "./queryKeys";
 import type { PlayerReceipt } from "@/types/billing";
+import { DetailResponse } from "@/types/common";
 
-// TODO: verify response format — may need ListResponse<PlayerReceipt> or DetailResponse wrapper
-async function getPlayerReceipts(tournamentId: string, playerId: string): Promise<PlayerReceipt[]> {
+async function getPlayerReceipts(
+  tournamentId: string,
+  playerId: string,
+): Promise<DetailResponse<PlayerReceipt>> {
   const response = await fetch(billingEndpoints.playerReceipts(tournamentId, playerId), {
     headers: getAuthHeaders(),
   });
 
-  return handleResponse<PlayerReceipt[]>(response);
+  return handleResponse<DetailResponse<PlayerReceipt>>(response);
 }
 
 export const useGetPlayerReceipts = (tournamentId: string, playerId: string) => {

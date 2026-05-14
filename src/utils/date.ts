@@ -467,13 +467,10 @@ export function getDayDescription(date: Date, now: Date = new Date()): string {
 
   switch (diffInDays) {
     case 0:
-      // TODO: #loc
       return "today";
     case -1:
-      // TODO: #loc
       return "yesterday";
     case 1:
-      // TODO: #loc
       return "tomorrow";
     default:
       return date.toLocaleDateString(undefined, {

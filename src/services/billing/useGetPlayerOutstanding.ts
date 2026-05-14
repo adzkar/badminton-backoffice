@@ -3,17 +3,17 @@ import { billingEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import { queryKeys } from "./queryKeys";
 import type { PlayerOutstanding } from "@/types/billing";
+import { DetailResponse } from "@/types/common";
 
-// TODO: verify response format — may need DetailResponse<PlayerOutstanding> wrapper
 async function getPlayerOutstanding(
   tournamentId: string,
   playerId: string,
-): Promise<PlayerOutstanding> {
+): Promise<DetailResponse<PlayerOutstanding>> {
   const response = await fetch(billingEndpoints.playerOutstanding(tournamentId, playerId), {
     headers: getAuthHeaders(),
   });
 
-  return handleResponse<PlayerOutstanding>(response);
+  return handleResponse<DetailResponse<PlayerOutstanding>>(response);
 }
 
 export const useGetPlayerOutstanding = (tournamentId: string, playerId: string) => {

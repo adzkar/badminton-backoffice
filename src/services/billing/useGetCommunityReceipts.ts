@@ -3,17 +3,17 @@ import { billingEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import { queryKeys } from "./queryKeys";
 import type { CommunityReceipts } from "@/types/billing";
+import { DetailResponse } from "@/types/common";
 
-// TODO: verify response format — may need DetailResponse<CommunityReceipts> wrapper
 async function getCommunityReceipts(
   tournamentId: string,
   communityId: string,
-): Promise<CommunityReceipts> {
+): Promise<DetailResponse<CommunityReceipts>> {
   const response = await fetch(billingEndpoints.communityReceipts(tournamentId, communityId), {
     headers: getAuthHeaders(),
   });
 
-  return handleResponse<CommunityReceipts>(response);
+  return handleResponse<DetailResponse<CommunityReceipts>>(response);
 }
 
 export const useGetCommunityReceipts = (tournamentId: string, communityId: string) => {

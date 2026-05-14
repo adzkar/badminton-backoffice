@@ -32,19 +32,22 @@ function SectionHeader({ title, icon }: { title: string; icon: string }) {
 export function CommunityBillingPage({ communityId }: CommunityBillingPageProps) {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
 
-  const { data: summary, isLoading: isLoadingSummary } = useGetCommunitySummary(
+  const { data: summaryRes, isLoading: isLoadingSummary } = useGetCommunitySummary(
     tournamentId,
     communityId,
   );
-  const { data: outstanding, isLoading: isLoadingOutstanding } = useGetCommunityOutstanding(
+  const { data: outstandingRes, isLoading: isLoadingOutstanding } = useGetCommunityOutstanding(
     tournamentId,
     communityId,
   );
-  const { data: receipts, isLoading: isLoadingReceipts } = useGetCommunityReceipts(
+  const { data: receiptsRes, isLoading: isLoadingReceipts } = useGetCommunityReceipts(
     tournamentId,
     communityId,
   );
 
+  const summary = summaryRes?.data;
+  const outstanding = outstandingRes?.data;
+  const receipts = receiptsRes?.data;
   const communityName = summary?.community_name ?? outstanding?.community_name ?? "Community";
 
   return (
@@ -78,24 +81,27 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
           </div>
         ) : summary ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-            <SummaryCard label="Total Players" value={String(summary.total_players)} />
+            <SummaryCard label="Total Players" value={String(summary.summary.total_players)} />
             <SummaryCard
               label="Registration Fees"
-              value={formatCurrency(summary.total_registration_fees)}
+              value={formatCurrency(summary.summary.registration_fees.total_required)}
             />
             <SummaryCard
               label="Shuttle Deposits"
-              value={formatCurrency(summary.total_shuttle_deposits)}
+              value={formatCurrency(summary.summary.shuttle_deposits.total_deposits_paid)}
             />
             <SummaryCard
               label="Shuttle Usage"
-              value={formatCurrency(summary.total_shuttle_usage)}
+              value={formatCurrency(summary.summary.shuttle_deposits.total_deposits_used)}
             />
-            <SummaryCard label="Total Paid" value={formatCurrency(summary.total_paid)} />
+            <SummaryCard
+              label="Total Paid"
+              value={formatCurrency(summary.summary.overall_balance.total_paid)}
+            />
             <SummaryCard
               label="Outstanding Balance"
-              value={formatCurrency(summary.outstanding_balance)}
-              highlight={summary.outstanding_balance > 0}
+              value={formatCurrency(summary.summary.overall_balance.total_outstanding)}
+              highlight={(summary.summary.overall_balance.total_outstanding ?? 0) > 0}
             />
           </div>
         ) : (

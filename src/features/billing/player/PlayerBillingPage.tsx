@@ -32,11 +32,11 @@ function SectionHeader({ title, icon }: { title: string; icon: string }) {
 export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
 
-  const { data: summary, isLoading: isLoadingSummary } = useGetPlayerSummary(
+  const { data: summaryRes, isLoading: isLoadingSummary } = useGetPlayerSummary(
     tournamentId,
     playerId,
   );
-  const { data: outstanding, isLoading: isLoadingOutstanding } = useGetPlayerOutstanding(
+  const { data: outstandingRes, isLoading: isLoadingOutstanding } = useGetPlayerOutstanding(
     tournamentId,
     playerId,
   );
@@ -45,6 +45,8 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
     playerId,
   );
 
+  const summary = summaryRes?.data;
+  const outstanding = outstandingRes?.data;
   const playerName = summary?.player_name ?? outstanding?.player_name ?? "Player";
 
   return (
@@ -94,7 +96,7 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
             <SummaryCard
               label="Outstanding Balance"
               value={formatCurrency(summary.outstanding_balance)}
-              highlight={summary.outstanding_balance > 0}
+              highlight={(summary.outstanding_balance ?? 0) > 0}
             />
           </div>
         ) : (
@@ -111,10 +113,10 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
               <Skeleton key={i} className="h-12 rounded-[var(--radius-md)]" />
             ))}
           </div>
-        ) : outstanding && outstanding.items.length > 0 ? (
+        ) : outstanding && outstanding.outstanding_items.length > 0 ? (
           <>
             <div className="card divide-y divide-[var(--color-border)]">
-              {outstanding.items.map((item, i) => (
+              {outstanding.outstanding_items.map((item, i) => (
                 <div key={i} className="flex items-center justify-between py-3 px-4">
                   <div>
                     <p className="text-sm font-medium capitalize">{item.description}</p>
