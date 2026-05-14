@@ -20,6 +20,7 @@ import { DeletePlayer } from "./DeletePlayer";
 import { DetailPlayer } from "./DetailPlayer";
 import { RegisterPlayer } from "./RegisterPlayer";
 import { UnregisterPlayer } from "./UnregisterPlayer";
+import { PlayerQRModal } from "./PlayerQRModal";
 import type { SelectOption } from "@/components/input/types";
 import { Tooltip } from "@/components/tooltip/Tooltip";
 
@@ -36,6 +37,7 @@ export function PlayersPage() {
   const [deletePlayerId, setDeletePlayerId] = useState<string | null>(null);
   const [registerPlayerId, setRegisterPlayerId] = useState<string | null>(null);
   const [unregisterPlayerId, setUnregisterPlayerId] = useState<string | null>(null);
+  const [qrPlayer, setQrPlayer] = useState<{ id: string; name: string } | null>(null);
 
   const debouncedSearch = useDebounce(search);
 
@@ -152,6 +154,16 @@ export function PlayersPage() {
               }
             />
           </Tooltip>
+          <Tooltip id={`qr-${r.id}`} content="Registration QR">
+            <Button
+              variant="text"
+              color="primary"
+              size="small"
+              icon={<Icon icon="lucide:qr-code" className="w-4 h-4" />}
+              aria-label="Registration QR"
+              onClick={() => setQrPlayer({ id: r.id, name: r.name })}
+            />
+          </Tooltip>
           <Tooltip id={`delete-${r.id}`} content="Delete">
             <Button
               variant="text"
@@ -203,6 +215,12 @@ export function PlayersPage() {
         onClose={() => setUnregisterPlayerId(null)}
         id={unregisterPlayerId ?? ""}
         tournamentId={tournamentId}
+      />
+      <PlayerQRModal
+        isOpen={!!qrPlayer}
+        onClose={() => setQrPlayer(null)}
+        playerId={qrPlayer?.id ?? ""}
+        playerName={qrPlayer?.name ?? ""}
       />
 
       {/* Header */}

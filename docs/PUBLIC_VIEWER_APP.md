@@ -507,10 +507,10 @@ import { QRCodeSVG } from "qrcode.react";
 
 ### Where It Lives in the Backoffice
 
-- Location: `src/features/player-pairs/` — as a modal or inline expandable on the player pairs list
-- Trigger: a QR icon button on each pair's row → opens a modal showing both players' QR codes side by side (one per player, since registration is per-player not per-pair)
-- The modal should include a **Print / Download** button (`window.print()` or canvas-to-PNG via `qrcode.react`'s ref API)
-- Component name: `PlayerQRModal.tsx` inside `src/features/player-pairs/`
+- Location: `src/features/players/` — as a modal triggered from the players list
+- Trigger: a QR icon button (`lucide:qr-code`) on each player row → opens a modal with that player's QR code
+- The modal includes a **Download** (SVG) and **Print** (`window.print()`) button
+- Component name: `PlayerQRModal.tsx` inside `src/features/players/`
 
 ### URL Encoded in the QR
 
@@ -519,8 +519,7 @@ import { QRCodeSVG } from "qrcode.react";
 ```
 
 - `VITE_PUBLIC_APP_BASE_URL` comes from the backoffice `.env`
-- `playerId` is the individual player UUID (not the pair UUID) — since `POST /player-registrations/{player_id}/register` takes a `player_id`
-- Each pair generates **two QR codes** — one per player
+- `playerId` is the individual player UUID — since `POST /player-registrations/{player_id}/register` takes a `player_id`
 
 ### Public App
 
