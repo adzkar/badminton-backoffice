@@ -115,28 +115,6 @@ export const Header = ({ onMenuToggle, sidebarCollapsed }: HeaderProps) => {
             isLoadingMore={isLoadingMore}
           />
         </div>
-
-        {/* Right section */}
-        <div className="flex items-center gap-2">
-          {/* Notifications */}
-          <div className="relative">
-            <Button
-              variant="text"
-              color="primary"
-              size="small"
-              icon={<Icon icon="lucide:bell" className="w-5 h-5" />}
-            />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[var(--color-error)] rounded-full animate-live" />
-          </div>
-
-          {/* Settings */}
-          <Button
-            variant="text"
-            color="primary"
-            size="small"
-            icon={<Icon icon="lucide:settings" className="w-5 h-5" />}
-          />
-        </div>
       </div>
     </header>
   );
