@@ -28,13 +28,6 @@ interface ScheduleCourtViewProps {
 }
 
 const SLOT_HEIGHT_PX = 80;
-const SLOT_MINUTES = 30;
-
-function floorToSlot(date: Date): Date {
-  const d = new Date(date);
-  d.setMinutes(Math.floor(d.getMinutes() / SLOT_MINUTES) * SLOT_MINUTES, 0, 0);
-  return d;
-}
 
 function slotKey(date: Date): string {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}-${date.getHours()}-${date.getMinutes()}`;
@@ -70,6 +63,15 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
   const { data: playerPairsData } = useGetPlayerPairs(tournamentId, {
     page: 1,
     page_size: 100,
+  });
+
+  matchesData?.data.items.forEach((match) => {
+    if (match?.scheduled_at) {
+      console.log(new Date(match?.scheduled_at));
+      console.log(formatSlotLabel(new Date(match?.scheduled_at)));
+    } else {
+      console.log("doesn't have scheduled_at");
+    }
   });
 
   const startMatchMutation = useStartMatch(tournamentId);
@@ -150,19 +152,11 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
       return { slots: [], courtIds: [], courtMap: {}, slotMatchMap: {} };
     }
 
-    const times = scheduledMatches.map((m) => new Date(m.scheduled_at!).getTime());
-    const minTime = Math.min(...times);
-    const maxTime = Math.max(...times);
+    const uniqueTimes = Array.from(
+      new Set(scheduledMatches.map((m) => new Date(m.scheduled_at!).getTime())),
+    ).sort((a, b) => a - b);
 
-    const minSlot = floorToSlot(new Date(minTime));
-    const maxSlot = floorToSlot(new Date(maxTime));
-
-    const allSlots: Date[] = [];
-    const cur = new Date(minSlot);
-    while (cur <= maxSlot) {
-      allSlots.push(new Date(cur));
-      cur.setMinutes(cur.getMinutes() + SLOT_MINUTES);
-    }
+    const allSlots: Date[] = uniqueTimes.map((t) => new Date(t));
 
     const usedCourtIds = Array.from(new Set(scheduledMatches.map((m) => m.court!.id)));
     const allCourtIds = courts.map((c) => c.id);
@@ -183,8 +177,7 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
 
     const smMap: Record<string, Record<string, MatchListItem[]>> = {};
     for (const m of scheduledMatches) {
-      const slot = floorToSlot(new Date(m.scheduled_at!));
-      const sk = slotKey(slot);
+      const sk = slotKey(new Date(m.scheduled_at!));
       const courtId = m.court!.id;
       if (!smMap[sk]) smMap[sk] = {};
       if (!smMap[sk][courtId]) smMap[sk][courtId] = [];

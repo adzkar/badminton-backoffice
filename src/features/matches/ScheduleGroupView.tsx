@@ -234,7 +234,8 @@ export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
                   <Icon icon="lucide:layout-grid" className="w-4 h-4 text-[var(--color-accent)]" />
                   <h4 className="font-semibold text-base">{group.name}</h4>
                   <span className="text-xs text-[var(--color-text-tertiary)]">
-                    {groupMatches.length} match{groupMatches.length !== 1 ? "es" : ""}
+                    {groupMatches.length} match
+                    {groupMatches.length !== 1 ? "es" : ""}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
