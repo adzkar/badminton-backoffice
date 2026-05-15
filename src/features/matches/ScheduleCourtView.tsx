@@ -65,15 +65,6 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
     page_size: 100,
   });
 
-  matchesData?.data.items.forEach((match) => {
-    if (match?.scheduled_at) {
-      console.log(new Date(match?.scheduled_at));
-      console.log(formatSlotLabel(new Date(match?.scheduled_at)));
-    } else {
-      console.log("doesn't have scheduled_at");
-    }
-  });
-
   const startMatchMutation = useStartMatch(tournamentId);
   const completeMatchMutation = useCompleteMatch(tournamentId);
   const walkoverMatchMutation = useWalkoverMatch(tournamentId);
