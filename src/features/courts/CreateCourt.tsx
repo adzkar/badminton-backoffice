@@ -3,7 +3,6 @@ import { CourtForm } from "./CourtForm";
 import { useCreateCourt } from "@/services/courts";
 import { useAlert } from "@/hooks/useAlert";
 import { useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/services/courts";
 import type { CreateCourtRequest } from "@/types/courts";
 
 interface CreateCourtProps {
@@ -26,7 +25,9 @@ export const CreateCourt = (props: CreateCourtProps) => {
           message: "Court created successfully",
           severity: "success",
         });
-        queryClient.invalidateQueries({ queryKey: queryKeys.getCourts(tournamentId) });
+        queryClient.invalidateQueries({
+          queryKey: ["tournaments", tournamentId, "courts", "list"],
+        });
         onClose();
       },
       onError: () => {

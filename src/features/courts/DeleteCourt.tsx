@@ -3,7 +3,6 @@ import { Dialog } from "@/components/dialog/Dialog";
 import { useAlert } from "@/hooks/useAlert";
 import { useDeleteCourt } from "@/services/courts";
 import { useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/services/courts";
 
 interface DeleteCourtProps {
   isOpen: boolean;
@@ -26,7 +25,9 @@ export const DeleteCourt = (props: DeleteCourtProps) => {
           message: "Court deleted successfully",
           severity: "success",
         });
-        queryClient.invalidateQueries({ queryKey: queryKeys.getCourts(tournamentId) });
+        queryClient.invalidateQueries({
+          queryKey: ["tournaments", tournamentId, "courts", "list"],
+        });
         onClose();
       },
       onError: () => {

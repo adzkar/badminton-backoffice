@@ -3,7 +3,6 @@ import { CourtForm } from "./CourtForm";
 import { useUpdateCourt, useGetCourt } from "@/services/courts";
 import { useAlert } from "@/hooks/useAlert";
 import { useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/services/courts";
 import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
 import type { UpdateCourtRequest } from "@/types/courts";
 
@@ -60,7 +59,9 @@ const UpdateCourtContent = (props: UpdateCourtContentProps) => {
             message: "Court updated successfully",
             severity: "success",
           });
-          queryClient.invalidateQueries({ queryKey: queryKeys.getCourts(tournamentId) });
+          queryClient.invalidateQueries({
+            queryKey: ["tournaments", tournamentId, "courts", "list"],
+          });
           onClose();
         },
         onError: () => {
