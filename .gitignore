@@ -8,7 +8,7 @@ dist/
 .vite/
 
 # TanStack Router generated file
-src/routeTree.gen.ts
+# src/routeTree.gen.ts
 
 # TypeScript build info
 *.tsbuildinfo
