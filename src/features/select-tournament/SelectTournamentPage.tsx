@@ -129,7 +129,7 @@ export function SelectTournamentDialog({ isOpen, onClose }: SelectTournamentDial
 
   return (
     <Dialog
-      isOpen={isOpen}
+      isOpen={isOpen && tournaments.length > 0}
       title="Select Tournament"
       className="max-w-4xl w-full max-h-[80vh] overflow-y-auto"
       containerClassName="w-full max-w-4xl mx-4"
