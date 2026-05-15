@@ -1,5 +1,6 @@
 import classNames from "classnames";
 import { useCallback, useMemo, useState } from "react";
+import { Icon } from "@iconify/react";
 import { listYears, mergeDateAndTime, monthsNames, shortWeekNames } from "@/utils/date";
 import { Select } from "../Select";
 import type { DateTimePickerProps } from "../types";
@@ -172,7 +173,9 @@ export const DateTimePicker = (props: DateTimePickerProps) => {
                   {displayValue || placeholderText}
                 </span>
               </div>
-              {suffixIcon || <span className="i-ri-calendar-schedule-line text-md text-tertiary" />}
+              {suffixIcon || (
+                <Icon icon="ri:calendar-schedule-line" className="text-md text-tertiary" />
+              )}
             </button>
           }
           position="bottom-right"
@@ -200,7 +203,7 @@ export const DateTimePicker = (props: DateTimePickerProps) => {
                   : "text-tertiary hover:bg-tertiary cursor-pointer",
               )}
             >
-              <span className="i-ri-arrow-left-s-line text-xl" />
+              <Icon icon="ri:arrow-left-s-line" className="text-xl" />
             </div>
 
             {isSmallPhone || size === "sm" ? (
@@ -255,7 +258,7 @@ export const DateTimePicker = (props: DateTimePickerProps) => {
                   : "text-tertiary hover:bg-tertiary cursor-pointer",
               )}
             >
-              <span className="i-ri-arrow-right-s-line text-xl" />
+              <Icon icon="ri:arrow-right-s-line" className="text-xl" />
             </div>
           </div>
 
@@ -286,7 +289,7 @@ export const DateTimePicker = (props: DateTimePickerProps) => {
             {/* Time picker section */}
             <div className="border-l border-default pl-3 flex flex-col overflow-hidden">
               <div className="flex items-center gap-1 mb-2 mt-2 flex-shrink-0">
-                <span className="i-ri-time-line text-sm text-tertiary" />
+                <Icon icon="ri:time-line" className="text-sm text-tertiary" />
                 <span className="text-xs text-tertiary font-medium">Time</span>
               </div>
               <div className="flex min-h-0 flex-1 divide-x divide-default rounded-md overflow-hidden max-h-50">

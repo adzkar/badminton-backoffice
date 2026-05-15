@@ -1,5 +1,6 @@
 import classNames from "classnames";
 import { useCallback, useMemo, useState } from "react";
+import { Icon } from "@iconify/react";
 import { intlFormatDate, listYears, monthsNames, shortWeekNames } from "@/utils/date";
 import { Select } from "./Select";
 import type { DatePickerProps } from "./types";
@@ -163,7 +164,7 @@ export const DatePicker = (props: DatePickerProps) => {
                 </span>
               </div>
 
-              {suffixIcon || <span className="i-ri-calendar-line text-md text-tertiary" />}
+              {suffixIcon || <Icon icon="ri:calendar-line" className="text-md text-tertiary" />}
             </button>
           }
           position="bottom-right"
@@ -192,7 +193,7 @@ export const DatePicker = (props: DatePickerProps) => {
                   : "text-tertiary hover:bg-tertiary cursor-pointer",
               )}
             >
-              <span className="i-ri-arrow-left-s-line text-xl" />
+              <Icon icon="ri:arrow-left-s-line" className="text-xl" />
             </div>
 
             {isSmallPhone || size === "sm" ? (
@@ -250,7 +251,7 @@ export const DatePicker = (props: DatePickerProps) => {
                   : "text-tertiary hover:bg-tertiary cursor-pointer",
               )}
             >
-              <span className="i-ri-arrow-right-s-line text-xl" />
+              <Icon icon="ri:arrow-right-s-line" className="text-xl" />
             </div>
           </div>
 

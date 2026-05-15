@@ -1,6 +1,7 @@
 import { PaginationItem } from "./PaginationItem";
 import type { PaginationProps } from "./type";
 import classNames from "classnames";
+import { Icon } from "@iconify/react";
 import { useSlicedPages } from "@/hooks/useSlicedPages";
 
 type MobileViewPaginationProps = Pick<
@@ -21,7 +22,7 @@ export const MobileViewPagination = (props: MobileViewPaginationProps) => {
   return (
     <div className="flex items-center gap-2">
       <PaginationItem
-        label={<span className="i-ri-arrow-left-s-line text-2xl" />}
+        label={<Icon icon="ri:arrow-left-s-line" />}
         isActive={false}
         onChangeCurrentPage={() => {
           onChangeCurrentPage(currentPage - 1);
@@ -39,7 +40,7 @@ export const MobileViewPagination = (props: MobileViewPaginationProps) => {
       >{`${currentPage} / ${totalPage}`}</div>
 
       <PaginationItem
-        label={<span className="i-ri-arrow-right-s-line text-2xl" />}
+        label={<Icon icon="ri:arrow-right-s-line" />}
         isActive={false}
         onChangeCurrentPage={() => {
           onChangeCurrentPage(currentPage + 1);

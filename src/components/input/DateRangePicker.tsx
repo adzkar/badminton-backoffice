@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import classNames from "classnames";
+import { Icon } from "@iconify/react";
 import { Button } from "@/components/button/Button";
 import {
   intlFormatDate,
@@ -182,7 +183,7 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
               >
                 {displayValue || placeholderText}
               </span>
-              <span className="i-ri-calendar-line text-md text-tertiary" />
+              <Icon icon="ri:calendar-line" className="text-md text-tertiary" />
             </button>
           }
           position="bottom-right"
@@ -223,7 +224,7 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
                   : "text-tertiary hover:bg-tertiary cursor-pointer",
               )}
             >
-              <span className="i-ri-arrow-left-s-line text-xl" />
+              <Icon icon="ri:arrow-left-s-line" className="text-xl" />
             </div>
             {isSmallPhone || size === "sm" ? (
               <div className="text-sm text-secondary text-center">
@@ -271,7 +272,7 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
                   : "text-tertiary hover:bg-tertiary cursor-pointer",
               )}
             >
-              <span className="i-ri-arrow-right-s-line text-xl" />
+              <Icon icon="ri:arrow-right-s-line" className="text-xl" />
             </div>
           </div>
 

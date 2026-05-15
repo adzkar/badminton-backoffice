@@ -1,6 +1,7 @@
 import { PaginationItem } from "./PaginationItem";
 import type { PaginationProps } from "./type";
 import { useSlicedPages } from "@/hooks/useSlicedPages";
+import { Icon } from "@iconify/react";
 import { LoadingAnimation } from "../loadingAnimation/LoadingDots";
 
 type DesktopViewPaginationProps = Pick<
@@ -22,7 +23,7 @@ export const DesktopViewPagination = (props: DesktopViewPaginationProps) => {
     <div className="flex items-center gap-1">
       {!isFetching && showNavigation && showPrev && (
         <PaginationItem
-          label={<span className="i-ri-arrow-left-s-line text-2xl" />}
+          label={<Icon icon="ri:arrow-left-s-line" />}
           isActive={false}
           onChangeCurrentPage={() => {
             onChangeCurrentPage(currentPage - 1);
@@ -52,7 +53,7 @@ export const DesktopViewPagination = (props: DesktopViewPaginationProps) => {
         })}
       {!isFetching && showNavigation && showNext && (
         <PaginationItem
-          label={<span className="i-ri-arrow-right-s-line text-2xl" />}
+          label={<Icon icon="ri:arrow-right-s-line" />}
           isActive={false}
           onChangeCurrentPage={() => {
             onChangeCurrentPage(currentPage + 1);

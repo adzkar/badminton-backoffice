@@ -1,5 +1,6 @@
 import classNames from "classnames";
 import { memo } from "react";
+import { Icon } from "@iconify/react";
 
 interface TimeTriggerProps {
   name: string;
@@ -33,7 +34,7 @@ export const TimeTrigger = memo(function TimeTrigger(props: TimeTriggerProps) {
         {value || placeholder}
       </span>
       <span className="inline-flex items-center pointer-events-none text-gray-500 ml-1">
-        <span className="i-ri-time-line w-4 h-4" />
+        <Icon icon="ri:time-line" className="w-4 h-4" />
       </span>
     </div>
   );

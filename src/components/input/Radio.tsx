@@ -1,5 +1,6 @@
 import classNames from "classnames";
 import { forwardRef } from "react";
+import { Icon } from "@iconify/react";
 import { Paragraph } from "@/components/text/Paragraph";
 import { Tooltip } from "@/components/tooltip/Tooltip";
 import type { RadioProps } from "./types";
@@ -98,7 +99,7 @@ const Radio = forwardRef<HTMLDivElement, RadioProps>((props, forwardedRef) => {
                     onClick={() => handleChange(option.value)}
                   >
                     <Paragraph>{option.label}</Paragraph>
-                    <span className="i-ri-information-line w-4 h-4 text-gray-500" />
+                    <Icon icon="ri:information-line" className="w-4 h-4 text-gray-500" />
                   </div>
                 </Tooltip>
               ) : (

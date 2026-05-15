@@ -1,6 +1,7 @@
 import { Input } from "./Input";
 import type { InputProps } from "./types";
 import { useState } from "react";
+import { Icon } from "@iconify/react";
 
 export function PasswordInput(props: InputProps) {
   const [showPassword, setShowPassword] = useState(false);
@@ -10,12 +11,9 @@ export function PasswordInput(props: InputProps) {
       type={showPassword ? "text" : "password"}
       autoComplete="current-password"
       suffixIcon={
-        <span
-          className={
-            showPassword
-              ? "i-ri-eye-line text-gray-500 cursor-pointer"
-              : "i-ri-eye-close-line text-gray-500 cursor-pointer"
-          }
+        <Icon
+          icon={showPassword ? "ri:eye-line" : "ri:eye-close-line"}
+          className="text-gray-500 cursor-pointer"
         />
       }
       onSuffixIconClick={() => setShowPassword(!showPassword)}

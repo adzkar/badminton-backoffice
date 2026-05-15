@@ -1,4 +1,5 @@
 import classNames from "classnames";
+import { Icon } from "@iconify/react";
 
 interface EmptyDataProps {
   text?: string;
@@ -11,7 +12,7 @@ export const EmptyData = (props: EmptyDataProps) => {
   return (
     <div className={classNames("mt-8", className)}>
       <div className="flex flex-col items-center gap-4">
-        <span className="i-ri-inbox-line text-6xl text-gray-400" />
+        <Icon icon="ri:inbox-line" className="text-6xl text-gray-400" />
         <p className="text-gray-800 text-base text-center">{text ?? "No data yet"}</p>
       </div>
     </div>

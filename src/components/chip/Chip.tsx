@@ -1,4 +1,5 @@
 import classNames from "classnames";
+import { Icon } from "@iconify/react";
 import type { ChipColorsType, ChipProps, ChipSizeType } from "./type";
 
 export const Chip = (props: ChipProps) => {
@@ -23,8 +24,9 @@ export const Chip = (props: ChipProps) => {
           {children}
         </span>
         {onRemove && value && (
-          <span
-            className="i-ri-close-circle-line font-bold cursor-pointer"
+          <Icon
+            icon="ri:close-circle-line"
+            className="font-bold cursor-pointer"
             onClick={(e) => {
               e.stopPropagation();
               onRemove(value);
