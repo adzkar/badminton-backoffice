@@ -18,71 +18,9 @@ interface BracketTreeProps {
   onEditMatch?: (matchId: string) => void;
 }
 
-// Approximate rendered card height in px (header + content + footer + actions)
-const CARD_HEIGHT_PX = 236;
-// Gap base unit in px (1.5rem = 24px, matches the gap formula)
-const GAP_BASE_PX = 24;
-// Horizontal stub length on each side of the connector
-const STUB_PX = 24;
-
-interface BracketConnectorColumnProps {
-  /** Number of matches in the LEFT (source) round */
-  sourceMatchCount: number;
-  /** roundIndex of the LEFT (source) round */
-  roundIndex: number;
-}
-
-const BracketConnectorColumn = ({ sourceMatchCount, roundIndex }: BracketConnectorColumnProps) => {
-  const gap = Math.pow(2, roundIndex) * GAP_BASE_PX;
-  const pairCount = Math.floor(sourceMatchCount / 2);
-
-  // Full height of the source column (cards + gaps between them)
-  const columnHeight = sourceMatchCount * CARD_HEIGHT_PX + (sourceMatchCount - 1) * gap;
-
-  // Height each pair occupies: 2 cards + 1 gap between them
-  const pairSpan = 2 * CARD_HEIGHT_PX + gap;
-  // Gap between consecutive pairs
-  const pairGap =
-    columnHeight > pairSpan
-      ? (columnHeight - pairCount * pairSpan) / Math.max(pairCount - 1, 1)
-      : 0;
-
-  const svgWidth = STUB_PX * 2 + 1; // stubs on both sides + 1px for vertical line
-  const svgHeight = columnHeight;
-
-  return (
-    <svg
-      width={svgWidth}
-      height={svgHeight}
-      className="flex-shrink-0 overflow-visible"
-      style={{ marginTop: "68px" }} // offset matches round header height: text-sm(20) + mt-2(8) + text-xs(16) + mb-6(24)
-    >
-      {Array.from({ length: pairCount }).map((_, pairIdx) => {
-        const pairTop = pairIdx * (pairSpan + pairGap);
-        // Midpoint of first card in pair
-        const y1 = pairTop + CARD_HEIGHT_PX / 2;
-        // Midpoint of second card in pair
-        const y2 = pairTop + CARD_HEIGHT_PX + gap + CARD_HEIGHT_PX / 2;
-        // Midpoint between y1 and y2 → where the line meets the next-round card
-        const yMid = (y1 + y2) / 2;
-        const x = svgWidth - 1; // right edge (vertical line x)
-
-        return (
-          <g key={pairIdx} stroke="var(--color-border, #e2e8f0)" strokeWidth="1.5" fill="none">
-            {/* Stub right from card 1 */}
-            <line x1={0} y1={y1} x2={x} y2={y1} />
-            {/* Stub right from card 2 */}
-            <line x1={0} y1={y2} x2={x} y2={y2} />
-            {/* Vertical bridge */}
-            <line x1={x} y1={y1} x2={x} y2={y2} />
-            {/* Stub right toward next-round card */}
-            <line x1={x} y1={yMid} x2={svgWidth + STUB_PX} y2={yMid} />
-          </g>
-        );
-      })}
-    </svg>
-  );
-};
+// Each match in the first round occupies this many atomic rows.
+// Must be even so the connector mid-point lands on a row boundary.
+const UNIT_ROWS = 2;
 
 export const BracketTree = (props: BracketTreeProps) => {
   const {
@@ -100,78 +38,153 @@ export const BracketTree = (props: BracketTreeProps) => {
     return <div className="text-center py-8 text-secondary">No bracket data available.</div>;
   }
 
-  // Sort rounds by sequence ascending (R1/QF/SF first, Final on the right)
   const sortedRounds = [...rounds].sort((a, b) => a.sequence - b.sequence);
-
-  // Compute the cumulative paddingTop for each round so its first card is
-  // vertically centered relative to the pair of cards that feed into it.
-  // At round i, offset = sum over j=0..i-1 of (CARD_HEIGHT_PX + gap(j)) / 2
-  const roundPaddingTop = sortedRounds.map((_, i) => {
-    let offset = 0;
-    for (let j = 0; j < i; j++) {
-      const gap = Math.pow(2, j) * GAP_BASE_PX;
-      offset += (CARD_HEIGHT_PX + gap) / 2;
-    }
-    return offset;
-  });
+  const firstRoundMatchCount = sortedRounds[0].matches.length;
+  // Total atomic rows = matches in first round × UNIT_ROWS
+  const totalRows = firstRoundMatchCount * UNIT_ROWS;
 
   return (
-    <div className="overflow-x-auto pb-4">
-      <div className="flex items-start min-w-max px-4 py-8">
-        {sortedRounds.map((round, roundIndex) => (
-          <Fragment key={round.id}>
-            <div className="flex flex-col flex-shrink-0">
-              {/* Round Header */}
-              <div className="text-center mb-6">
-                <h3 className="font-semibold text-sm text-secondary uppercase tracking-wider">
+    <div className="overflow-x-auto pb-4 px-4 py-8">
+      <table style={{ borderCollapse: "collapse", tableLayout: "fixed" }} className="min-w-max">
+        {/* Column headers */}
+        <thead>
+          <tr>
+            {sortedRounds.map((round, roundIndex) => (
+              <Fragment key={round.id}>
+                <th
+                  className="text-center pb-4 font-semibold text-sm text-secondary uppercase tracking-wider"
+                  style={{ width: "224px", padding: "0 0 16px 0" }}
+                >
                   {round.name}
-                </h3>
-                <div className="mt-2 text-xs text-muted">
-                  {round.matches.length} match
-                  {round.matches.length !== 1 ? "es" : ""}
-                </div>
-              </div>
+                  <div className="mt-1 text-xs text-muted font-normal normal-case tracking-normal">
+                    {round.matches.length} match
+                    {round.matches.length !== 1 ? "es" : ""}
+                  </div>
+                </th>
+                {/* Connector column header — empty */}
+                {roundIndex < sortedRounds.length - 1 && (
+                  <th key={`conn-head-${round.id}`} style={{ width: "40px", padding: 0 }} />
+                )}
+              </Fragment>
+            ))}
+          </tr>
+        </thead>
 
-              {/* Matches Column */}
-              <div
-                className="flex flex-col"
-                style={{
-                  gap: `${Math.pow(2, roundIndex) * 1.5}rem`,
-                  paddingTop: `${roundPaddingTop[roundIndex]}px`,
-                }}
-              >
-                {round.matches.map((match) => (
-                  <BracketMatchCard
-                    key={match.id}
-                    match={match}
-                    onClick={() => onMatchClick?.(match.id)}
-                    onSeed={() => onSeedMatch?.(match.id)}
-                    onStart={() => onStartMatch?.(match.id)}
-                    onComplete={() => onCompleteMatch?.(match.id)}
-                    onWalkover={() => onWalkoverMatch?.(match.id)}
-                    onCorrectScore={() => onCorrectScore?.(match.id)}
-                    onEdit={() => onEditMatch?.(match.id)}
-                  />
-                ))}
-              </div>
-            </div>
+        <tbody>
+          {Array.from({ length: totalRows }).map((_, rowIdx) => (
+            <tr key={rowIdx} style={{ height: "20px" }}>
+              {sortedRounds.map((round, roundIndex) => {
+                // How many unit rows each match in this round spans
+                const rowsPerMatch = UNIT_ROWS * Math.pow(2, roundIndex);
+                // Which match occupies this row (if any starts here)
+                const matchIndex = rowIdx / rowsPerMatch;
+                const isMatchStart =
+                  Number.isInteger(matchIndex) && matchIndex < round.matches.length;
+                const match = isMatchStart ? round.matches[matchIndex] : null;
 
-            {/* Connector column between this round and the next */}
-            {roundIndex < sortedRounds.length - 1 && round.matches.length > 1 && (
-              <BracketConnectorColumn
-                key={`connector-${round.id}`}
-                sourceMatchCount={round.matches.length}
-                roundIndex={roundIndex}
-              />
-            )}
+                const isLastRound = roundIndex === sortedRounds.length - 1;
 
-            {/* Spacer between last connector stub and next round column */}
-            {roundIndex < sortedRounds.length - 1 && (
-              <div key={`spacer-${round.id}`} className="w-6 flex-shrink-0" />
-            )}
-          </Fragment>
-        ))}
-      </div>
+                // Connector logic for each pair of source matches
+                // A connector cell spans 2 * rowsPerMatch rows, starting at even pair boundaries
+                const pairRowSpan = rowsPerMatch * 2;
+                const isPairStart = rowIdx % pairRowSpan === 0;
+                const pairIndex = rowIdx / pairRowSpan;
+                const pairCount = Math.floor(round.matches.length / 2);
+                const isConnectorStart = !isLastRound && isPairStart && pairIndex < pairCount;
+
+                return (
+                  <Fragment key={`round-${roundIndex}-row-${rowIdx}`}>
+                    {/* Match cell: only rendered at the start row of each match */}
+                    {isMatchStart ? (
+                      <td
+                        key={`match-${match!.id}`}
+                        rowSpan={rowsPerMatch}
+                        style={{ padding: "4px", verticalAlign: "middle" }}
+                      >
+                        <BracketMatchCard
+                          match={match!}
+                          onClick={() => onMatchClick?.(match!.id)}
+                          onSeed={() => onSeedMatch?.(match!.id)}
+                          onStart={() => onStartMatch?.(match!.id)}
+                          onComplete={() => onCompleteMatch?.(match!.id)}
+                          onWalkover={() => onWalkoverMatch?.(match!.id)}
+                          onCorrectScore={() => onCorrectScore?.(match!.id)}
+                          onEdit={() => onEditMatch?.(match!.id)}
+                        />
+                      </td>
+                    ) : // Non-start rows of a match span are consumed — skip rendering
+                    !isMatchStart && rowIdx % rowsPerMatch !== 0 ? null : (
+                      <td key={`empty-${roundIndex}-${rowIdx}`} style={{ padding: "4px" }} />
+                    )}
+
+                    {/* Connector cell between this round and next */}
+                    {!isLastRound &&
+                      (isConnectorStart ? (
+                        <td
+                          key={`conn-${roundIndex}-${pairIndex}`}
+                          rowSpan={pairRowSpan}
+                          style={{
+                            padding: 0,
+                            position: "relative",
+                            width: "40px",
+                          }}
+                        >
+                          {/*
+                            Draw a bracket connector:
+                            Top match mid  → horizontal right → vertical down to bottom match mid
+                            Bottom match mid → horizontal right → vertical up to top match mid
+                            At mid-point: horizontal stub to the right
+                          */}
+                          {/* Top arm: right border from 25% to 50% */}
+                          <div
+                            className="absolute border-r border-default"
+                            style={{
+                              top: "25%",
+                              bottom: "50%",
+                              left: 0,
+                              right: 0,
+                            }}
+                          />
+                          {/* Bottom arm: right border from 50% to 75% */}
+                          <div
+                            className="absolute border-r border-default"
+                            style={{
+                              top: "50%",
+                              bottom: "25%",
+                              left: 0,
+                              right: 0,
+                            }}
+                          />
+                          {/* Top horizontal cap at 25% */}
+                          <div
+                            className="absolute border-t border-default"
+                            style={{ top: "25%", left: 0, right: 0 }}
+                          />
+                          {/* Bottom horizontal cap at 75% */}
+                          <div
+                            className="absolute border-b border-default"
+                            style={{ bottom: "25%", left: 0, right: 0 }}
+                          />
+                          {/* Outgoing stub at 50% toward next round */}
+                          <div
+                            className="absolute border-t border-default"
+                            style={{ top: "50%", left: "50%", right: 0 }}
+                          />
+                        </td>
+                      ) : // Non-start rows of connector span — skip
+                      rowIdx % pairRowSpan !== 0 ? null : (
+                        <td
+                          key={`conn-skip-${roundIndex}-${rowIdx}`}
+                          style={{ padding: 0, width: "40px" }}
+                        />
+                      ))}
+                  </Fragment>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 };
