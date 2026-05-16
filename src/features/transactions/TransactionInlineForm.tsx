@@ -70,7 +70,8 @@ export function TransactionInlineForm(props: TransactionInlineFormProps) {
       payment_method: initialValues?.payment_method ?? undefined,
       amount: initialValues?.amount ?? 0,
       notes: initialValues?.notes ?? "",
-      transacted_at: initialValues?.transacted_at ?? null,
+      transacted_at:
+        initialValues?.transacted_at ?? (new Date() as TransactionFormValues["transacted_at"]),
     } satisfies TransactionFormValues,
     onSubmit: async ({ value }) => {
       const payload: CreateTransactionRequest | UpdateTransactionRequest = {
