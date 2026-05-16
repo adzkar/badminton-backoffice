@@ -10,7 +10,7 @@ async function seedMatch(
   data: SeedMatchRequest,
 ): Promise<DetailResponse<MatchListItem>> {
   const response = await fetch(matchEndpoints.seed(tournamentId, id), {
-    method: "PUT",
+    method: "POST",
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
   });

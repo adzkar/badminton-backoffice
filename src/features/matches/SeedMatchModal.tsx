@@ -69,6 +69,7 @@ export const SeedMatchModal = (props: SeedMatchModalProps) => {
               onChange={field.handleChange}
               error={field.state.meta.errors[0]}
               required
+              isSearchable
             />
           )}
         </form.Field>
@@ -95,6 +96,7 @@ export const SeedMatchModal = (props: SeedMatchModalProps) => {
               onChange={field.handleChange}
               error={field.state.meta.errors[0]}
               required
+              isSearchable
             />
           )}
         </form.Field>
