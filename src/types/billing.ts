@@ -16,7 +16,7 @@ export interface PlayerOutstanding {
 
 export interface ReceiptItem {
   transaction_id: string;
-  item_type: string;
+  type: string;
   amount: number;
   payment_method: string;
   paid_at: string;

@@ -166,28 +166,30 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
           </div>
         ) : receipts && receipts.data.receipts.length > 0 ? (
           <div className="card divide-y divide-[var(--color-border)]">
-            {receipts.data.receipts.map((receipt) => (
-              <div
-                key={receipt.transaction_id}
-                className="flex items-center justify-between py-3 px-4"
-              >
-                <div>
-                  <p className="text-sm font-medium capitalize">{receipt.item_type}</p>
-                  <p className="text-xs text-secondary">
-                    <span className="capitalize">{receipt.payment_method}</span>
-                    {receipt.notes && <span> · {receipt.notes}</span>}
-                  </p>
+            {receipts.data.receipts.map((receipt) => {
+              return (
+                <div
+                  key={receipt.transaction_id}
+                  className="flex items-center justify-between py-3 px-4"
+                >
+                  <div>
+                    <p className="text-sm font-medium capitalize">{receipt.type}</p>
+                    <p className="text-xs text-secondary">
+                      <span className="capitalize">{receipt.payment_method}</span>
+                      {receipt.notes && <span> · {receipt.notes}</span>}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-mono text-sm font-medium text-[var(--color-success)]">
+                      {formatCurrency(receipt.amount)}
+                    </p>
+                    <p className="text-xs text-secondary">
+                      {intlFormatDate(new Date(receipt.paid_at), "en")}
+                    </p>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <p className="font-mono text-sm font-medium text-[var(--color-success)]">
-                    {formatCurrency(receipt.amount)}
-                  </p>
-                  <p className="text-xs text-secondary">
-                    {intlFormatDate(new Date(receipt.paid_at), "en")}
-                  </p>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <p className="text-secondary text-sm">No payment receipts found.</p>

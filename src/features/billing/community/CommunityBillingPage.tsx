@@ -189,7 +189,7 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
                       className="flex items-center justify-between py-2.5 px-4"
                     >
                       <div>
-                        <p className="text-sm capitalize">{receipt.item_type}</p>
+                        <p className="text-sm capitalize">{receipt.type}</p>
                         <p className="text-xs text-secondary">
                           <span className="capitalize">{receipt.payment_method}</span>
                           {receipt.notes && <span> · {receipt.notes}</span>}
