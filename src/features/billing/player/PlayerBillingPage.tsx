@@ -5,6 +5,7 @@ import {
   useGetPlayerOutstanding,
   useGetPlayerReceipts,
 } from "@/services/billing";
+import { useGetMatches } from "@/services/matches";
 import { storage, StorageKey } from "@/utils/storage";
 import { Skeleton } from "@/components/loadingAnimation/Skeleton";
 import { intlFormatDate } from "@/utils/date";
@@ -40,14 +41,20 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
     tournamentId,
     playerId,
   );
-  const { data: receipts, isLoading: isLoadingReceipts } = useGetPlayerReceipts(
+  const { data: receiptsRes, isLoading: isLoadingReceipts } = useGetPlayerReceipts(
     tournamentId,
     playerId,
   );
+  const { data: matchesRes, isLoading: isLoadingMatches } = useGetMatches(tournamentId, {
+    player_id: playerId,
+    page_size: 100,
+  });
 
   const summary = summaryRes?.data;
   const outstanding = outstandingRes?.data;
-  const playerName = summary?.player_name ?? outstanding?.player_name ?? "Player";
+  const receipts = receiptsRes?.data;
+  const matches = matchesRes?.data.items ?? [];
+  const playerName = summary?.player_name ?? outstanding?.player_name ?? "";
 
   return (
     <>
@@ -73,7 +80,11 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
             <span className="capitalize">{playerName}</span>
           )}
         </div>
-        <h1 className="font-display text-4xl capitalize">{playerName}</h1>
+        {isLoadingSummary ? (
+          <Skeleton className="h-10 w-48 mt-1" />
+        ) : (
+          <h1 className="font-display text-4xl capitalize">{playerName}</h1>
+        )}
         <p className="text-secondary mt-2">Billing overview for this player.</p>
       </div>
 
@@ -119,83 +130,215 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
         )}
       </div>
 
-      {/* Outstanding Section */}
-      <div className="mb-10">
-        <SectionHeader title="Outstanding Charges" icon="lucide:alert-circle" />
-        {isLoadingOutstanding ? (
-          <div className="space-y-2">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-12 rounded-[var(--radius-md)]" />
-            ))}
-          </div>
-        ) : outstanding && outstanding.outstanding_items.length > 0 ? (
-          <>
-            <div className="card divide-y divide-[var(--color-border)]">
-              {outstanding.outstanding_items.map((item, i) => (
-                <div key={i} className="flex items-center justify-between py-3 px-4">
-                  <div>
-                    <p className="text-sm font-medium capitalize">{item.description}</p>
-                    <p className="text-xs text-secondary capitalize">{item.type}</p>
-                  </div>
-                  <span className="font-mono text-sm font-medium text-[var(--color-error)]">
-                    {formatCurrency(item.amount)}
-                  </span>
-                </div>
+      {/* Outstanding + Receipts side-by-side */}
+      <div className="mb-10 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+        {/* Outstanding Section */}
+        <div>
+          <SectionHeader title="Outstanding Charges" icon="lucide:alert-circle" />
+          {isLoadingOutstanding ? (
+            <div className="space-y-2">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <Skeleton key={i} className="h-12 rounded-[var(--radius-md)]" />
               ))}
             </div>
-            <div className="mt-3 flex items-center justify-end gap-2">
-              <span className="text-sm text-secondary">Total Outstanding</span>
-              <span className="font-mono font-semibold text-[var(--color-error)]">
-                {formatCurrency(outstanding.total_outstanding)}
-              </span>
+          ) : outstanding && outstanding.outstanding_items.length > 0 ? (
+            <>
+              <div className="card divide-y divide-[var(--color-border)]">
+                {outstanding.outstanding_items.map((item) => (
+                  <div
+                    key={`${item.type}-${item.description}`}
+                    className="flex items-center justify-between py-3 px-4"
+                  >
+                    <div>
+                      <p className="text-sm font-medium capitalize">{item.description}</p>
+                      <p className="text-xs text-secondary capitalize">
+                        {item.type}
+                        {item.due_date && (
+                          <span className="ml-1">
+                            · due {intlFormatDate(new Date(item.due_date), "en")}
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                    <span className="font-mono text-sm font-medium text-[var(--color-error)]">
+                      {formatCurrency(item.amount)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 flex items-center justify-end gap-2">
+                <span className="text-sm text-secondary">Total Outstanding</span>
+                <span className="font-mono font-semibold text-[var(--color-error)]">
+                  {formatCurrency(outstanding.total_outstanding)}
+                </span>
+              </div>
+            </>
+          ) : (
+            <p className="text-secondary text-sm">No outstanding charges.</p>
+          )}
+        </div>
+
+        {/* Receipts Section */}
+        <div>
+          <SectionHeader title="Payment Receipts" icon="lucide:receipt" />
+          {isLoadingReceipts ? (
+            <div className="space-y-2">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-12 rounded-[var(--radius-md)]" />
+              ))}
             </div>
-          </>
-        ) : (
-          <p className="text-secondary text-sm">No outstanding charges.</p>
-        )}
+          ) : receipts && receipts.receipts.length > 0 ? (
+            <>
+              <div className="card divide-y divide-[var(--color-border)]">
+                {receipts.receipts.map((receipt) => (
+                  <div
+                    key={receipt.transaction_id}
+                    className="flex items-center justify-between py-3 px-4"
+                  >
+                    <div>
+                      <p className="text-sm font-medium capitalize">{receipt.type}</p>
+                      <p className="text-xs text-secondary">
+                        <span className="capitalize">{receipt.payment_method}</span>
+                        {receipt.notes && <span> · {receipt.notes}</span>}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-mono text-sm font-medium text-[var(--color-success)]">
+                        {formatCurrency(receipt.amount)}
+                      </p>
+                      <p className="text-xs text-secondary">
+                        {intlFormatDate(new Date(receipt.paid_at), "en")}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 flex items-center justify-end gap-2">
+                <span className="text-sm text-secondary">Total Paid</span>
+                <span className="font-mono font-semibold text-[var(--color-success)]">
+                  {formatCurrency(receipts.total_paid)}
+                </span>
+              </div>
+            </>
+          ) : (
+            <p className="text-secondary text-sm">No payment receipts found.</p>
+          )}
+        </div>
       </div>
 
-      {/* Receipts Section */}
+      {/* Matches Section */}
       <div className="mb-10">
-        <SectionHeader title="Payment Receipts" icon="lucide:receipt" />
-        {isLoadingReceipts ? (
+        <SectionHeader title="Matches" icon="lucide:swords" />
+        {isLoadingMatches ? (
           <div className="space-y-2">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-12 rounded-[var(--radius-md)]" />
+              <Skeleton key={i} className="h-16 rounded-[var(--radius-md)]" />
             ))}
           </div>
-        ) : receipts && receipts.data.receipts.length > 0 ? (
+        ) : matches.length > 0 ? (
           <div className="card divide-y divide-[var(--color-border)]">
-            {receipts.data.receipts.map((receipt) => {
+            {matches.map((match) => {
+              const isPlayerInPairA =
+                match.pair_a.player_1.id === playerId || match.pair_a.player_2.id === playerId;
+              const myPair = isPlayerInPairA ? match.pair_a : match.pair_b;
+              const opponentPair = isPlayerInPairA ? match.pair_b : match.pair_a;
+              const myScore = isPlayerInPairA
+                ? match.winner_id === match.pair_a.id
+                  ? match.winner_score
+                  : match.loser_score
+                : match.winner_id === match.pair_b.id
+                  ? match.winner_score
+                  : match.loser_score;
+              const opponentScore = isPlayerInPairA
+                ? match.winner_id === match.pair_b.id
+                  ? match.winner_score
+                  : match.loser_score
+                : match.winner_id === match.pair_a.id
+                  ? match.winner_score
+                  : match.loser_score;
+              const isWinner =
+                match.status === "completed" &&
+                (isPlayerInPairA
+                  ? match.winner_id === match.pair_a.id
+                  : match.winner_id === match.pair_b.id);
+              const isCompleted = match.status === "completed" || match.status === "walkover";
+
               return (
-                <div
-                  key={receipt.transaction_id}
-                  className="flex items-center justify-between py-3 px-4"
-                >
-                  <div>
-                    <p className="text-sm font-medium capitalize">{receipt.type}</p>
-                    <p className="text-xs text-secondary">
-                      <span className="capitalize">{receipt.payment_method}</span>
-                      {receipt.notes && <span> · {receipt.notes}</span>}
-                    </p>
+                <div key={match.id} className="flex items-center justify-between py-3 px-4 gap-4">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-sm font-medium capitalize truncate">
+                        {myPair.player_1.name} / {myPair.player_2.name}
+                      </p>
+                      <span className="text-xs text-secondary">vs</span>
+                      <p className="text-sm text-secondary capitalize truncate">
+                        {opponentPair.player_1.name} / {opponentPair.player_2.name}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 mt-0.5 flex-wrap text-xs text-secondary">
+                      <span>{match.round_id.name}</span>
+                      {match.court && <span>· {match.court.name}</span>}
+                      {match.completed_at && (
+                        <span>· {intlFormatDate(new Date(match.completed_at), "en")}</span>
+                      )}
+                      {match.shuttles_used != null && <span>· {match.shuttles_used} shuttles</span>}
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <p className="font-mono text-sm font-medium text-[var(--color-success)]">
-                      {formatCurrency(receipt.amount)}
-                    </p>
-                    <p className="text-xs text-secondary">
-                      {intlFormatDate(new Date(receipt.paid_at), "en")}
-                    </p>
+                  <div className="flex items-center gap-3 shrink-0">
+                    {isCompleted && myScore != null && opponentScore != null ? (
+                      <span className="font-mono text-sm font-semibold">
+                        {myScore} – {opponentScore}
+                      </span>
+                    ) : null}
+                    <MatchStatusBadge status={match.status} isWinner={isWinner} />
                   </div>
                 </div>
               );
             })}
           </div>
         ) : (
-          <p className="text-secondary text-sm">No payment receipts found.</p>
+          <p className="text-secondary text-sm">No matches found for this player.</p>
         )}
       </div>
     </>
+  );
+}
+
+interface MatchStatusBadgeProps {
+  status: string;
+  isWinner: boolean;
+}
+
+function MatchStatusBadge({ status, isWinner }: MatchStatusBadgeProps) {
+  if (status === "completed") {
+    return isWinner ? (
+      <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--color-success)]/10 text-[var(--color-success)]">
+        Win
+      </span>
+    ) : (
+      <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--color-error)]/10 text-[var(--color-error)]">
+        Loss
+      </span>
+    );
+  }
+  if (status === "walkover") {
+    return (
+      <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--color-warning)]/10 text-[var(--color-warning)]">
+        W/O
+      </span>
+    );
+  }
+  if (status === "ongoing") {
+    return (
+      <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--color-accent)]/10 text-[var(--color-accent)]">
+        Live
+      </span>
+    );
+  }
+  return (
+    <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-secondary/10 text-secondary">
+      Pending
+    </span>
   );
 }
 
