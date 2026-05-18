@@ -5,6 +5,8 @@ import {
   useGetCommunityOutstanding,
   useGetCommunityReceipts,
 } from "@/services/billing";
+import { useGetMatches } from "@/services/matches";
+import type { MatchListItem } from "@/types/matches";
 import { storage, StorageKey } from "@/utils/storage";
 import { Skeleton } from "@/components/loadingAnimation/Skeleton";
 import { intlFormatDate } from "@/utils/date";
@@ -44,11 +46,35 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
     tournamentId,
     communityId,
   );
+  const { data: matchesRes, isLoading: isLoadingMatches } = useGetMatches(tournamentId, {
+    community_id: communityId,
+    page_size: 100,
+  });
 
   const summary = summaryRes?.data;
   const outstanding = outstandingRes?.data;
   const receipts = receiptsRes?.data;
-  const communityName = summary?.community_name ?? outstanding?.community_name ?? "Community";
+  const allMatches = matchesRes?.data.items ?? [];
+
+  const matchesByPlayer = allMatches.reduce<
+    Record<string, { name: string; matches: MatchListItem[] }>
+  >((acc, match) => {
+    const communityPlayers = [
+      match.pair_a.player_1,
+      match.pair_a.player_2,
+      match.pair_b.player_1,
+      match.pair_b.player_2,
+    ].filter((p) => p.community.id === communityId);
+    communityPlayers.forEach((p) => {
+      if (!acc[p.id]) acc[p.id] = { name: p.name, matches: [] };
+      if (!acc[p.id].matches.find((m) => m.id === match.id)) {
+        acc[p.id].matches.push(match);
+      }
+    });
+    return acc;
+  }, {});
+
+  const communityName = summary?.community_name ?? outstanding?.community_name ?? "";
 
   return (
     <>
@@ -74,7 +100,11 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
             <span className="capitalize">{communityName}</span>
           )}
         </div>
-        <h1 className="font-display text-4xl capitalize">{communityName}</h1>
+        {isLoadingSummary ? (
+          <Skeleton className="h-10 w-48 mt-1" />
+        ) : (
+          <h1 className="font-display text-4xl capitalize">{communityName}</h1>
+        )}
         <p className="text-secondary mt-2">Billing overview for this community.</p>
       </div>
 
@@ -117,109 +147,252 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
         )}
       </div>
 
-      {/* Outstanding Section */}
-      <div className="mb-10">
-        <SectionHeader title="Outstanding Charges" icon="lucide:alert-circle" />
-        {isLoadingOutstanding ? (
-          <div className="space-y-3">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-24 rounded-[var(--radius-md)]" />
-            ))}
-          </div>
-        ) : outstanding && outstanding.players.length > 0 ? (
-          <div className="space-y-4">
-            {outstanding.players.map((player) => (
-              <div key={player.player_id} className="card">
-                <div className="flex items-center justify-between px-4 pt-3 pb-2">
-                  <p className="font-medium capitalize">{player.player_name}</p>
-                  <span className="font-mono text-sm font-semibold text-[var(--color-error)]">
-                    {formatCurrency(player.total_outstanding)}
-                  </span>
-                </div>
-                <div className="divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">
-                  {player.items.map((item, i) => (
-                    <div key={i} className="flex items-center justify-between py-2.5 px-4">
-                      <div>
-                        <p className="text-sm capitalize">{item.description}</p>
-                        <p className="text-xs text-secondary capitalize">{item.type}</p>
-                      </div>
-                      <span className="font-mono text-sm text-[var(--color-error)]">
-                        {formatCurrency(item.amount)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-            <div className="flex items-center justify-end gap-2 pt-1">
-              <span className="text-sm text-secondary">Total Community Outstanding</span>
-              <span className="font-mono font-semibold text-[var(--color-error)]">
-                {formatCurrency(outstanding.summary.total_outstanding_amount)}
-              </span>
+      {/* Outstanding + Receipts side-by-side */}
+      <div className="mb-10 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+        {/* Outstanding Section */}
+        <div>
+          <SectionHeader title="Outstanding Charges" icon="lucide:alert-circle" />
+          {isLoadingOutstanding ? (
+            <div className="space-y-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <Skeleton key={i} className="h-24 rounded-[var(--radius-md)]" />
+              ))}
             </div>
-          </div>
-        ) : (
-          <p className="text-secondary text-sm">No outstanding charges.</p>
-        )}
-      </div>
+          ) : outstanding && outstanding.players.length > 0 ? (
+            <div className="space-y-4">
+              {outstanding.players.map((player) => (
+                <div key={player.player_id} className="card">
+                  <div className="flex items-center justify-between px-4 pt-3 pb-2">
+                    <p className="font-medium capitalize">{player.player_name}</p>
+                    <span className="font-mono text-sm font-semibold text-[var(--color-error)]">
+                      {formatCurrency(player.total_outstanding)}
+                    </span>
+                  </div>
+                  <div className="divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">
+                    {player.items.map((item) => (
+                      <div
+                        key={`${item.type}-${item.description}`}
+                        className="flex items-center justify-between py-2.5 px-4"
+                      >
+                        <div>
+                          <p className="text-sm capitalize">{item.description}</p>
+                          <p className="text-xs text-secondary capitalize">
+                            {item.type}
+                            {item.due_date && (
+                              <span className="ml-1">
+                                · due {intlFormatDate(new Date(item.due_date), "en")}
+                              </span>
+                            )}
+                          </p>
+                        </div>
+                        <span className="font-mono text-sm text-[var(--color-error)]">
+                          {formatCurrency(item.amount)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <span className="text-sm text-secondary">Total Community Outstanding</span>
+                <span className="font-mono font-semibold text-[var(--color-error)]">
+                  {formatCurrency(outstanding.summary.total_outstanding_amount)}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <p className="text-secondary text-sm">No outstanding charges.</p>
+          )}
+        </div>
 
-      {/* Receipts Section */}
+        {/* Receipts Section */}
+        <div>
+          <SectionHeader title="Payment Receipts" icon="lucide:receipt" />
+          {isLoadingReceipts ? (
+            <div className="space-y-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <Skeleton key={i} className="h-24 rounded-[var(--radius-md)]" />
+              ))}
+            </div>
+          ) : receipts && receipts.players.length > 0 ? (
+            <div className="space-y-4">
+              {receipts.players.map((player) => (
+                <div key={player.player_id} className="card">
+                  <div className="flex items-center justify-between px-4 pt-3 pb-2">
+                    <p className="font-medium capitalize">{player.player_name}</p>
+                    <span className="font-mono text-sm font-semibold text-[var(--color-success)]">
+                      {formatCurrency(player.total_paid)}
+                    </span>
+                  </div>
+                  <div className="divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">
+                    {player.receipts.map((receipt) => (
+                      <div
+                        key={receipt.transaction_id}
+                        className="flex items-center justify-between py-2.5 px-4"
+                      >
+                        <div>
+                          <p className="text-sm capitalize">{receipt.type}</p>
+                          <p className="text-xs text-secondary">
+                            <span className="capitalize">{receipt.payment_method}</span>
+                            {receipt.notes && <span> · {receipt.notes}</span>}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-mono text-sm font-medium text-[var(--color-success)]">
+                            {formatCurrency(receipt.amount)}
+                          </p>
+                          <p className="text-xs text-secondary">
+                            {intlFormatDate(new Date(receipt.paid_at), "en")}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <span className="text-sm text-secondary">Total Community Paid</span>
+                <span className="font-mono font-semibold text-[var(--color-success)]">
+                  {formatCurrency(receipts.players.reduce((sum, p) => sum + p.total_paid, 0))}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <p className="text-secondary text-sm">No payment receipts found.</p>
+          )}
+        </div>
+      </div>
+      {/* Matches Section */}
       <div className="mb-10">
-        <SectionHeader title="Payment Receipts" icon="lucide:receipt" />
-        {isLoadingReceipts ? (
+        <SectionHeader title="Matches" icon="lucide:swords" />
+        {isLoadingMatches ? (
           <div className="space-y-3">
             {Array.from({ length: 3 }).map((_, i) => (
               <Skeleton key={i} className="h-24 rounded-[var(--radius-md)]" />
             ))}
           </div>
-        ) : receipts && receipts.players.length > 0 ? (
+        ) : Object.keys(matchesByPlayer).length > 0 ? (
           <div className="space-y-4">
-            {receipts.players.map((player) => (
-              <div key={player.player_id} className="card">
+            {Object.entries(matchesByPlayer).map(([playerId, { name, matches }]) => (
+              <div key={playerId} className="card">
                 <div className="flex items-center justify-between px-4 pt-3 pb-2">
-                  <p className="font-medium capitalize">{player.player_name}</p>
-                  <span className="font-mono text-sm font-semibold text-[var(--color-success)]">
-                    {formatCurrency(player.total_paid)}
+                  <p className="font-medium capitalize">{name}</p>
+                  <span className="text-xs text-secondary">
+                    {matches.length} match{matches.length !== 1 ? "es" : ""}
                   </span>
                 </div>
                 <div className="divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">
-                  {player.receipts.map((receipt) => (
-                    <div
-                      key={receipt.transaction_id}
-                      className="flex items-center justify-between py-2.5 px-4"
-                    >
-                      <div>
-                        <p className="text-sm capitalize">{receipt.type}</p>
-                        <p className="text-xs text-secondary">
-                          <span className="capitalize">{receipt.payment_method}</span>
-                          {receipt.notes && <span> · {receipt.notes}</span>}
-                        </p>
+                  {matches.map((match) => {
+                    const isPlayerInPairA =
+                      match.pair_a.player_1.id === playerId ||
+                      match.pair_a.player_2.id === playerId;
+                    const myPair = isPlayerInPairA ? match.pair_a : match.pair_b;
+                    const opponentPair = isPlayerInPairA ? match.pair_b : match.pair_a;
+                    const myScore = isPlayerInPairA
+                      ? match.winner_id === match.pair_a.id
+                        ? match.winner_score
+                        : match.loser_score
+                      : match.winner_id === match.pair_b.id
+                        ? match.winner_score
+                        : match.loser_score;
+                    const opponentScore = isPlayerInPairA
+                      ? match.winner_id === match.pair_b.id
+                        ? match.winner_score
+                        : match.loser_score
+                      : match.winner_id === match.pair_a.id
+                        ? match.winner_score
+                        : match.loser_score;
+                    const isWinner =
+                      match.status === "completed" &&
+                      (isPlayerInPairA
+                        ? match.winner_id === match.pair_a.id
+                        : match.winner_id === match.pair_b.id);
+                    const isCompleted = match.status === "completed" || match.status === "walkover";
+
+                    return (
+                      <div
+                        key={match.id}
+                        className="flex items-center justify-between py-2.5 px-4 gap-4"
+                      >
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap text-sm">
+                            <span className="font-medium capitalize truncate">
+                              {myPair.player_1.name} / {myPair.player_2.name}
+                            </span>
+                            <span className="text-xs text-secondary">vs</span>
+                            <span className="text-secondary capitalize truncate">
+                              {opponentPair.player_1.name} / {opponentPair.player_2.name}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2 mt-0.5 flex-wrap text-xs text-secondary">
+                            <span>{match.round_id.name}</span>
+                            {match.court && <span>· {match.court.name}</span>}
+                            {match.completed_at && (
+                              <span>· {intlFormatDate(new Date(match.completed_at), "en")}</span>
+                            )}
+                            {match.shuttles_used != null && (
+                              <span>· {match.shuttles_used} shuttles</span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3 shrink-0">
+                          {isCompleted && myScore != null && opponentScore != null ? (
+                            <span className="font-mono text-sm font-semibold">
+                              {myScore} – {opponentScore}
+                            </span>
+                          ) : null}
+                          <MatchStatusBadge status={match.status} isWinner={isWinner} />
+                        </div>
                       </div>
-                      <div className="text-right">
-                        <p className="font-mono text-sm font-medium text-[var(--color-success)]">
-                          {formatCurrency(receipt.amount)}
-                        </p>
-                        <p className="text-xs text-secondary">
-                          {intlFormatDate(new Date(receipt.paid_at), "en")}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             ))}
-            <div className="flex items-center justify-end gap-2 pt-1">
-              <span className="text-sm text-secondary">Total Community Paid</span>
-              <span className="font-mono font-semibold text-[var(--color-success)]">
-                {formatCurrency(receipts.players.reduce((sum, p) => sum + p.total_paid, 0))}
-              </span>
-            </div>
           </div>
         ) : (
-          <p className="text-secondary text-sm">No payment receipts found.</p>
+          <p className="text-secondary text-sm">No matches found for this community.</p>
         )}
       </div>
     </>
+  );
+}
+
+interface MatchStatusBadgeProps {
+  status: string;
+  isWinner: boolean;
+}
+
+function MatchStatusBadge({ status, isWinner }: MatchStatusBadgeProps) {
+  if (status === "completed") {
+    return isWinner ? (
+      <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--color-success)]/10 text-[var(--color-success)]">
+        Win
+      </span>
+    ) : (
+      <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--color-error)]/10 text-[var(--color-error)]">
+        Loss
+      </span>
+    );
+  }
+  if (status === "walkover") {
+    return (
+      <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--color-warning)]/10 text-[var(--color-warning)]">
+        W/O
+      </span>
+    );
+  }
+  if (status === "ongoing") {
+    return (
+      <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--color-accent)]/10 text-[var(--color-accent)]">
+        Live
+      </span>
+    );
+  }
+  return (
+    <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-secondary/10 text-secondary">
+      Pending
+    </span>
   );
 }
 
