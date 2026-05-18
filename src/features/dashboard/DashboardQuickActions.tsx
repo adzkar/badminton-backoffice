@@ -6,7 +6,7 @@ export function DashboardQuickActions() {
     <>
       <h2 className="text-xl font-semibold">Quick Actions</h2>
 
-      <div className="card card-featured space-y-3">
+      <div className="card card-featured space-y-3 p-6">
         <Button
           variant="filled"
           color="primary"

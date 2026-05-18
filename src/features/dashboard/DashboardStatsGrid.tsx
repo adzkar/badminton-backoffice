@@ -17,7 +17,7 @@ interface StatCardProps {
 
 function StatCard({ icon, label, value, trend, isLoading }: StatCardProps) {
   return (
-    <div className="card card-interactive hover-lift">
+    <div className="card card-interactive hover-lift p-6">
       <div className="flex items-start justify-between">
         <div className="w-10 h-10 rounded-lg bg-[var(--color-accent)]/10 flex items-center justify-center">
           <Icon icon={icon} className="w-5 h-5 text-[var(--color-accent)]" />
