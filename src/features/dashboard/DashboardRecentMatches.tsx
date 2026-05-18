@@ -1,5 +1,6 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/button/Button";
 import { Chip } from "@/components/chip/Chip";
 import { Table } from "@/components/table/Table";
@@ -9,6 +10,7 @@ import { useGetMatches } from "@/services/matches";
 import { storage, StorageKey } from "@/utils/storage";
 import { dataSourceFormatter } from "@/utils/table";
 import { useNavigate } from "@tanstack/react-router";
+import { TOURNAMENT_CHANGE_EVENT } from "@/constants/tournament";
 
 interface MatchRow extends InitRecordType {
   id: string;
@@ -84,8 +86,21 @@ const matchColumns: TableColumn<MatchRow>[] = [
 ];
 
 export function DashboardRecentMatches() {
-  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const queryClient = useQueryClient();
+  const [tournamentId, setTournamentId] = useState(
+    () => storage.get(StorageKey.ActiveTournamentId) ?? "",
+  );
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleTournamentChange = (e: CustomEvent) => {
+      const newId = e.detail?.tournamentId ?? "";
+      setTournamentId(newId);
+      queryClient.invalidateQueries({ queryKey: ["tournaments"] });
+    };
+    window.addEventListener(TOURNAMENT_CHANGE_EVENT as any, handleTournamentChange);
+    return () => window.removeEventListener(TOURNAMENT_CHANGE_EVENT as any, handleTournamentChange);
+  }, [queryClient]);
 
   const { data, isLoading } = useGetMatches(tournamentId, {
     page: 1,

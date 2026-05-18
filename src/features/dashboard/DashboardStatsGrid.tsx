@@ -1,8 +1,11 @@
+import { useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useGetTournaments } from "@/services/tournaments";
 import { useGetMatches } from "@/services/matches";
 import { useGetRegistrationSummary } from "@/services/player-registration";
 import { storage, StorageKey } from "@/utils/storage";
+import { TOURNAMENT_CHANGE_EVENT } from "@/constants/tournament";
 
 interface StatCardProps {
   icon: string;
@@ -46,8 +49,21 @@ function formatToday(): string {
 }
 
 export function DashboardStatsGrid() {
-  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const queryClient = useQueryClient();
+  const [tournamentId, setTournamentId] = useState(
+    () => storage.get(StorageKey.ActiveTournamentId) ?? "",
+  );
   const today = formatToday();
+
+  useEffect(() => {
+    const handleTournamentChange = (e: CustomEvent) => {
+      const newId = e.detail?.tournamentId ?? "";
+      setTournamentId(newId);
+      queryClient.invalidateQueries({ queryKey: ["tournaments"] });
+    };
+    window.addEventListener(TOURNAMENT_CHANGE_EVENT as any, handleTournamentChange);
+    return () => window.removeEventListener(TOURNAMENT_CHANGE_EVENT as any, handleTournamentChange);
+  }, [queryClient]);
 
   const { data: tournamentsData, isLoading: tournamentsLoading } = useGetTournaments({
     page: 1,
