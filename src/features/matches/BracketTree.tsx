@@ -11,6 +11,8 @@ interface BracketTreeProps {
   rounds: BracketRoundData[];
   onMatchClick?: (matchId: string) => void;
   onSeedMatch?: (matchId: string) => void;
+  onUnseedMatchA?: (matchId: string) => void;
+  onUnseedMatchB?: (matchId: string) => void;
   onStartMatch?: (matchId: string) => void;
   onCompleteMatch?: (matchId: string) => void;
   onWalkoverMatch?: (matchId: string) => void;
@@ -27,6 +29,8 @@ export const BracketTree = (props: BracketTreeProps) => {
     rounds,
     onMatchClick,
     onSeedMatch,
+    onUnseedMatchA,
+    onUnseedMatchB,
     onStartMatch,
     onCompleteMatch,
     onWalkoverMatch,
@@ -105,6 +109,8 @@ export const BracketTree = (props: BracketTreeProps) => {
                           match={match!}
                           onClick={() => onMatchClick?.(match!.id)}
                           onSeed={() => onSeedMatch?.(match!.id)}
+                          onUnseedA={() => onUnseedMatchA?.(match!.id)}
+                          onUnseedB={() => onUnseedMatchB?.(match!.id)}
                           onStart={() => onStartMatch?.(match!.id)}
                           onComplete={() => onCompleteMatch?.(match!.id)}
                           onWalkover={() => onWalkoverMatch?.(match!.id)}
@@ -193,6 +199,8 @@ interface BracketMatchCardProps {
   match: BracketMatchData;
   onClick?: () => void;
   onSeed?: () => void;
+  onUnseedA?: () => void;
+  onUnseedB?: () => void;
   onStart?: () => void;
   onComplete?: () => void;
   onWalkover?: () => void;
@@ -201,11 +209,22 @@ interface BracketMatchCardProps {
 }
 
 const BracketMatchCard = (props: BracketMatchCardProps) => {
-  const { match, onClick, onSeed, onStart, onComplete, onWalkover, onCorrectScore, onEdit } = props;
+  const {
+    match,
+    onClick,
+    onSeed,
+    onUnseedA,
+    onUnseedB,
+    onStart,
+    onComplete,
+    onWalkover,
+    onCorrectScore,
+    onEdit,
+  } = props;
 
   const hasPairA = !!match.pair_a;
   const hasPairB = !!match.pair_b;
-  const isEmpty = !hasPairA && !hasPairB;
+  const isEmpty = !hasPairA || !hasPairB;
   const status = match.status ?? "pending";
   const statusConfig = MATCH_STATUS_CONFIG[status];
 
@@ -430,6 +449,40 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
                 onClick={(e) => {
                   e.stopPropagation();
                   onSeed();
+                }}
+              />
+            </Tooltip>
+          )}
+
+          {/* Unseed Pair A */}
+          {hasPairA && onUnseedA && (
+            <Tooltip id={`unseed-a-${match.id}`} content="Unseed pair A">
+              <Button
+                variant="text"
+                color="danger"
+                size="small"
+                icon={<Icon icon="lucide:user-x" className="w-4 h-4" />}
+                aria-label="Unseed pair A"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onUnseedA();
+                }}
+              />
+            </Tooltip>
+          )}
+
+          {/* Unseed Pair B */}
+          {hasPairB && onUnseedB && (
+            <Tooltip id={`unseed-b-${match.id}`} content="Unseed pair B">
+              <Button
+                variant="text"
+                color="danger"
+                size="small"
+                icon={<Icon icon="lucide:user-x" className="w-4 h-4" />}
+                aria-label="Unseed pair B"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onUnseedB();
                 }}
               />
             </Tooltip>

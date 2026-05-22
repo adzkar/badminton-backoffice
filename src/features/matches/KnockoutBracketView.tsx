@@ -7,6 +7,8 @@ import {
   useWalkoverMatch,
   useCorrectScore,
   useSeedMatch,
+  useUnseedMatchA,
+  useUnseedMatchB,
 } from "@/services/matches";
 import { useGetRounds } from "@/services/rounds";
 import { useGetPlayerPairs } from "@/services/player-pairs";
@@ -51,6 +53,8 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
   const walkoverMatchMutation = useWalkoverMatch(tournamentId);
   const correctScoreMutation = useCorrectScore(tournamentId);
   const seedMatchMutation = useSeedMatch(tournamentId);
+  const unseedMatchAMutation = useUnseedMatchA(tournamentId);
+  const unseedMatchBMutation = useUnseedMatchB(tournamentId);
 
   const matches = matchesData?.data.items ?? [];
   const rounds = roundsData?.data.items ?? [];
@@ -137,6 +141,16 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
     await refetchMatches();
   };
 
+  const handleUnseedMatchA = async (matchId: string) => {
+    await unseedMatchAMutation.mutateAsync(matchId);
+    await refetchMatches();
+  };
+
+  const handleUnseedMatchB = async (matchId: string) => {
+    await unseedMatchBMutation.mutateAsync(matchId);
+    await refetchMatches();
+  };
+
   if (matches.length === 0) {
     return (
       <div className="py-12">
@@ -202,6 +216,8 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
         onWalkoverMatch={(id) => setWalkoverMatchId(id)}
         onCorrectScore={(id) => setCorrectScoreMatchId(id)}
         onSeedMatch={(id) => setSeedMatchId(id)}
+        onUnseedMatchA={handleUnseedMatchA}
+        onUnseedMatchB={handleUnseedMatchB}
         onEditMatch={onEditMatch}
       />
     </>

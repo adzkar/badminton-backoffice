@@ -8,4 +8,6 @@ export { useStartMatch } from "./useStartMatch";
 export { useCompleteMatch } from "./useCompleteMatch";
 export { useWalkoverMatch } from "./useWalkoverMatch";
 export { useCorrectScore } from "./useCorrectScore";
+export { useUnseedMatchA } from "./useUnseedMatchA";
+export { useUnseedMatchB } from "./useUnseedMatchB";
 export { useGenerateBracket } from "./useGenerateBracket";

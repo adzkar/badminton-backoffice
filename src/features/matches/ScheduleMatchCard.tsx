@@ -14,6 +14,8 @@ interface ScheduleMatchCardProps {
   onWalkoverMatch?: (id: string) => void;
   onCorrectScore?: (id: string) => void;
   onSeedMatch?: (id: string) => void;
+  onUnseedMatchA?: (id: string) => void;
+  onUnseedMatchB?: (id: string) => void;
   onEditMatch?: (id: string) => void;
   compact?: boolean;
 }
@@ -27,6 +29,8 @@ export const ScheduleMatchCard = (props: ScheduleMatchCardProps) => {
     onWalkoverMatch,
     onCorrectScore,
     onSeedMatch,
+    onUnseedMatchA,
+    onUnseedMatchB,
     onEditMatch,
     compact = false,
   } = props;
@@ -187,6 +191,30 @@ export const ScheduleMatchCard = (props: ScheduleMatchCardProps) => {
               icon={<Icon icon="lucide:git-branch" className="w-3.5 h-3.5" />}
               aria-label="Seed match"
               onClick={() => onSeedMatch(match.id)}
+            />
+          </Tooltip>
+        )}
+        {match.pair_a && onUnseedMatchA && (
+          <Tooltip id={`sched-unseed-a-${match.id}`} content="Unseed pair A">
+            <Button
+              variant="text"
+              color="danger"
+              size="small"
+              icon={<Icon icon="lucide:user-x" className="w-3.5 h-3.5" />}
+              aria-label="Unseed pair A"
+              onClick={() => onUnseedMatchA(match.id)}
+            />
+          </Tooltip>
+        )}
+        {match.pair_b && onUnseedMatchB && (
+          <Tooltip id={`sched-unseed-b-${match.id}`} content="Unseed pair B">
+            <Button
+              variant="text"
+              color="danger"
+              size="small"
+              icon={<Icon icon="lucide:user-x" className="w-3.5 h-3.5" />}
+              aria-label="Unseed pair B"
+              onClick={() => onUnseedMatchB(match.id)}
             />
           </Tooltip>
         )}

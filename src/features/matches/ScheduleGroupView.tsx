@@ -9,6 +9,8 @@ import {
   useWalkoverMatch,
   useCorrectScore,
   useSeedMatch,
+  useUnseedMatchA,
+  useUnseedMatchB,
 } from "@/services/matches";
 import { useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/loadingAnimation/Skeleton";
@@ -55,6 +57,8 @@ export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
   const walkoverMatchMutation = useWalkoverMatch(tournamentId);
   const correctScoreMutation = useCorrectScore(tournamentId);
   const seedMatchMutation = useSeedMatch(tournamentId);
+  const unseedMatchAMutation = useUnseedMatchA(tournamentId);
+  const unseedMatchBMutation = useUnseedMatchB(tournamentId);
 
   const matches = matchesData?.data.items ?? [];
   const groups = groupsData?.data.items ?? [];
@@ -106,6 +110,14 @@ export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
     await seedMatchMutation.mutateAsync({ id: seedMatchId, data });
     setSeedMatchId(null);
     invalidateMatches();
+  };
+
+  const handleUnseedMatchA = (matchId: string) => {
+    unseedMatchAMutation.mutate(matchId, { onSuccess: invalidateMatches });
+  };
+
+  const handleUnseedMatchB = (matchId: string) => {
+    unseedMatchBMutation.mutate(matchId, { onSuccess: invalidateMatches });
   };
 
   const getMatchById = (id: string): MatchListItem | undefined => matches.find((m) => m.id === id);
@@ -165,6 +177,8 @@ export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
     onWalkoverMatch: (id: string) => setWalkoverMatchId(id),
     onCorrectScore: (id: string) => setCorrectScoreMatchId(id),
     onSeedMatch: (id: string) => setSeedMatchId(id),
+    onUnseedMatchA: handleUnseedMatchA,
+    onUnseedMatchB: handleUnseedMatchB,
     onEditMatch,
   };
 
