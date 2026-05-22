@@ -1,28 +1,41 @@
 import classNames from "classnames";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Icon } from "@iconify/react";
-import { listYears, mergeDateAndTime, monthsNames, shortWeekNames } from "@/utils/date";
-import { Select } from "../Select";
 import type { DateTimePickerProps } from "../types";
-import { GeneratedDays } from "../GeneratedDays";
-import { Popover } from "@/components/popover/Popover";
-import { Button } from "@/components/button/Button";
-import { Caption } from "@/components/text/Caption";
-import { useIsSmallPhone } from "@/hooks/useScreenSize";
-import {
-  buildHours,
-  buildMinutes,
-  extractTime,
-  formatDateTimeDisplay,
-} from "./dateTimePicker.utility";
-import { DateTimePickerTimeColumn } from "./DateTimePickerTimeColumn";
 
-const year = new Date().getFullYear();
+/**
+ * Format Date to datetime-local input value (YYYY-MM-DDTHH:mm)
+ */
+const toDateTimeLocalString = (date: Date | null): string => {
+  if (!date) return "";
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
+};
+
+/**
+ * Parse datetime-local string to Date
+ */
+const fromDateTimeLocalString = (value: string): Date | null => {
+  if (!value) return null;
+  const date = new Date(value);
+  return isNaN(date.getTime()) ? null : date;
+};
+
+/**
+ * Format Date to datetime-local min/max attribute (YYYY-MM-DDTHH:mm)
+ */
+const toMinMaxString = (date: Date | null | undefined): string | undefined => {
+  if (!date) return undefined;
+  return toDateTimeLocalString(date);
+};
 
 export const DateTimePicker = (props: DateTimePickerProps) => {
   const {
     className,
-    triggerClassName,
     placeholder,
     onChange,
     minDate,
@@ -31,7 +44,6 @@ export const DateTimePicker = (props: DateTimePickerProps) => {
     value,
     disabled,
     error,
-    isClearable = false,
     label,
     direction = "row",
     size = "md",
@@ -40,89 +52,16 @@ export const DateTimePicker = (props: DateTimePickerProps) => {
     success,
     prefixIcon,
     suffixIcon,
-    minuteStep = 5,
   } = props;
 
-  const isSmallPhone = useIsSmallPhone();
+  const inputValue = useMemo(() => toDateTimeLocalString(value), [value]);
+  const minValue = useMemo(() => toMinMaxString(minDate), [minDate]);
+  const maxValue = useMemo(() => toMinMaxString(maxDate), [maxDate]);
 
-  const [isOpen, setIsOpen] = useState(false);
-  const [showedMonthState, setShowedMonthState] = useState(value ?? new Date());
-
-  const showedMonth = showedMonthState;
-
-  const yearOptions = useMemo(() => {
-    const minYear = minDate ? minDate.getFullYear() : year - 100;
-    const maxYear = maxDate ? maxDate.getFullYear() : year + 100;
-    return listYears(minYear, maxYear).map((y) => ({
-      label: `${y}`,
-      value: y,
-    }));
-  }, [minDate, maxDate]);
-
-  const monthOptions = useMemo(() => {
-    const monthNames = monthsNames("en");
-    const maxMonth = (() => {
-      if (maxDate && year === showedMonth?.getFullYear()) {
-        return (maxDate?.getMonth() ?? 0) + 1;
-      }
-      return monthNames.length;
-    })();
-    return monthNames.slice(0, maxMonth).map((monthName, index) => ({
-      label: monthName,
-      value: index,
-    }));
-  }, [maxDate, showedMonth]);
-
-  const hours = useMemo(() => buildHours(), []);
-  const minutes = useMemo(() => buildMinutes(minuteStep), [minuteStep]);
-
-  const parsed = extractTime(value);
-  const selectedHH = parsed?.hh ?? null;
-  const selectedMM = parsed?.mm ?? null;
-
-  const displayValue = useMemo(() => formatDateTimeDisplay(value), [value]);
-
-  const navigateMonth = (increment: number) => {
-    const newMonth = new Date(showedMonth);
-    newMonth.setMonth(newMonth.getMonth() + increment);
-    setShowedMonthState(newMonth);
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newValue = fromDateTimeLocalString(e.target.value);
+    onChange(newValue);
   };
-
-  const startOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
-  const prevMonthStart = new Date(showedMonth.getFullYear(), showedMonth.getMonth() - 1, 1);
-  const nextMonthStart = new Date(showedMonth.getFullYear(), showedMonth.getMonth() + 1, 1);
-  const prevDisabled = !!minDate && prevMonthStart < startOfMonth(minDate);
-  const nextDisabled = !!maxDate && nextMonthStart > startOfMonth(maxDate);
-
-  const handleDateClick = useCallback(
-    (date: Date) => {
-      if ((minDate && date < minDate) || (maxDate && date > maxDate)) return;
-      const hh = selectedHH ?? "00";
-      const mm = selectedMM ?? "00";
-      onChange(mergeDateAndTime(date, `${hh}:${mm}`));
-    },
-    [minDate, maxDate, selectedHH, selectedMM, onChange],
-  );
-
-  const handleHourSelect = useCallback(
-    (hh: string) => {
-      const base = value ?? new Date();
-      const mm = selectedMM ?? "00";
-      onChange(mergeDateAndTime(base, `${hh}:${mm}`));
-    },
-    [value, selectedMM, onChange],
-  );
-
-  const handleMinuteSelect = useCallback(
-    (mm: string) => {
-      const base = value ?? new Date();
-      const hh = selectedHH ?? "00";
-      onChange(mergeDateAndTime(base, `${hh}:${mm}`));
-    },
-    [value, selectedHH, onChange],
-  );
-
-  const placeholderText = placeholder || "Choose Date & Time";
 
   return (
     <div
@@ -142,203 +81,53 @@ export const DateTimePicker = (props: DateTimePickerProps) => {
           {label}
         </label>
       )}
-      <div className={classNames(direction === "row" ? "flex-1" : "")}>
-        <Popover
-          id={name}
-          trigger={
-            <button
-              type="button"
-              disabled={disabled}
-              className={classNames(
-                "input text-left justify-between flex items-center",
-                error && "border-error",
-                success && "border-success",
-                triggerClassName,
-              )}
-              onClick={(e) => {
-                e.preventDefault();
-                setIsOpen((prev) => !prev);
-              }}
-            >
-              <div className="flex items-center gap-1">
-                {prefixIcon}
-                <span
-                  className={classNames(
-                    !displayValue && "text-muted",
-                    disabled && "text-secondary",
-                    !disabled && displayValue && "text-primary",
-                    size === "sm" && "text-xs",
-                  )}
-                >
-                  {displayValue || placeholderText}
-                </span>
-              </div>
-              {suffixIcon || (
-                <Icon icon="ri:calendar-schedule-line" className="text-md text-tertiary" />
-              )}
-            </button>
-          }
-          position="bottom-right"
-          isOpen={isOpen}
-          onOpenChange={(isOpenValue) => {
-            setIsOpen(isOpenValue);
-            if (!isOpenValue && value) {
-              setShowedMonthState(value);
-            }
-          }}
-          className="w-80 sm:w-96"
-          rootClassName="w-full"
-          triggerClassName="w-full"
-        >
-          {/* Month navigation header */}
-          <div className="mb-4 flex items-center justify-between gap-2">
-            <div
-              onClick={() => {
-                if (!prevDisabled) navigateMonth(-1);
-              }}
-              className={classNames(
-                "rounded-full p-1",
-                prevDisabled
-                  ? "text-muted cursor-not-allowed"
-                  : "text-tertiary hover:bg-tertiary cursor-pointer",
-              )}
-            >
-              <Icon icon="ri:arrow-left-s-line" className="text-xl" />
+      <div className={classNames("relative", direction === "row" ? "flex-1" : "")}>
+        <div className="relative flex items-center">
+          {prefixIcon && (
+            <div className="absolute left-3 flex items-center pointer-events-none">
+              {prefixIcon}
             </div>
-
-            {isSmallPhone || size === "sm" ? (
-              <div className="text-sm text-secondary text-center">
-                {showedMonth.toLocaleString("default", {
-                  month: "long",
-                  year: "numeric",
-                })}
-              </div>
-            ) : (
-              <div className="text-secondary flex-1">
-                <div className="flex items-center justify-center gap-2">
-                  <Select
-                    options={monthOptions}
-                    name={`${name}-month-options`}
-                    onChange={(v) => {
-                      const newDate = new Date(showedMonth);
-                      newDate.setMonth(v);
-                      if (minDate && newDate < minDate) {
-                        newDate.setMonth(newDate.getMonth());
-                      }
-                      setShowedMonthState(newDate);
-                    }}
-                    className="grow"
-                    value={showedMonth.getMonth()}
-                  />
-                  <Select
-                    options={yearOptions}
-                    name={`${name}-year-options`}
-                    onChange={(v) => {
-                      const newDate = new Date(showedMonth);
-                      newDate.setFullYear(v);
-                      if (maxDate && newDate > maxDate) {
-                        newDate.setMonth(maxDate.getMonth());
-                      }
-                      setShowedMonthState(newDate);
-                    }}
-                    value={showedMonth.getFullYear()}
-                  />
-                </div>
-              </div>
+          )}
+          <input
+            id={name}
+            name={name}
+            type="datetime-local"
+            value={inputValue}
+            onChange={handleChange}
+            disabled={disabled}
+            required={required}
+            min={minValue}
+            max={maxValue}
+            placeholder={placeholder}
+            className={classNames(
+              "input w-full",
+              error ? "border-error" : undefined,
+              success ? "border-success" : undefined,
+              prefixIcon ? "pl-10" : undefined,
+              suffixIcon ? "pr-10" : undefined,
+              size === "sm" ? "text-xs h-8.5" : undefined,
             )}
-
-            <div
-              onClick={() => {
-                if (!nextDisabled) navigateMonth(1);
-              }}
-              className={classNames(
-                "rounded-full p-1",
-                nextDisabled
-                  ? "text-muted cursor-not-allowed"
-                  : "text-tertiary hover:bg-tertiary cursor-pointer",
-              )}
-            >
-              <Icon icon="ri:arrow-right-s-line" className="text-xl" />
+          />
+          {suffixIcon ? (
+            <div className="absolute right-3 flex items-center pointer-events-none">
+              {suffixIcon}
             </div>
-          </div>
-
-          {/* Calendar + Time side by side */}
-          <div className="flex gap-3 items-stretch">
-            {/* Calendar days */}
-            <div className="flex-1">
-              {/* Week day headers */}
-              <div className="grid grid-cols-7 gap-1 text-center text-xs text-tertiary">
-                {shortWeekNames("en").map((day, i) => (
-                  <div key={i} className="py-1 font-medium">
-                    {isSmallPhone ? day.slice(0, 2) : day}
-                  </div>
-                ))}
-              </div>
-              <div className="mt-2 grid grid-cols-7 gap-2 pb-2">
-                <GeneratedDays
-                  currentMonth={showedMonth}
-                  handleDateClick={handleDateClick}
-                  maxDate={maxDate}
-                  minDate={minDate}
-                  dateRange={{ startDate: value, endDate: null }}
-                  size={size}
-                />
-              </div>
+          ) : (
+            <div className="absolute right-3 flex items-center pointer-events-none">
+              <Icon icon="ri:calendar-schedule-line" className="text-md text-tertiary" />
             </div>
-
-            {/* Time picker section */}
-            <div className="border-l border-default pl-3 flex flex-col overflow-hidden">
-              <div className="flex items-center gap-1 mb-2 mt-2 flex-shrink-0">
-                <Icon icon="ri:time-line" className="text-sm text-tertiary" />
-                <span className="text-xs text-tertiary font-medium">Time</span>
-              </div>
-              <div className="flex min-h-0 flex-1 divide-x divide-default rounded-md overflow-hidden max-h-50">
-                <DateTimePickerTimeColumn
-                  label="HH"
-                  items={hours}
-                  selected={selectedHH}
-                  onSelect={handleHourSelect}
-                />
-                <DateTimePickerTimeColumn
-                  label="mm"
-                  items={minutes}
-                  selected={selectedMM}
-                  onSelect={handleMinuteSelect}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Footer actions */}
-          <div className="mt-4 flex justify-end border-t pt-3 gap-x-2 border-default pb-1">
-            {isClearable && (
-              <Button
-                className="!rounded-md cursor-pointer"
-                size="small"
-                variant="outlined"
-                onClick={() => {
-                  onChange(null);
-                  setIsOpen(false);
-                }}
-              >
-                Clear
-              </Button>
+          )}
+        </div>
+        {message && (
+          <p
+            className={classNames(
+              "text-xs mt-1",
+              error ? "text-error" : success ? "text-success" : "text-tertiary",
             )}
-            <Button
-              className="!rounded-md cursor-pointer"
-              size="small"
-              variant="filled"
-              onClick={() => setIsOpen(false)}
-              disabled={!value}
-            >
-              Save
-            </Button>
-          </div>
-        </Popover>
-
-        {message && <Caption className="text-secondary mt-1">{message}</Caption>}
-        {error && <Caption className="text-error mt-1">{error}</Caption>}
-        {success && <Caption className="text-success mt-1">{success}</Caption>}
+          >
+            {message}
+          </p>
+        )}
       </div>
     </div>
   );
