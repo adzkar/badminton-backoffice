@@ -71,7 +71,7 @@ export const MatchForm = (props: MatchFormProps) => {
       pair_a_id: initialValues?.pair_a_id ?? "",
       pair_b_id: initialValues?.pair_b_id ?? "",
       court_id: initialValues?.court_id ?? "",
-      points_to_win: initialValues?.points_to_win ?? 21,
+      points_to_win: initialValues?.points_to_win ?? 30,
       scheduled_at: initialValues?.scheduled_at ?? "",
       shuttles_used: initialValues?.shuttles_used ?? 0,
     } satisfies CreateMatchRequest,
