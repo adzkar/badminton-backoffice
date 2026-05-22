@@ -40,6 +40,9 @@ export const ScheduleMatchCard = (props: ScheduleMatchCardProps) => {
     ? `${match.pair_b.player_1?.name ?? "?"} / ${match.pair_b.player_2?.name ?? "?"}`
     : "TBD";
 
+  const communityAName = match.pair_a?.player_1?.community?.name ?? null;
+  const communityBName = match.pair_b?.player_1?.community?.name ?? null;
+
   const isPairAWinner = match.winner_id === match.pair_a?.id;
   const hasScore = match.winner_score !== null && match.loser_score !== null;
   const leftScore = hasScore ? (isPairAWinner ? match.winner_score : match.loser_score) : null;
@@ -64,25 +67,43 @@ export const ScheduleMatchCard = (props: ScheduleMatchCardProps) => {
       {/* Players */}
       <div className="text-sm">
         <div className="flex items-center justify-between gap-1">
-          <span
-            className={
-              match.winner_id === match.pair_a?.id ? "font-semibold text-[var(--color-accent)]" : ""
-            }
-          >
-            {pairAName}
-          </span>
+          <div>
+            <span
+              className={
+                match.winner_id === match.pair_a?.id
+                  ? "font-semibold text-[var(--color-accent)]"
+                  : ""
+              }
+            >
+              {pairAName}
+            </span>
+            {communityAName && (
+              <span className="text-xs text-[var(--color-text-tertiary)] ml-2">
+                {communityAName}
+              </span>
+            )}
+          </div>
           {hasScore && (
             <span className="font-mono text-xs font-semibold tabular-nums">{leftScore}</span>
           )}
         </div>
         <div className="flex items-center justify-between gap-1 mt-0.5">
-          <span
-            className={
-              match.winner_id === match.pair_b?.id ? "font-semibold text-[var(--color-accent)]" : ""
-            }
-          >
-            {pairBName}
-          </span>
+          <div>
+            <span
+              className={
+                match.winner_id === match.pair_b?.id
+                  ? "font-semibold text-[var(--color-accent)]"
+                  : ""
+              }
+            >
+              {pairBName}
+            </span>
+            {communityBName && (
+              <span className="text-xs text-[var(--color-text-tertiary)] ml-2">
+                {communityBName}
+              </span>
+            )}
+          </div>
           {hasScore && (
             <span className="font-mono text-xs font-semibold tabular-nums">{rightScore}</span>
           )}

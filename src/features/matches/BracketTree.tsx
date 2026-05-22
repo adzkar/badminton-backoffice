@@ -246,14 +246,16 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
                     <Icon icon="lucide:trophy" className="w-4 h-4 text-success" />
                   ) : (
                     <span className="w-4 h-4 rounded-full bg-accent/20 flex items-center justify-center text-xs font-medium">
-                      A
+                      1
                     </span>
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium truncate">{match.pair_a?.player_1.name}</div>
-                  <div className="text-sm text-secondary truncate">
-                    {match.pair_a?.player_2.name}
+                  <div className="text-sm font-medium truncate">
+                    {`${match.pair_a?.player_1.name} / ${match.pair_a?.player_2.name}`}
+                  </div>
+                  <div className="text-xs text-muted truncate">
+                    {match.pair_a?.player_1.community.name}
                   </div>
                 </div>
                 {match.winner_id === match.pair_a?.id && match.winner_score != null && (
@@ -296,14 +298,16 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
                     <Icon icon="lucide:trophy" className="w-4 h-4 text-success" />
                   ) : (
                     <span className="w-4 h-4 rounded-full bg-accent/20 flex items-center justify-center text-xs font-medium">
-                      B
+                      2
                     </span>
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium truncate">{match.pair_b?.player_1.name}</div>
-                  <div className="text-sm text-secondary truncate">
-                    {match.pair_b?.player_2.name}
+                  <div className="text-sm font-medium truncate">
+                    {`${match.pair_b?.player_1.name} / ${match.pair_b?.player_2.name}`}
+                  </div>
+                  <div className="text-xs text-muted truncate">
+                    {match.pair_b?.player_1.community.name}
                   </div>
                 </div>
                 {match.winner_id === match.pair_b?.id && match.winner_score != null && (
