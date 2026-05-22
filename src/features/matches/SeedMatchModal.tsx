@@ -24,7 +24,10 @@ export const SeedMatchModal = (props: SeedMatchModalProps) => {
       pair_b_id: match.pair_b?.id || "",
     },
     onSubmit: async ({ value }) => {
-      onSubmit(value);
+      onSubmit({
+        pair_a_id: value.pair_a_id || undefined,
+        pair_b_id: value.pair_b_id || undefined,
+      });
       onClose();
     },
   });
@@ -50,7 +53,6 @@ export const SeedMatchModal = (props: SeedMatchModalProps) => {
         <form.Field
           name="pair_a_id"
           validators={{
-            onChange: ({ value }) => (!value ? "Pair A is required" : undefined),
             onChangeAsync: async ({ value, fieldApi }) => {
               const pairBId = fieldApi.form.getFieldValue("pair_b_id");
               if (value && value === pairBId) {
@@ -68,7 +70,6 @@ export const SeedMatchModal = (props: SeedMatchModalProps) => {
               options={pairOptions}
               onChange={field.handleChange}
               error={field.state.meta.errors[0]}
-              required
               isSearchable
             />
           )}
@@ -77,7 +78,6 @@ export const SeedMatchModal = (props: SeedMatchModalProps) => {
         <form.Field
           name="pair_b_id"
           validators={{
-            onChange: ({ value }) => (!value ? "Pair B is required" : undefined),
             onChangeAsync: async ({ value, fieldApi }) => {
               const pairAId = fieldApi.form.getFieldValue("pair_a_id");
               if (value && value === pairAId) {
@@ -95,7 +95,6 @@ export const SeedMatchModal = (props: SeedMatchModalProps) => {
               options={pairOptions}
               onChange={field.handleChange}
               error={field.state.meta.errors[0]}
-              required
               isSearchable
             />
           )}
