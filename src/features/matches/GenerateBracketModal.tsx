@@ -22,10 +22,11 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
   const { isOpen, onClose, onGenerate, isGenerating = false } = props;
 
   const [rounds, setRounds] = useState<GenerateBracketRound[]>([
-    { name: "Round of 16", sequence: 1, match_count: 8, points_to_win: 21 },
-    { name: "Quarter Finals", sequence: 2, match_count: 4, points_to_win: 21 },
-    { name: "Semi Finals", sequence: 3, match_count: 2, points_to_win: 21 },
-    { name: "Final", sequence: 4, match_count: 1, points_to_win: 21 },
+    { name: "Round of 32", sequence: 1, match_count: 16, points_to_win: 30 },
+    { name: "Round of 16", sequence: 2, match_count: 8, points_to_win: 30 },
+    { name: "Quarter Finals", sequence: 3, match_count: 4, points_to_win: 30 },
+    { name: "Semi Finals", sequence: 4, match_count: 2, points_to_win: 30 },
+    { name: "Final", sequence: 5, match_count: 1, points_to_win: 30 },
   ]);
   const [secondPlaceSlots, setSecondPlaceSlots] = useState(2);
   const [includeThirdPlaceMatch, setIncludeThirdPlaceMatch] = useState(true);
@@ -73,6 +74,23 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
             >
               Add Round
             </Button>
+          </div>
+
+          {/* Column headers */}
+          <div className="flex items-center gap-2 px-3">
+            <div className="flex-1">
+              <span className="text-xs text-secondary">Round Name</span>
+            </div>
+            <div className="w-24">
+              <span className="text-xs text-secondary">Sequence</span>
+            </div>
+            <div className="w-24">
+              <span className="text-xs text-secondary">Matches</span>
+            </div>
+            <div className="w-24">
+              <span className="text-xs text-secondary">Points</span>
+            </div>
+            <div className="w-8"></div>
           </div>
 
           <div className="space-y-2 max-h-64 overflow-y-auto">
