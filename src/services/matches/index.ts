@@ -10,4 +10,5 @@ export { useWalkoverMatch } from "./useWalkoverMatch";
 export { useCorrectScore } from "./useCorrectScore";
 export { useUnseedMatchA } from "./useUnseedMatchA";
 export { useUnseedMatchB } from "./useUnseedMatchB";
+export { useResetMatch } from "./useResetMatch";
 export { useGenerateBracket } from "./useGenerateBracket";

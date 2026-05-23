@@ -148,6 +148,7 @@ export const matchEndpoints = toUrls({
     `/tournaments/${tournamentId}/matches/${id}/seed/a`,
   unseedB: (tournamentId: string, id: string) =>
     `/tournaments/${tournamentId}/matches/${id}/seed/b`,
+  reset: (tournamentId: string, id: string) => `/tournaments/${tournamentId}/matches/${id}/reset`,
   generateBracket: (tournamentId: string) => `/tournaments/${tournamentId}/brackets/generate`,
 });
 

@@ -16,6 +16,7 @@ interface ScheduleMatchCardProps {
   onSeedMatch?: (id: string) => void;
   onUnseedMatchA?: (id: string) => void;
   onUnseedMatchB?: (id: string) => void;
+  onResetMatch?: (id: string) => void;
   onEditMatch?: (id: string) => void;
   compact?: boolean;
 }
@@ -31,6 +32,7 @@ export const ScheduleMatchCard = (props: ScheduleMatchCardProps) => {
     onSeedMatch,
     onUnseedMatchA,
     onUnseedMatchB,
+    onResetMatch,
     onEditMatch,
     compact = false,
   } = props;
@@ -215,6 +217,18 @@ export const ScheduleMatchCard = (props: ScheduleMatchCardProps) => {
               icon={<Icon icon="lucide:user-x" className="w-3.5 h-3.5" />}
               aria-label="Unseed pair B"
               onClick={() => onUnseedMatchB(match.id)}
+            />
+          </Tooltip>
+        )}
+        {(match.status === "completed" || match.status === "walkover") && onResetMatch && (
+          <Tooltip id={`sched-reset-${match.id}`} content="Reset match">
+            <Button
+              variant="text"
+              color="danger"
+              size="small"
+              icon={<Icon icon="lucide:rotate-ccw" className="w-3.5 h-3.5" />}
+              aria-label="Reset match"
+              onClick={() => onResetMatch(match.id)}
             />
           </Tooltip>
         )}

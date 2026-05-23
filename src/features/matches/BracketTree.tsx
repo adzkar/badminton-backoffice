@@ -13,6 +13,7 @@ interface BracketTreeProps {
   onSeedMatch?: (matchId: string) => void;
   onUnseedMatchA?: (matchId: string) => void;
   onUnseedMatchB?: (matchId: string) => void;
+  onResetMatch?: (matchId: string) => void;
   onStartMatch?: (matchId: string) => void;
   onCompleteMatch?: (matchId: string) => void;
   onWalkoverMatch?: (matchId: string) => void;
@@ -31,6 +32,7 @@ export const BracketTree = (props: BracketTreeProps) => {
     onSeedMatch,
     onUnseedMatchA,
     onUnseedMatchB,
+    onResetMatch,
     onStartMatch,
     onCompleteMatch,
     onWalkoverMatch,
@@ -111,6 +113,7 @@ export const BracketTree = (props: BracketTreeProps) => {
                           onSeed={() => onSeedMatch?.(match!.id)}
                           onUnseedA={() => onUnseedMatchA?.(match!.id)}
                           onUnseedB={() => onUnseedMatchB?.(match!.id)}
+                          onReset={() => onResetMatch?.(match!.id)}
                           onStart={() => onStartMatch?.(match!.id)}
                           onComplete={() => onCompleteMatch?.(match!.id)}
                           onWalkover={() => onWalkoverMatch?.(match!.id)}
@@ -201,6 +204,7 @@ interface BracketMatchCardProps {
   onSeed?: () => void;
   onUnseedA?: () => void;
   onUnseedB?: () => void;
+  onReset?: () => void;
   onStart?: () => void;
   onComplete?: () => void;
   onWalkover?: () => void;
@@ -215,6 +219,7 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
     onSeed,
     onUnseedA,
     onUnseedB,
+    onReset,
     onStart,
     onComplete,
     onWalkover,
@@ -483,6 +488,23 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
                 onClick={(e) => {
                   e.stopPropagation();
                   onUnseedB();
+                }}
+              />
+            </Tooltip>
+          )}
+
+          {/* Reset Match */}
+          {(status === "completed" || status === "walkover") && onReset && (
+            <Tooltip id={`reset-match-${match.id}`} content="Reset match">
+              <Button
+                variant="text"
+                color="danger"
+                size="small"
+                icon={<Icon icon="lucide:rotate-ccw" className="w-4 h-4" />}
+                aria-label="Reset match"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onReset();
                 }}
               />
             </Tooltip>

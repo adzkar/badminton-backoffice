@@ -11,6 +11,7 @@ import {
   useSeedMatch,
   useUnseedMatchA,
   useUnseedMatchB,
+  useResetMatch,
 } from "@/services/matches";
 import { useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/loadingAnimation/Skeleton";
@@ -53,6 +54,7 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
 
   const unseedMatchAMutation = useUnseedMatchA(tournamentId);
   const unseedMatchBMutation = useUnseedMatchB(tournamentId);
+  const resetMatchMutation = useResetMatch(tournamentId);
 
   const queryClient = useQueryClient();
 
@@ -134,6 +136,10 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
 
   const handleUnseedMatchB = (matchId: string) => {
     unseedMatchBMutation.mutate(matchId, { onSuccess: invalidateMatches });
+  };
+
+  const handleResetMatch = (matchId: string) => {
+    resetMatchMutation.mutate(matchId, { onSuccess: invalidateMatches });
   };
 
   const getMatchById = (id: string): MatchListItem | undefined => matches.find((m) => m.id === id);
@@ -222,6 +228,7 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
     onSeedMatch: (id: string) => setSeedMatchId(id),
     onUnseedMatchA: handleUnseedMatchA,
     onUnseedMatchB: handleUnseedMatchB,
+    onResetMatch: handleResetMatch,
     onEditMatch,
   };
 

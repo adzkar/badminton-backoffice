@@ -23,6 +23,8 @@ export const queryKeys = {
     ["tournaments", tournamentId, "matches", id, "unseed", "a"] as const,
   unseedB: (tournamentId: string, id: string) =>
     ["tournaments", tournamentId, "matches", id, "unseed", "b"] as const,
+  reset: (tournamentId: string, id: string) =>
+    ["tournaments", tournamentId, "matches", id, "reset"] as const,
   generateBracket: (tournamentId: string) =>
     ["tournaments", tournamentId, "brackets", "generate"] as const,
 };
