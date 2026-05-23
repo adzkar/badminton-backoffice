@@ -11,4 +11,5 @@ export { useCorrectScore } from "./useCorrectScore";
 export { useUnseedMatchA } from "./useUnseedMatchA";
 export { useUnseedMatchB } from "./useUnseedMatchB";
 export { useResetMatch } from "./useResetMatch";
+export { useClearScheduleMatch } from "./useClearScheduleMatch";
 export { useGenerateBracket } from "./useGenerateBracket";

@@ -12,6 +12,7 @@ import {
   useUnseedMatchA,
   useUnseedMatchB,
   useResetMatch,
+  useClearScheduleMatch,
 } from "@/services/matches";
 import { useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/loadingAnimation/Skeleton";
@@ -61,6 +62,7 @@ export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
   const unseedMatchAMutation = useUnseedMatchA(tournamentId);
   const unseedMatchBMutation = useUnseedMatchB(tournamentId);
   const resetMatchMutation = useResetMatch(tournamentId);
+  const clearScheduleMutation = useClearScheduleMatch(tournamentId);
 
   const matches = matchesData?.data.items ?? [];
   const groups = groupsData?.data.items ?? [];
@@ -126,6 +128,10 @@ export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
     resetMatchMutation.mutate(matchId, { onSuccess: invalidateMatches });
   };
 
+  const handleClearScheduleMatch = (matchId: string) => {
+    clearScheduleMutation.mutate(matchId, { onSuccess: invalidateMatches });
+  };
+
   const getMatchById = (id: string): MatchListItem | undefined => matches.find((m) => m.id === id);
 
   const groupedMatches = useMemo(() => {
@@ -186,6 +192,7 @@ export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
     onUnseedMatchA: handleUnseedMatchA,
     onUnseedMatchB: handleUnseedMatchB,
     onResetMatch: handleResetMatch,
+    onClearScheduleMatch: handleClearScheduleMatch,
     onEditMatch,
   };
 

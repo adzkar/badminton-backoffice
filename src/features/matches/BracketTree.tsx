@@ -14,6 +14,7 @@ interface BracketTreeProps {
   onUnseedMatchA?: (matchId: string) => void;
   onUnseedMatchB?: (matchId: string) => void;
   onResetMatch?: (matchId: string) => void;
+  onClearScheduleMatch?: (matchId: string) => void;
   onStartMatch?: (matchId: string) => void;
   onCompleteMatch?: (matchId: string) => void;
   onWalkoverMatch?: (matchId: string) => void;
@@ -33,6 +34,7 @@ export const BracketTree = (props: BracketTreeProps) => {
     onUnseedMatchA,
     onUnseedMatchB,
     onResetMatch,
+    onClearScheduleMatch,
     onStartMatch,
     onCompleteMatch,
     onWalkoverMatch,
@@ -114,6 +116,7 @@ export const BracketTree = (props: BracketTreeProps) => {
                           onUnseedA={() => onUnseedMatchA?.(match!.id)}
                           onUnseedB={() => onUnseedMatchB?.(match!.id)}
                           onReset={() => onResetMatch?.(match!.id)}
+                          onClearSchedule={() => onClearScheduleMatch?.(match!.id)}
                           onStart={() => onStartMatch?.(match!.id)}
                           onComplete={() => onCompleteMatch?.(match!.id)}
                           onWalkover={() => onWalkoverMatch?.(match!.id)}
@@ -205,6 +208,7 @@ interface BracketMatchCardProps {
   onUnseedA?: () => void;
   onUnseedB?: () => void;
   onReset?: () => void;
+  onClearSchedule?: () => void;
   onStart?: () => void;
   onComplete?: () => void;
   onWalkover?: () => void;
@@ -220,6 +224,7 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
     onUnseedA,
     onUnseedB,
     onReset,
+    onClearSchedule,
     onStart,
     onComplete,
     onWalkover,
@@ -488,6 +493,23 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
                 onClick={(e) => {
                   e.stopPropagation();
                   onUnseedB();
+                }}
+              />
+            </Tooltip>
+          )}
+
+          {/* Clear Schedule */}
+          {(match.scheduled_at || match.court) && onClearSchedule && (
+            <Tooltip id={`clear-schedule-${match.id}`} content="Clear schedule">
+              <Button
+                variant="text"
+                color="danger"
+                size="small"
+                icon={<Icon icon="lucide:calendar-x" className="w-4 h-4" />}
+                aria-label="Clear schedule"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onClearSchedule();
                 }}
               />
             </Tooltip>
