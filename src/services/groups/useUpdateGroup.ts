@@ -18,6 +18,13 @@ async function updateGroup(
   return handleResponse<DetailResponse<Group>>(response);
 }
 
+/**
+ * Update group.
+ *
+ * `PUT /tournaments/{tournamentId}/groups/{id}` (`groupEndpoints.update`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useUpdateGroup = (tournamentId: string) => {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateGroupRequest }) =>

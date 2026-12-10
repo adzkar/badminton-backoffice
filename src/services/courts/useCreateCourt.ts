@@ -17,6 +17,13 @@ async function createCourt(
   return handleResponse<DetailResponse<Court>>(response);
 }
 
+/**
+ * Create court.
+ *
+ * `POST /tournaments/{tournamentId}/courts` (`courtEndpoints.create`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useCreateCourt = (tournamentId: string) => {
   return useMutation({
     mutationFn: (data: CreateCourtRequest) => createCourt(tournamentId, data),

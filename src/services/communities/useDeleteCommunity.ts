@@ -11,6 +11,13 @@ async function deleteCommunity(tournamentId: string, id: string): Promise<void> 
   return handleResponse<void>(response);
 }
 
+/**
+ * Delete community.
+ *
+ * `DELETE /tournaments/{tournamentId}/communities/{id}` (`communityEndpoints.delete`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useDeleteCommunity = (tournamentId: string) => {
   return useMutation({
     mutationFn: (id: string) => deleteCommunity(tournamentId, id),

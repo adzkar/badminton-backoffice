@@ -3,6 +3,7 @@ import type { InputProps } from "./types";
 import { useState } from "react";
 import { Icon } from "@iconify/react";
 
+/** Password `Input` with a show/hide toggle. Takes the same props as `Input`. */
 export function PasswordInput(props: InputProps) {
   const [showPassword, setShowPassword] = useState(false);
   return (

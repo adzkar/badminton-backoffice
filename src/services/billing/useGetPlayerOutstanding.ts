@@ -16,6 +16,12 @@ async function getPlayerOutstanding(
   return handleResponse<DetailResponse<PlayerOutstanding>>(response);
 }
 
+/**
+ * Get player outstanding.
+ *
+ * `GET /tournaments/{tournamentId}/billing/players/{playerId}/outstanding` (`billingEndpoints.playerOutstanding`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetPlayerOutstanding = (tournamentId: string, playerId: string) => {
   return useQuery({
     queryKey: queryKeys.getPlayerOutstanding(tournamentId, playerId),

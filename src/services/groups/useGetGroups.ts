@@ -23,6 +23,12 @@ async function getGroups(
   return handleResponse<ListResponse<Group>>(response);
 }
 
+/**
+ * Get groups.
+ *
+ * `GET /tournaments/{tournamentId}/groups` (`groupEndpoints.list`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetGroups = (tournamentId: string, query?: ListGroupsQuery) => {
   return useQuery({
     queryKey: queryKeys.getGroups(tournamentId, query),

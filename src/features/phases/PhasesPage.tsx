@@ -18,6 +18,12 @@ import { UpdatePhase } from "./UpdatePhase";
 import { DeletePhase } from "./DeletePhase";
 import { DetailPhase } from "./DetailPhase";
 
+/**
+ * Phase list with create, update, delete and detail dialogs; links to each phase's rounds.
+ *
+ * Route: `/phases` (see `docs/map/routes.md`).
+ * Services: `phases`.
+ */
 export function PhasesPage() {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");

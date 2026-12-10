@@ -15,6 +15,12 @@ import type { Community } from "@/types/communities";
 
 type CommunityDataSource = InitRecordType & Community;
 
+/**
+ * List of communities with entry to each community's billing.
+ *
+ * Route: `/billing/communities/` (see `docs/map/routes.md`).
+ * Services: `communities`, `billing`, `matches`.
+ */
 export function CommunitiesBillingPage() {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
   const navigate = useNavigate();

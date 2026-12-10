@@ -1,6 +1,7 @@
 import classNames from "classnames";
 import type { TextProps } from "./type";
 
+/** Secondary heading, e.g. a dialog title. */
 export function Subtitle({ children, className, ...props }: TextProps) {
   return (
     <h3

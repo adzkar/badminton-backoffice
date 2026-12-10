@@ -16,6 +16,13 @@ async function unseedMatchA(
   return handleResponse<DetailResponse<MatchListItem>>(response);
 }
 
+/**
+ * Unseed match a.
+ *
+ * `DELETE /tournaments/{tournamentId}/matches/{id}/seed/a` (`matchEndpoints.unseedA`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useUnseedMatchA = (tournamentId: string) => {
   return useMutation({
     mutationFn: (id: string) => unseedMatchA(tournamentId, id),

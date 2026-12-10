@@ -18,6 +18,13 @@ async function updateCourt(
   return handleResponse<DetailResponse<Court>>(response);
 }
 
+/**
+ * Update court.
+ *
+ * `PUT /tournaments/{tournamentId}/courts/{id}` (`courtEndpoints.update`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useUpdateCourt = (tournamentId: string) => {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateCourtRequest }) =>

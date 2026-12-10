@@ -16,6 +16,12 @@ import { UpdateCommunity } from "./UpdateCommunity";
 import { DeleteCommunity } from "./DeleteCommunity";
 import { DetailCommunity } from "./DetailCommunity";
 
+/**
+ * Community list (search, pagination) with create, update, delete and detail dialogs.
+ *
+ * Route: `/communities` (see `docs/map/routes.md`).
+ * Services: `communities`.
+ */
 export function CommunitiesPage() {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
 

@@ -9,6 +9,18 @@ interface FormValidatorProps {
   options?: FormRulesOptions;
 }
 
+/**
+ * Shows the error message for one TanStack Form field. Render it inside `form.Field` and
+ * use the render prop to place the text, e.g. as an `Input`'s `error`. The message appears
+ * only after the field is touched and invalid. Pair it with `validator()` from
+ * `src/utils/form.ts`; rules like `minLength` also need `options={{ minLength }}`
+ * here and in the `validator()` call.
+ *
+ * @example
+ * <FormValidator validationKey="required" fieldAPI={field}>
+ *   {(error) => <Input name="name" value={field.state.value} error={error} onChange={...} />}
+ * </FormValidator>
+ */
 function FormValidator({ validationKey, children, fieldAPI, options }: FormValidatorProps) {
   const errorText: string = useMemo(() => {
     // invalid validation

@@ -16,6 +16,13 @@ async function restoreCommunity(
   return handleResponse<DetailResponse<Community>>(response);
 }
 
+/**
+ * Restore community.
+ *
+ * `POST /tournaments/{tournamentId}/communities/{id}/restore` (`communityEndpoints.restore`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useRestoreCommunity = (tournamentId: string) => {
   return useMutation({
     mutationFn: (id: string) => restoreCommunity(tournamentId, id),

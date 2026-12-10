@@ -11,6 +11,13 @@ async function deletePhase(tournamentId: string, id: string): Promise<void> {
   return handleResponse<void>(response);
 }
 
+/**
+ * Delete phase.
+ *
+ * `DELETE /tournaments/{tournamentId}/phases/{id}` (`phaseEndpoints.delete`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useDeletePhase = (tournamentId: string) => {
   return useMutation({
     mutationFn: (id: string) => deletePhase(tournamentId, id),

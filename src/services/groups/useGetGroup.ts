@@ -13,6 +13,12 @@ async function getGroup(tournamentId: string, id: string): Promise<DetailRespons
   return handleResponse<DetailResponse<Group>>(response);
 }
 
+/**
+ * Get group.
+ *
+ * `GET /tournaments/{tournamentId}/groups/{id}` (`groupEndpoints.getById`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetGroup = (tournamentId: string, id: string) => {
   return useQuery({
     queryKey: queryKeys.getGroup(tournamentId, id),

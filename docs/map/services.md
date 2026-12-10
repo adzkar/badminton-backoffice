@@ -1,0 +1,122 @@
+<!-- Map of the codebase. Tables were extracted from the code (imports, exports, hooks, endpoints); descriptions were written by hand. Verified at commit 9d281bd. If code and map disagree, the code wins: fix the map in the same PR. -->
+
+# Service map
+
+Every domain in `src/services/<domain>/` follows `docs/SERVICE_LAYER.md`: one hook per file, `queryKeys.ts`, and an `index.ts` barrel. Import from the barrel: `import { useGetPlayers } from "@/services/players"`. Endpoints are declared once in `src/services/endpoints.ts` (wrapped by `toUrls`, which prefixes the API base URL).
+
+Shared plumbing: `utils.ts` (`handleResponse` throws `ApiError`; `getAuthHeaders` adds the bearer token), `errorHandler.ts` (`ApiError`, `parseErrorMessage`, `setupUnauthorizedHandler` clears auth on 401), `urlBuilder.ts`.
+
+**Conventions:** queries use `useQuery`/`useInfiniteQuery` with `enabled: !!tournamentId`; mutations use `useMutation` and the **caller** invalidates queries and handles `onSuccess`/`onError`. Most domains are scoped to a tournament id (first arg). There is no global mutation error handler yet.
+
+| Domain | Hook | Kind | HTTP | Endpoint | Args |
+| --- | --- | --- | --- | --- | --- |
+| `auth` | `useAuth` | composite | - | - | `` |
+| `auth` | `useGetProfile` | query | GET | `authEndpoints.profile` | `` |
+| `auth` | `useLogin` | mutation | POST | `authEndpoints.login` | `` |
+| `auth` | `useLogout` | mutation | POST | `authEndpoints.logout` | `` |
+| `auth` | `useRegister` | mutation | POST | `authEndpoints.register` | `` |
+| `billing` | `useGetCommunityOutstanding` | query | GET | `billingEndpoints.communityOutstanding` | `tournamentId: string, communityId: string` |
+| `billing` | `useGetCommunityReceipts` | query | GET | `billingEndpoints.communityReceipts` | `tournamentId: string, communityId: string` |
+| `billing` | `useGetCommunitySummary` | query | GET | `billingEndpoints.communitySummary` | `tournamentId: string, communityId: string` |
+| `billing` | `useGetPlayerOutstanding` | query | GET | `billingEndpoints.playerOutstanding` | `tournamentId: string, playerId: string` |
+| `billing` | `useGetPlayerReceipts` | query | GET | `billingEndpoints.playerReceipts` | `tournamentId: string, playerId: string` |
+| `billing` | `useGetPlayerSummary` | query | GET | `billingEndpoints.playerSummary` | `tournamentId: string, playerId: string` |
+| `communities` | `useCommunitiesInfinite` | query | GET | `communityEndpoints.list` | `options: UseCommunitiesInfiniteOptions,` |
+| `communities` | `useCreateCommunity` | mutation | POST | `communityEndpoints.create` | `tournamentId: string` |
+| `communities` | `useDeleteCommunity` | mutation | DELETE | `communityEndpoints.delete` | `tournamentId: string` |
+| `communities` | `useGetCommunities` | query | GET | `communityEndpoints.list` | `tournamentId: string, query?: ListCommunitiesQuery` |
+| `communities` | `useGetCommunity` | query | GET | `communityEndpoints.getById` | `tournamentId: string, id: string` |
+| `communities` | `useRestoreCommunity` | mutation | POST | `communityEndpoints.restore` | `tournamentId: string` |
+| `communities` | `useUpdateCommunity` | mutation | PUT | `communityEndpoints.update` | `tournamentId: string` |
+| `courts` | `useCourtsInfinite` | query | GET | `courtEndpoints.list` | `options: UseCourtsInfiniteOptions` |
+| `courts` | `useCreateCourt` | mutation | POST | `courtEndpoints.create` | `tournamentId: string` |
+| `courts` | `useDeleteCourt` | mutation | DELETE | `courtEndpoints.delete` | `tournamentId: string` |
+| `courts` | `useGetCourt` | query | GET | `courtEndpoints.getById` | `tournamentId: string, id: string` |
+| `courts` | `useGetCourts` | query | GET | `courtEndpoints.list` | `tournamentId: string, query?: ListCourtsQuery` |
+| `courts` | `useRestoreCourt` | mutation | POST | `courtEndpoints.restore` | `tournamentId: string` |
+| `courts` | `useUpdateCourt` | mutation | PUT | `courtEndpoints.update` | `tournamentId: string` |
+| `group-standings` | `useGetAllGroupStandings` | query | GET | `groupEndpoints.standings` | `tournamentId: string` |
+| `group-standings` | `useGetGroupStandings` | query | GET | `groupEndpoints.groupStandings` | `tournamentId: string, groupId: string` |
+| `groups` | `useCreateGroup` | mutation | POST | `groupEndpoints.create` | `tournamentId: string` |
+| `groups` | `useDeleteGroup` | mutation | DELETE | `groupEndpoints.delete` | `tournamentId: string` |
+| `groups` | `useGetGroup` | query | GET | `groupEndpoints.getById` | `tournamentId: string, id: string` |
+| `groups` | `useGetGroups` | query | GET | `groupEndpoints.list` | `tournamentId: string, query?: ListGroupsQuery` |
+| `groups` | `useRestoreGroup` | mutation | POST | `groupEndpoints.restore` | `tournamentId: string` |
+| `groups` | `useUpdateGroup` | mutation | PUT | `groupEndpoints.update` | `tournamentId: string` |
+| `matches` | `useClearScheduleMatch` | mutation | POST | `matchEndpoints.clearSchedule` | `tournamentId: string` |
+| `matches` | `useCompleteMatch` | mutation | POST | `matchEndpoints.complete` | `tournamentId: string` |
+| `matches` | `useCorrectScore` | mutation | POST | `matchEndpoints.correctScore` | `tournamentId: string` |
+| `matches` | `useCreateMatch` | mutation | POST | `matchEndpoints.create` | `tournamentId: string` |
+| `matches` | `useGenerateBracket` | mutation | POST | `matchEndpoints.generateBracket` | `tournamentId: string` |
+| `matches` | `useGetMatch` | query | GET | `matchEndpoints.getById` | `tournamentId: string, id: string` |
+| `matches` | `useGetMatches` | query | GET | `matchEndpoints.list` | `tournamentId: string, query?: ListMatchesQuery` |
+| `matches` | `useResetMatch` | mutation | POST | `matchEndpoints.reset` | `tournamentId: string` |
+| `matches` | `useSeedMatch` | mutation | POST | `matchEndpoints.seed` | `tournamentId: string` |
+| `matches` | `useStartMatch` | mutation | POST | `matchEndpoints.start` | `tournamentId: string` |
+| `matches` | `useUnseedMatchA` | mutation | DELETE | `matchEndpoints.unseedA` | `tournamentId: string` |
+| `matches` | `useUnseedMatchB` | mutation | DELETE | `matchEndpoints.unseedB` | `tournamentId: string` |
+| `matches` | `useUpdateMatch` | mutation | PATCH | `matchEndpoints.update` | `tournamentId: string` |
+| `matches` | `useWalkoverMatch` | mutation | POST | `matchEndpoints.walkover` | `tournamentId: string` |
+| `phases` | `useCreatePhase` | mutation | POST | `phaseEndpoints.create` | `tournamentId: string` |
+| `phases` | `useDeletePhase` | mutation | DELETE | `phaseEndpoints.delete` | `tournamentId: string` |
+| `phases` | `useGetPhase` | query | GET | `phaseEndpoints.getById` | `tournamentId: string, id: string` |
+| `phases` | `useGetPhases` | query | GET | `phaseEndpoints.list` | `tournamentId: string, query?: ListPhasesQuery` |
+| `phases` | `useRestorePhase` | mutation | POST | `phaseEndpoints.restore` | `tournamentId: string` |
+| `phases` | `useUpdatePhase` | mutation | PUT | `phaseEndpoints.update` | `tournamentId: string` |
+| `player-pairs` | `useCreatePlayerPair` | mutation | POST | `playerPairEndpoints.create` | `tournamentId: string` |
+| `player-pairs` | `useDeletePlayerPair` | mutation | DELETE | `playerPairEndpoints.delete` | `tournamentId: string` |
+| `player-pairs` | `useGetPlayerPair` | query | GET | `playerPairEndpoints.getById` | `tournamentId: string, id: string` |
+| `player-pairs` | `useGetPlayerPairs` | query | GET | `playerPairEndpoints.list` | `tournamentId: string, query?: ListPlayerPairsQuery` |
+| `player-pairs` | `usePlayerPairsInfinite` | query | GET | `playerPairEndpoints.list` | `options: UsePlayerPairsInfiniteOptions,` |
+| `player-pairs` | `useRestorePlayerPair` | mutation | POST | `playerPairEndpoints.restore` | `tournamentId: string` |
+| `player-pairs` | `useUpdatePlayerPair` | mutation | PUT | `playerPairEndpoints.update` | `tournamentId: string` |
+| `player-registration` | `useGetRegistrationSummary` | query | GET | `playerRegistrationEndpoints.summary` | `tournamentId: string` |
+| `player-registration` | `useGetTournamentPlayer` | query | GET | `playerRegistrationEndpoints.getById` | `tournamentId: string, playerId: string` |
+| `player-registration` | `useGetTournamentPlayers` | query | GET | `playerRegistrationEndpoints.list` | `tournamentId: string, query?: ListTournamentPlayersQuery,` |
+| `player-registration` | `useRegisterPlayer` | mutation | POST | `playerRegistrationEndpoints.register` | `tournamentId: string, playerId: string` |
+| `player-registration` | `useUnregisterPlayer` | mutation | DELETE | `playerRegistrationEndpoints.unregister` | `tournamentId: string` |
+| `players` | `useCreatePlayer` | mutation | POST | `playerEndpoints.create` | `tournamentId: string` |
+| `players` | `useDeletePlayer` | mutation | DELETE | `playerEndpoints.delete` | `tournamentId: string` |
+| `players` | `useGetPlayer` | query | GET | `playerEndpoints.getById` | `tournamentId: string, id: string` |
+| `players` | `useGetPlayers` | query | GET | `playerEndpoints.list` | `tournamentId: string, query?: ListPlayersQuery` |
+| `players` | `usePlayersInfinite` | query | GET | `playerEndpoints.list` | `options: UsePlayersInfiniteOptions` |
+| `players` | `useRestorePlayer` | mutation | POST | `playerEndpoints.restore` | `tournamentId: string` |
+| `players` | `useUpdatePlayer` | mutation | PUT | `playerEndpoints.update` | `tournamentId: string` |
+| `roles` | `useGetRoles` | query | GET | `roleEndpoints.list` | `query?: ListRolesQuery` |
+| `rounds` | `useCreateRound` | mutation | POST | `roundEndpoints.create` | `phaseId: string` |
+| `rounds` | `useDeleteRound` | mutation | DELETE | `roundEndpoints.delete` | `phaseId: string` |
+| `rounds` | `useGetRound` | query | GET | `roundEndpoints.getById` | `phaseId: string, id: string` |
+| `rounds` | `useGetRounds` | query | GET | `roundEndpoints.list` | `phaseId: string, query?: ListRoundsQuery` |
+| `rounds` | `useRestoreRound` | mutation | POST | `roundEndpoints.restore` | `phaseId: string` |
+| `rounds` | `useRoundsInfinite` | query | GET | `roundEndpoints.list` | `options: UseRoundsInfiniteOptions` |
+| `rounds` | `useUpdateRound` | mutation | PUT | `roundEndpoints.update` | `phaseId: string` |
+| `second-place-rankings` | `useGenerateSecondPlaceRankings` | mutation | POST | `secondPlaceRankingEndpoints.generate` | `tournamentId: string` |
+| `second-place-rankings` | `useGetSecondPlaceRankings` | query | GET | `secondPlaceRankingEndpoints.list` | `tournamentId: string` |
+| `tournaments` | `useCreateTournament` | mutation | POST | `tournamentEndpoints.create` | `` |
+| `tournaments` | `useDeleteTournament` | mutation | DELETE | `tournamentEndpoints.delete` | `` |
+| `tournaments` | `useGetTournament` | query | GET | `tournamentEndpoints.getById` | `id: string` |
+| `tournaments` | `useGetTournaments` | query | GET | `tournamentEndpoints.list` | `query?: ListTournamentsQuery` |
+| `tournaments` | `useRestoreTournament` | mutation | POST | `tournamentEndpoints.restore` | `` |
+| `tournaments` | `useTournamentsInfinite` | query | GET | `tournamentEndpoints.list` | `options: UseTournamentsInfiniteOptions = {},` |
+| `tournaments` | `useUpdateTournament` | mutation | PUT | `tournamentEndpoints.update` | `` |
+| `transaction-types` | `useGetTransactionType` | query | GET | `transactionTypeEndpoints.getById` | `id: string` |
+| `transaction-types` | `useGetTransactionTypes` | query | GET | `transactionTypeEndpoints.list` | `query?: ListTransactionTypesQuery` |
+| `transactions` | `useCreateTransaction` | mutation | POST | `transactionEndpoints.create` | `tournamentId: string` |
+| `transactions` | `useDeleteTransaction` | mutation | DELETE | `transactionEndpoints.delete` | `tournamentId: string` |
+| `transactions` | `useGetTransaction` | query | GET | `transactionEndpoints.getById` | `tournamentId: string, id: string` |
+| `transactions` | `useGetTransactions` | query | GET | `transactionEndpoints.list` | `tournamentId: string, query?: ListTransactionsQuery` |
+| `transactions` | `useUpdateTransaction` | mutation | PUT | `transactionEndpoints.update` | `tournamentId: string` |
+| `users` | `useCreateUser` | mutation | POST | `userEndpoints.create` | `` |
+| `users` | `useDeleteUser` | mutation | DELETE | `userEndpoints.delete` | `` |
+| `users` | `useGetUser` | query | GET | `userEndpoints.getById` | `id: string` |
+| `users` | `useGetUsers` | query | GET | `userEndpoints.list` | `query?: ListUsersQuery` |
+| `users` | `useRestoreUser` | mutation | POST | `userEndpoints.restore` | `` |
+| `users` | `useUpdateUser` | mutation | PUT | `userEndpoints.update` | `` |
+
+## Notes
+
+- `matches` has the lifecycle mutations: `useStartMatch`, `useCompleteMatch`, `useWalkoverMatch`, `useCorrectScore`, `useResetMatch`, `useClearScheduleMatch`, `useSeedMatch`, `useUnseedMatchA/B`, `useGenerateBracket`. The API rejects invalid transitions with `409`.
+- `useXInfinite` hooks back the searchable infinite-scroll selects (see `docs/select-infinite-scroll.md`).
+- `useRestore*` hooks exist for most resources but no screen uses them yet.
+- `player-registration` is the per-tournament registration of a player (register/unregister, registration summary); `players` is the global player record.
+- The API contract is `docs/api_endpoints.md`. Newer API behavior (prize ranks, payouts) is not in this frontend yet.

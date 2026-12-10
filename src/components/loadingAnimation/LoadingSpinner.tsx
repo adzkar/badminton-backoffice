@@ -1,3 +1,4 @@
+/** Spinner for inline or button-sized loading states. `size` is in px (default 40). */
 export function LoadingSpinner({ size = 40, className }: { size?: number; className?: string }) {
   return (
     <svg

@@ -31,6 +31,12 @@ function SectionHeader({ title, icon }: { title: string; icon: string }) {
   );
 }
 
+/**
+ * Billing detail for one community (`communityId` from the URL): outstanding amounts, summary and receipts.
+ *
+ * Route: `/billing/communities/$communityId` (see `docs/map/routes.md`).
+ * Services: `communities`, `billing`, `matches`.
+ */
 export function CommunityBillingPage({ communityId }: CommunityBillingPageProps) {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
 

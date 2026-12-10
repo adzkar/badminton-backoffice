@@ -15,6 +15,12 @@ import { UpdateCourt } from "./UpdateCourt";
 import { DeleteCourt } from "./DeleteCourt";
 import { DetailCourt } from "./DetailCourt";
 
+/**
+ * Court list with create, update, delete and detail dialogs.
+ *
+ * Route: `/courts` (see `docs/map/routes.md`).
+ * Services: `courts`.
+ */
 export function CourtsPage() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);

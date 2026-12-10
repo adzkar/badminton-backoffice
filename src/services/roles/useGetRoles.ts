@@ -20,6 +20,12 @@ async function getRoles(query?: ListRolesQuery): Promise<ListResponse<Role>> {
   return handleResponse<ListResponse<Role>>(response);
 }
 
+/**
+ * Get roles.
+ *
+ * `GET /roles` (`roleEndpoints.list`).
+ * Query hook.
+ */
 export const useGetRoles = (query?: ListRolesQuery) => {
   return useQuery({
     queryKey: queryKeys.getRoles(query),

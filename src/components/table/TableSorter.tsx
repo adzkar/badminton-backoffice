@@ -6,6 +6,7 @@ interface TableSorterProps {
   sort?: TableSortType;
 }
 
+/** Internal to `Table`: sort indicator and toggle for a sortable column header. */
 export const TableSorter = (props: TableSorterProps) => {
   const { sort } = props;
 

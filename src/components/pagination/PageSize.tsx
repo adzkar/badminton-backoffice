@@ -6,6 +6,7 @@ type PageSizeProps = Pick<
   "pageSize" | "onChangePageSize" | "name" | "pageSizeOptions"
 >;
 
+/** Internal to `Pagination`: the rows-per-page selector (options `pageSizeOptions`). */
 export const PageSize = (props: PageSizeProps) => {
   const {
     pageSize = defaultPaginationOptions[0],

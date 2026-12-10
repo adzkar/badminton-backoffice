@@ -13,6 +13,13 @@ async function restoreGroup(tournamentId: string, id: string): Promise<DetailRes
   return handleResponse<DetailResponse<Group>>(response);
 }
 
+/**
+ * Restore group.
+ *
+ * `POST /tournaments/{tournamentId}/groups/{id}/restore` (`groupEndpoints.restore`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useRestoreGroup = (tournamentId: string) => {
   return useMutation({
     mutationFn: (id: string) => restoreGroup(tournamentId, id),

@@ -33,6 +33,7 @@ const toMinMaxString = (date: Date | null | undefined): string | undefined => {
   return toDateTimeLocalString(date);
 };
 
+/** Date and time picker in a popover (used in the match, phase, round and tournament forms). */
 export const DateTimePicker = (props: DateTimePickerProps) => {
   const {
     className,

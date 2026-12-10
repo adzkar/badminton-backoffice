@@ -41,6 +41,12 @@ async function getCommunities(
   return handleResponse<ListResponse<Community>>(response);
 }
 
+/**
+ * Communities infinite.
+ *
+ * `GET /tournaments/{tournamentId}/communities` (`communityEndpoints.list`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export function useCommunitiesInfinite(
   options: UseCommunitiesInfiniteOptions,
 ): CommunitiesInfiniteResult {

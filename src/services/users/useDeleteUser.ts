@@ -11,6 +11,13 @@ async function deleteUser(id: string): Promise<void> {
   return handleResponse<void>(response);
 }
 
+/**
+ * Delete user.
+ *
+ * `DELETE /users/{id}` (`userEndpoints.delete`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useDeleteUser = () => {
   return useMutation({
     mutationFn: deleteUser,

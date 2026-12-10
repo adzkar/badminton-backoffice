@@ -4,6 +4,21 @@ import { TableHeader } from "./TableHeader";
 import { TableBody } from "./TableBody";
 import { Pagination } from "../pagination/Pagination";
 
+/**
+ * Generic data table used by every list page. Each record needs a `key`; build `dataSource`
+ * with `dataSourceFormatter` (`src/utils/table.ts`). Describe columns with `columns`
+ * (`fnDataIndex` for the value, `render` for custom cells, `sort`/`onChangeSort` for sorting).
+ * Optional: `pagination`, `onRowClick`, `expandable` rows and an inline `editableRow`.
+ * It scrolls horizontally on narrow screens (no card layout yet).
+ *
+ * @example
+ * <Table
+ *   tableId="courts"
+ *   columns={[{ label: "Name", fnDataIndex: (c) => c.name }]}
+ *   dataSource={dataSourceFormatter(courts, "id")}
+ *   isLoading={isLoading}
+ * />
+ */
 export const Table = <RecordType extends InitRecordType>(props: TableProps<RecordType>) => {
   const {
     columns = [],

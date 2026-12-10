@@ -118,6 +118,11 @@ export type AlertProviderProps = {
   children: ReactNode;
 };
 
+/**
+ * Provides toast alerts to the app and renders them. Mounted once at the root; do not mount
+ * it again. Show alerts with the `useAlert()` hook (`src/hooks/useAlert.ts`), which calls
+ * `showAlert({ severity, message, duration? })`. It only works inside React components.
+ */
 export function AlertProvider({ children }: AlertProviderProps) {
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
   const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());

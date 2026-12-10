@@ -3,6 +3,10 @@ import { useLogin } from "./useLogin";
 import { useRegister } from "./useRegister";
 import { useLogout } from "./useLogout";
 
+/**
+ * Composite auth hook: profile query plus login, register and logout mutations.
+ * Only `LoginPage` uses it today.
+ */
 export const useAuth = () => {
   const { data: user, isLoading, error } = useGetProfile();
   const loginMutation = useLogin();

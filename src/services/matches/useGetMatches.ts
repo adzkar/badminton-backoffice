@@ -30,6 +30,12 @@ async function getMatches(
   return handleResponse<ListResponse<MatchListItem>>(response);
 }
 
+/**
+ * Get matches.
+ *
+ * `GET /tournaments/{tournamentId}/matches` (`matchEndpoints.list`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetMatches = (tournamentId: string, query?: ListMatchesQuery) => {
   return useQuery({
     queryKey: queryKeys.getMatches(tournamentId, query),

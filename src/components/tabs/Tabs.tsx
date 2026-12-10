@@ -1,6 +1,13 @@
 import classNames from "classnames";
 import type { TabItem, TabsProps, TabsSize, TabsVariant } from "./type";
 
+/**
+ * Controlled tab bar. Keep `activeKey` in state (or derive it from the route) and update it
+ * in `onChange`; it does not render tab content itself.
+ *
+ * @example
+ * <Tabs tabs={[{ key: "a", label: "A" }]} activeKey={key} onChange={setKey} variant="pill" />
+ */
 export const Tabs = (props: TabsProps) => {
   const {
     tabs,

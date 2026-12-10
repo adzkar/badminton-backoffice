@@ -14,6 +14,10 @@ interface GeneratedDaysProps {
   setHoveredDate?: (date: Date | null) => void;
 }
 
+/**
+ * Internal: renders the day cells of one month for the date pickers. Use `DatePicker` or
+ * `DateRangePicker` instead of this directly.
+ */
 export function GeneratedDays(props: GeneratedDaysProps) {
   const {
     currentMonth,

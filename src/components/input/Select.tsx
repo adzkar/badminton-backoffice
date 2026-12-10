@@ -117,6 +117,15 @@ const SelectTrigger = memo(function SelectTrigger(props: SelectTriggerProps) {
   );
 });
 
+/**
+ * Single-select dropdown built on `Popover`. Controlled: pass `value`, `options` and `onChange`.
+ * Supports search (`isSearchable` + `onSearch`) and infinite loading
+ * (`onLoadMore`, `hasMore`, `isLoadingMore`; see `docs/select-infinite-scroll.md`).
+ * Show validation text with `error`.
+ *
+ * @example
+ * <Select name="court" label="Court" value={courtId} options={options} onChange={setCourtId} />
+ */
 export function Select<T = string>(props: SelectProps<T>) {
   const {
     label,

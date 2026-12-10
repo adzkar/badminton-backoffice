@@ -16,6 +16,12 @@ async function getGroupStandings(
   return handleResponse<DetailResponse<GroupStanding>>(response);
 }
 
+/**
+ * Get group standings.
+ *
+ * `GET /tournaments/{tournamentId}/groups/{groupId}/standings` (`groupEndpoints.groupStandings`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetGroupStandings = (tournamentId: string, groupId: string) => {
   return useQuery({
     queryKey: queryKeys.getGroupStandings(tournamentId, groupId),

@@ -21,6 +21,12 @@ async function getUsers(query?: ListUsersQuery): Promise<ListResponse<User>> {
   return handleResponse<ListResponse<User>>(response);
 }
 
+/**
+ * Get users.
+ *
+ * `GET /users` (`userEndpoints.list`).
+ * Query hook.
+ */
 export const useGetUsers = (query?: ListUsersQuery) => {
   return useQuery({
     queryKey: queryKeys.getUsers(query),

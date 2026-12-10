@@ -16,6 +16,13 @@ async function restorePlayerPair(
   return handleResponse<DetailResponse<PlayerPair>>(response);
 }
 
+/**
+ * Restore player pair.
+ *
+ * `POST /tournaments/{tournamentId}/player-pairs/{id}/restore` (`playerPairEndpoints.restore`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useRestorePlayerPair = (tournamentId: string) => {
   return useMutation({
     mutationFn: (id: string) => restorePlayerPair(tournamentId, id),

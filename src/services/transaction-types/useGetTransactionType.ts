@@ -13,6 +13,12 @@ async function getTransactionType(id: string): Promise<DetailResponse<Transactio
   return handleResponse<DetailResponse<TransactionType>>(response);
 }
 
+/**
+ * Get transaction type.
+ *
+ * `GET /transaction-types/{id}` (`transactionTypeEndpoints.getById`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetTransactionType = (id: string) => {
   return useQuery({
     queryKey: queryKeys.getTransactionType(id),

@@ -24,6 +24,12 @@ import { PlayerQRModal } from "./PlayerQRModal";
 import type { SelectOption } from "@/components/input/types";
 import { Tooltip } from "@/components/tooltip/Tooltip";
 
+/**
+ * Player list with search and community filter; create, update, delete, detail, register/unregister for the active tournament, and the player QR modal.
+ *
+ * Route: `/players` (see `docs/map/routes.md`).
+ * Services: `players`, `player-registration`.
+ */
 export function PlayersPage() {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
 

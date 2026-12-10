@@ -1,6 +1,8 @@
 # Component Folder & Infrastructure Guide
 
-This document defines the folder layout, file responsibilities, and naming rules for every component in this project. The Windsurf agent must follow these conventions exactly when creating, editing, or moving files.
+> **Status note (2026-12-10):** This is the intended convention, but the code differs in places: folders under `src/components/` are camelCase (`dataList`, `emptyData`, `loadingAnimation`), several folders have no `index.ts` barrel, and examples such as `Drawer` do not exist. For what exists today see `docs/map/components.md`.
+
+This document defines the folder layout, file responsibilities, and naming rules for every component in this project. Contributors and coding agents must follow these conventions exactly when creating, editing, or moving files.
 
 ---
 

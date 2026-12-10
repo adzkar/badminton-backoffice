@@ -11,6 +11,10 @@ interface CheckboxProps {
   indeterminate?: boolean;
 }
 
+/**
+ * Checkbox with optional `label` and `indeterminate` state. Controlled: pass `checked` and
+ * `onChecked(nextValue)`. `id` is required.
+ */
 const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, forwardedRef) => {
   const { id, label, onChecked, checked, disabled, indeterminate = false } = props;
 

@@ -13,6 +13,12 @@ async function getPhase(tournamentId: string, id: string): Promise<DetailRespons
   return handleResponse<DetailResponse<Phase>>(response);
 }
 
+/**
+ * Get phase.
+ *
+ * `GET /tournaments/{tournamentId}/phases/{id}` (`phaseEndpoints.getById`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetPhase = (tournamentId: string, id: string) => {
   return useQuery({
     queryKey: queryKeys.getPhase(tournamentId, id),

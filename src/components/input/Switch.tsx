@@ -9,6 +9,7 @@ interface SwitchProps {
   direction?: "row" | "column";
 }
 
+/** On/off toggle. Controlled by the caller. */
 export const Switch = (props: SwitchProps) => {
   const { name, checked, onChange, label, className, direction } = props;
 

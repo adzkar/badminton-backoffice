@@ -11,6 +11,13 @@ async function deleteRound(phaseId: string, id: string): Promise<void> {
   return handleResponse<void>(response);
 }
 
+/**
+ * Delete round.
+ *
+ * `DELETE /phases/{phaseId}/rounds/{id}` (`roundEndpoints.delete`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useDeleteRound = (phaseId: string) => {
   return useMutation({
     mutationFn: (id: string) => deleteRound(phaseId, id),

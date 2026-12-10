@@ -21,6 +21,12 @@ interface RoundsPageProps {
   phaseId: string;
 }
 
+/**
+ * Rounds of one phase (`phaseId` from the URL).
+ *
+ * Route: `/rounds/$phaseId` (see `docs/map/routes.md`).
+ * Services: `rounds`, `phases`.
+ */
 export function RoundsPage({ phaseId }: RoundsPageProps) {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
   const { data: phaseData } = useGetPhase(tournamentId, phaseId);

@@ -13,6 +13,12 @@ async function getUser(id: string): Promise<DetailResponse<User>> {
   return handleResponse<DetailResponse<User>>(response);
 }
 
+/**
+ * Get user.
+ *
+ * `GET /users/{id}` (`userEndpoints.getById`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetUser = (id: string) => {
   return useQuery({
     queryKey: queryKeys.getUser(id),

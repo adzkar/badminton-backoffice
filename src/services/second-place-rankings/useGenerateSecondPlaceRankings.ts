@@ -15,6 +15,13 @@ async function generateSecondPlaceRankings(
   return handleResponse<DetailResponse<SecondPlaceRanking[]>>(response);
 }
 
+/**
+ * Generate second place rankings.
+ *
+ * `POST /tournaments/{tournamentId}/second-place-rankings/generate` (`secondPlaceRankingEndpoints.generate`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useGenerateSecondPlaceRankings = (tournamentId: string) => {
   return useMutation({
     mutationFn: () => generateSecondPlaceRankings(tournamentId),

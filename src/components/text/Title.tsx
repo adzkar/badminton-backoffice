@@ -1,6 +1,7 @@
 import classNames from "classnames";
 import type { TextProps } from "./type";
 
+/** Heading text (see `docs/design-guideline.md`). Accepts heading HTML attributes. */
 export function Title({ children, className, ...props }: TextProps) {
   return (
     <h1

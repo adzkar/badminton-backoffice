@@ -13,6 +13,12 @@ async function getTournament(id: string): Promise<DetailResponse<Tournament>> {
   return handleResponse<DetailResponse<Tournament>>(response);
 }
 
+/**
+ * Get tournament.
+ *
+ * `GET /tournaments/{id}` (`tournamentEndpoints.getById`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetTournament = (id: string) => {
   return useQuery({
     queryKey: queryKeys.getTournament(id),

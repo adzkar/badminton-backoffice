@@ -21,3 +21,5 @@ node_modules/.tmp/
 .env
 .env.local
 .env.*.local
+
+.plan/*

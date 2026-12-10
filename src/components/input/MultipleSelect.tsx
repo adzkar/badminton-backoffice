@@ -175,6 +175,11 @@ function SelectAllItem({ state, onClick, size = "md", maxReached }: SelectAllIte
   );
 }
 
+/**
+ * Multi-select dropdown with a "Select all" row, optional search and `maxSelected`, and infinite
+ * loading (`onLoadMore`). Controlled: pass `value` (array), `options` and `onChange`.
+ * Same field props as `Select` (`label`, `error`, `message`, `direction`).
+ */
 export function MultipleSelect<T = string>(props: MultipleSelectProps<T>) {
   const {
     label,

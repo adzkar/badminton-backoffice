@@ -1,11 +1,13 @@
 # Frontend Architecture
 
+> **Status note (2026-12-10):** Routing is file-based (`src/routes/`, generated `src/routeTree.gen.ts`, see `tsr.config.json`), not a manual `src/router.tsx`. For the current route and feature layout see `docs/map/routes.md` and `docs/map/features.md`.
+
 ## Tech Stack
 
 | Layer         | Library                                                |
 | ------------- | ------------------------------------------------------ |
 | Framework     | React 19 + Vite + TypeScript                           |
-| Router        | TanStack Router (manual config via `src/router.tsx`)   |
+| Router        | TanStack Router (file-based, `src/routes/`)   |
 | Data Fetching | TanStack Query                                         |
 | Forms         | TanStack Form                                          |
 | Styling       | TailwindCSS v4 + CSS custom properties (design tokens) |

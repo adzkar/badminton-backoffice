@@ -18,6 +18,13 @@ async function correctScore(
   return handleResponse<DetailResponse<MatchListItem>>(response);
 }
 
+/**
+ * Correct score.
+ *
+ * `POST /tournaments/{tournamentId}/matches/{id}/correct-score` (`matchEndpoints.correctScore`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useCorrectScore = (tournamentId: string) => {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: CorrectScoreRequest }) =>

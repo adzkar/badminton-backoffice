@@ -24,6 +24,12 @@ async function getCommunities(
   return handleResponse<ListResponse<Community>>(response);
 }
 
+/**
+ * Get communities.
+ *
+ * `GET /tournaments/{tournamentId}/communities` (`communityEndpoints.list`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetCommunities = (tournamentId: string, query?: ListCommunitiesQuery) => {
   return useQuery({
     queryKey: queryKeys.getCommunities(tournamentId, query),

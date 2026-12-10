@@ -17,6 +17,13 @@ async function updateTournament(
   return handleResponse<DetailResponse<Tournament>>(response);
 }
 
+/**
+ * Update tournament.
+ *
+ * `PUT /tournaments/{id}` (`tournamentEndpoints.update`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useUpdateTournament = () => {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: TournamentRequest }) =>

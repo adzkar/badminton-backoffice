@@ -17,6 +17,13 @@ async function createCommunity(
   return handleResponse<DetailResponse<Community>>(response);
 }
 
+/**
+ * Create community.
+ *
+ * `POST /tournaments/{tournamentId}/communities` (`communityEndpoints.create`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useCreateCommunity = (tournamentId: string) => {
   return useMutation({
     mutationFn: (data: CreateCommunityRequest) => createCommunity(tournamentId, data),

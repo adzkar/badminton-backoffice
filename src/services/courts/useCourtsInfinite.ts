@@ -40,6 +40,12 @@ async function getCourts(
   return handleResponse<ListResponse<Court>>(response);
 }
 
+/**
+ * Courts infinite.
+ *
+ * `GET /tournaments/{tournamentId}/courts` (`courtEndpoints.list`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export function useCourtsInfinite(options: UseCourtsInfiniteOptions): CourtsInfiniteResult {
   const { tournamentId, search = "", limit = DEFAULT_PAGE_SIZE } = options;
   const [page, setPage] = useState(1);

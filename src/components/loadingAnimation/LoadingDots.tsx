@@ -3,6 +3,9 @@ interface LoadingAnimationProps {
   dotClassName?: string;
 }
 
+/**
+ * Animated dots. Used as the `Suspense` fallback in route files and for inline loading.
+ */
 export const LoadingAnimation: React.FC<LoadingAnimationProps> = ({ className = "w-5 h-5" }) => (
   <div className={className} style={{ color: "var(--color-primary)" }}>
     <svg width="100%" height="100%" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

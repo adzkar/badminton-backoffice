@@ -4,6 +4,15 @@ import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
 import type { InputProps } from "./types";
 import { Caption } from "@/components/text/Caption";
 
+/**
+ * Text field with label, validation message and optional prefix/suffix icons. Controlled:
+ * pass `value` and `onChange` (receives the change event). Show validation text with `error`
+ * (typically from `FormValidator`), helper text with `message`. Wraps a native `<input>`; the
+ * ref is forwarded. `PasswordInput` and `SearchInput` build on it.
+ *
+ * @example
+ * <Input name="name" label="Name" value={value} onChange={(e) => setValue(e.target.value)} error={error} />
+ */
 const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   {
     label,

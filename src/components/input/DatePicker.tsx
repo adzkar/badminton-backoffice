@@ -12,6 +12,7 @@ import { useIsSmallPhone } from "@/hooks/useScreenSize";
 
 const year = new Date().getFullYear();
 
+/** Single date picker in a popover. Use `minDate`/`maxDate` to restrict the range. */
 export const DatePicker = (props: DatePickerProps) => {
   const {
     className,

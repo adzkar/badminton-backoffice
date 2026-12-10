@@ -16,6 +16,7 @@ const segmentedControlSize = (size: SegmentedControlSize): string => {
   }
 };
 
+/** Compact single-choice selector (a few short options shown side by side). */
 export const SegmentedControl = <T extends string | number>(props: SegmentedControlProps<T>) => {
   const {
     name,

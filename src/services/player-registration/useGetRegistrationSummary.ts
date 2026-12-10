@@ -15,6 +15,12 @@ async function getRegistrationSummary(
   return handleResponse<DetailResponse<RegistrationSummary>>(response);
 }
 
+/**
+ * Get registration summary.
+ *
+ * `GET /tournaments/{tournamentId}/player-registrations/summary` (`playerRegistrationEndpoints.summary`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetRegistrationSummary = (tournamentId: string) => {
   return useQuery({
     queryKey: queryKeys.getRegistrationSummary(tournamentId),

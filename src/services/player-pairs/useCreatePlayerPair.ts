@@ -17,6 +17,13 @@ async function createPlayerPair(
   return handleResponse<DetailResponse<PlayerPair>>(response);
 }
 
+/**
+ * Create player pair.
+ *
+ * `POST /tournaments/{tournamentId}/player-pairs` (`playerPairEndpoints.create`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useCreatePlayerPair = (tournamentId: string) => {
   return useMutation({
     mutationFn: (data: CreatePlayerPairRequest) => createPlayerPair(tournamentId, data),

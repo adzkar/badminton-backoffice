@@ -21,6 +21,12 @@ import { UpdateTournament } from "./UpdateTournament";
 import { DeleteTournament } from "./DeleteTournament";
 import { DetailTournament } from "./DetailTournament";
 
+/**
+ * Tournament list with create, update, delete and detail dialogs.
+ *
+ * Route: `/tournaments` (see `docs/map/routes.md`).
+ * Services: `tournaments`.
+ */
 export function TournamentsPage() {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");

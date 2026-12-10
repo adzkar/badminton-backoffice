@@ -17,6 +17,12 @@ import { UpdateUser } from "./UpdateUser";
 import { DeleteUser } from "./DeleteUser";
 import { DetailUser } from "./DetailUser";
 
+/**
+ * User management with role selection (superadmin only in the menu).
+ *
+ * Route: `/users` (see `docs/map/routes.md`).
+ * Services: `users`, `roles`, `tournaments`.
+ */
 export function UsersPage() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);

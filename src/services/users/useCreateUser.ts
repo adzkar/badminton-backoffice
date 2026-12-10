@@ -14,6 +14,13 @@ async function createUser(data: CreateUserRequest): Promise<DetailResponse<User>
   return handleResponse<DetailResponse<User>>(response);
 }
 
+/**
+ * Create user.
+ *
+ * `POST /users` (`userEndpoints.create`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useCreateUser = () => {
   return useMutation({
     mutationFn: createUser,

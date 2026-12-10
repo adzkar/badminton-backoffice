@@ -18,6 +18,13 @@ async function updateCommunity(
   return handleResponse<DetailResponse<Community>>(response);
 }
 
+/**
+ * Update community.
+ *
+ * `PUT /tournaments/{tournamentId}/communities/{id}` (`communityEndpoints.update`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useUpdateCommunity = (tournamentId: string) => {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateCommunityRequest }) =>

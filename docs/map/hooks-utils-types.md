@@ -1,0 +1,33 @@
+<!-- Map of the codebase. Tables were extracted from the code (imports, exports, hooks, endpoints); descriptions were written by hand. Verified at commit 9d281bd. If code and map disagree, the code wins: fix the map in the same PR. -->
+
+# Hooks, utils, types, constants
+
+## Hooks (`src/hooks/`)
+
+| Hook | What it does | Use it when |
+| --- | --- | --- |
+| `useAlert()` | Returns a function `(options: AlertOptions) => void` that shows a toast through `AlertProvider`. | After mutations. Only works inside React (not in `QueryClient` callbacks). |
+| `useDebounce(value, delay=500)` | Debounced string. | Search inputs before querying. |
+| `useScreenSize()` and `useIsPhone/Tablet/Desktop/SmallPhone/SmallerThanDesktop/SmallerThanTablet/TabletOrPhone` | Viewport category. | JS-driven responsive behavior. Currently only used by `pagination` and `input`. |
+| `useSlicedPages({...})` | Client-side pagination of an in-memory array. | Lists fetched in full. |
+
+## Utils (`src/utils/`)
+
+| File | Key exports | Notes |
+| --- | --- | --- |
+| `storage.ts` | `storage.get/set/remove/clearAuth`, `StorageKey` | **Cookie-based** (7 days, `SameSite=Strict`), not localStorage. Keys: `at` token, `ui/un/ue` user, `ur` roles, `atid/atn` active tournament. |
+| `form.ts` | `validator(value, rules, options)`, `passwordValidator` | Returns the first failing rule key. `minLength`/`maxLength` do nothing without `options`. `PASSWORD_LEN_MIN` is 10 in `constants/user.ts` (API requires 12). |
+| `table.ts` | `dataSourceFormatter(data, idKey)` | Adds the `key` that `Table` needs. |
+| `date.ts` | many date helpers (`formatDate`, `formatDateRange`, `getStartOfDay`, `addDays`, `formatDuration`, ...) | No date library; plain `Date` helpers. |
+| `string.ts` | `getInitials`, `formatCurrency` | |
+| `array.ts` | `arrToMap`, `groupArrayById`, `flatten`, `filterTree`, `paginateArray` | |
+| `ripple.ts` | `createRipple` | Click ripple effect helper. |
+
+## Types (`src/types/`)
+
+One file per API resource (`players.ts`, `matches.ts`, `transactions.ts`, ...) mirroring the API DTOs (see `docs/api_endpoints.md`), plus `common.ts` (`ListResponse<T>`, `DetailResponse<T>`, `ApiErrorResponse`), `form.d.ts` (form rule names), `roles.ts`. List responses are `{ data: { items, total, page, limit } }`. Feature-local view types sit in `src/features/<feature>/type.ts`.
+
+## Constants (`src/constants/`)
+
+- `auth.ts`: `ROLES` (`superadmin`, `admin`, `viewer`). `user.ts`: `USER_ROLES`, `ROLE_NAME_TO_ID` (superadmin 1, admin 2, viewer 3), `PASSWORD_LEN_MIN`.
+- `tournament.ts`: `TOURNAMENT_CHANGE_EVENT` (window event fired when the active tournament changes). `transaction.ts`: `TRANSACTION_TYPE_OPTIONS`. `time.ts`: time constants.

@@ -15,6 +15,12 @@ import type { Player } from "@/types/players";
 
 type PlayerDataSource = InitRecordType & Player;
 
+/**
+ * List of players with entry to each player's billing.
+ *
+ * Route: `/billing/players/` (see `docs/map/routes.md`).
+ * Services: `billing`, `matches`, `players`.
+ */
 export function PlayersBillingPage() {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
   const navigate = useNavigate();

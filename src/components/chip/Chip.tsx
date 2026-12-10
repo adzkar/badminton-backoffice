@@ -2,6 +2,14 @@ import classNames from "classnames";
 import { Icon } from "@iconify/react";
 import type { ChipColorsType, ChipProps, ChipSizeType } from "./type";
 
+/**
+ * Small pill for a status or tag (match status, tournament status, filters).
+ * Pick `color` by meaning (`success`, `warning`, `error`, `info`, ...). Pass `onRemove`
+ * together with `value` to make it removable.
+ *
+ * @example
+ * <Chip color="success">Active</Chip>
+ */
 export const Chip = (props: ChipProps) => {
   const { value, onRemove, color = "default", style, className, children, size = "md" } = props;
 

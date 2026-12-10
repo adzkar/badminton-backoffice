@@ -12,6 +12,13 @@ async function restoreUser(id: string): Promise<User> {
   return handleResponse<User>(response);
 }
 
+/**
+ * Restore user.
+ *
+ * `POST /users/{id}/restore` (`userEndpoints.restore`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useRestoreUser = () => {
   return useMutation({
     mutationFn: restoreUser,

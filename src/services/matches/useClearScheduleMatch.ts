@@ -16,6 +16,13 @@ async function clearScheduleMatch(
   return handleResponse<DetailResponse<MatchListItem>>(response);
 }
 
+/**
+ * Clear schedule match.
+ *
+ * `POST /tournaments/{tournamentId}/matches/{id}/clear-schedule` (`matchEndpoints.clearSchedule`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useClearScheduleMatch = (tournamentId: string) => {
   return useMutation({
     mutationFn: (id: string) => clearScheduleMatch(tournamentId, id),

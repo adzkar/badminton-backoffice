@@ -12,6 +12,12 @@ async function getTransaction(tournamentId: string, id: string): Promise<Transac
   return handleResponse<Transaction>(response);
 }
 
+/**
+ * Get transaction.
+ *
+ * `GET /tournaments/{tournamentId}/transactions/{id}` (`transactionEndpoints.getById`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetTransaction = (tournamentId: string, id: string) => {
   return useQuery({
     queryKey: queryKeys.getTransaction(tournamentId, id),

@@ -22,6 +22,12 @@ async function getTransactionTypes(
   return handleResponse<ListResponse<TransactionType>>(response);
 }
 
+/**
+ * Get transaction types.
+ *
+ * `GET /transaction-types` (`transactionTypeEndpoints.list`).
+ * Query hook.
+ */
 export const useGetTransactionTypes = (query?: ListTransactionTypesQuery) => {
   return useQuery({
     queryKey: queryKeys.getTransactionTypes(query),

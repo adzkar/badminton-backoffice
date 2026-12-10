@@ -18,6 +18,13 @@ async function updatePlayerPair(
   return handleResponse<DetailResponse<PlayerPair>>(response);
 }
 
+/**
+ * Update player pair.
+ *
+ * `PUT /tournaments/{tournamentId}/player-pairs/{id}` (`playerPairEndpoints.update`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useUpdatePlayerPair = (tournamentId: string) => {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdatePlayerPairRequest }) =>

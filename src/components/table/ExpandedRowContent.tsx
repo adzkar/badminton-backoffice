@@ -8,6 +8,7 @@ interface ExpandedRowContentProps {
   children: React.ReactNode;
 }
 
+/** Internal to `Table`: renders the expanded content of a row (`wrapped` in a `<tr><td>` or `unwrapped`). */
 export const ExpandedRowContent = (props: ExpandedRowContentProps) => {
   const { isExpanded, colSpan, renderMode = "wrapped", children } = props;
 

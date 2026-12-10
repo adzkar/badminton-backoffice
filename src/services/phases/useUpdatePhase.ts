@@ -18,6 +18,13 @@ async function updatePhase(
   return handleResponse<DetailResponse<Phase>>(response);
 }
 
+/**
+ * Update phase.
+ *
+ * `PUT /tournaments/{tournamentId}/phases/{id}` (`phaseEndpoints.update`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useUpdatePhase = (tournamentId: string) => {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdatePhaseRequest }) =>

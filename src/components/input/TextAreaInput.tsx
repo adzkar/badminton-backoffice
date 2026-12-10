@@ -4,6 +4,7 @@ import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
 import type { TextAreaInputProps } from "./types";
 import { Caption } from "@/components/text/Caption";
 
+/** Multi-line text field; same props pattern as `Input` (`value`, `onChange`, `error`, `label`). `rows`/`maxRows` control height. */
 export function TextAreaInput({
   label,
   placeholder,

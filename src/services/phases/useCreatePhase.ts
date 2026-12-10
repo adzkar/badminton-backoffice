@@ -17,6 +17,13 @@ async function createPhase(
   return handleResponse<DetailResponse<Phase>>(response);
 }
 
+/**
+ * Create phase.
+ *
+ * `POST /tournaments/{tournamentId}/phases` (`phaseEndpoints.create`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useCreatePhase = (tournamentId: string) => {
   return useMutation({
     mutationFn: (data: CreatePhaseRequest) => createPhase(tournamentId, data),

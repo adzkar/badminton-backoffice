@@ -42,6 +42,12 @@ async function getPlayers(
   return handleResponse<ListResponse<Player>>(response);
 }
 
+/**
+ * Players infinite.
+ *
+ * `GET /tournaments/{tournamentId}/players` (`playerEndpoints.list`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export function usePlayersInfinite(options: UsePlayersInfiniteOptions): PlayersInfiniteResult {
   const { tournamentId, search = "", limit = DEFAULT_PAGE_SIZE } = options;
   const [page, setPage] = useState(1);

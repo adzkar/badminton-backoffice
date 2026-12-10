@@ -25,6 +25,15 @@ async function register(credentials: RegisterCredentials): Promise<DetailRespons
   return data;
 }
 
+/**
+ * Register.
+ *
+ * @deprecated The API always answers `403` (self-registration is disabled); unused by any screen.
+ *
+ * `POST /auth/register` (`authEndpoints.register`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useRegister = () => {
   return useMutation({
     mutationFn: register,
