@@ -203,7 +203,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
             sidebarOpen ? "translate-x-0" : "-translate-x-full",
           )}
         >
-          <Sidebar items={visibleNavItems} />
+          <Sidebar items={visibleNavItems} onNavItemClick={() => setSidebarOpen(false)} />
         </div>
       </div>
 
