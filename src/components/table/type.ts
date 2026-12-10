@@ -141,7 +141,10 @@ export interface TableBodyProps<RecordType extends InitRecordType>
 
 /** Card layout props, handled by `Table` itself */
 export interface TableCardProps<RecordType extends InitRecordType> {
-  /** Render rows as cards below `md` (opt-in; the table is unchanged when omitted) */
+  /**
+   * Render rows as cards below `md` (opt-in; the table is unchanged when omitted).
+   * Sorting controls stay in the hidden table header, so they are unavailable in card mode.
+   */
   cardLayout?: TableCardLayout<RecordType>;
 }
 
