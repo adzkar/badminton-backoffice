@@ -44,6 +44,7 @@ Shared UI: `src/components/`. Types mirroring API DTOs: `src/types/`. Helpers: `
 ## Conventions
 
 - Call the API only through service hooks; never `fetch` in features. Mutations are handled by the **caller**: invalidate the query in `onSuccess`, show success feedback with `useAlert()` (`src/hooks/useAlert.ts`) in `onSuccess`. Failed mutations are alerted globally with the API `message` (`MutationCache` in `src/main.tsx`); do not add a local `onError` alert. Set `meta: { silent: true }` on the `useMutation` options only for a custom error UI (login). Callers that `await mutateAsync` must `try/catch`.
+- A caught `mutateAsync` does not skip code after the `try/catch`. Put success-only cleanup (closing a dialog, clearing editing state) in `onSuccess` or inside the `try` after the `await`, never unconditionally after the caught call (reference: the delete confirmation in `src/features/transactions/TransactionsPage.tsx`).
 - Most resources are scoped to the **active tournament**: `storage.get(StorageKey.ActiveTournamentId)` (`src/utils/storage.ts`; cookies, not localStorage). Pass the id as the first hook argument.
 - Lists use `Table` + `Pagination`; forms use TanStack Form + `FormValidator` + `validator()` from `src/utils/form.ts`. `minLength`/`maxLength` rules need an options argument or they do nothing.
 - Use existing components (`Button`, `Dialog`, `Chip`, `Input`, ...) and design tokens (`docs/design-guideline.md`) instead of raw HTML/ad-hoc colors. Icons: `@iconify/react` (`ri:` set).

@@ -148,6 +148,7 @@ export function TransactionsPage() {
             severity: "success",
           });
           invalidateList();
+          setConfirmingDeleteId(null);
         },
       });
     } catch {
@@ -387,7 +388,6 @@ export function TransactionsPage() {
             onClick={async () => {
               if (!confirmingDeleteId) return;
               await handleDelete(confirmingDeleteId);
-              setConfirmingDeleteId(null);
             }}
           >
             Delete
