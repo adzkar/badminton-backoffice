@@ -1,4 +1,4 @@
-export const PASSWORD_LEN_MIN = 10;
+export const PASSWORD_LEN_MIN = 12;
 
 export const USER_ROLES = {
   VIEWER: "viewer",
