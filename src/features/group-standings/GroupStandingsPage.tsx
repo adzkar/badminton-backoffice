@@ -213,6 +213,12 @@ function EmptyState() {
   );
 }
 
+/**
+ * Read-only standings per group.
+ *
+ * Route: `/group-standings` (see `docs/map/routes.md`).
+ * Services: `group-standings`, `groups`.
+ */
 export function GroupStandingsPage() {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
 

@@ -8,6 +8,12 @@ export const Route = createFileRoute("/_authenticated/")({
   component: DashboardPage,
 });
 
+/**
+ * Landing page for the active tournament: stats grid, live court status, recent matches and quick actions.
+ *
+ * Route: `/` (see `docs/map/routes.md`).
+ * Services: `tournaments`, `matches`, `player-registration`, `courts`.
+ */
 export function DashboardPage() {
   return (
     <>

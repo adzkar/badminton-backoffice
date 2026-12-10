@@ -21,6 +21,12 @@ import { UpdatePlayerPair } from "./UpdatePlayerPair";
 import { DeletePlayerPair } from "./DeletePlayerPair";
 import { DetailPlayerPair } from "./DetailPlayerPair";
 
+/**
+ * Player pair (doubles team) list with create, update, delete and detail dialogs.
+ *
+ * Route: `/player-pairs` (see `docs/map/routes.md`).
+ * Services: `player-pairs`, `communities`.
+ */
 export function PlayerPairsPage() {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
 

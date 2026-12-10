@@ -9,6 +9,12 @@ import type { TabItem } from "@/components/tabs/type";
 import { Route } from "@/routes/_authenticated/schedule";
 import { SchedulePhaseView } from "./SchedulePhaseView";
 
+/**
+ * Match schedule by phase (phase tabs from the `?phase=` search param), rendered per court or per group by `SchedulePhaseView`.
+ *
+ * Route: `/schedule` (see `docs/map/routes.md`).
+ * Services: `matches`, `courts`, `communities`, `player-pairs`, `phases`, `rounds`, `groups`.
+ */
 export function SchedulePage() {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
   const navigate = useNavigate({ from: "/schedule" });

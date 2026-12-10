@@ -30,6 +30,12 @@ function SectionHeader({ title, icon }: { title: string; icon: string }) {
   );
 }
 
+/**
+ * Billing detail for one player (`playerId` from the URL): outstanding amounts, summary and receipts.
+ *
+ * Route: `/billing/players/$playerId` (see `docs/map/routes.md`).
+ * Services: `billing`, `matches`, `players`.
+ */
 export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
 

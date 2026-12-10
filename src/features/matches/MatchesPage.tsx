@@ -18,6 +18,12 @@ import { CreateMatch } from "./CreateMatch";
 import { UpdateMatch } from "./UpdateMatch";
 import { DetailMatch } from "./DetailMatch";
 
+/**
+ * Matches by phase (phase tabs from `?phase=`): picks a group, knockout, playoff or list view by phase type; bracket generation and create/update/detail dialogs.
+ *
+ * Route: `/matches` (see `docs/map/routes.md`).
+ * Services: `matches`, `courts`, `communities`, `player-pairs`, `phases`, `rounds`, `groups`.
+ */
 export function MatchesPage() {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
   const navigate = useNavigate({ from: "/matches" });

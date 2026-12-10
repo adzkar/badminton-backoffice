@@ -16,6 +16,12 @@ import { formatDate } from "@/utils/date";
 import { useAlert } from "@/hooks/useAlert";
 import type { SecondPlaceRankingDataSource } from "./type";
 
+/**
+ * Generate and view the ranking of second-placed teams across groups.
+ *
+ * Route: `/second-place-rankings` (see `docs/map/routes.md`).
+ * Services: `second-place-rankings`.
+ */
 export function SecondPlaceRankingsPage() {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
   const alert = useAlert();

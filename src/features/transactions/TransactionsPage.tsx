@@ -28,6 +28,12 @@ import { usePlayersInfinite } from "@/services/players/usePlayersInfinite";
 
 const ACTIONS_COL_SPAN = 1;
 
+/**
+ * Payment ledger: filters (search, player, type), inline add/edit row, delete.
+ *
+ * Route: `/transactions` (see `docs/map/routes.md`).
+ * Services: `transactions`.
+ */
 export function TransactionsPage() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);

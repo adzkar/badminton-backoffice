@@ -17,6 +17,12 @@ import { DeleteGroup } from "./DeleteGroup";
 import { DetailGroup } from "./DetailGroup";
 import { memberColumns } from "./columns";
 
+/**
+ * Group list with create, update, delete and detail dialogs.
+ *
+ * Route: `/groups` (see `docs/map/routes.md`).
+ * Services: `groups`.
+ */
 export function GroupsPage() {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
 

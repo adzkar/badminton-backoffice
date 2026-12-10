@@ -16,6 +16,12 @@ interface LoginFormValues {
   rememberMe: boolean;
 }
 
+/**
+ * Public login form. Uses `useAuth().login`, which stores the token in cookies; then redirects.
+ *
+ * Route: `/login` (see `docs/map/routes.md`).
+ * Services: `auth`, `errorHandler`.
+ */
 export function LoginPage() {
   const navigate = useNavigate();
   const { login, isLoginPending, loginError } = useAuth();
