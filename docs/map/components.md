@@ -79,8 +79,8 @@ Below `md` the cards replace the table; column sorting controls, `expandable` an
   hasExpandable?: boolean;
 ```
 
-### `TableBodyProps<RecordType extends InitRecordType>
-  extends CoreTable, ExposedTableHeaderProps<RecordType>` (`src/components/table/type.ts`)
+### `TableBodyProps<RecordType extends InitRecordType> extends CoreTable, ExposedTableHeaderProps<RecordType>` (`src/components/table/type.ts`)
+
 ```ts
 /** Table Data Source */
   dataSource: RecordType[];
