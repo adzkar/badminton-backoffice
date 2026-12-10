@@ -13,6 +13,10 @@ type TooltipProps = {
   disabled?: boolean;
 };
 
+/**
+ * Hover tooltip for short text. Does not appear on touch devices, so never use it as the
+ * only way to understand an action; show a visible label instead. `id` must be unique.
+ */
 export function Tooltip({
   id,
   content,

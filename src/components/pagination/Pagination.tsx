@@ -5,6 +5,11 @@ import { defaultPaginationOptions, type PaginationProps } from "./type";
 import { MainPagination } from "./MainPagination";
 import { useIsSmallPhone } from "../../hooks/useScreenSize";
 
+/**
+ * Page controls (page buttons, page size, "x of y" text) with desktop and mobile variants.
+ * Normally passed through `Table`'s `pagination` prop. `name` is the item label
+ * (e.g. "players"). Page state belongs to the caller (`currentPage`, `pageSize`).
+ */
 export const Pagination = (props: PaginationProps) => {
   const {
     total,

@@ -14,6 +14,7 @@ type MainPaginationProps = Pick<
   | "hideOnOnePage"
 >;
 
+/** Internal to `Pagination`: the page-number buttons. */
 export const MainPagination = (props: MainPaginationProps) => {
   const {
     currentPage,

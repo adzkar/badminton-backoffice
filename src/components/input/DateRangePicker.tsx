@@ -18,6 +18,7 @@ import { Caption } from "@/components/text/Caption";
 
 const year = new Date().getFullYear();
 
+/** Start/end date range picker in a popover; reports `{ startDate, endDate }` through `onDateRangeChange`. */
 export const DateRangePicker = (props: DateRangePickerProps) => {
   const {
     onDateRangeChange,

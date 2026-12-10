@@ -1,6 +1,7 @@
 import classNames from "classnames";
 import type { TextProps } from "./type";
 
+/** Body text; `size` is `sm`, `md` (default) or `lg`. */
 export function Paragraph({ children, className, size = "md", ...props }: TextProps) {
   return (
     <p

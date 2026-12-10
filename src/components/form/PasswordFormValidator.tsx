@@ -4,6 +4,11 @@ import type { AnyFieldApi } from "@tanstack/react-form";
 import { PasswordInput } from "../input/PasswordInput";
 import { PASSWORD_LEN_MIN } from "../../constants/user";
 
+/**
+ * `PasswordInput` plus the password-rule error text, for TanStack Form. `validationKey` is the
+ * failing rule from `passwordValidator()` (`src/utils/form.ts`). Its minimum length message uses
+ * `PASSWORD_LEN_MIN` (`src/constants/user.ts`).
+ */
 export function PasswordFormValidator(props: {
   validationKey: PasswordRules;
   fieldAPI: AnyFieldApi;

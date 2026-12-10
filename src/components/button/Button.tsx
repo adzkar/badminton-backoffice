@@ -3,6 +3,18 @@ import { useRef, type MouseEventHandler } from "react";
 import { createRipple } from "@/utils/ripple";
 import type { ButtonColor, ButtonProps, ButtonSize, ButtonVariant } from "./type";
 
+/**
+ * Standard button. Use it for every clickable action instead of a raw `<button>`.
+ *
+ * Use `color="danger"` for destructive actions and pass `isLoading` while a mutation
+ * is pending so the admin cannot double-submit. Add visible text, not only an `icon`,
+ * for important actions (tooltips do not show on touch devices).
+ *
+ * @example
+ * <Button variant="filled" color="primary" isLoading={isPending} onClick={handleSave}>
+ *   Save
+ * </Button>
+ */
 export const Button = (props: ButtonProps) => {
   const {
     type = "button",

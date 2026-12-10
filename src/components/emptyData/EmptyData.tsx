@@ -6,6 +6,9 @@ interface EmptyDataProps {
   className?: string;
 }
 
+/**
+ * Centered empty state (icon + text) for a list with no rows. `text` defaults to "No data yet".
+ */
 export const EmptyData = (props: EmptyDataProps) => {
   const { text, className } = props;
 

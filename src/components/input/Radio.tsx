@@ -5,6 +5,10 @@ import { Paragraph } from "@/components/text/Paragraph";
 import { Tooltip } from "@/components/tooltip/Tooltip";
 import type { RadioProps } from "./types";
 
+/**
+ * Radio group. Controlled: pass `value`, `options` (`RadioOption[]`, each may have a `tooltip`)
+ * and `onChange(optionValue)`.
+ */
 const Radio = forwardRef<HTMLDivElement, RadioProps>((props, forwardedRef) => {
   const {
     name,

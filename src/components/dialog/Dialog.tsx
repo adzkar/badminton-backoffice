@@ -17,6 +17,17 @@ export type DialogProps = {
 
 const DIALOG_DURATION = 150; // ms — should match --dialog-duration
 
+/**
+ * Modal dialog rendered in a portal, used for every create/update/delete/detail form
+ * and confirmation. Closing plays a ~150 ms exit animation, then calls `onClose`.
+ * Clicking outside closes it unless `disableClickOutside` is set (set it on forms
+ * with unsaved input).
+ *
+ * @example
+ * <Dialog isOpen={open} onClose={() => setOpen(false)} title="Delete court">
+ *   ...
+ * </Dialog>
+ */
 export function Dialog({
   isOpen,
   onClose,

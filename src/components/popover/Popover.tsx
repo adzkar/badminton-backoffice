@@ -32,6 +32,12 @@ interface PopoverProps {
   fullWidth?: boolean;
 }
 
+/**
+ * Floating panel anchored to a `trigger`, rendered in a portal. It flips to the opposite side
+ * when clipped by the viewport and closes on outside click unless `closeOnClickOutside` is false.
+ * Uncontrolled by default; pass `isOpen` + `onOpenChange` to control it. `id` must be unique.
+ * Backs `Select`, the date/time pickers and the sidebar; use it for menus and dropdown content.
+ */
 export function Popover({
   id,
   trigger,

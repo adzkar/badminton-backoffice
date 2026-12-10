@@ -7,6 +7,7 @@ function formatNumber(value: number): string {
   return value.toLocaleString("id-ID");
 }
 
+/** Numeric field (used in match, round and transaction forms). Controlled by the caller. */
 export function InputNumber(props: InputNumberProps) {
   const { value, onChange, ...rest } = props;
 

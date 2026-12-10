@@ -137,6 +137,12 @@ interface DashboardLayoutProps {
   children: React.ReactNode;
 }
 
+/**
+ * App shell for every authenticated page (mounted by `routes/_authenticated/route.tsx`):
+ * header, sidebar, mobile drawer and the active-tournament gate (opens the tournament
+ * selector when none is chosen). The `navigationItems` config at the top of this file defines the
+ * sidebar; its `roles` only hide menu entries and are not access control.
+ */
 export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
