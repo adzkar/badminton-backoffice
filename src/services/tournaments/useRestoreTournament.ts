@@ -13,6 +13,13 @@ async function restoreTournament(id: string): Promise<DetailResponse<Tournament>
   return handleResponse<DetailResponse<Tournament>>(response);
 }
 
+/**
+ * Restore tournament.
+ *
+ * `POST /tournaments/{id}/restore` (`tournamentEndpoints.restore`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useRestoreTournament = () => {
   return useMutation({
     mutationFn: restoreTournament,

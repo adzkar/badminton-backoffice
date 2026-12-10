@@ -21,6 +21,12 @@ async function getTournaments(query?: ListTournamentsQuery): Promise<ListRespons
   return handleResponse<ListResponse<Tournament>>(response);
 }
 
+/**
+ * Get tournaments.
+ *
+ * `GET /tournaments` (`tournamentEndpoints.list`).
+ * Query hook.
+ */
 export const useGetTournaments = (query?: ListTournamentsQuery) => {
   const { data, isLoading, isError } = useQuery({
     queryKey: queryKeys.getTournaments(query),

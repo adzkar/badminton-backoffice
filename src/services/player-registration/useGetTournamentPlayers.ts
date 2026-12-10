@@ -24,6 +24,12 @@ async function getTournamentPlayers(
   return handleResponse<ListResponse<TournamentPlayer>>(response);
 }
 
+/**
+ * Get tournament players.
+ *
+ * `GET /tournaments/{tournamentId}/player-registrations` (`playerRegistrationEndpoints.list`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetTournamentPlayers = (
   tournamentId: string,
   query?: ListTournamentPlayersQuery,

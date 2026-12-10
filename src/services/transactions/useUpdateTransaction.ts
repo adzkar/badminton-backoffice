@@ -18,6 +18,13 @@ async function updateTransaction(
   return handleResponse<DetailResponse<Transaction>>(response);
 }
 
+/**
+ * Update transaction.
+ *
+ * `PUT /tournaments/{tournamentId}/transactions/{id}` (`transactionEndpoints.update`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useUpdateTransaction = (tournamentId: string) => {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateTransactionRequest }) =>

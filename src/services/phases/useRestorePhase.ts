@@ -13,6 +13,13 @@ async function restorePhase(tournamentId: string, id: string): Promise<DetailRes
   return handleResponse<DetailResponse<Phase>>(response);
 }
 
+/**
+ * Restore phase.
+ *
+ * `POST /tournaments/{tournamentId}/phases/{id}/restore` (`phaseEndpoints.restore`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useRestorePhase = (tournamentId: string) => {
   return useMutation({
     mutationFn: (id: string) => restorePhase(tournamentId, id),

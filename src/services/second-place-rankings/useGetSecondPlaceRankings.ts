@@ -15,6 +15,12 @@ async function getSecondPlaceRankings(
   return handleResponse<ListResponse<SecondPlaceRanking>>(response);
 }
 
+/**
+ * Get second place rankings.
+ *
+ * `GET /tournaments/{tournamentId}/second-place-rankings` (`secondPlaceRankingEndpoints.list`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetSecondPlaceRankings = (tournamentId: string) => {
   return useQuery({
     queryKey: queryKeys.getSecondPlaceRankings(tournamentId),

@@ -38,6 +38,12 @@ async function getTournaments(query?: ListTournamentsQuery): Promise<ListRespons
   return handleResponse<ListResponse<Tournament>>(response);
 }
 
+/**
+ * Tournaments infinite.
+ *
+ * `GET /tournaments` (`tournamentEndpoints.list`).
+ * Query hook.
+ */
 export function useTournamentsInfinite(
   options: UseTournamentsInfiniteOptions = {},
 ): TournamentsInfiniteResult {

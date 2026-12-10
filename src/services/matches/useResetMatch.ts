@@ -16,6 +16,13 @@ async function resetMatch(
   return handleResponse<DetailResponse<MatchListItem>>(response);
 }
 
+/**
+ * Reset match.
+ *
+ * `POST /tournaments/{tournamentId}/matches/{id}/reset` (`matchEndpoints.reset`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useResetMatch = (tournamentId: string) => {
   return useMutation({
     mutationFn: (id: string) => resetMatch(tournamentId, id),

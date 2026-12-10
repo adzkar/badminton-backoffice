@@ -20,6 +20,12 @@ async function getRounds(phaseId: string, query?: ListRoundsQuery): Promise<List
   return handleResponse<ListResponse<Round>>(response);
 }
 
+/**
+ * Get rounds.
+ *
+ * `GET /phases/{phaseId}/rounds` (`roundEndpoints.list`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetRounds = (phaseId: string, query?: ListRoundsQuery) => {
   return useQuery({
     queryKey: queryKeys.getRounds(phaseId, query),

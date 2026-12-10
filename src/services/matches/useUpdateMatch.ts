@@ -18,6 +18,13 @@ async function updateMatch(
   return handleResponse<DetailResponse<MatchListItem>>(response);
 }
 
+/**
+ * Update match.
+ *
+ * `PATCH /tournaments/{tournamentId}/matches/{id}` (`matchEndpoints.update`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useUpdateMatch = (tournamentId: string) => {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateMatchRequest }) =>

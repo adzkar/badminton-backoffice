@@ -37,6 +37,12 @@ async function getRounds(phaseId: string, query?: ListRoundsQuery): Promise<List
   return handleResponse<ListResponse<Round>>(response);
 }
 
+/**
+ * Rounds infinite.
+ *
+ * `GET /phases/{phaseId}/rounds` (`roundEndpoints.list`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export function useRoundsInfinite(options: UseRoundsInfiniteOptions): RoundsInfiniteResult {
   const { phaseId, search = "", limit = DEFAULT_PAGE_SIZE } = options;
   const [page, setPage] = useState(1);

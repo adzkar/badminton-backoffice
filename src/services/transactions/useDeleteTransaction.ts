@@ -11,6 +11,13 @@ async function deleteTransaction(tournamentId: string, id: string): Promise<void
   return handleResponse<void>(response);
 }
 
+/**
+ * Delete transaction.
+ *
+ * `DELETE /tournaments/{tournamentId}/transactions/{id}` (`transactionEndpoints.delete`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useDeleteTransaction = (tournamentId: string) => {
   return useMutation({
     mutationFn: (id: string) => deleteTransaction(tournamentId, id),

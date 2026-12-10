@@ -40,6 +40,12 @@ async function getPlayerPairs(
   return handleResponse<ListResponse<PlayerPair>>(response);
 }
 
+/**
+ * Player pairs infinite.
+ *
+ * `GET /tournaments/{tournamentId}/player-pairs` (`playerPairEndpoints.list`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export function usePlayerPairsInfinite(
   options: UsePlayerPairsInfiniteOptions,
 ): PlayerPairsInfiniteResult {

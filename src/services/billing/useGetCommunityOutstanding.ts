@@ -16,6 +16,12 @@ async function getCommunityOutstanding(
   return handleResponse<DetailResponse<CommunityOutstanding>>(response);
 }
 
+/**
+ * Get community outstanding.
+ *
+ * `GET /tournaments/{tournamentId}/billing/communities/{communityId}/outstanding` (`billingEndpoints.communityOutstanding`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetCommunityOutstanding = (tournamentId: string, communityId: string) => {
   return useQuery({
     queryKey: queryKeys.getCommunityOutstanding(tournamentId, communityId),

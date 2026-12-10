@@ -25,6 +25,12 @@ async function getPlayers(
   return handleResponse<ListResponse<Player>>(response);
 }
 
+/**
+ * Get players.
+ *
+ * `GET /tournaments/{tournamentId}/players` (`playerEndpoints.list`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetPlayers = (tournamentId: string, query?: ListPlayersQuery) => {
   return useQuery({
     queryKey: queryKeys.getPlayers(tournamentId, query),

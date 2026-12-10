@@ -26,6 +26,12 @@ async function getTransactions(
   return handleResponse<ListResponse<Transaction>>(response);
 }
 
+/**
+ * Get transactions.
+ *
+ * `GET /tournaments/{tournamentId}/transactions` (`transactionEndpoints.list`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetTransactions = (tournamentId: string, query?: ListTransactionsQuery) => {
   return useQuery({
     queryKey: queryKeys.getTransactions(tournamentId, query),

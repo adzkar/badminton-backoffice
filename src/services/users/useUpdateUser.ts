@@ -14,6 +14,13 @@ async function updateUser(id: string, data: UpdateUserRequest): Promise<DetailRe
   return handleResponse<DetailResponse<User>>(response);
 }
 
+/**
+ * Update user.
+ *
+ * `PUT /users/{id}` (`userEndpoints.update`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useUpdateUser = () => {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateUserRequest }) => updateUser(id, data),

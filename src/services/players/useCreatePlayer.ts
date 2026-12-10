@@ -13,6 +13,13 @@ async function createPlayer(tournamentId: string, data: CreatePlayerRequest): Pr
   return handleResponse<Player>(response);
 }
 
+/**
+ * Create player.
+ *
+ * `POST /tournaments/{tournamentId}/players` (`playerEndpoints.create`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useCreatePlayer = (tournamentId: string) => {
   return useMutation({
     mutationFn: (data: CreatePlayerRequest) => createPlayer(tournamentId, data),

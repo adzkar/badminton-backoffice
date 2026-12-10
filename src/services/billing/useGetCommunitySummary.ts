@@ -16,6 +16,12 @@ async function getCommunitySummary(
   return handleResponse<DetailResponse<CommunityBillingSummary>>(response);
 }
 
+/**
+ * Get community summary.
+ *
+ * `GET /tournaments/{tournamentId}/billing/communities/{communityId}/summary` (`billingEndpoints.communitySummary`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetCommunitySummary = (tournamentId: string, communityId: string) => {
   return useQuery({
     queryKey: queryKeys.getCommunitySummary(tournamentId, communityId),

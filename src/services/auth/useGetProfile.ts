@@ -14,6 +14,12 @@ async function getProfile(): Promise<DetailResponse<User>> {
   return handleResponse<DetailResponse<User>>(response);
 }
 
+/**
+ * Get profile.
+ *
+ * `GET /auth/profile` (`authEndpoints.profile`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetProfile = () => {
   const token = storage.get(StorageKey.AuthToken);
 

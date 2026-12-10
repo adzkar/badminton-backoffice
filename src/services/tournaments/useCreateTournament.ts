@@ -14,6 +14,13 @@ async function createTournament(data: TournamentRequest): Promise<DetailResponse
   return handleResponse<DetailResponse<Tournament>>(response);
 }
 
+/**
+ * Create tournament.
+ *
+ * `POST /tournaments` (`tournamentEndpoints.create`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useCreateTournament = () => {
   return useMutation({
     mutationFn: createTournament,

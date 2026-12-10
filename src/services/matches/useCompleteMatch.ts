@@ -18,6 +18,13 @@ async function completeMatch(
   return handleResponse<DetailResponse<MatchListItem>>(response);
 }
 
+/**
+ * Complete match.
+ *
+ * `POST /tournaments/{tournamentId}/matches/{id}/complete` (`matchEndpoints.complete`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useCompleteMatch = (tournamentId: string) => {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: CompleteMatchRequest }) =>

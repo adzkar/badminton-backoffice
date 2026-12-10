@@ -17,6 +17,13 @@ async function generateBracket(
   return handleResponse<DetailResponse<GeneratedBracket>>(response);
 }
 
+/**
+ * Generate bracket.
+ *
+ * `POST /tournaments/{tournamentId}/brackets/generate` (`matchEndpoints.generateBracket`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useGenerateBracket = (tournamentId: string) => {
   return useMutation({
     mutationFn: (data: GenerateBracketRequest) => generateBracket(tournamentId, data),

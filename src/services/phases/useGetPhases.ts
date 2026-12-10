@@ -23,6 +23,12 @@ async function getPhases(
   return handleResponse<ListResponse<Phase>>(response);
 }
 
+/**
+ * Get phases.
+ *
+ * `GET /tournaments/{tournamentId}/phases` (`phaseEndpoints.list`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetPhases = (tournamentId: string, query?: ListPhasesQuery) => {
   return useQuery({
     queryKey: queryKeys.getPhases(tournamentId, query),

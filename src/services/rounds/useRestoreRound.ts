@@ -13,6 +13,13 @@ async function restoreRound(phaseId: string, id: string): Promise<DetailResponse
   return handleResponse<DetailResponse<Round>>(response);
 }
 
+/**
+ * Restore round.
+ *
+ * `POST /phases/{phaseId}/rounds/{id}/restore` (`roundEndpoints.restore`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useRestoreRound = (phaseId: string) => {
   return useMutation({
     mutationFn: (id: string) => restoreRound(phaseId, id),

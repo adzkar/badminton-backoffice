@@ -24,6 +24,12 @@ async function getCourts(
   return handleResponse<ListResponse<Court>>(response);
 }
 
+/**
+ * Get courts.
+ *
+ * `GET /tournaments/{tournamentId}/courts` (`courtEndpoints.list`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetCourts = (tournamentId: string, query?: ListCourtsQuery) => {
   return useQuery({
     queryKey: queryKeys.getCourts(tournamentId, query),

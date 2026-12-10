@@ -13,6 +13,13 @@ async function updateRound(phaseId: string, id: string, data: UpdateRoundRequest
   return handleResponse<Round>(response);
 }
 
+/**
+ * Update round.
+ *
+ * `PUT /phases/{phaseId}/rounds/{id}` (`roundEndpoints.update`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useUpdateRound = (phaseId: string) => {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateRoundRequest }) =>

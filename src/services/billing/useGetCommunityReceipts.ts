@@ -16,6 +16,12 @@ async function getCommunityReceipts(
   return handleResponse<DetailResponse<CommunityReceipts>>(response);
 }
 
+/**
+ * Get community receipts.
+ *
+ * `GET /tournaments/{tournamentId}/billing/communities/{communityId}/receipts` (`billingEndpoints.communityReceipts`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetCommunityReceipts = (tournamentId: string, communityId: string) => {
   return useQuery({
     queryKey: queryKeys.getCommunityReceipts(tournamentId, communityId),

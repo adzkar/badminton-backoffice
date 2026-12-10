@@ -17,6 +17,13 @@ async function createRound(
   return handleResponse<DetailResponse<Round>>(response);
 }
 
+/**
+ * Create round.
+ *
+ * `POST /phases/{phaseId}/rounds` (`roundEndpoints.create`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useCreateRound = (phaseId: string) => {
   return useMutation({
     mutationFn: (data: CreateRoundRequest) => createRound(phaseId, data),

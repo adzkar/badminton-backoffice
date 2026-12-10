@@ -16,6 +16,13 @@ async function startMatch(
   return handleResponse<DetailResponse<MatchListItem>>(response);
 }
 
+/**
+ * Start match.
+ *
+ * `POST /tournaments/{tournamentId}/matches/{id}/start` (`matchEndpoints.start`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useStartMatch = (tournamentId: string) => {
   return useMutation({
     mutationFn: (id: string) => startMatch(tournamentId, id),

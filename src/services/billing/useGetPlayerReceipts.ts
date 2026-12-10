@@ -16,6 +16,12 @@ async function getPlayerReceipts(
   return handleResponse<DetailResponse<PlayerReceipt>>(response);
 }
 
+/**
+ * Get player receipts.
+ *
+ * `GET /tournaments/{tournamentId}/billing/players/{playerId}/receipts` (`billingEndpoints.playerReceipts`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetPlayerReceipts = (tournamentId: string, playerId: string) => {
   return useQuery({
     queryKey: queryKeys.getPlayerReceipts(tournamentId, playerId),

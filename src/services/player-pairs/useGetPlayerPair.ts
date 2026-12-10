@@ -16,6 +16,12 @@ async function getPlayerPair(
   return handleResponse<DetailResponse<PlayerPair>>(response);
 }
 
+/**
+ * Get player pair.
+ *
+ * `GET /tournaments/{tournamentId}/player-pairs/{id}` (`playerPairEndpoints.getById`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetPlayerPair = (tournamentId: string, id: string) => {
   return useQuery({
     queryKey: queryKeys.getPlayerPair(tournamentId, id),

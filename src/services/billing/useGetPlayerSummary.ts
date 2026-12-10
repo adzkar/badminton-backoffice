@@ -16,6 +16,12 @@ async function getPlayerSummary(
   return handleResponse<DetailResponse<PlayerBillingSummary>>(response);
 }
 
+/**
+ * Get player summary.
+ *
+ * `GET /tournaments/{tournamentId}/billing/players/{playerId}/summary` (`billingEndpoints.playerSummary`).
+ * Query hook; it stays disabled until its id arguments are set.
+ */
 export const useGetPlayerSummary = (tournamentId: string, playerId: string) => {
   return useQuery({
     queryKey: queryKeys.getPlayerSummary(tournamentId, playerId),

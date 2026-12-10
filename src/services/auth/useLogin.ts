@@ -25,6 +25,16 @@ async function login(credentials: LoginCredentials): Promise<DetailResponse<Auth
   return data;
 }
 
+/**
+ * Login.
+ *
+ * Side effect: on success it stores the token, user id/name/email and roles in cookies
+ * (`src/utils/storage.ts`). Failed logins surface as an `ApiError`.
+ *
+ * `POST /auth/login` (`authEndpoints.login`).
+ * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
+ * (see `docs/map/services.md`).
+ */
 export const useLogin = () => {
   return useMutation({
     mutationFn: login,
