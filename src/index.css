@@ -13,6 +13,11 @@
 @import "./styles/animations.css";
 @import "./styles/components.css";
 
+/* Expose the touch-target token as a utility: min-h-touch, min-w-touch, size-touch */
+@theme inline {
+  --spacing-touch: var(--touch-target);
+}
+
 /* ========================================
    BASE STYLES
    ======================================== */

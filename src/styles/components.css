@@ -145,6 +145,18 @@
     padding: var(--space-1);
   }
 
+  /* Phones (below md): meet the 44x44 px touch target; desktop is unchanged */
+  @media (max-width: 767.98px) {
+    .btn {
+      min-height: var(--touch-target);
+      min-width: var(--touch-target);
+    }
+
+    .btn-sm {
+      font-size: var(--text-mobile-label);
+    }
+  }
+
   /* Loading state */
   .btn-loading {
     position: relative;

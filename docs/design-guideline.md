@@ -80,6 +80,17 @@ Background patterns feature subtle geometric overlays:
 | Caption    | Plus Jakarta Sans | 0.75rem (12px)  | 500    | 1.4         | 0.02em         |
 | Label      | Plus Jakarta Sans | 0.75rem (12px)  | 600    | 1.4         | 0.05em         |
 
+### Mobile Type Scale
+
+Used below `md` (768px). Tokens live in `src/styles/design-tokens.css`; desktop keeps the scale above.
+
+| Token                   | Size            | Use                                    |
+| ----------------------- | --------------- | -------------------------------------- |
+| `--text-mobile-caption` | 0.875rem (14px) | Captions, secondary text on phones     |
+| `--text-mobile-label`   | 0.875rem (14px) | Small button and label text            |
+| `--text-mobile-body`    | 1rem (16px)     | Body text and inputs (avoids iOS zoom) |
+| `--text-mobile-title`   | 1.25rem (20px)  | Page and dialog titles                 |
+
 ### Typography Patterns
 
 - **Display/Headlines**: Use Plus Jakarta Sans for page titles and major section headers
@@ -226,6 +237,12 @@ Staggered entrance sequence:
 - Background: transparent
 - Text: `var(--color-text-secondary)`
 - Hover: Text becomes primary, subtle background
+
+**Touch target**
+
+- Token: `--touch-target` (2.75rem, 44px), also available as `min-h-touch` / `min-w-touch` / `size-touch`.
+- Below `md`, `.btn` (and so `Button`) has a minimum height and width of `--touch-target`. Desktop sizes are unchanged.
+- Use the token for any other tappable control on event-day screens instead of one-off sizes.
 
 ### Cards
 
