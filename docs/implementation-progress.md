@@ -1,5 +1,7 @@
 # API Implementation Progress
 
+> **Status note (2026-12-10):** Last updated May 2026, before API changes up to December 2026 (prize ranks, payouts, restore, billing credit fields). Do not treat it as current. See `docs/map/services.md` for what the frontend implements.
+
 **Last Updated:** May 12, 2026
 
 ## Summary
