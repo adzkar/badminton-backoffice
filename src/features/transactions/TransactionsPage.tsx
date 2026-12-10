@@ -100,56 +100,59 @@ export function TransactionsPage() {
     });
 
   const handleCreate = async (values: CreateTransactionRequest | UpdateTransactionRequest) => {
-    await createTransaction(values as CreateTransactionRequest, {
-      onSuccess: () => {
-        alert({
-          message: "Transaction created successfully",
-          severity: "success",
-        });
-        invalidateList();
-        setIsAddingRow(false);
-      },
-      onError: () => {
-        alert({ message: "Failed to create transaction", severity: "error" });
-      },
-    });
+    try {
+      await createTransaction(values as CreateTransactionRequest, {
+        onSuccess: () => {
+          alert({
+            message: "Transaction created successfully",
+            severity: "success",
+          });
+          invalidateList();
+          setIsAddingRow(false);
+        },
+      });
+    } catch {
+      // The global MutationCache handler already showed the API message.
+    }
   };
 
   const handleUpdate = async (
     id: string,
     values: CreateTransactionRequest | UpdateTransactionRequest,
   ) => {
-    await updateTransaction(
-      { id, data: values as UpdateTransactionRequest },
-      {
-        onSuccess: () => {
-          alert({
-            message: "Transaction updated successfully",
-            severity: "success",
-          });
-          invalidateList();
-          setEditingId(null);
+    try {
+      await updateTransaction(
+        { id, data: values as UpdateTransactionRequest },
+        {
+          onSuccess: () => {
+            alert({
+              message: "Transaction updated successfully",
+              severity: "success",
+            });
+            invalidateList();
+            setEditingId(null);
+          },
         },
-        onError: () => {
-          alert({ message: "Failed to update transaction", severity: "error" });
-        },
-      },
-    );
+      );
+    } catch {
+      // The global MutationCache handler already showed the API message.
+    }
   };
 
   const handleDelete = async (id: string) => {
-    await deleteTransaction(id, {
-      onSuccess: () => {
-        alert({
-          message: "Transaction deleted successfully",
-          severity: "success",
-        });
-        invalidateList();
-      },
-      onError: () => {
-        alert({ message: "Failed to delete transaction", severity: "error" });
-      },
-    });
+    try {
+      await deleteTransaction(id, {
+        onSuccess: () => {
+          alert({
+            message: "Transaction deleted successfully",
+            severity: "success",
+          });
+          invalidateList();
+        },
+      });
+    } catch {
+      // The global MutationCache handler already showed the API message.
+    }
   };
 
   const columns: TableColumn<TransactionDataSource>[] = [

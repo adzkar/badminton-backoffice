@@ -10,6 +10,7 @@ import {
 import classNames from "classnames";
 import { Icon } from "@iconify/react";
 import { createPortal } from "react-dom";
+import { subscribeAlerts } from "@/utils/alertEmitter";
 import "./index.css";
 
 export type AlertSeverity = "success" | "error" | "warning" | "info";
@@ -122,6 +123,8 @@ export type AlertProviderProps = {
  * Provides toast alerts to the app and renders them. Mounted once at the root; do not mount
  * it again. Show alerts with the `useAlert()` hook (`src/hooks/useAlert.ts`), which calls
  * `showAlert({ severity, message, duration? })`. It only works inside React components.
+ * It also subscribes to `emitAlert` (`src/utils/alertEmitter.ts`) so the global TanStack cache
+ * error handlers can raise alerts from outside React.
  */
 export function AlertProvider({ children }: AlertProviderProps) {
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
@@ -150,6 +153,8 @@ export function AlertProvider({ children }: AlertProviderProps) {
     },
     [dismiss],
   );
+
+  useEffect(() => subscribeAlerts(showAlert), [showAlert]);
 
   useEffect(() => {
     const timers = timersRef.current;

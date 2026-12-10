@@ -18,13 +18,17 @@ export const DeleteUser = (props: DeleteUserProps) => {
   const queryClient = useQueryClient();
 
   const handleDelete = async () => {
-    await deleteUser(id);
-    alert({
-      message: "User deleted successfully",
-      severity: "success",
-    });
-    queryClient.invalidateQueries({ queryKey: ["users", "list"] });
-    onClose();
+    try {
+      await deleteUser(id);
+      alert({
+        message: "User deleted successfully",
+        severity: "success",
+      });
+      queryClient.invalidateQueries({ queryKey: ["users", "list"] });
+      onClose();
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

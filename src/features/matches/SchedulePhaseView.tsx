@@ -47,16 +47,20 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
     secondPlaceSlots: number,
     includeThirdPlaceMatch: boolean,
   ) => {
-    await generateBracket.mutateAsync({
-      phase_id: phase.id,
-      rounds,
-      second_place_slots: secondPlaceSlots,
-      include_third_place_match: includeThirdPlaceMatch,
-    });
-    queryClient.invalidateQueries({
-      queryKey: ["tournaments", tournamentId, "matches", "list"],
-    });
-    setIsGenerateModalOpen(false);
+    try {
+      await generateBracket.mutateAsync({
+        phase_id: phase.id,
+        rounds,
+        second_place_slots: secondPlaceSlots,
+        include_third_place_match: includeThirdPlaceMatch,
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["tournaments", tournamentId, "matches", "list"],
+      });
+      setIsGenerateModalOpen(false);
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   const groupSubTabs: TabItem[] = [

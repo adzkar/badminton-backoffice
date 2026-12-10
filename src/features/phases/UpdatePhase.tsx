@@ -54,25 +54,23 @@ const UpdatePhaseContent = (props: UpdatePhaseContentProps) => {
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: UpdatePhaseRequest) => {
-    await updatePhase(
-      { id, data: value },
-      {
-        onSuccess: () => {
-          alert({
-            message: "Phase updated successfully",
-            severity: "success",
-          });
-          queryClient.invalidateQueries({ queryKey: queryKeys.getPhases(tournamentId) });
-          onClose();
+    try {
+      await updatePhase(
+        { id, data: value },
+        {
+          onSuccess: () => {
+            alert({
+              message: "Phase updated successfully",
+              severity: "success",
+            });
+            queryClient.invalidateQueries({ queryKey: queryKeys.getPhases(tournamentId) });
+            onClose();
+          },
         },
-        onError: () => {
-          alert({
-            message: "Failed to update phase",
-            severity: "error",
-          });
-        },
-      },
-    );
+      );
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

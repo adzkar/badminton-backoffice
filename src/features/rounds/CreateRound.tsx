@@ -20,24 +20,22 @@ export const CreateRound = (props: CreateRoundProps) => {
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: CreateRoundRequest) => {
-    await createRound(value, {
-      onSuccess: () => {
-        alert({
-          message: "Round created successfully",
-          severity: "success",
-        });
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.getRounds(phaseId),
-        });
-        onClose();
-      },
-      onError: () => {
-        alert({
-          message: "Failed to create round",
-          severity: "error",
-        });
-      },
-    });
+    try {
+      await createRound(value, {
+        onSuccess: () => {
+          alert({
+            message: "Round created successfully",
+            severity: "success",
+          });
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.getRounds(phaseId),
+          });
+          onClose();
+        },
+      });
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

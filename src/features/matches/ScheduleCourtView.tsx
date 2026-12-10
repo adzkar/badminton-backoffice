@@ -100,17 +100,25 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
     loser_score: number;
     shuttles_used?: number;
   }) => {
-    if (!completeMatchId) return;
-    await completeMatchMutation.mutateAsync({ id: completeMatchId, data });
-    setCompleteMatchId(null);
-    invalidateMatches();
+    try {
+      if (!completeMatchId) return;
+      await completeMatchMutation.mutateAsync({ id: completeMatchId, data });
+      setCompleteMatchId(null);
+      invalidateMatches();
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   const handleWalkoverMatch = async (data: { winner_id: string; walkover_reason: string }) => {
-    if (!walkoverMatchId) return;
-    await walkoverMatchMutation.mutateAsync({ id: walkoverMatchId, data });
-    setWalkoverMatchId(null);
-    invalidateMatches();
+    try {
+      if (!walkoverMatchId) return;
+      await walkoverMatchMutation.mutateAsync({ id: walkoverMatchId, data });
+      setWalkoverMatchId(null);
+      invalidateMatches();
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   const handleCorrectScore = async (data: {
@@ -119,17 +127,25 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
     loser_score: number;
     shuttles_used?: number;
   }) => {
-    if (!correctScoreMatchId) return;
-    await correctScoreMutation.mutateAsync({ id: correctScoreMatchId, data });
-    setCorrectScoreMatchId(null);
-    invalidateMatches();
+    try {
+      if (!correctScoreMatchId) return;
+      await correctScoreMutation.mutateAsync({ id: correctScoreMatchId, data });
+      setCorrectScoreMatchId(null);
+      invalidateMatches();
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   const handleSeedMatch = async (data: { pair_a_id?: string; pair_b_id?: string }) => {
-    if (!seedMatchId) return;
-    await seedMatchMutation.mutateAsync({ id: seedMatchId, data });
-    setSeedMatchId(null);
-    invalidateMatches();
+    try {
+      if (!seedMatchId) return;
+      await seedMatchMutation.mutateAsync({ id: seedMatchId, data });
+      setSeedMatchId(null);
+      invalidateMatches();
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   const handleUnseedMatchA = (matchId: string) => {

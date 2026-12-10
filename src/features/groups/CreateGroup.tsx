@@ -19,24 +19,22 @@ export const CreateGroup = (props: CreateGroupProps) => {
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: CreateGroupRequest) => {
-    await createGroup(value, {
-      onSuccess: () => {
-        alert({
-          message: "Group created successfully",
-          severity: "success",
-        });
-        queryClient.invalidateQueries({
-          queryKey: ["tournaments", tournamentId, "groups", "list"],
-        });
-        onClose();
-      },
-      onError: () => {
-        alert({
-          message: "Failed to create group",
-          severity: "error",
-        });
-      },
-    });
+    try {
+      await createGroup(value, {
+        onSuccess: () => {
+          alert({
+            message: "Group created successfully",
+            severity: "success",
+          });
+          queryClient.invalidateQueries({
+            queryKey: ["tournaments", tournamentId, "groups", "list"],
+          });
+          onClose();
+        },
+      });
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

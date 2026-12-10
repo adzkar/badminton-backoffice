@@ -20,22 +20,20 @@ export const DeletePhase = (props: DeletePhaseProps) => {
   const queryClient = useQueryClient();
 
   const handleDelete = async () => {
-    await deletePhase(id, {
-      onSuccess: () => {
-        alert({
-          message: "Phase deleted successfully",
-          severity: "success",
-        });
-        queryClient.invalidateQueries({ queryKey: queryKeys.getPhases(tournamentId) });
-        onClose();
-      },
-      onError: () => {
-        alert({
-          message: "Failed to delete phase",
-          severity: "error",
-        });
-      },
-    });
+    try {
+      await deletePhase(id, {
+        onSuccess: () => {
+          alert({
+            message: "Phase deleted successfully",
+            severity: "success",
+          });
+          queryClient.invalidateQueries({ queryKey: queryKeys.getPhases(tournamentId) });
+          onClose();
+        },
+      });
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

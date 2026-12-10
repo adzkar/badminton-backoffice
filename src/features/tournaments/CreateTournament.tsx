@@ -19,31 +19,29 @@ export const CreateTournament = (props: CreateTournamentProps) => {
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: TournamentRequest) => {
-    await createTournament(
-      {
-        ...value,
-        started_at: value.started_at
-          ? getFormattedDateString(new Date(value.started_at))
-          : undefined,
-        ended_at: value.ended_at ? getFormattedDateString(new Date(value.ended_at)) : undefined,
-      },
-      {
-        onSuccess: () => {
-          alert({
-            message: "Tournament created successfully",
-            severity: "success",
-          });
-          queryClient.invalidateQueries({ queryKey: ["tournaments", "list"] });
-          onClose();
+    try {
+      await createTournament(
+        {
+          ...value,
+          started_at: value.started_at
+            ? getFormattedDateString(new Date(value.started_at))
+            : undefined,
+          ended_at: value.ended_at ? getFormattedDateString(new Date(value.ended_at)) : undefined,
         },
-        onError: () => {
-          alert({
-            message: "Failed to create tournament",
-            severity: "error",
-          });
+        {
+          onSuccess: () => {
+            alert({
+              message: "Tournament created successfully",
+              severity: "success",
+            });
+            queryClient.invalidateQueries({ queryKey: ["tournaments", "list"] });
+            onClose();
+          },
         },
-      },
-    );
+      );
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

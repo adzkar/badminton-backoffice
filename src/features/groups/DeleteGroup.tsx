@@ -19,24 +19,22 @@ export const DeleteGroup = (props: DeleteGroupProps) => {
   const queryClient = useQueryClient();
 
   const handleDelete = async () => {
-    await deleteGroup(id, {
-      onSuccess: () => {
-        alert({
-          message: "Group deleted successfully",
-          severity: "success",
-        });
-        queryClient.invalidateQueries({
-          queryKey: ["tournaments", tournamentId, "groups", "list"],
-        });
-        onClose();
-      },
-      onError: () => {
-        alert({
-          message: "Failed to delete group",
-          severity: "error",
-        });
-      },
-    });
+    try {
+      await deleteGroup(id, {
+        onSuccess: () => {
+          alert({
+            message: "Group deleted successfully",
+            severity: "success",
+          });
+          queryClient.invalidateQueries({
+            queryKey: ["tournaments", tournamentId, "groups", "list"],
+          });
+          onClose();
+        },
+      });
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

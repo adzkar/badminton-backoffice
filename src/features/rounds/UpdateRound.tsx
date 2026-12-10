@@ -53,27 +53,25 @@ const UpdateRoundContent = (props: UpdateRoundContentProps) => {
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: UpdateRoundRequest) => {
-    await updateRound(
-      { id, data: value },
-      {
-        onSuccess: () => {
-          alert({
-            message: "Round updated successfully",
-            severity: "success",
-          });
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.getRounds(phaseId),
-          });
-          onClose();
+    try {
+      await updateRound(
+        { id, data: value },
+        {
+          onSuccess: () => {
+            alert({
+              message: "Round updated successfully",
+              severity: "success",
+            });
+            queryClient.invalidateQueries({
+              queryKey: queryKeys.getRounds(phaseId),
+            });
+            onClose();
+          },
         },
-        onError: () => {
-          alert({
-            message: "Failed to update round",
-            severity: "error",
-          });
-        },
-      },
-    );
+      );
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

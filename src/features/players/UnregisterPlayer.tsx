@@ -19,24 +19,22 @@ export const UnregisterPlayer = (props: UnregisterPlayerProps) => {
   const queryClient = useQueryClient();
 
   const handleUnregister = async () => {
-    await unregisterPlayer(id, {
-      onSuccess: () => {
-        alert({
-          message: "Player unregistered successfully",
-          severity: "success",
-        });
-        queryClient.invalidateQueries({
-          queryKey: ["tournaments", tournamentId, "players", "list"],
-        });
-        onClose();
-      },
-      onError: () => {
-        alert({
-          message: "Failed to unregister player",
-          severity: "error",
-        });
-      },
-    });
+    try {
+      await unregisterPlayer(id, {
+        onSuccess: () => {
+          alert({
+            message: "Player unregistered successfully",
+            severity: "success",
+          });
+          queryClient.invalidateQueries({
+            queryKey: ["tournaments", tournamentId, "players", "list"],
+          });
+          onClose();
+        },
+      });
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (
