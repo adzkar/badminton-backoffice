@@ -1,0 +1,81 @@
+import classNames from "classnames";
+import type { InitRecordType, TableCardLayout } from "./type";
+import { EmptyData } from "../emptyData/EmptyData";
+import { LoadingSpinner } from "../loadingAnimation/LoadingSpinner";
+
+interface TableCardListProps<RecordType extends InitRecordType> {
+  tableId: string;
+  dataSource: RecordType[];
+  isLoading: boolean;
+  emptyText?: string;
+  onRowClick?: (record: RecordType) => void;
+  cardLayout: TableCardLayout<RecordType>;
+}
+
+/**
+ * Phone layout for `Table` (rendered only below `md`, and only when `cardLayout` is passed).
+ * One card per row: title + status chip + overflow menu, key facts, full-width primary action.
+ * Pitfall: clicks inside the menu and the action do not trigger `onRowClick`.
+ */
+export const TableCardList = <RecordType extends InitRecordType>(
+  props: TableCardListProps<RecordType>,
+) => {
+  const { tableId, dataSource, isLoading, emptyText, onRowClick, cardLayout } = props;
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center my-16 md:hidden">
+        <LoadingSpinner />
+      </div>
+    );
+  }
+
+  if (dataSource.length === 0) {
+    return (
+      <div className="md:hidden">
+        <EmptyData className="py-10" text={emptyText} />
+      </div>
+    );
+  }
+
+  return (
+    <ul id={`${tableId}-cards`} className="flex flex-col gap-3 md:hidden">
+      {dataSource.map((record) => (
+        <li
+          key={record.key}
+          className={classNames("rounded-md border border-stone-200 bg-white p-4 text-sm", {
+            "cursor-pointer active:bg-stone-50": !!onRowClick,
+          })}
+          onClick={() => onRowClick?.(record)}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 flex-1 font-medium text-stone-900 break-words">
+              {cardLayout.title(record)}
+            </div>
+            {cardLayout.status && <div className="shrink-0">{cardLayout.status(record)}</div>}
+            {cardLayout.menu && (
+              <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
+                {cardLayout.menu(record)}
+              </div>
+            )}
+          </div>
+          {!!cardLayout.facts?.length && (
+            <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+              {cardLayout.facts.map((fact) => (
+                <div key={fact.label} className="contents">
+                  <dt className="text-stone-500">{fact.label}</dt>
+                  <dd className="text-stone-900 text-right break-words">{fact.render(record)}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {cardLayout.primaryAction && (
+            <div className="mt-4 [&>*]:w-full" onClick={(e) => e.stopPropagation()}>
+              {cardLayout.primaryAction(record)}
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+};
