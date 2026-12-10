@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Icon } from "@iconify/react";
+import { useLocation } from "@tanstack/react-router";
 import classNames from "classnames";
 import { Button } from "@/components/button/Button";
 import { Sidebar } from "./Sidebar";
@@ -149,6 +150,12 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const [showTournamentDialog, setShowTournamentDialog] = useState(false);
   const { data: profileData } = useGetProfile();
   const userRoles = profileData?.data?.roles ?? [];
+  const { pathname } = useLocation();
+
+  // Close the mobile drawer after navigating
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [pathname]);
 
   // Check if user needs to select a tournament
   useEffect(() => {
