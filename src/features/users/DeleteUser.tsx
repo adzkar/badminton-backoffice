@@ -33,7 +33,7 @@ export const DeleteUser = (props: DeleteUserProps) => {
 
   return (
     <Dialog isOpen={isOpen} onClose={onClose} title="Delete User">
-      <p>Are you sure you want to delete this user? This action cannot be undone.</p>
+      <p>Are you sure you want to delete this user?</p>
 
       <div className="flex justify-end gap-2 mt-4">
         <Button onClick={onClose} variant="outlined">

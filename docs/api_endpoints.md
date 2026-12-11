@@ -101,7 +101,8 @@ Legend:
       "roles": ["string"],
       "tournament_ids": ["uuid"],
       "created_at": "datetime",
-      "updated_at": "datetime"
+      "updated_at": "datetime",
+      "deleted_at": "datetime | null (set only on soft-deleted users, returned with include_deleted=true)"
     }
   ],
   "total": 0,
@@ -496,6 +497,7 @@ Legend:
 - `page` - number (O, default: 1)
 - `page_size` - number (O, default: 10)
 - `search` - string (O) - Search by name
+- `include_deleted` - boolean (O, default: false)
 
 **Response:** `ListResponse<GroupDto>`
 
@@ -796,6 +798,7 @@ Legend:
 - `page` - number (O, default: 1)
 - `page_size` - number (O, default: 10)
 - `search` - string (O) - Search by name
+- `include_deleted` - boolean (O, default: false)
 
 **Response:** `ListResponse<PhaseDto>`
 
@@ -881,6 +884,7 @@ Legend:
 - `page` - number (O, default: 1)
 - `page_size` - number (O, default: 10)
 - `search` - string (O) - Search by name
+- `include_deleted` - boolean (O, default: false)
 
 **Response:** `ListResponse<RoundDto>`
 
@@ -1472,6 +1476,7 @@ Clears `scheduled_at` and `court_id` from the match.
       "tournament_id": "uuid",
       "player_id": "uuid",
       "player_name": "string",
+      "community_name": "string",
       "transaction_type": 0,
       "transaction_type_name": "string",
       "payment_method": "string",
@@ -1482,7 +1487,8 @@ Clears `scheduled_at` and `court_id` from the match.
       "created_by": "uuid",
       "created_at": "datetime",
       "updated_at": "datetime",
-      "deleted_at": "datetime"
+      "deleted_at": "datetime",
+      "prize_rank_id": "uuid | null"
     }
   ],
   "total": 0,
@@ -1540,6 +1546,14 @@ Clears `scheduled_at` and `court_id` from the match.
 ### `DELETE /tournaments/{tournament_id}/transactions/{id}` - Soft delete transaction (authenticated, admin and superadmin)
 
 **Response:** Success message
+
+---
+
+### `POST /tournaments/{tournament_id}/transactions/{id}/restore` - Restore transaction (authenticated, admin and superadmin)
+
+Restores a soft-deleted transaction. Payout-linked rows (`prize_rank_id` set) are locked and return `409`; void the prize payout instead.
+
+**Response:** `TransactionDto`
 
 ---
 

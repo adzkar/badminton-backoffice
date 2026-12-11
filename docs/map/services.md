@@ -4,11 +4,11 @@
 
 Every domain in `src/services/<domain>/` follows `docs/SERVICE_LAYER.md`: one hook per file, `queryKeys.ts`, and an `index.ts` barrel. Import from the barrel: `import { useGetPlayers } from "@/services/players"`. Endpoints are declared once in `src/services/endpoints.ts` (wrapped by `toUrls`, which prefixes the API base URL).
 
-Shared plumbing: `utils.ts` (`handleResponse` throws `ApiError`; `getAuthHeaders` adds the bearer token; `fetchAllPages` pages through `total`/`limit`), `errorHandler.ts` (`ApiError`, `parseErrorMessage`, `setupUnauthorizedHandler` clears auth on 401), `urlBuilder.ts`, `globalErrorHandler.ts` (`notifyApiError`, `notifyQueryError`).
+Shared plumbing: `utils.ts` (`handleResponse` throws `ApiError`; `getAuthHeaders` adds the bearer token; `fetchAllPages` pages through `total`/`limit`), `useInfiniteList.ts` (shared `useInfiniteQuery` accumulation for infinite-select hooks), `errorHandler.ts` (`ApiError`, `parseErrorMessage`, `setupUnauthorizedHandler` clears auth on 401), `urlBuilder.ts`, `globalErrorHandler.ts` (`notifyApiError`, `notifyQueryError`).
 
 **Fetching a whole list:** the API clamps `page_size` to 100 (default 10 when omitted). The list hooks for matches, courts, communities, groups, phases, rounds, player pairs and tournaments accept `all: true`, which fetches every page and returns one merged `ListResponse`. Never pass `page_size` above 100.
 
-**Conventions:** queries use `useQuery`/`useInfiniteQuery` with `enabled: !!tournamentId`; mutations use `useMutation` and the **caller** invalidates queries and handles `onSuccess`/`onError`. Most domains are scoped to a tournament id (first arg). Failed mutations are alerted globally by the `MutationCache` handler in `src/main.tsx` through the shared `notifyApiError` in `globalErrorHandler.ts`: it shows the API `message`, skips `401` and `meta: { silent: true }` (set on `useMutation` options, as `useLogin` does). Callers must not add an `onError` alert, and must `try/catch` `mutateAsync`. Failed queries are alerted by the `QueryCache` handler (`notifyQueryError`) only while the query has no data yet (a failed background refetch stays quiet); same `401` / `meta.silent` rules.
+**Conventions:** queries use `useQuery`/`useInfiniteQuery` with `enabled: !!tournamentId`; mutations use `useMutation` and the **caller** invalidates queries and handles `onSuccess`/`onError`. Most domains are scoped to a tournament id (first arg). Failed mutations are alerted globally by the `MutationCache` handler in `src/main.tsx` through the shared `notifyApiError` in `globalErrorHandler.ts`: it shows the API `message`, skips `401` and `meta: { silent: true }` (set on `useMutation` options, as `useLogin` does). Callers must not add an `onError` alert, and must `try/catch` `mutateAsync`. Failed queries are alerted by the `QueryCache` handler (`notifyQueryError`) while the query has no data yet, as are infinite-scroll next-page failures; a failed background refetch with existing data stays quiet. Same `401` / `meta.silent` rules.
 
 | Domain | Hook | Kind | HTTP | Endpoint | Args |
 | --- | --- | --- | --- | --- | --- |
@@ -120,6 +120,7 @@ Shared plumbing: `utils.ts` (`handleResponse` throws `ApiError`; `getAuthHeaders
 | `transactions` | `useDeleteTransaction` | mutation | DELETE | `transactionEndpoints.delete` | `tournamentId: string` |
 | `transactions` | `useGetTransaction` | query | GET | `transactionEndpoints.getById` | `tournamentId: string, id: string` |
 | `transactions` | `useGetTransactions` | query | GET | `transactionEndpoints.list` | `tournamentId: string, query?: ListTransactionsQuery` |
+| `transactions` | `useRestoreTransaction` | mutation | POST | `transactionEndpoints.restore` | `tournamentId: string` |
 | `transactions` | `useUpdateTransaction` | mutation | PUT | `transactionEndpoints.update` | `tournamentId: string` |
 | `users` | `useCreateUser` | mutation | POST | `userEndpoints.create` | `` |
 | `users` | `useDeleteUser` | mutation | DELETE | `userEndpoints.delete` | `` |
@@ -131,8 +132,9 @@ Shared plumbing: `utils.ts` (`handleResponse` throws `ApiError`; `getAuthHeaders
 ## Notes
 
 - `matches` has the lifecycle mutations: `useStartMatch`, `useCompleteMatch`, `useWalkoverMatch`, `useCorrectScore`, `useResetMatch`, `useClearScheduleMatch`, `useSeedMatch`, `useUnseedMatchA/B`, `useGenerateBracket`. The API rejects invalid transitions with `409`. Reads (`useGetMatches`, `useGetMatch`) return the nested `MatchListItem`; save actions return the flat `MatchRecord` (ids only, no nested pairs), `useCorrectScore` returns `CorrectedMatch` (adds `manual_prize_review_required`), and `useGenerateBracket` returns a bare `GeneratedBracket` with no `{ data, message }` envelope.
-- `useXInfinite` hooks back the searchable infinite-scroll selects (see `docs/select-infinite-scroll.md`).
-- `useRestore*` hooks exist for most resources but no screen uses them yet.
+- `useXInfinite` hooks back the searchable infinite-scroll selects and delegate page accumulation to `useInfiniteList` (see `docs/select-infinite-scroll.md`).
+- List hooks for soft-deletable resources take `include_deleted` in their query (it is part of the query key); infinite variants expose it as `includeDeleted` in their options.
+- `useRestore*` hooks exist for users, tournaments, communities, courts, groups, phases, rounds, players, player pairs, transactions, prize ranks and prize configs; only users and tournaments wire them into screens today.
 - `prize` has no screen yet. Prize rank requests carry placement only (`rank`, `pair_id`); `gross_amount`, `shuttle_deduction` and `net_amount` are response-only and calculated by the API. `useGetPrizeConfigs` returns a plain array in `data` (not paginated). A paid rank is locked (`409` on update/delete/restore) until `useVoidPrizeRankPayout`.
 - `player-registration` is the per-tournament registration of a player (register/unregister, registration summary); `players` is the global player record.
 - The API contract is `docs/api_endpoints.md`. Prize services exist (`prize` domain) but no UI uses them yet.

@@ -29,9 +29,9 @@ All authenticated routes live in `src/routes/_authenticated/`. `route.tsx` there
 | `(layout)` | `route.tsx` | auth guard + `DashboardLayout` + `<Outlet />` | - | - | - |
 | `/schedule` | `schedule.tsx` | `features/matches/SchedulePage` (`SchedulePage`) | Schedule | superadmin, admin | `matches`, `courts`, `communities`, `player-pairs`, `rounds`, `phases`, `groups` |
 | `/second-place-rankings` | `second-place-rankings.tsx` | `features/second-place-rankings/SecondPlaceRankingsPage` (`SecondPlaceRankingsPage`) | 2nd Place Rankings | superadmin, admin | `second-place-rankings` |
-| `/tournaments` | `tournaments.tsx` | `features/tournaments/TournamentsPage` (`TournamentsPage`) | Tournaments | superadmin, admin | `tournaments` |
+| `/tournaments` | `tournaments.tsx` | `features/tournaments/TournamentsPage` (`TournamentsPage`) | Tournaments | superadmin, admin (show deleted and restore: superadmin) | `tournaments`, `auth` |
 | `/transactions` | `transactions.tsx` | `features/transactions/TransactionsPage` (`TransactionsPage`) | Transactions | superadmin, admin | `transactions` |
-| `/users` | `users.tsx` | `features/users/UsersPage` (`UsersPage`) | Users | superadmin | `users`, `tournaments`, `roles` |
+| `/users` | `users.tsx` | `features/users/UsersPage` (`UsersPage`) | Users | superadmin | `users`, `tournaments`, `roles`, `auth` |
 
 ## Notes per route
 

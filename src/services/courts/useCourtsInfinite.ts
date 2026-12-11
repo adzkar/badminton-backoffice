@@ -1,7 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import { useState, useEffect, useCallback } from "react";
 import { courtEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
+import { useInfiniteList } from "../useInfiniteList";
 import { queryKeys } from "./queryKeys";
 import type { Court, ListCourtsQuery } from "@/types/courts";
 import type { ListResponse } from "@/types/common";
@@ -11,6 +10,7 @@ const DEFAULT_PAGE_SIZE = 20;
 interface UseCourtsInfiniteOptions {
   tournamentId: string;
   search?: string;
+  includeDeleted?: boolean;
   limit?: number;
 }
 
@@ -30,6 +30,7 @@ async function getCourts(
   if (query?.page) params.set("page", String(query.page));
   if (query?.page_size) params.set("page_size", String(query.page_size));
   if (query?.search) params.set("search", query.search);
+  if (query?.include_deleted) params.set("include_deleted", String(query.include_deleted));
 
   const url = `${courtEndpoints.list(tournamentId)}?${params.toString()}`;
 
@@ -47,44 +48,30 @@ async function getCourts(
  * Query hook; it stays disabled until its id arguments are set.
  */
 export function useCourtsInfinite(options: UseCourtsInfiniteOptions): CourtsInfiniteResult {
-  const { tournamentId, search = "", limit = DEFAULT_PAGE_SIZE } = options;
-  const [page, setPage] = useState(1);
-  const [allCourts, setAllCourts] = useState<Court[]>([]);
+  const { tournamentId, search = "", includeDeleted = false, limit = DEFAULT_PAGE_SIZE } = options;
 
-  useEffect(() => {
-    setPage(1);
-  }, [search]);
-
-  const query = useQuery({
-    queryKey: queryKeys.getCourts(tournamentId, { page, page_size: limit, search }),
-    queryFn: () => getCourts(tournamentId, { page, page_size: limit, search }),
+  const query = useInfiniteList<Court>({
+    queryKey: queryKeys.getCourts(tournamentId, {
+      page_size: limit,
+      search,
+      include_deleted: includeDeleted,
+    }),
+    fetchPage: (page) =>
+      getCourts(tournamentId, {
+        page,
+        page_size: limit,
+        search,
+        include_deleted: includeDeleted,
+      }),
     enabled: !!tournamentId,
+    limit,
   });
 
-  useEffect(() => {
-    if (query.data) {
-      const items = query.data.data.items;
-      if (page === 1) {
-        setAllCourts(items);
-      } else {
-        setAllCourts((prev) => [...prev, ...items]);
-      }
-    }
-  }, [query.data, page]);
-
-  const loadMore = useCallback(() => {
-    if (!query.isFetching && query.data && query.data.data.items.length === limit) {
-      setPage((p) => p + 1);
-    }
-  }, [query.isFetching, query.data, limit]);
-
-  const hasMore = query.data ? query.data.data.items.length === limit : false;
-
   return {
-    courts: allCourts,
-    isLoading: query.isLoading && page === 1,
-    isLoadingMore: query.isFetching && page > 1,
-    hasMore,
-    loadMore,
+    courts: query.items,
+    isLoading: query.isLoading,
+    isLoadingMore: query.isLoadingMore,
+    hasMore: query.hasMore,
+    loadMore: query.loadMore,
   };
 }

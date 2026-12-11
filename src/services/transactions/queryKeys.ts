@@ -11,4 +11,6 @@ export const queryKeys = {
     ["tournaments", tournamentId, "transactions", "update", id] as const,
   deleteTransaction: (tournamentId: string) =>
     ["tournaments", tournamentId, "transactions", "delete"] as const,
+  restoreTransaction: (tournamentId: string) =>
+    ["tournaments", tournamentId, "transactions", "restore"] as const,
 };
