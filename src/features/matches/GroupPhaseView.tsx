@@ -183,6 +183,7 @@ export const GroupPhaseView = (props: PhaseViewProps) => {
               { id: completeMatchModal.matchId, data },
               {
                 onSuccess: () => {
+                  setCompleteMatchModal({ isOpen: false, matchId: "" });
                   queryClient.invalidateQueries({
                     queryKey: ["tournaments", tournamentId, "matches", "list"],
                   });
@@ -204,6 +205,7 @@ export const GroupPhaseView = (props: PhaseViewProps) => {
               { id: walkoverModal.matchId, data },
               {
                 onSuccess: () => {
+                  setWalkoverModal({ isOpen: false, matchId: "" });
                   queryClient.invalidateQueries({
                     queryKey: ["tournaments", tournamentId, "matches", "list"],
                   });
@@ -225,6 +227,7 @@ export const GroupPhaseView = (props: PhaseViewProps) => {
               { id: correctScoreModal.matchId, data },
               {
                 onSuccess: () => {
+                  setCorrectScoreModal({ isOpen: false, matchId: "" });
                   queryClient.invalidateQueries({
                     queryKey: ["tournaments", tournamentId, "matches", "list"],
                   });
@@ -248,8 +251,9 @@ export const GroupPhaseView = (props: PhaseViewProps) => {
                 { id: seedMatchModal.matchId, data },
                 {
                   onSuccess: () => {
+                    setSeedMatchModal({ isOpen: false, matchId: "" });
                     queryClient.invalidateQueries({
-                      queryKey: ["matches", tournamentId],
+                      queryKey: ["tournaments", tournamentId, "matches", "list"],
                     });
                   },
                 },
