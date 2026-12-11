@@ -1,4 +1,5 @@
 import type { ListResponse } from "@/types/common";
+import type { PaymentMethod } from "@/types/transactions";
 
 /** Gross prize per pair at one rank (`TournamentPrizeDto`). Amounts are integer IDR. */
 export interface PrizeConfig {
@@ -69,10 +70,8 @@ export interface UpdatePrizeRankRequest {
   pair_id?: string;
 }
 
-export type PrizePaymentMethod = "cash" | "transfer";
-
 export interface MarkPrizeRankPaidRequest {
-  payment_method: PrizePaymentMethod;
+  payment_method: PaymentMethod;
 }
 
 export interface ListPrizeRanksQuery {
