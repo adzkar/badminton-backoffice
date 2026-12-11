@@ -2,12 +2,16 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Icon } from "@iconify/react";
 import { useGetTournaments } from "@/services/tournaments";
+import { useGetProfile } from "@/services/auth";
+import { ROLES } from "@/constants/auth";
 import { storage, StorageKey } from "@/utils/storage";
 import { TOURNAMENT_CHANGE_EVENT } from "@/constants/tournament";
 import { Button } from "@/components/button/Button";
 import { Chip } from "@/components/chip/Chip";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
+import { ShowDeletedToggle } from "@/components/showDeletedToggle/ShowDeletedToggle";
+import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
 import type { TableColumn } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
 import type { Tournament } from "@/types/tournaments";
@@ -20,9 +24,15 @@ import { CreateTournament } from "./CreateTournament";
 import { UpdateTournament } from "./UpdateTournament";
 import { DeleteTournament } from "./DeleteTournament";
 import { DetailTournament } from "./DetailTournament";
+import { RestoreTournament } from "./RestoreTournament";
 
 /**
  * Tournament list with create, update, delete and detail dialogs.
+ *
+ * Superadmins can toggle "Show deleted" (off by default, changes `include_deleted` and the query
+ * key) and restore a soft-deleted tournament. Deleted rows show a `DeletedChip`, keep only Detail
+ * and Restore, and have no Enter, so a deleted tournament cannot become the active one. Other
+ * roles never see deleted rows or Restore.
  *
  * Route: `/tournaments` (see `docs/map/routes.md`).
  * Services: `tournaments`.
@@ -36,6 +46,12 @@ export function TournamentsPage() {
   const [updateTournamentId, setUpdateTournamentId] = useState<string | null>(null);
   const [detailTournamentId, setDetailTournamentId] = useState<string | null>(null);
   const [deleteTournamentId, setDeleteTournamentId] = useState<string | null>(null);
+  const [restoreTournamentId, setRestoreTournamentId] = useState<string | null>(null);
+  const [includeDeleted, setIncludeDeleted] = useState(false);
+
+  const { data: profileData } = useGetProfile();
+  const isSuperadmin = (profileData?.data?.roles ?? []).includes(ROLES.SUPERADMIN);
+  const showDeleted = isSuperadmin && includeDeleted;
 
   const debouncedSearch = useDebounce(search);
 
@@ -43,6 +59,7 @@ export function TournamentsPage() {
     page,
     page_size: pageSize,
     search: debouncedSearch || undefined,
+    include_deleted: showDeleted || undefined,
   });
 
   const tournaments: TournamentDataSource[] = useMemo(() => {
@@ -71,7 +88,12 @@ export function TournamentsPage() {
       fnDataIndex: (r) => r.status,
       render: (r) => {
         const cfg = STATUS_CONFIG[r.status];
-        return <Chip color={cfg.color}>{cfg.label}</Chip>;
+        return (
+          <div className="flex items-center gap-2">
+            <Chip color={cfg.color}>{cfg.label}</Chip>
+            <DeletedChip deletedAt={r.deleted_at} />
+          </div>
+        );
       },
     },
     {
@@ -94,15 +116,17 @@ export function TournamentsPage() {
       fnDataIndex: (r) => r.id,
       render: (r) => (
         <div className="flex items-center justify-end gap-2">
-          <Button
-            variant="outlined"
-            color="primary"
-            size="small"
-            onClick={() => handleEnter(r)}
-            icon={<Icon icon="lucide:log-in" className="w-4 h-4" />}
-          >
-            Enter
-          </Button>
+          {!r.deleted_at && (
+            <Button
+              variant="outlined"
+              color="primary"
+              size="small"
+              onClick={() => handleEnter(r)}
+              icon={<Icon icon="lucide:log-in" className="w-4 h-4" />}
+            >
+              Enter
+            </Button>
+          )}
           <Button
             variant="outlined"
             color="primary"
@@ -113,22 +137,39 @@ export function TournamentsPage() {
           >
             Detail
           </Button>
-          <Button
-            variant="text"
-            color="primary"
-            size="small"
-            icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
-            aria-label="Edit"
-            onClick={() => setUpdateTournamentId(r.id)}
-          />
-          <Button
-            variant="text"
-            color="danger"
-            size="small"
-            icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
-            aria-label="Delete"
-            onClick={() => setDeleteTournamentId(r.id)}
-          />
+          {r.deleted_at ? (
+            isSuperadmin && (
+              <Button
+                variant="outlined"
+                color="primary"
+                size="small"
+                icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+                aria-label="Restore"
+                onClick={() => setRestoreTournamentId(r.id)}
+              >
+                Restore
+              </Button>
+            )
+          ) : (
+            <>
+              <Button
+                variant="text"
+                color="primary"
+                size="small"
+                icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
+                aria-label="Edit"
+                onClick={() => setUpdateTournamentId(r.id)}
+              />
+              <Button
+                variant="text"
+                color="danger"
+                size="small"
+                icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
+                aria-label="Delete"
+                onClick={() => setDeleteTournamentId(r.id)}
+              />
+            </>
+          )}
         </div>
       ),
     },
@@ -146,6 +187,11 @@ export function TournamentsPage() {
         isOpen={!!deleteTournamentId}
         onClose={() => setDeleteTournamentId(null)}
         id={deleteTournamentId ?? ""}
+      />
+      <RestoreTournament
+        isOpen={!!restoreTournamentId}
+        onClose={() => setRestoreTournamentId(null)}
+        id={restoreTournamentId ?? ""}
       />
       <DetailTournament
         isOpen={!!detailTournamentId}
@@ -172,18 +218,29 @@ export function TournamentsPage() {
       </div>
 
       {/* Search */}
-      <div className="mb-4 max-w-sm">
-        <Input
-          name="search"
-          type="text"
-          placeholder="Search tournaments..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-          prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
-        />
+      <div className="mb-4 flex flex-wrap items-center gap-4">
+        <div className="max-w-sm flex-1">
+          <Input
+            name="search"
+            type="text"
+            placeholder="Search tournaments..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
+          />
+        </div>
+        {isSuperadmin && (
+          <ShowDeletedToggle
+            checked={includeDeleted}
+            onChange={(v) => {
+              setIncludeDeleted(v);
+              setPage(1);
+            }}
+          />
+        )}
       </div>
 
       {/* Table */}
