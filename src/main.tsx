@@ -2,14 +2,17 @@ import { StrictMode } from "react";
 import { AlertProvider } from "./components/alert";
 import { createRoot } from "react-dom/client";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
-import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { routeTree } from "./routeTree.gen";
 import { setupUnauthorizedHandler } from "./services/errorHandler";
-import { notifyMutationError } from "./services/globalErrorHandler";
+import { notifyMutationError, notifyQueryError } from "./services/globalErrorHandler";
 import { storage } from "./utils/storage";
 import "./index.css";
 
 const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: (error, query) => notifyQueryError(error, query),
+  }),
   mutationCache: new MutationCache({
     onError: (error, _variables, _context, mutation) => notifyMutationError(error, mutation.meta),
   }),
