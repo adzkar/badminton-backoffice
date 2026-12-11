@@ -183,3 +183,29 @@ export const billingEndpoints = toUrls({
   communitySummary: (tournamentId: string, communityId: string) =>
     `/tournaments/${tournamentId}/billing/communities/${communityId}/summary`,
 });
+
+// Prize configuration endpoints (nested under tournaments)
+export const prizeConfigEndpoints = toUrls({
+  list: (tournamentId: string) => `/tournaments/${tournamentId}/prize-configs`,
+  create: (tournamentId: string) => `/tournaments/${tournamentId}/prize-configs`,
+  getById: (tournamentId: string, id: string) => `/tournaments/${tournamentId}/prize-configs/${id}`,
+  update: (tournamentId: string, id: string) => `/tournaments/${tournamentId}/prize-configs/${id}`,
+  delete: (tournamentId: string, id: string) => `/tournaments/${tournamentId}/prize-configs/${id}`,
+  restore: (tournamentId: string, id: string) =>
+    `/tournaments/${tournamentId}/prize-configs/${id}/restore`,
+});
+
+// Prize rank endpoints (nested under tournaments)
+export const prizeRankEndpoints = toUrls({
+  list: (tournamentId: string) => `/tournaments/${tournamentId}/prize-ranks`,
+  create: (tournamentId: string) => `/tournaments/${tournamentId}/prize-ranks`,
+  getById: (tournamentId: string, id: string) => `/tournaments/${tournamentId}/prize-ranks/${id}`,
+  update: (tournamentId: string, id: string) => `/tournaments/${tournamentId}/prize-ranks/${id}`,
+  delete: (tournamentId: string, id: string) => `/tournaments/${tournamentId}/prize-ranks/${id}`,
+  restore: (tournamentId: string, id: string) =>
+    `/tournaments/${tournamentId}/prize-ranks/${id}/restore`,
+  markPaid: (tournamentId: string, id: string) =>
+    `/tournaments/${tournamentId}/prize-ranks/${id}/mark-paid`,
+  voidPayout: (tournamentId: string, id: string) =>
+    `/tournaments/${tournamentId}/prize-ranks/${id}/void-payout`,
+});
