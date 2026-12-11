@@ -1,10 +1,14 @@
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useGetUsers } from "@/services/users";
+import { useGetProfile } from "@/services/auth";
+import { ROLES } from "@/constants/auth";
 import { Button } from "@/components/button/Button";
 import { Chip } from "@/components/chip/Chip";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
+import { ShowDeletedToggle } from "@/components/showDeletedToggle/ShowDeletedToggle";
+import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
 import type { TableColumn } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
 import type { User } from "@/types/users";
@@ -16,9 +20,14 @@ import { CreateUser } from "./CreateUser";
 import { UpdateUser } from "./UpdateUser";
 import { DeleteUser } from "./DeleteUser";
 import { DetailUser } from "./DetailUser";
+import { RestoreUser } from "./RestoreUser";
 
 /**
  * User management with role selection (superadmin only in the menu).
+ *
+ * Superadmins can toggle "Show deleted" (off by default, changes `include_deleted` and the query
+ * key) and restore a soft-deleted user. Deleted rows show a `DeletedChip` and keep only Detail and
+ * Restore. Other roles never see the toggle or Restore.
  *
  * Route: `/users` (see `docs/map/routes.md`).
  * Services: `users`, `roles`, `tournaments`.
@@ -31,6 +40,12 @@ export function UsersPage() {
   const [updateUserId, setUpdateUserId] = useState<string | null>(null);
   const [detailUserId, setDetailUserId] = useState<string | null>(null);
   const [deleteUserId, setDeleteUserId] = useState<string | null>(null);
+  const [restoreUserId, setRestoreUserId] = useState<string | null>(null);
+  const [includeDeleted, setIncludeDeleted] = useState(false);
+
+  const { data: profileData } = useGetProfile();
+  const isSuperadmin = (profileData?.data?.roles ?? []).includes(ROLES.SUPERADMIN);
+  const showDeleted = isSuperadmin && includeDeleted;
 
   const debouncedSearch = useDebounce(search);
 
@@ -38,6 +53,7 @@ export function UsersPage() {
     page,
     page_size: pageSize,
     search: debouncedSearch || undefined,
+    include_deleted: showDeleted || undefined,
   });
 
   const users = useMemo(() => {
@@ -66,6 +82,7 @@ export function UsersPage() {
               {formatRole(role)}
             </Chip>
           ))}
+          <DeletedChip deletedAt={r.deleted_at} />
         </div>
       ),
     },
@@ -99,22 +116,39 @@ export function UsersPage() {
           >
             Detail
           </Button>
-          <Button
-            variant="text"
-            color="primary"
-            size="small"
-            icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
-            aria-label="Edit"
-            onClick={() => setUpdateUserId(r.id)}
-          />
-          <Button
-            variant="text"
-            color="danger"
-            size="small"
-            icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
-            aria-label="Delete"
-            onClick={() => setDeleteUserId(r.id)}
-          />
+          {r.deleted_at ? (
+            isSuperadmin && (
+              <Button
+                variant="outlined"
+                color="primary"
+                size="small"
+                icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+                aria-label="Restore"
+                onClick={() => setRestoreUserId(r.id)}
+              >
+                Restore
+              </Button>
+            )
+          ) : (
+            <>
+              <Button
+                variant="text"
+                color="primary"
+                size="small"
+                icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
+                aria-label="Edit"
+                onClick={() => setUpdateUserId(r.id)}
+              />
+              <Button
+                variant="text"
+                color="danger"
+                size="small"
+                icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
+                aria-label="Delete"
+                onClick={() => setDeleteUserId(r.id)}
+              />
+            </>
+          )}
         </div>
       ),
     },
@@ -132,6 +166,11 @@ export function UsersPage() {
         isOpen={!!deleteUserId}
         onClose={() => setDeleteUserId(null)}
         id={deleteUserId ?? ""}
+      />
+      <RestoreUser
+        isOpen={!!restoreUserId}
+        onClose={() => setRestoreUserId(null)}
+        id={restoreUserId ?? ""}
       />
       <DetailUser
         isOpen={!!detailUserId}
@@ -158,18 +197,29 @@ export function UsersPage() {
       </div>
 
       {/* Search */}
-      <div className="mb-4 max-w-sm">
-        <Input
-          name="search"
-          type="text"
-          placeholder="Search users..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-          prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
-        />
+      <div className="mb-4 flex flex-wrap items-center gap-4">
+        <div className="max-w-sm flex-1">
+          <Input
+            name="search"
+            type="text"
+            placeholder="Search users..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
+          />
+        </div>
+        {isSuperadmin && (
+          <ShowDeletedToggle
+            checked={includeDeleted}
+            onChange={(v) => {
+              setIncludeDeleted(v);
+              setPage(1);
+            }}
+          />
+        )}
       </div>
 
       {/* Table */}

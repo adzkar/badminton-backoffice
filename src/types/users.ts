@@ -8,6 +8,7 @@ export interface User {
   tournament_ids: string[];
   created_at: string;
   updated_at: string;
+  deleted_at: string | null;
 }
 
 export interface CreateUserRequest {

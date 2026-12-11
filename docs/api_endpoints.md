@@ -101,7 +101,8 @@ Legend:
       "roles": ["string"],
       "tournament_ids": ["uuid"],
       "created_at": "datetime",
-      "updated_at": "datetime"
+      "updated_at": "datetime",
+      "deleted_at": "datetime | null (set only on soft-deleted users, returned with include_deleted=true)"
     }
   ],
   "total": 0,

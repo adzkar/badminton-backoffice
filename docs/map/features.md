@@ -22,7 +22,7 @@
 | `select-tournament` | Dialog content for choosing the active tournament (opened by the layout when none is set). | `SelectTournamentPage` | `tournaments` | `input`, `dialog` |
 | `tournaments` | CRUD for tournaments, including status. Superadmin can show deleted tournaments and restore them (deleted rows have no Enter). | `CreateTournament`, `DeleteTournament`, `DetailTournament`, `RestoreTournament`, `TournamentForm`, `TournamentsPage`, `UpdateTournament`, `type` | `tournaments`, `auth` | `dialog`, `button`, `chip`, `dataList`, `loadingAnimation`, `form`, `input`, `table`, `pagination`, `showDeletedToggle` |
 | `transactions` | Payment ledger for a tournament: list, inline create/edit (dialog form on phones), delete. | `TransactionDialogForm`, `TransactionInlineForm`, `TransactionsPage`, `type`, `utils` | `transactions` | `button`, `input`, `dialog`, `table`, `pagination` |
-| `users` | User management (superadmin): CRUD with role selection. | `CreateUser`, `DeleteUser`, `DetailUser`, `UpdateUser`, `UsersForm`, `UsersPage`, `type`, `utils` | `users`, `tournaments`, `roles` | `dialog`, `button`, `chip`, `dataList`, `loadingAnimation`, `form`, `input`, `table`, `pagination` |
+| `users` | User management (superadmin): CRUD with role selection; show deleted users and restore them. | `CreateUser`, `DeleteUser`, `DetailUser`, `RestoreUser`, `UpdateUser`, `UsersForm`, `UsersPage`, `type`, `utils` | `users`, `tournaments`, `roles`, `auth` | `dialog`, `button`, `chip`, `dataList`, `loadingAnimation`, `form`, `input`, `table`, `pagination`, `showDeletedToggle` |
 
 ## Matches feature in detail
 
