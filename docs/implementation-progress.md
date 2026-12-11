@@ -68,12 +68,11 @@
 
 ### Authentication
 
-| Endpoint              | Hook            | Status |
-| --------------------- | --------------- | ------ |
-| `POST /auth/login`    | `useLogin`      | ✅     |
-| `POST /auth/register` | `useRegister`   | ✅     |
-| `POST /auth/logout`   | `useLogout`     | ✅     |
-| `GET /auth/profile`   | `useGetProfile` | ✅     |
+| Endpoint            | Hook            | Status |
+| ------------------- | --------------- | ------ |
+| `POST /auth/login`  | `useLogin`      | ✅     |
+| `POST /auth/logout` | `useLogout`     | ✅     |
+| `GET /auth/profile` | `useGetProfile` | ✅     |
 
 ### Users
 
@@ -291,11 +290,10 @@
 
 ```
 src/services/
-├── auth/ (4 hooks)
+├── auth/ (3 hooks)
 │   ├── useGetProfile.ts
 │   ├── useLogin.ts
-│   ├── useLogout.ts
-│   └── useRegister.ts
+│   └── useLogout.ts
 ├── billing/ (6 hooks)
 │   ├── useGetCommunityOutstanding.ts
 │   ├── useGetCommunityReceipts.ts

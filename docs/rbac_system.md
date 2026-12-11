@@ -31,11 +31,10 @@ The system defines three roles with different access levels:
 | Resource/Endpoint                                                             | Method | superadmin | admin | viewer |
 | ----------------------------------------------------------------------------- | ------ | ---------- | ----- | ------ |
 | `/auth/login`                                                                 | POST   | ✓          | ✓     | ✓      |
-| `/auth/register`                                                              | POST   | ✓          | ✓     | ✓      |
 | `/auth/logout`                                                                | POST   | ✓          | ✓     | ✓      |
 | `/auth/profile`                                                               | GET    | ✓          | ✓     | ✓      |
-| `/tournaments/{tournament_id}/player-registrations/{player_id}`               | GET    | ✓          | ✓     | ✓      |
-| `/tournaments/{tournament_id}/player-registrations/{player_id}/register`      | POST   | ✓          | ✓     | ✓      |
+| `/tournaments/{tournament_id}/player-registrations/{player_id}`               | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/player-registrations/{player_id}/register`      | POST   | ✓          | ✓     | ✗      |
 | `/tournaments/{tournament_id}/player-registrations`                           | GET    | ✓          | ✓     | ✗      |
 | `/tournaments/{tournament_id}/player-registrations/{player_id}/register`      | DELETE | ✓          | ✓     | ✗      |
 | `/tournaments/{tournament_id}/player-registrations/summary`                   | GET    | ✓          | ✓     | ✗      |
@@ -108,8 +107,8 @@ The system defines three roles with different access levels:
 | `/tournaments/{tournament_id}/brackets/generate`                              | POST   | ✓          | ✓     | ✗      |
 | `/tournaments/{tournament_id}/groups/{group_id}/standings`                    | GET    | ✓          | ✓     | ✗      |
 | `/tournaments/{tournament_id}/groups/standings`                               | GET    | ✓          | ✓     | ✗      |
-| `/tournaments/{tournament_id}/second-place-rankings`                          | GET    | ✓          | ✓     | ✓      |
-| `/tournaments/{tournament_id}/second-place-rankings/generate`                 | POST   | ✓          | ✓     | ✓      |
+| `/tournaments/{tournament_id}/second-place-rankings`                          | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/second-place-rankings/generate`                 | POST   | ✓          | ✓     | ✗      |
 | `/tournaments/{tournament_id}/transactions`                                   | GET    | ✓          | ✓     | ✗      |
 | `/tournaments/{tournament_id}/transactions/{id}`                              | GET    | ✓          | ✓     | ✗      |
 | `/tournaments/{tournament_id}/transactions`                                   | POST   | ✓          | ✓     | ✗      |
@@ -181,7 +180,6 @@ Routes are protected at different levels in `src/api/router.rs`:
 ```rust
 // Public routes (no auth required)
 .route("/auth/login", post(auth_handler::login))
-.route("/auth/register", post(auth_handler::register))
 
 // Authenticated routes (any authenticated user)
 .route_layer(axum::middleware::from_fn_with_state(

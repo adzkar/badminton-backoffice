@@ -1,5 +1,7 @@
 # API Endpoints
 
+> **API pin:** contract checked against `adzkar/badminton-tournament-api` at `8a875dc` (`origin/master`, 2026-12-11), including `src/api/router.rs`. Prize sections are maintained separately. Unauthenticated read endpoints live under `/public` and are documented in `docs/PUBLIC_API_ENDPOINTS.md`. `POST /auth/register` still exists in the API but always returns `403` (self-registration is disabled), so it is not documented here.
+
 Legend:
 
 - `R` = Required field
@@ -36,22 +38,6 @@ Legend:
   }
 }
 ```
-
----
-
-### `POST /auth/register` - User registration (public)
-
-**Request Payload:**
-
-```json
-{
-  "email": "string (R)",
-  "password": "string (R)",
-  "name": "string (R)"
-}
-```
-
-**Response:** `LoginResponseDto` (same as login)
 
 ---
 
@@ -962,7 +948,7 @@ Legend:
 
 ## Player Registration
 
-### `GET /tournaments/{tournament_id}/player-registrations/{player_id}` - Get tournament player (public)
+### `GET /tournaments/{tournament_id}/player-registrations/{player_id}` - Get tournament player (authenticated, admin and superadmin)
 
 **Response:** `TournamentPlayerDetailDto`
 
@@ -984,7 +970,7 @@ Legend:
 
 ---
 
-### `POST /tournaments/{tournament_id}/player-registrations/{player_id}/register` - Register player (public)
+### `POST /tournaments/{tournament_id}/player-registrations/{player_id}/register` - Register player (authenticated, admin and superadmin)
 
 **Request Payload:**
 
@@ -1427,7 +1413,7 @@ Clears `scheduled_at` and `court_id` from the match.
 
 ## Second Place Rankings
 
-### `GET /tournaments/{tournament_id}/second-place-rankings` - Get second place rankings (public)
+### `GET /tournaments/{tournament_id}/second-place-rankings` - Get second place rankings (authenticated, admin and superadmin)
 
 **Response:** `Array<SecondPlaceRankingDto>`
 
@@ -1447,7 +1433,7 @@ Clears `scheduled_at` and `court_id` from the match.
 
 ---
 
-### `POST /tournaments/{tournament_id}/second-place-rankings/generate` - Generate second place rankings (authenticated)
+### `POST /tournaments/{tournament_id}/second-place-rankings/generate` - Generate second place rankings (authenticated, admin and superadmin)
 
 **Response:** `Array<SecondPlaceRankingDto>`
 
