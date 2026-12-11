@@ -15,7 +15,7 @@ Badminton tournament **backoffice**: an admin web app for tournaments, players, 
 | Lint | `npm run lint` (oxlint) |
 | Format / check | `npm run format` / `npm run format:check` (oxfmt) |
 
-There is **no test runner** and no CI yet. Before finishing a change run `npx tsc -b`, `npm run lint` and `npm run format:check`. The husky pre-commit hook runs oxfmt and oxlint only (no type-check). If `tsc` reports a missing module (e.g. `qrcode.react`), run `npm install`: `node_modules` can lag behind `package.json`.
+There is **no test runner**; CI runs `npx tsc -b`, `npm run lint` and `npm run format:check` on PRs and pushes to `master`. Before finishing a change run the same commands locally. The husky pre-commit hook runs oxfmt and oxlint only (no type-check). If `tsc` reports a missing module (e.g. `qrcode.react`), run `npm install`: `node_modules` can lag behind `package.json`.
 
 ## Architecture in one picture
 
