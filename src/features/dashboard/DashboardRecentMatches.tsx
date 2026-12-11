@@ -24,6 +24,7 @@ interface MatchRow extends InitRecordType {
 }
 
 const STATUS_CHIP_MAP = {
+  created: { color: "neutral" as const, children: "Created" },
   ongoing: {
     color: "error" as const,
     className: "animate-live",

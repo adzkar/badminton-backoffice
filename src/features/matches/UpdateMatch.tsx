@@ -42,8 +42,8 @@ export const UpdateMatch = (props: UpdateMatchProps) => {
     ? {
         court_id: match.court?.id,
         scheduled_at: match.scheduled_at || undefined,
-        points_to_win: match.points_to_win,
-        shuttles_used: match.shuttles_used,
+        points_to_win: match.points_to_win ?? undefined,
+        shuttles_used: match.shuttles_used ?? undefined,
       }
     : undefined;
 

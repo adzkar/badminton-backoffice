@@ -1,5 +1,10 @@
-export type MatchStatus = "pending" | "ongoing" | "completed" | "walkover";
+/** Match status. `created` is a legacy value older rows may still carry. */
+export type MatchStatus = "created" | "pending" | "ongoing" | "completed" | "walkover";
 
+/**
+ * Nested match shape returned by the list and detail reads (API `MatchDto`).
+ * Bracket placeholders have no pairs yet, and unscheduled matches have no court.
+ */
 export interface MatchListItem {
   id: string;
   tournament_id: string;
@@ -7,8 +12,8 @@ export interface MatchListItem {
     id: string;
     name: string;
   };
-  pair_a: MatchPair;
-  pair_b: MatchPair;
+  pair_a: MatchPair | null;
+  pair_b: MatchPair | null;
   winner_id: string | null;
   loser_id: string | null;
   winner_score: number | null;
@@ -19,7 +24,7 @@ export interface MatchListItem {
     id: string;
     name: string;
   } | null;
-  points_to_win: number;
+  points_to_win: number | null;
   shuttles_used: number | null;
   scheduled_at: string | null;
   started_at: string | null;
@@ -30,58 +35,70 @@ export interface MatchListItem {
   updated_at: string;
 }
 
+export interface MatchPlayer {
+  id: string;
+  name: string;
+  community: {
+    id: string;
+    name: string;
+  } | null;
+}
+
 export interface MatchPair {
   id: string;
-  player_1: {
-    id: string;
-    name: string;
-    community: {
-      id: string;
-      name: string;
-    };
-  };
-  player_2: {
-    id: string;
-    name: string;
-    community: {
-      id: string;
-      name: string;
-    };
-  };
+  player_1: MatchPlayer | null;
+  player_2: MatchPlayer | null;
   group: {
     id: string;
     name: string;
-  };
+  } | null;
 }
 
-export interface MatchDetail {
+/** Detail read (`GET /matches/{id}`): same nested shape as a list item. */
+export type MatchDetail = MatchListItem;
+
+/**
+ * Flat match row returned by every save action (create, update, seed, unseed,
+ * start, complete, walkover, reset, clear-schedule; API `MatchListDto`).
+ * Unlike the reads it carries ids only, with no nested pairs, round or court.
+ */
+export interface MatchRecord {
   id: string;
   tournament_id: string;
-  round_id: {
-    id: string;
-    name: string;
-  };
-  pair_a: MatchPair;
-  pair_b: MatchPair;
+  round_id: string;
+  pair_a_id: string | null;
+  pair_b_id: string | null;
   winner_id: string | null;
   loser_id: string | null;
   winner_score: number | null;
   loser_score: number | null;
   next_match_id: string | null;
   next_match_slot: string | null;
-  court: {
-    id: string;
-    name: string;
-  } | null;
-  points_to_win: number;
-  shuttles_used: number;
+  court_id: string | null;
+  points_to_win: number | null;
+  shuttles_used: number | null;
   scheduled_at: string | null;
   started_at: string | null;
   completed_at: string | null;
   status: MatchStatus;
   walkover_reason: string | null;
+  player_a_id: string | null;
+  player_a2_id: string | null;
+  player_b_id: string | null;
+  player_b2_id: string | null;
+  community_a_id: string | null;
+  community_b_id: string | null;
   created_at: string;
   updated_at: string;
+}
+
+/**
+ * Correct-score response (API `CorrectedMatchDto`). `manual_prize_review_required`
+ * is true when a terminal downstream match was reset or the corrected match has
+ * no next match, so prize payouts need a manual check.
+ */
+export interface CorrectedMatch extends MatchRecord {
+  manual_prize_review_required: boolean;
 }
 
 export interface CreateMatchRequest {

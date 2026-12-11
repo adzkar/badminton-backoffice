@@ -27,10 +27,13 @@ export const MatchFilters = (props: MatchFiltersProps) => {
 
   const statusOptions: SelectOption<string>[] = [
     { label: "All Status", value: "" },
-    ...(Object.entries(MATCH_STATUS_CONFIG).map(([value, config]) => ({
-      label: config.label,
-      value,
-    })) as SelectOption<string>[]),
+    // Legacy `created` rows still render a chip but are not offered as a filter.
+    ...(Object.entries(MATCH_STATUS_CONFIG)
+      .filter(([value]) => value !== "created")
+      .map(([value, config]) => ({
+        label: config.label,
+        value,
+      })) as SelectOption<string>[]),
   ];
 
   return (
