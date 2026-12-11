@@ -1,26 +1,10 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Icon } from "@iconify/react";
 import { useGetMatches } from "@/services/matches";
 import { useGetGroups } from "@/services/groups";
-import { useGetPlayerPairs } from "@/services/player-pairs";
-import {
-  useStartMatch,
-  useCompleteMatch,
-  useWalkoverMatch,
-  useCorrectScore,
-  useSeedMatch,
-  useUnseedMatchA,
-  useUnseedMatchB,
-  useResetMatch,
-  useClearScheduleMatch,
-} from "@/services/matches";
-import { useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/loadingAnimation/Skeleton";
-import { CompleteMatchModal } from "./CompleteMatchModal";
-import { WalkoverModal } from "./WalkoverModal";
-import { CorrectScoreModal } from "./CorrectScoreModal";
-import { SeedMatchModal } from "./SeedMatchModal";
 import { ScheduleMatchCard } from "./ScheduleMatchCard";
+import { useMatchActions } from "./useMatchActions";
 import type { MatchListItem } from "@/types/matches";
 
 interface ScheduleGroupViewProps {
@@ -33,13 +17,6 @@ interface ScheduleGroupViewProps {
 export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
   const { phaseId, tournamentId, onMatchClick, onEditMatch } = props;
 
-  const [completeMatchId, setCompleteMatchId] = useState<string | null>(null);
-  const [walkoverMatchId, setWalkoverMatchId] = useState<string | null>(null);
-  const [correctScoreMatchId, setCorrectScoreMatchId] = useState<string | null>(null);
-  const [seedMatchId, setSeedMatchId] = useState<string | null>(null);
-
-  const queryClient = useQueryClient();
-
   const { data: matchesData, isLoading: matchesLoading } = useGetMatches(tournamentId, {
     phase_id: phaseId,
     all: true,
@@ -47,105 +24,10 @@ export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
   const { data: groupsData, isLoading: groupsLoading } = useGetGroups(tournamentId, {
     all: true,
   });
-  const { data: playerPairsData } = useGetPlayerPairs(tournamentId, {
-    all: true,
-  });
-
-  const startMatchMutation = useStartMatch(tournamentId);
-  const completeMatchMutation = useCompleteMatch(tournamentId);
-  const walkoverMatchMutation = useWalkoverMatch(tournamentId);
-  const correctScoreMutation = useCorrectScore(tournamentId);
-  const seedMatchMutation = useSeedMatch(tournamentId);
-  const unseedMatchAMutation = useUnseedMatchA(tournamentId);
-  const unseedMatchBMutation = useUnseedMatchB(tournamentId);
-  const resetMatchMutation = useResetMatch(tournamentId);
-  const clearScheduleMutation = useClearScheduleMatch(tournamentId);
 
   const matches = matchesData?.data.items ?? [];
   const groups = groupsData?.data.items ?? [];
-  const playerPairs = playerPairsData?.data.items ?? [];
-
-  const invalidateMatches = () => {
-    queryClient.invalidateQueries({
-      queryKey: ["tournaments", tournamentId, "matches", "list"],
-    });
-  };
-
-  const handleStartMatch = (matchId: string) => {
-    startMatchMutation.mutate(matchId, { onSuccess: invalidateMatches });
-  };
-
-  const handleCompleteMatch = async (data: {
-    winner_id: string;
-    winner_score: number;
-    loser_score: number;
-    shuttles_used?: number;
-  }) => {
-    try {
-      if (!completeMatchId) return;
-      await completeMatchMutation.mutateAsync({ id: completeMatchId, data });
-      setCompleteMatchId(null);
-      invalidateMatches();
-    } catch {
-      // Shown by the global MutationCache handler.
-    }
-  };
-
-  const handleWalkoverMatch = async (data: { winner_id: string; walkover_reason: string }) => {
-    try {
-      if (!walkoverMatchId) return;
-      await walkoverMatchMutation.mutateAsync({ id: walkoverMatchId, data });
-      setWalkoverMatchId(null);
-      invalidateMatches();
-    } catch {
-      // Shown by the global MutationCache handler.
-    }
-  };
-
-  const handleCorrectScore = async (data: {
-    winner_id: string;
-    winner_score: number;
-    loser_score: number;
-    shuttles_used?: number;
-  }) => {
-    try {
-      if (!correctScoreMatchId) return;
-      await correctScoreMutation.mutateAsync({ id: correctScoreMatchId, data });
-      setCorrectScoreMatchId(null);
-      invalidateMatches();
-    } catch {
-      // Shown by the global MutationCache handler.
-    }
-  };
-
-  const handleSeedMatch = async (data: { pair_a_id?: string; pair_b_id?: string }) => {
-    try {
-      if (!seedMatchId) return;
-      await seedMatchMutation.mutateAsync({ id: seedMatchId, data });
-      setSeedMatchId(null);
-      invalidateMatches();
-    } catch {
-      // Shown by the global MutationCache handler.
-    }
-  };
-
-  const handleUnseedMatchA = (matchId: string) => {
-    unseedMatchAMutation.mutate(matchId, { onSuccess: invalidateMatches });
-  };
-
-  const handleUnseedMatchB = (matchId: string) => {
-    unseedMatchBMutation.mutate(matchId, { onSuccess: invalidateMatches });
-  };
-
-  const handleResetMatch = (matchId: string) => {
-    resetMatchMutation.mutate(matchId, { onSuccess: invalidateMatches });
-  };
-
-  const handleClearScheduleMatch = (matchId: string) => {
-    clearScheduleMutation.mutate(matchId, { onSuccess: invalidateMatches });
-  };
-
-  const getMatchById = (id: string): MatchListItem | undefined => matches.find((m) => m.id === id);
+  const { cardActions, modals } = useMatchActions({ tournamentId, matches });
 
   const groupedMatches = useMemo(() => {
     const groupMap: Record<string, MatchListItem[]> = {};
@@ -197,63 +79,13 @@ export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
 
   const sharedCardProps = {
     onViewDetail: onMatchClick,
-    onStartMatch: handleStartMatch,
-    onCompleteMatch: (id: string) => setCompleteMatchId(id),
-    onWalkoverMatch: (id: string) => setWalkoverMatchId(id),
-    onCorrectScore: (id: string) => setCorrectScoreMatchId(id),
-    onSeedMatch: (id: string) => setSeedMatchId(id),
-    onUnseedMatchA: handleUnseedMatchA,
-    onUnseedMatchB: handleUnseedMatchB,
-    onResetMatch: handleResetMatch,
-    onClearScheduleMatch: handleClearScheduleMatch,
+    ...cardActions,
     onEditMatch,
   };
 
-  const completeMatch = completeMatchId ? getMatchById(completeMatchId) : undefined;
-  const walkoverMatch = walkoverMatchId ? getMatchById(walkoverMatchId) : undefined;
-  const correctScoreMatch = correctScoreMatchId ? getMatchById(correctScoreMatchId) : undefined;
-  const seedMatch = seedMatchId ? getMatchById(seedMatchId) : undefined;
-
   return (
     <>
-      {/* Modals */}
-      {completeMatch && (
-        <CompleteMatchModal
-          match={completeMatch}
-          isOpen={!!completeMatchId}
-          onClose={() => setCompleteMatchId(null)}
-          onSubmit={handleCompleteMatch}
-          isLoading={completeMatchMutation.isPending}
-        />
-      )}
-      {walkoverMatch && (
-        <WalkoverModal
-          match={walkoverMatch}
-          isOpen={!!walkoverMatchId}
-          onClose={() => setWalkoverMatchId(null)}
-          onSubmit={handleWalkoverMatch}
-          isLoading={walkoverMatchMutation.isPending}
-        />
-      )}
-      {correctScoreMatch && (
-        <CorrectScoreModal
-          match={correctScoreMatch}
-          isOpen={!!correctScoreMatchId}
-          onClose={() => setCorrectScoreMatchId(null)}
-          onSubmit={handleCorrectScore}
-          isLoading={correctScoreMutation.isPending}
-        />
-      )}
-      {seedMatch && (
-        <SeedMatchModal
-          match={seedMatch}
-          isOpen={!!seedMatchId}
-          onClose={() => setSeedMatchId(null)}
-          onSubmit={handleSeedMatch}
-          isLoading={seedMatchMutation.isPending}
-          playerPairs={playerPairs}
-        />
-      )}
+      {modals}
 
       {sortedGroups.length === 0 && groupedMatches.ungrouped.length === 0 ? (
         <div className="bg-[var(--color-bg-secondary)] rounded-lg border border-[var(--color-border)] p-10 text-center">

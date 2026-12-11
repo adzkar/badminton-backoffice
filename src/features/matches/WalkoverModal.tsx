@@ -11,7 +11,8 @@ export interface WalkoverModalProps {
   match: MatchListItem;
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (data: WalkoverMatchRequest) => void;
+  /** Resolves when the request settles; the caller closes the modal on success. */
+  onSubmit: (data: WalkoverMatchRequest) => Promise<unknown> | void;
   isLoading?: boolean;
 }
 
@@ -24,8 +25,7 @@ export const WalkoverModal = (props: WalkoverModalProps) => {
       walkover_reason: "",
     },
     onSubmit: async ({ value }) => {
-      onSubmit(value);
-      onClose();
+      await onSubmit(value);
     },
   });
 

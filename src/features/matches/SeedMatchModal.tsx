@@ -10,7 +10,8 @@ export interface SeedMatchModalProps {
   match: MatchListItem;
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (data: SeedMatchRequest) => void;
+  /** Resolves when the request settles; the caller closes the modal on success. */
+  onSubmit: (data: SeedMatchRequest) => Promise<unknown> | void;
   isLoading?: boolean;
   playerPairs: PlayerPair[];
 }
@@ -24,11 +25,10 @@ export const SeedMatchModal = (props: SeedMatchModalProps) => {
       pair_b_id: match.pair_b?.id || "",
     },
     onSubmit: async ({ value }) => {
-      onSubmit({
+      await onSubmit({
         pair_a_id: value.pair_a_id || undefined,
         pair_b_id: value.pair_b_id || undefined,
       });
-      onClose();
     },
   });
 

@@ -11,7 +11,8 @@ export interface CompleteMatchModalProps {
   match: MatchListItem;
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (data: CompleteMatchRequest) => void;
+  /** Resolves when the request settles; the caller closes the modal on success. */
+  onSubmit: (data: CompleteMatchRequest) => Promise<unknown> | void;
   isLoading?: boolean;
 }
 
@@ -26,8 +27,7 @@ export const CompleteMatchModal = (props: CompleteMatchModalProps) => {
       shuttles_used: match.shuttles_used || 0,
     },
     onSubmit: async ({ value }) => {
-      onSubmit(value);
-      onClose();
+      await onSubmit(value);
     },
   });
 
