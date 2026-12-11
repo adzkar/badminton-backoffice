@@ -57,7 +57,7 @@ Shared UI: `src/components/`. Types mirroring API DTOs: `src/types/`. Helpers: `
 - **Roles are menu-only.** `ROLES` filter sidebar items in `DashboardLayout.tsx`; routes only check for a token. The API enforces real permissions. Superadmin / admin / viewer.
 - **Duplicated match actions.** Start/complete/walkover/reset handlers are re-implemented in five match views (`GroupPhaseView`, `KnockoutBracketView`, `KnockoutListView`, `ScheduleCourtView`, `ScheduleGroupView`). Change all of them, or extract first.
 - Mutation errors (including API `409`) show the API `message` through the global handler; `401` is skipped there because `setupUnauthorizedHandler` handles it. Failed loads alert via the `QueryCache` handler only when the query has no data yet.
-- `useRegister` and `/auth/register` are dead (the API always returns `403`).
+- Self-registration is not supported: the API always returns `403` for `POST /auth/register`, so the frontend has no register hook or endpoint.
 - Frontend is behind the API (prize ranks, payouts, `include_deleted`/restore UI, billing credit fields). `useRestore*` hooks exist but no screen uses them. Planned work: `.plan/` (local, git-ignored).
 - Tables scroll horizontally on phones; icon-button tooltips do not show on touch.
 

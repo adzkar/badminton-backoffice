@@ -14,7 +14,6 @@ Shared plumbing: `utils.ts` (`handleResponse` throws `ApiError`; `getAuthHeaders
 | `auth` | `useGetProfile` | query | GET | `authEndpoints.profile` | `` |
 | `auth` | `useLogin` | mutation | POST | `authEndpoints.login` | `` |
 | `auth` | `useLogout` | mutation | POST | `authEndpoints.logout` | `` |
-| `auth` | `useRegister` | mutation | POST | `authEndpoints.register` | `` |
 | `billing` | `useGetCommunityOutstanding` | query | GET | `billingEndpoints.communityOutstanding` | `tournamentId: string, communityId: string` |
 | `billing` | `useGetCommunityReceipts` | query | GET | `billingEndpoints.communityReceipts` | `tournamentId: string, communityId: string` |
 | `billing` | `useGetCommunitySummary` | query | GET | `billingEndpoints.communitySummary` | `tournamentId: string, communityId: string` |
