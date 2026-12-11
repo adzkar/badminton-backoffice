@@ -1,8 +1,8 @@
+import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useState, useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Icon } from "@iconify/react";
 import { useGetPhases } from "@/services/phases";
-import { storage, StorageKey } from "@/utils/storage";
 import { Tabs } from "@/components/tabs/Tabs";
 import { Chip } from "@/components/chip/Chip";
 import type { TabItem } from "@/components/tabs/type";
@@ -16,7 +16,7 @@ import { SchedulePhaseView } from "./SchedulePhaseView";
  * Services: `matches`, `courts`, `communities`, `player-pairs`, `phases`, `rounds`, `groups`.
  */
 export function SchedulePage() {
-  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const tournamentId = useActiveTournament();
   const navigate = useNavigate({ from: "/schedule" });
   const search = Route.useSearch();
 

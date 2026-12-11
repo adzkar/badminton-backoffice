@@ -1,3 +1,4 @@
+import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
 import { Link } from "@tanstack/react-router";
@@ -8,7 +9,6 @@ import {
 } from "@/services/billing";
 import { useGetMatches } from "@/services/matches";
 import type { MatchListItem } from "@/types/matches";
-import { storage, StorageKey } from "@/utils/storage";
 import { Skeleton } from "@/components/loadingAnimation/Skeleton";
 import { intlFormatDate } from "@/utils/date";
 import { Pagination } from "@/components/pagination/Pagination";
@@ -52,7 +52,7 @@ function SectionHeader({ title, icon }: { title: string; icon: string }) {
  * tolerate unseeded pairs/players.
  */
 export function CommunityBillingPage({ communityId }: CommunityBillingPageProps) {
-  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const tournamentId = useActiveTournament();
   const [outstandingPage, setOutstandingPage] = useState(1);
   const [outstandingPageSize, setOutstandingPageSize] = useState<PageSizeType>(25);
   const [receiptsPage, setReceiptsPage] = useState(1);

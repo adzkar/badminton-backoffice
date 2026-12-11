@@ -1,3 +1,4 @@
+import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useState, useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Route } from "@/routes/_authenticated/matches";
@@ -5,7 +6,6 @@ import { Icon } from "@iconify/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useGetPhases } from "@/services/phases";
 import { useGenerateBracket } from "@/services/matches";
-import { storage, StorageKey } from "@/utils/storage";
 import { Button } from "@/components/button/Button";
 import { Tabs } from "@/components/tabs/Tabs";
 import type { TabItem } from "@/components/tabs/type";
@@ -25,7 +25,7 @@ import { DetailMatch } from "./DetailMatch";
  * Services: `matches`, `courts`, `communities`, `player-pairs`, `phases`, `rounds`, `groups`.
  */
 export function MatchesPage() {
-  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const tournamentId = useActiveTournament();
   const navigate = useNavigate({ from: "/matches" });
   const search = Route.useSearch();
   const queryClient = useQueryClient();
