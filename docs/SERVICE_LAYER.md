@@ -11,6 +11,7 @@ Services are organized by domain under `src/services/`:
 ```
 src/services/
 ├── utils.ts              # Shared utilities (handleResponse, getAuthHeaders)
+├── useInfiniteList.ts    # Shared infinite-scroll page accumulation
 ├── errorHandler.ts       # Error handling (ApiError, parseErrorMessage)
 ├── urlBuilder.ts         # URL builder with toUrls()
 ├── endpoints.ts          # All endpoint definitions
@@ -165,6 +166,10 @@ export const useGetUser = (id: string) => {
   });
 };
 ```
+
+### Infinite-scroll list hooks
+
+Use `useInfiniteList` for `useXInfinite` service hooks instead of reimplementing page state, accumulation arrays or reset effects. Its base query key must contain every scope, filter and page-size input except `page`; see `docs/select-infinite-scroll.md` for the canonical pattern.
 
 ---
 

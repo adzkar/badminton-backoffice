@@ -33,66 +33,38 @@ Use infinite scroll + server-side search when:
 
 ### 1. Service Hook with Pagination
 
+Domain infinite hooks delegate page accumulation to `useInfiniteList` (`src/services/useInfiniteList.ts`). Pass a base query key containing every scope, filter and page-size input **except `page`**. The helper adds an infinite-list discriminator and supplies the current page through TanStack Query's `pageParam`, so changing a tournament, parent id, search or visibility filter starts a fresh first-page list instead of mixing rows.
+
 ```typescript
-// src/services/users/useUsers.ts
-import { useQuery } from "@tanstack/react-query";
-import { useState, useCallback } from "react";
-import { apiClient } from "@/lib/apiClient";
-import type { User } from "@/types/users/type";
+// src/services/users/useUsersInfinite.ts
+import { useInfiniteList } from "../useInfiniteList";
+import { queryKeys } from "./queryKeys";
 
-interface UseUsersOptions {
-  search?: string;
-  limit?: number;
-}
+export function useUsersInfinite(options: UseUsersInfiniteOptions) {
+  const { search = "", includeDeleted = false, limit = 20 } = options;
 
-export function useUsers(options: UseUsersOptions = {}) {
-  const { search = "", limit = 20 } = options;
-  const [page, setPage] = useState(1);
-
-  // Reset page when search changes
-  useEffect(() => {
-    setPage(1);
-  }, [search]);
-
-  const query = useQuery({
-    queryKey: ["users", { search, page, limit }],
-    queryFn: async () => {
-      const response = await apiClient.get("/users", {
-        params: { search, page, limit },
-      });
-      return {
-        users: response.data.items,
-        total: response.data.total,
-        hasMore: response.data.items.length === limit,
-      };
-    },
+  const query = useInfiniteList<User>({
+    queryKey: queryKeys.getUsers({
+      page_size: limit,
+      search,
+      include_deleted: includeDeleted,
+    }),
+    fetchPage: (page) =>
+      getUsers({
+        page,
+        page_size: limit,
+        search,
+        include_deleted: includeDeleted,
+      }),
+    limit,
   });
 
-  // Accumulate data for infinite scroll
-  const [allUsers, setAllUsers] = useState<User[]>([]);
-
-  useEffect(() => {
-    if (query.data) {
-      if (page === 1) {
-        setAllUsers(query.data.users);
-      } else {
-        setAllUsers((prev) => [...prev, ...query.data.users]);
-      }
-    }
-  }, [query.data, page]);
-
-  const loadMore = useCallback(() => {
-    if (!query.isFetching && query.data?.hasMore) {
-      setPage((p) => p + 1);
-    }
-  }, [query.isFetching, query.data?.hasMore]);
-
   return {
-    users: allUsers,
-    isLoading: query.isLoading && page === 1,
-    isLoadingMore: query.isFetching && page > 1,
-    hasMore: query.data?.hasMore ?? false,
-    loadMore,
+    users: query.items,
+    isLoading: query.isLoading,
+    isLoadingMore: query.isLoadingMore,
+    hasMore: query.hasMore,
+    loadMore: query.loadMore,
   };
 }
 ```
@@ -104,7 +76,7 @@ import { useState, useCallback, useEffect } from "react";
 import { Select } from "@/components/input/Select";
 import { MultipleSelect } from "@/components/input/MultipleSelect";
 import { useDebounce } from "@/hooks/useDebounce";
-import { useUsers } from "@/services/users/useUsers";
+import { useUsersInfinite } from "@/services/users/useUsersInfinite";
 
 function UserSelect() {
   const [selectedUser, setSelectedUser] = useState<string>();
@@ -113,7 +85,7 @@ function UserSelect() {
   // Debounce search to prevent excessive API calls
   const debouncedSearch = useDebounce(searchQuery, 300);
 
-  const { users, isLoading, isLoadingMore, hasMore, loadMore } = useUsers({
+  const { users, isLoading, isLoadingMore, hasMore, loadMore } = useUsersInfinite({
     search: debouncedSearch,
     limit: 20,
   });
@@ -148,7 +120,7 @@ function UserMultiSelect() {
 
   const debouncedSearch = useDebounce(searchQuery, 300);
 
-  const { users, isLoading, isLoadingMore, hasMore, loadMore } = useUsers({
+  const { users, isLoading, isLoadingMore, hasMore, loadMore } = useUsersInfinite({
     search: debouncedSearch,
     limit: 20,
   });
@@ -231,39 +203,17 @@ Always use `useDebounce` for search to prevent API spam:
 const debouncedSearch = useDebounce(searchQuery, 300);
 ```
 
-### Data Accumulation
+### Data Accumulation and Scope Reset
 
-Accumulate fetched data across pages:
-
-```typescript
-useEffect(() => {
-  if (query.data) {
-    if (page === 1) {
-      setAllItems(query.data.items); // Reset on new search
-    } else {
-      setAllItems((prev) => [...prev, ...query.data.items]); // Append
-    }
-  }
-}, [query.data, page]);
-```
-
-### Page Reset on Search
-
-Reset to page 1 when search query changes:
-
-```typescript
-useEffect(() => {
-  setPage(1);
-}, [search]);
-```
+Do not reimplement page state, accumulation arrays or reset effects in domain hooks. `useInfiniteList` uses `useInfiniteQuery`: the query key determines the scope/filter, and each key accumulates only its own pages. When the key changes, the new key starts empty at page 1; rows from the previous tournament, parent, search or visibility filter cannot linger or append. The helper flattens `query.data.pages` into `items`.
 
 ### Loading States
 
-Distinguish between initial load and loading more:
+Use the states returned by the domain hook:
 
 ```typescript
-isLoading={isLoading && page === 1}      // Initial
-isLoadingMore={isFetching && page > 1}   // Subsequent
+isLoading={isLoading}         // Initial page
+isLoadingMore={isLoadingMore} // Subsequent pages
 ```
 
 ## Backend API Contract
@@ -327,9 +277,12 @@ const { data } = useQuery({
 ### ✅ Do: Infinite scroll with pagination
 
 ```typescript
-// Correct - paginated loading
-const [page, setPage] = useState(1);
-const { data, fetchNextPage } = useInfiniteQuery({...});
+// Correct - paginated loading through the shared helper
+const query = useInfiniteList({
+  queryKey,
+  fetchPage: (page) => fetchUsers({ page, page_size: limit, search }),
+  limit,
+});
 ```
 
 ## Related Files
@@ -338,6 +291,7 @@ const { data, fetchNextPage } = useInfiniteQuery({...});
 - `src/components/input/MultipleSelect.tsx` - Multi select with infinite scroll
 - `src/components/input/types.tsx` - Component prop types
 - `src/hooks/useDebounce.ts` - Search debounce utility
+- `src/services/useInfiniteList.ts` - Shared infinite-query accumulation helper
 
 ## See Also
 
