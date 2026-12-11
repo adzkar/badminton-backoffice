@@ -23,7 +23,7 @@ function StandingRow({
   standing,
   isLast,
 }: {
-  rank: number;
+  rank: number | null;
   playerNames: string;
   community?: string;
   standing: GroupStanding | null;
@@ -34,7 +34,8 @@ function StandingRow({
     2: "text-stone-400",
     3: "text-amber-700",
   };
-  const rankColor = rankColors[rank] ?? "text-[var(--color-text-tertiary)]";
+  const rankColor =
+    (rank === null ? undefined : rankColors[rank]) ?? "text-[var(--color-text-tertiary)]";
 
   return (
     <div
@@ -42,7 +43,7 @@ function StandingRow({
         !isLast ? "border-b border-[var(--color-border-subtle)]" : ""
       } hover:bg-[var(--color-bg-tertiary)] transition-colors duration-[var(--duration-instant)]`}
     >
-      <span className={`text-sm font-bold tabular-nums ${rankColor}`}>{rank}</span>
+      <span className={`text-sm font-bold tabular-nums ${rankColor}`}>{rank ?? "-"}</span>
 
       <div className="flex flex-col min-w-0">
         <span className="text-sm font-medium truncate capitalize">{playerNames}</span>
@@ -159,7 +160,7 @@ function GroupCard({ group }: { group: MergedGroupStandings }) {
       {group.hasStandings
         ? group.standings
             .slice()
-            .sort((a, b) => a.position - b.position)
+            .sort((a, b) => (a.position ?? Infinity) - (b.position ?? Infinity))
             .map((s, idx, arr) => {
               const member = group.members.find((m) => m.pair_id === s.pair_id);
               const playerNames = member

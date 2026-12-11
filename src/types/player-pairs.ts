@@ -5,7 +5,7 @@ export interface PairPlayer {
   name: string;
   registration: {
     registered: boolean;
-    registered_at: string;
+    registered_at: string | null;
   };
   community: {
     id: string;

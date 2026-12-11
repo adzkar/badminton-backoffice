@@ -29,8 +29,8 @@ export const UpdateRound = (props: UpdateRoundProps) => {
           phaseId={phaseId}
           onClose={onClose}
           initialValues={{
-            name: data?.name ?? "",
-            sequence: data?.sequence ?? 1,
+            name: data?.data?.name ?? "",
+            sequence: data?.data?.sequence ?? 1,
           }}
         />
       )}

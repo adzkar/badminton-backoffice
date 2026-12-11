@@ -3,13 +3,17 @@ import { transactionEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import { queryKeys } from "./queryKeys";
 import type { Transaction } from "@/types/transactions";
+import type { DetailResponse } from "@/types/common";
 
-async function getTransaction(tournamentId: string, id: string): Promise<Transaction> {
+async function getTransaction(
+  tournamentId: string,
+  id: string,
+): Promise<DetailResponse<Transaction>> {
   const response = await fetch(transactionEndpoints.getById(tournamentId, id), {
     headers: getAuthHeaders(),
   });
 
-  return handleResponse<Transaction>(response);
+  return handleResponse<DetailResponse<Transaction>>(response);
 }
 
 /**
