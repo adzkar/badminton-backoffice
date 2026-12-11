@@ -236,7 +236,9 @@ export function PlayersPage() {
         id={`player-menu-${r.id}`}
         position="bottom-left"
         isOpen={menuPlayerId === r.id}
-        onOpenChange={(open) => setMenuPlayerId(open ? r.id : null)}
+        onOpenChange={(open) =>
+          setMenuPlayerId((current) => (open ? r.id : current === r.id ? null : current))
+        }
         ariaLabel="More actions"
         trigger={
           <Button
