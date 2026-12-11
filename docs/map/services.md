@@ -4,9 +4,9 @@
 
 Every domain in `src/services/<domain>/` follows `docs/SERVICE_LAYER.md`: one hook per file, `queryKeys.ts`, and an `index.ts` barrel. Import from the barrel: `import { useGetPlayers } from "@/services/players"`. Endpoints are declared once in `src/services/endpoints.ts` (wrapped by `toUrls`, which prefixes the API base URL).
 
-Shared plumbing: `utils.ts` (`handleResponse` throws `ApiError`; `getAuthHeaders` adds the bearer token), `errorHandler.ts` (`ApiError`, `parseErrorMessage`, `setupUnauthorizedHandler` clears auth on 401), `urlBuilder.ts`.
+Shared plumbing: `utils.ts` (`handleResponse` throws `ApiError`; `getAuthHeaders` adds the bearer token), `errorHandler.ts` (`ApiError`, `parseErrorMessage`, `setupUnauthorizedHandler` clears auth on 401), `urlBuilder.ts`, `globalErrorHandler.ts` (`notifyApiError`, `notifyQueryError`).
 
-**Conventions:** queries use `useQuery`/`useInfiniteQuery` with `enabled: !!tournamentId`; mutations use `useMutation` and the **caller** invalidates queries and handles `onSuccess`/`onError`. Most domains are scoped to a tournament id (first arg). There is no global mutation error handler yet.
+**Conventions:** queries use `useQuery`/`useInfiniteQuery` with `enabled: !!tournamentId`; mutations use `useMutation` and the **caller** invalidates queries and handles `onSuccess`/`onError`. Most domains are scoped to a tournament id (first arg). Failed mutations are alerted globally by the `MutationCache` handler in `src/main.tsx` through the shared `notifyApiError` in `globalErrorHandler.ts`: it shows the API `message`, skips `401` and `meta: { silent: true }` (set on `useMutation` options, as `useLogin` does). Callers must not add an `onError` alert, and must `try/catch` `mutateAsync`. Failed queries are alerted by the `QueryCache` handler (`notifyQueryError`) only while the query has no data yet (a failed background refetch stays quiet); same `401` / `meta.silent` rules.
 
 | Domain | Hook | Kind | HTTP | Endpoint | Args |
 | --- | --- | --- | --- | --- | --- |

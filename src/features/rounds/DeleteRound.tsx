@@ -20,24 +20,22 @@ export const DeleteRound = (props: DeleteRoundProps) => {
   const queryClient = useQueryClient();
 
   const handleDelete = async () => {
-    await deleteRound(id, {
-      onSuccess: () => {
-        alert({
-          message: "Round deleted successfully",
-          severity: "success",
-        });
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.getRounds(phaseId),
-        });
-        onClose();
-      },
-      onError: () => {
-        alert({
-          message: "Failed to delete round",
-          severity: "error",
-        });
-      },
-    });
+    try {
+      await deleteRound(id, {
+        onSuccess: () => {
+          alert({
+            message: "Round deleted successfully",
+            severity: "success",
+          });
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.getRounds(phaseId),
+          });
+          onClose();
+        },
+      });
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

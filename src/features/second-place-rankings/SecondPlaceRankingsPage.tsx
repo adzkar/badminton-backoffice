@@ -102,10 +102,6 @@ export function SecondPlaceRankingsPage() {
       },
       onError: () => {
         setIsConfirmOpen(false);
-        alert({
-          severity: "error",
-          message: "Failed to generate second place rankings.",
-        });
       },
     });
   };

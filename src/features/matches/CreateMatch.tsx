@@ -28,9 +28,6 @@ export const CreateMatch = (props: CreateMatchProps) => {
         alert({ severity: "success", message: "Match created successfully" });
         onClose();
       },
-      onError: (error: Error) => {
-        alert({ severity: "error", message: error.message });
-      },
     });
   };
 

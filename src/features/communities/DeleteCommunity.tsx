@@ -19,24 +19,22 @@ export const DeleteCommunity = (props: DeleteCommunityProps) => {
   const queryClient = useQueryClient();
 
   const handleDelete = async () => {
-    await deleteCommunity(id, {
-      onSuccess: () => {
-        alert({
-          message: "Community deleted successfully",
-          severity: "success",
-        });
-        queryClient.invalidateQueries({
-          queryKey: ["tournaments", tournamentId, "communities", "list"],
-        });
-        onClose();
-      },
-      onError: () => {
-        alert({
-          message: "Failed to delete community",
-          severity: "error",
-        });
-      },
-    });
+    try {
+      await deleteCommunity(id, {
+        onSuccess: () => {
+          alert({
+            message: "Community deleted successfully",
+            severity: "success",
+          });
+          queryClient.invalidateQueries({
+            queryKey: ["tournaments", tournamentId, "communities", "list"],
+          });
+          onClose();
+        },
+      });
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

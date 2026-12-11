@@ -19,24 +19,22 @@ export const CreateCourt = (props: CreateCourtProps) => {
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: CreateCourtRequest) => {
-    await createCourt(value, {
-      onSuccess: () => {
-        alert({
-          message: "Court created successfully",
-          severity: "success",
-        });
-        queryClient.invalidateQueries({
-          queryKey: ["tournaments", tournamentId, "courts", "list"],
-        });
-        onClose();
-      },
-      onError: () => {
-        alert({
-          message: "Failed to create court",
-          severity: "error",
-        });
-      },
-    });
+    try {
+      await createCourt(value, {
+        onSuccess: () => {
+          alert({
+            message: "Court created successfully",
+            severity: "success",
+          });
+          queryClient.invalidateQueries({
+            queryKey: ["tournaments", tournamentId, "courts", "list"],
+          });
+          onClose();
+        },
+      });
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

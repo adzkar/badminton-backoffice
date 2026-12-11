@@ -32,11 +32,14 @@ async function login(credentials: LoginCredentials): Promise<DetailResponse<Auth
  * (`src/utils/storage.ts`). Failed logins surface as an `ApiError`.
  *
  * `POST /auth/login` (`authEndpoints.login`).
+ * `meta: { silent: true }`: the global mutation error alert is skipped because `LoginPage` shows
+ * `loginError` inline.
  * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`/`onError`
  * (see `docs/map/services.md`).
  */
 export const useLogin = () => {
   return useMutation({
     mutationFn: login,
+    meta: { silent: true },
   });
 };

@@ -19,24 +19,22 @@ export const DeleteCourt = (props: DeleteCourtProps) => {
   const queryClient = useQueryClient();
 
   const handleDelete = async () => {
-    await deleteCourt(id, {
-      onSuccess: () => {
-        alert({
-          message: "Court deleted successfully",
-          severity: "success",
-        });
-        queryClient.invalidateQueries({
-          queryKey: ["tournaments", tournamentId, "courts", "list"],
-        });
-        onClose();
-      },
-      onError: () => {
-        alert({
-          message: "Failed to delete court",
-          severity: "error",
-        });
-      },
-    });
+    try {
+      await deleteCourt(id, {
+        onSuccess: () => {
+          alert({
+            message: "Court deleted successfully",
+            severity: "success",
+          });
+          queryClient.invalidateQueries({
+            queryKey: ["tournaments", tournamentId, "courts", "list"],
+          });
+          onClose();
+        },
+      });
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

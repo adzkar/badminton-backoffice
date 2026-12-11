@@ -90,17 +90,21 @@ export function MatchesPage() {
     secondPlaceSlots: number,
     includeThirdPlaceMatch: boolean,
   ) => {
-    if (!activePhaseId) return;
+    try {
+      if (!activePhaseId) return;
 
-    await generateBracket.mutateAsync({
-      phase_id: activePhaseId,
-      rounds,
-      second_place_slots: secondPlaceSlots,
-      include_third_place_match: includeThirdPlaceMatch,
-    });
-    queryClient.invalidateQueries({
-      queryKey: ["tournaments", tournamentId, "matches", "list"],
-    });
+      await generateBracket.mutateAsync({
+        phase_id: activePhaseId,
+        rounds,
+        second_place_slots: secondPlaceSlots,
+        include_third_place_match: includeThirdPlaceMatch,
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["tournaments", tournamentId, "matches", "list"],
+      });
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   const renderPhaseContent = () => {

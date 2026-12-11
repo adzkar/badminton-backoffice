@@ -18,22 +18,20 @@ export const CreateUser = (props: CreateUserProps) => {
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: CreateUserRequest | UpdateUserRequest) => {
-    await createUser(value as CreateUserRequest, {
-      onSuccess: () => {
-        alert({
-          message: "User created successfully",
-          severity: "success",
-        });
-        queryClient.invalidateQueries({ queryKey: ["users", "list"] });
-        onClose();
-      },
-      onError: () => {
-        alert({
-          message: "Failed to create user",
-          severity: "error",
-        });
-      },
-    });
+    try {
+      await createUser(value as CreateUserRequest, {
+        onSuccess: () => {
+          alert({
+            message: "User created successfully",
+            severity: "success",
+          });
+          queryClient.invalidateQueries({ queryKey: ["users", "list"] });
+          onClose();
+        },
+      });
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

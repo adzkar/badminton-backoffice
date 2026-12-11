@@ -19,24 +19,22 @@ export const CreatePlayer = (props: CreatePlayerProps) => {
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: CreatePlayerRequest) => {
-    await createPlayer(value, {
-      onSuccess: () => {
-        alert({
-          message: "Player created successfully",
-          severity: "success",
-        });
-        queryClient.invalidateQueries({
-          queryKey: ["tournaments", tournamentId, "players", "list"],
-        });
-        onClose();
-      },
-      onError: () => {
-        alert({
-          message: "Failed to create player",
-          severity: "error",
-        });
-      },
-    });
+    try {
+      await createPlayer(value, {
+        onSuccess: () => {
+          alert({
+            message: "Player created successfully",
+            severity: "success",
+          });
+          queryClient.invalidateQueries({
+            queryKey: ["tournaments", tournamentId, "players", "list"],
+          });
+          onClose();
+        },
+      });
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

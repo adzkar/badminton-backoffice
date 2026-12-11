@@ -103,8 +103,12 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
   }));
 
   const handleStartMatch = async (matchId: string) => {
-    await startMatchMutation.mutateAsync(matchId);
-    await refetchMatches();
+    try {
+      await startMatchMutation.mutateAsync(matchId);
+      await refetchMatches();
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   const handleCompleteMatch = async (data: {
@@ -113,17 +117,25 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
     loser_score: number;
     shuttles_used?: number;
   }) => {
-    if (!completeMatchId) return;
-    await completeMatchMutation.mutateAsync({ id: completeMatchId, data });
-    setCompleteMatchId(null);
-    await refetchMatches();
+    try {
+      if (!completeMatchId) return;
+      await completeMatchMutation.mutateAsync({ id: completeMatchId, data });
+      setCompleteMatchId(null);
+      await refetchMatches();
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   const handleWalkoverMatch = async (data: { winner_id: string; walkover_reason: string }) => {
-    if (!walkoverMatchId) return;
-    await walkoverMatchMutation.mutateAsync({ id: walkoverMatchId, data });
-    setWalkoverMatchId(null);
-    await refetchMatches();
+    try {
+      if (!walkoverMatchId) return;
+      await walkoverMatchMutation.mutateAsync({ id: walkoverMatchId, data });
+      setWalkoverMatchId(null);
+      await refetchMatches();
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   const handleCorrectScore = async (data: {
@@ -132,37 +144,61 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
     loser_score: number;
     shuttles_used?: number;
   }) => {
-    if (!correctScoreMatchId) return;
-    await correctScoreMutation.mutateAsync({ id: correctScoreMatchId, data });
-    setCorrectScoreMatchId(null);
-    await refetchMatches();
+    try {
+      if (!correctScoreMatchId) return;
+      await correctScoreMutation.mutateAsync({ id: correctScoreMatchId, data });
+      setCorrectScoreMatchId(null);
+      await refetchMatches();
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   const handleSeedMatch = async (data: { pair_a_id?: string; pair_b_id?: string }) => {
-    if (!seedMatchId) return;
-    await seedMatchMutation.mutateAsync({ id: seedMatchId, data });
-    setSeedMatchId(null);
-    await refetchMatches();
+    try {
+      if (!seedMatchId) return;
+      await seedMatchMutation.mutateAsync({ id: seedMatchId, data });
+      setSeedMatchId(null);
+      await refetchMatches();
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   const handleUnseedMatchA = async (matchId: string) => {
-    await unseedMatchAMutation.mutateAsync(matchId);
-    await refetchMatches();
+    try {
+      await unseedMatchAMutation.mutateAsync(matchId);
+      await refetchMatches();
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   const handleUnseedMatchB = async (matchId: string) => {
-    await unseedMatchBMutation.mutateAsync(matchId);
-    await refetchMatches();
+    try {
+      await unseedMatchBMutation.mutateAsync(matchId);
+      await refetchMatches();
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   const handleResetMatch = async (matchId: string) => {
-    await resetMatchMutation.mutateAsync(matchId);
-    await refetchMatches();
+    try {
+      await resetMatchMutation.mutateAsync(matchId);
+      await refetchMatches();
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   const handleClearScheduleMatch = async (matchId: string) => {
-    await clearScheduleMutation.mutateAsync(matchId);
-    await refetchMatches();
+    try {
+      await clearScheduleMutation.mutateAsync(matchId);
+      await refetchMatches();
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   if (matches.length === 0) {

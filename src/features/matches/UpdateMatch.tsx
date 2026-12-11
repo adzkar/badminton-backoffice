@@ -34,9 +34,6 @@ export const UpdateMatch = (props: UpdateMatchProps) => {
           alert({ severity: "success", message: "Match updated successfully" });
           onClose();
         },
-        onError: (error: Error) => {
-          alert({ severity: "error", message: error.message });
-        },
       },
     );
   };

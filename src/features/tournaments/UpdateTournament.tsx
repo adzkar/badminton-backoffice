@@ -56,34 +56,32 @@ const UpdateTournamentContent = (props: UpdateTournamentContentProps) => {
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: TournamentRequest) => {
-    await updateTournament(
-      {
-        id,
-        data: {
-          ...value,
-          started_at: value.started_at
-            ? getFormattedDateString(new Date(value.started_at))
-            : undefined,
-          ended_at: value.ended_at ? getFormattedDateString(new Date(value.ended_at)) : undefined,
+    try {
+      await updateTournament(
+        {
+          id,
+          data: {
+            ...value,
+            started_at: value.started_at
+              ? getFormattedDateString(new Date(value.started_at))
+              : undefined,
+            ended_at: value.ended_at ? getFormattedDateString(new Date(value.ended_at)) : undefined,
+          },
         },
-      },
-      {
-        onSuccess: () => {
-          alert({
-            message: "Tournament updated successfully",
-            severity: "success",
-          });
-          queryClient.invalidateQueries({ queryKey: ["tournaments", "list"] });
-          onClose();
+        {
+          onSuccess: () => {
+            alert({
+              message: "Tournament updated successfully",
+              severity: "success",
+            });
+            queryClient.invalidateQueries({ queryKey: ["tournaments", "list"] });
+            onClose();
+          },
         },
-        onError: () => {
-          alert({
-            message: "Failed to update tournament",
-            severity: "error",
-          });
-        },
-      },
-    );
+      );
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

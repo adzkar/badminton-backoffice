@@ -52,30 +52,28 @@ const UpdateGroupContent = (props: UpdateGroupContentProps) => {
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: UpdateGroupRequest) => {
-    await updateGroup(
-      { id, data: value },
-      {
-        onSuccess: () => {
-          alert({
-            message: "Group updated successfully",
-            severity: "success",
-          });
-          queryClient.invalidateQueries({
-            queryKey: ["tournaments", tournamentId, "groups", "list"],
-          });
-          queryClient.invalidateQueries({
-            queryKey: ["tournaments", tournamentId, "groups", "detail", id],
-          });
-          onClose();
+    try {
+      await updateGroup(
+        { id, data: value },
+        {
+          onSuccess: () => {
+            alert({
+              message: "Group updated successfully",
+              severity: "success",
+            });
+            queryClient.invalidateQueries({
+              queryKey: ["tournaments", tournamentId, "groups", "list"],
+            });
+            queryClient.invalidateQueries({
+              queryKey: ["tournaments", tournamentId, "groups", "detail", id],
+            });
+            onClose();
+          },
         },
-        onError: () => {
-          alert({
-            message: "Failed to update group",
-            severity: "error",
-          });
-        },
-      },
-    );
+      );
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

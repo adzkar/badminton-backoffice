@@ -53,28 +53,26 @@ const UpdateUserContent = (props: UpdateUserContentProps) => {
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: UpdateUserRequest) => {
-    await updateUser(
-      {
-        id,
-        data: value,
-      },
-      {
-        onSuccess: () => {
-          alert({
-            message: "User updated successfully",
-            severity: "success",
-          });
-          queryClient.invalidateQueries({ queryKey: ["users", "list"] });
-          onClose();
+    try {
+      await updateUser(
+        {
+          id,
+          data: value,
         },
-        onError: () => {
-          alert({
-            message: "Failed to update user",
-            severity: "error",
-          });
+        {
+          onSuccess: () => {
+            alert({
+              message: "User updated successfully",
+              severity: "success",
+            });
+            queryClient.invalidateQueries({ queryKey: ["users", "list"] });
+            onClose();
+          },
         },
-      },
-    );
+      );
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

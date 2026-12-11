@@ -18,13 +18,17 @@ export const DeleteTournament = (props: DeleteTournamentProps) => {
   const queryClient = useQueryClient();
 
   const handleDelete = async () => {
-    await deleteTournament(id);
-    alert({
-      message: "Tournament deleted successfully",
-      severity: "success",
-    });
-    queryClient.invalidateQueries({ queryKey: ["tournaments", "list"] });
-    onClose();
+    try {
+      await deleteTournament(id);
+      alert({
+        message: "Tournament deleted successfully",
+        severity: "success",
+      });
+      queryClient.invalidateQueries({ queryKey: ["tournaments", "list"] });
+      onClose();
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

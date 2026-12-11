@@ -19,27 +19,25 @@ export const RegisterPlayer = (props: RegisterPlayerProps) => {
   const queryClient = useQueryClient();
 
   const handleRegister = async () => {
-    await registerPlayer(
-      {},
-      {
-        onSuccess: () => {
-          alert({
-            message: "Player registered successfully",
-            severity: "success",
-          });
-          queryClient.invalidateQueries({
-            queryKey: ["tournaments", tournamentId, "players", "list"],
-          });
-          onClose();
+    try {
+      await registerPlayer(
+        {},
+        {
+          onSuccess: () => {
+            alert({
+              message: "Player registered successfully",
+              severity: "success",
+            });
+            queryClient.invalidateQueries({
+              queryKey: ["tournaments", tournamentId, "players", "list"],
+            });
+            onClose();
+          },
         },
-        onError: () => {
-          alert({
-            message: "Failed to register player",
-            severity: "error",
-          });
-        },
-      },
-    );
+      );
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

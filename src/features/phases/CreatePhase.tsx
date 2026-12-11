@@ -20,24 +20,22 @@ export const CreatePhase = (props: CreatePhaseProps) => {
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: CreatePhaseRequest) => {
-    await createPhase(value, {
-      onSuccess: () => {
-        alert({
-          message: "Phase created successfully",
-          severity: "success",
-        });
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.getPhases(tournamentId),
-        });
-        onClose();
-      },
-      onError: () => {
-        alert({
-          message: "Failed to create phase",
-          severity: "error",
-        });
-      },
-    });
+    try {
+      await createPhase(value, {
+        onSuccess: () => {
+          alert({
+            message: "Phase created successfully",
+            severity: "success",
+          });
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.getPhases(tournamentId),
+          });
+          onClose();
+        },
+      });
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

@@ -51,27 +51,25 @@ const UpdateCourtContent = (props: UpdateCourtContentProps) => {
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: UpdateCourtRequest) => {
-    await updateCourt(
-      { id, data: value },
-      {
-        onSuccess: () => {
-          alert({
-            message: "Court updated successfully",
-            severity: "success",
-          });
-          queryClient.invalidateQueries({
-            queryKey: ["tournaments", tournamentId, "courts", "list"],
-          });
-          onClose();
+    try {
+      await updateCourt(
+        { id, data: value },
+        {
+          onSuccess: () => {
+            alert({
+              message: "Court updated successfully",
+              severity: "success",
+            });
+            queryClient.invalidateQueries({
+              queryKey: ["tournaments", tournamentId, "courts", "list"],
+            });
+            onClose();
+          },
         },
-        onError: () => {
-          alert({
-            message: "Failed to update court",
-            severity: "error",
-          });
-        },
-      },
-    );
+      );
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

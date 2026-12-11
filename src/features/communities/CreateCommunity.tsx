@@ -19,24 +19,22 @@ export const CreateCommunity = (props: CreateCommunityProps) => {
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: CreateCommunityRequest) => {
-    await createCommunity(value, {
-      onSuccess: () => {
-        alert({
-          message: "Community created successfully",
-          severity: "success",
-        });
-        queryClient.invalidateQueries({
-          queryKey: ["tournaments", tournamentId, "communities", "list"],
-        });
-        onClose();
-      },
-      onError: () => {
-        alert({
-          message: "Failed to create community",
-          severity: "error",
-        });
-      },
-    });
+    try {
+      await createCommunity(value, {
+        onSuccess: () => {
+          alert({
+            message: "Community created successfully",
+            severity: "success",
+          });
+          queryClient.invalidateQueries({
+            queryKey: ["tournaments", tournamentId, "communities", "list"],
+          });
+          onClose();
+        },
+      });
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

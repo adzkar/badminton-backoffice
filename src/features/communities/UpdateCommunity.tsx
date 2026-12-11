@@ -51,30 +51,28 @@ const UpdateCommunityContent = (props: UpdateCommunityContentProps) => {
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: UpdateCommunityRequest) => {
-    await updateCommunity(
-      { id, data: value },
-      {
-        onSuccess: () => {
-          alert({
-            message: "Community updated successfully",
-            severity: "success",
-          });
-          queryClient.invalidateQueries({
-            queryKey: ["tournaments", tournamentId, "communities", "list"],
-          });
-          queryClient.invalidateQueries({
-            queryKey: ["tournaments", tournamentId, "communities", "detail", id],
-          });
-          onClose();
+    try {
+      await updateCommunity(
+        { id, data: value },
+        {
+          onSuccess: () => {
+            alert({
+              message: "Community updated successfully",
+              severity: "success",
+            });
+            queryClient.invalidateQueries({
+              queryKey: ["tournaments", tournamentId, "communities", "list"],
+            });
+            queryClient.invalidateQueries({
+              queryKey: ["tournaments", tournamentId, "communities", "detail", id],
+            });
+            onClose();
+          },
         },
-        onError: () => {
-          alert({
-            message: "Failed to update community",
-            severity: "error",
-          });
-        },
-      },
-    );
+      );
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return <CommunityForm onCancel={onClose} onSubmit={handleSubmit} initialValues={initialValues} />;

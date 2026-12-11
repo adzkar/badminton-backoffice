@@ -54,30 +54,28 @@ const UpdatePlayerPairContent = (props: UpdatePlayerPairContentProps) => {
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: UpdatePlayerPairRequest) => {
-    await updatePlayerPair(
-      { id, data: value },
-      {
-        onSuccess: () => {
-          alert({
-            message: "Player pair updated successfully",
-            severity: "success",
-          });
-          queryClient.invalidateQueries({
-            queryKey: ["tournaments", tournamentId, "player-pairs", "list"],
-          });
-          queryClient.invalidateQueries({
-            queryKey: ["tournaments", tournamentId, "player-pairs", "detail", id],
-          });
-          onClose();
+    try {
+      await updatePlayerPair(
+        { id, data: value },
+        {
+          onSuccess: () => {
+            alert({
+              message: "Player pair updated successfully",
+              severity: "success",
+            });
+            queryClient.invalidateQueries({
+              queryKey: ["tournaments", tournamentId, "player-pairs", "list"],
+            });
+            queryClient.invalidateQueries({
+              queryKey: ["tournaments", tournamentId, "player-pairs", "detail", id],
+            });
+            onClose();
+          },
         },
-        onError: () => {
-          alert({
-            message: "Failed to update player pair",
-            severity: "error",
-          });
-        },
-      },
-    );
+      );
+    } catch {
+      // Shown by the global MutationCache handler.
+    }
   };
 
   return (

@@ -15,7 +15,7 @@ Badminton tournament **backoffice**: an admin web app for tournaments, players, 
 | Lint | `npm run lint` (oxlint) |
 | Format / check | `npm run format` / `npm run format:check` (oxfmt) |
 
-There is **no test runner** and no CI yet. Before finishing a change run `npx tsc -b`, `npm run lint` and `npm run format:check`. The husky pre-commit hook runs oxfmt and oxlint only (no type-check). If `tsc` reports a missing module (e.g. `qrcode.react`), run `npm install`: `node_modules` can lag behind `package.json`.
+There is **no test runner**; CI runs `npx tsc -b`, `npm run lint` and `npm run format:check` on PRs and pushes to `master`. Before finishing a change run the same commands locally. The husky pre-commit hook runs oxfmt and oxlint only (no type-check). If `tsc` reports a missing module (e.g. `qrcode.react`), run `npm install`: `node_modules` can lag behind `package.json`.
 
 ## Architecture in one picture
 
@@ -43,7 +43,8 @@ Shared UI: `src/components/`. Types mirroring API DTOs: `src/types/`. Helpers: `
 
 ## Conventions
 
-- Call the API only through service hooks; never `fetch` in features. Mutations are handled by the **caller**: invalidate the query in `onSuccess`, show feedback with `useAlert()` (`src/hooks/useAlert.ts`) in `onSuccess`/`onError`. Mutations without `onError` fail silently today.
+- Call the API only through service hooks; never `fetch` in features. Mutations are handled by the **caller**: invalidate the query in `onSuccess`, show success feedback with `useAlert()` (`src/hooks/useAlert.ts`) in `onSuccess`. Failed mutations are alerted globally with the API `message` (`MutationCache` in `src/main.tsx`); do not add a local `onError` alert. Set `meta: { silent: true }` on the `useMutation` options only for a custom error UI (login). Callers that `await mutateAsync` must `try/catch`.
+- A caught `mutateAsync` does not skip code after the `try/catch`. Put success-only cleanup (closing a dialog, clearing editing state) in `onSuccess` or inside the `try` after the `await`, never unconditionally after the caught call (reference: the delete confirmation in `src/features/transactions/TransactionsPage.tsx`).
 - Most resources are scoped to the **active tournament**: `storage.get(StorageKey.ActiveTournamentId)` (`src/utils/storage.ts`; cookies, not localStorage). Pass the id as the first hook argument.
 - Lists use `Table` + `Pagination`; forms use TanStack Form + `FormValidator` + `validator()` from `src/utils/form.ts`. `minLength`/`maxLength` rules need an options argument or they do nothing.
 - Use existing components (`Button`, `Dialog`, `Chip`, `Input`, ...) and design tokens (`docs/design-guideline.md`) instead of raw HTML/ad-hoc colors. Icons: `@iconify/react` (`ri:` set).
@@ -55,7 +56,7 @@ Shared UI: `src/components/`. Types mirroring API DTOs: `src/types/`. Helpers: `
 
 - **Roles are menu-only.** `ROLES` filter sidebar items in `DashboardLayout.tsx`; routes only check for a token. The API enforces real permissions. Superadmin / admin / viewer.
 - **Duplicated match actions.** Start/complete/walkover/reset handlers are re-implemented in five match views (`GroupPhaseView`, `KnockoutBracketView`, `KnockoutListView`, `ScheduleCourtView`, `ScheduleGroupView`). Change all of them, or extract first.
-- **No global error handling** for mutations; API `409` conflicts are invisible unless the caller handles them. `401` is handled globally (`setupUnauthorizedHandler`).
+- Mutation errors (including API `409`) show the API `message` through the global handler; `401` is skipped there because `setupUnauthorizedHandler` handles it. Failed loads alert via the `QueryCache` handler only when the query has no data yet.
 - `useRegister` and `/auth/register` are dead (the API always returns `403`).
 - Frontend is behind the API (prize ranks, payouts, `include_deleted`/restore UI, billing credit fields). `useRestore*` hooks exist but no screen uses them. Planned work: `.plan/` (local, git-ignored).
 - Tables scroll horizontally on phones; icon-button tooltips do not show on touch.
