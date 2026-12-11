@@ -3,6 +3,7 @@ import { Icon } from "@iconify/react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import classNames from "classnames";
 import { Button } from "@/components/button/Button";
+import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
 import { useGetProfile } from "@/services/auth";
@@ -134,6 +135,18 @@ const navigationItems: NavItemConfig[] = [
   },
 ];
 
+const tournamentSwitchDetailParents: Array<
+  [RegExp, "/phases" | "/billing/players" | "/billing/communities"]
+> = [
+  [/^\/rounds\/[^/]+\/?$/, "/phases"],
+  [/^\/billing\/players\/[^/]+\/?$/, "/billing/players"],
+  [/^\/billing\/communities\/[^/]+\/?$/, "/billing/communities"],
+];
+
+function tournamentSwitchParentFor(pathname: string) {
+  return tournamentSwitchDetailParents.find(([pattern]) => pattern.test(pathname))?.[1];
+}
+
 interface DashboardLayoutProps {
   children: React.ReactNode;
 }
@@ -141,8 +154,9 @@ interface DashboardLayoutProps {
 /**
  * App shell for every authenticated page (mounted by `routes/_authenticated/route.tsx`):
  * header, sidebar, mobile drawer and the active-tournament gate (opens the tournament
- * selector when none is chosen). The `navigationItems` config at the top of this file defines the
- * sidebar; its `roles` only hide menu entries and are not access control.
+ * selector when none is chosen). On a tournament switch it redirects param-scoped detail
+ * routes to their parent list and remounts the page. The `navigationItems` config at the
+ * top of this file defines the sidebar; its `roles` only hide menu entries and are not access control.
  */
 export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -155,16 +169,26 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const activeTournamentId = useActiveTournament();
   // Remounting the page on a switch drops tournament-scoped local state (selected phase, dialogs).
   const [pageKey, setPageKey] = useState(activeTournamentId);
+  const isSwitchingTournament = pageKey !== activeTournamentId;
 
   useEffect(() => {
     if (pageKey === activeTournamentId) return;
-    // Clear the stale `?phase=` (matches/schedule) before the page remounts and reads it.
-    navigate({
-      to: ".",
-      search: (prev: Record<string, unknown>) => ({ ...prev, phase: undefined }),
-      replace: true,
-    }).finally(() => setPageKey(activeTournamentId));
-  }, [activeTournamentId, pageKey, navigate]);
+
+    const detailParent = tournamentSwitchParentFor(pathname);
+    let navigation: Promise<void>;
+    if (detailParent) {
+      navigation = navigate({ to: detailParent, replace: true });
+    } else {
+      // Clear the stale `?phase=` (matches/schedule) before the page remounts and reads it.
+      navigation = navigate({
+        to: ".",
+        search: (prev: Record<string, unknown>) => ({ ...prev, phase: undefined }),
+        replace: true,
+      });
+    }
+
+    navigation.finally(() => setPageKey(activeTournamentId));
+  }, [activeTournamentId, pageKey, navigate, pathname]);
 
   // Close the mobile drawer after navigating
   useEffect(() => {
@@ -230,7 +254,13 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         )}
       >
         <div key={pageKey} className="page-container py-6 animate-shuttle-up">
-          {children}
+          {isSwitchingTournament ? (
+            <div className="flex justify-center py-20">
+              <LoadingAnimation />
+            </div>
+          ) : (
+            children
+          )}
         </div>
       </main>
 
