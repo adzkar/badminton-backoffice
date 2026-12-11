@@ -14,10 +14,23 @@ import { Chip } from "@/components/chip/Chip";
 import { dataSourceFormatter } from "@/utils/table";
 import { formatDate } from "@/utils/date";
 import { useAlert } from "@/hooks/useAlert";
+import type { SecondPlaceAdvancement } from "@/types/second-place-rankings";
 import type { SecondPlaceRankingDataSource } from "./type";
+
+const ADVANCEMENT_CONFIG: Record<
+  SecondPlaceAdvancement,
+  { color: "success" | "warning" | "neutral"; label: string }
+> = {
+  direct_knockout: { color: "success", label: "Direct to knockout" },
+  playoff: { color: "warning", label: "Playoff" },
+  eliminated: { color: "neutral", label: "Eliminated" },
+};
 
 /**
  * Generate and view the ranking of second-placed teams across groups.
+ *
+ * A null `rank`/`advancement` is a normal state (not generated yet, or reset by a score
+ * correction); the page shows "Not ranked" and asks for a regenerate.
  *
  * Route: `/second-place-rankings` (see `docs/map/routes.md`).
  * Services: `second-place-rankings`.
@@ -33,50 +46,60 @@ export function SecondPlaceRankingsPage() {
     useGenerateSecondPlaceRankings(tournamentId);
 
   const rankings: SecondPlaceRankingDataSource[] = useMemo(() => {
-    return dataSourceFormatter(data?.data.items ?? [], (item) => item.id);
+    return dataSourceFormatter(data?.data ?? [], (item) => item.id);
   }, [data]);
 
-  const advancementConfig: Record<
-    string,
-    { color: "success" | "warning" | "neutral"; label: string }
-  > = {
-    advanced: { color: "success", label: "Advanced" },
-    eliminated: { color: "neutral", label: "Eliminated" },
-    pending: { color: "warning", label: "Pending" },
-  };
+  const needsRegenerate = rankings.some((r) => r.rank === null || r.advancement === null);
 
   const columns: TableColumn<SecondPlaceRankingDataSource>[] = [
     {
       label: "Rank",
-      fnDataIndex: (r) => r.rank,
-      render: (r) => <span className="font-bold tabular-nums">{r.rank}</span>,
+      fnDataIndex: (r) => r.rank ?? 0,
+      render: (r) =>
+        r.rank === null ? (
+          <span className="text-secondary">Not ranked</span>
+        ) : (
+          <span className="font-bold tabular-nums">{r.rank}</span>
+        ),
     },
     {
-      label: "Pair ID",
-      fnDataIndex: (r) => r.pair_id,
-      render: (r) => (
-        <span className="font-mono text-xs text-secondary">{r.pair_id.slice(0, 8)}…</span>
-      ),
+      label: "Group",
+      fnDataIndex: (r) => r.group_name,
+      render: (r) => <span>{r.group_name}</span>,
     },
     {
-      label: "Group ID",
-      fnDataIndex: (r) => r.group_id,
+      label: "Pair",
+      fnDataIndex: (r) => `${r.player1.name} / ${r.player2.name}`,
       render: (r) => (
-        <span className="font-mono text-xs text-secondary">{r.group_id.slice(0, 8)}…</span>
+        <div className="flex flex-col">
+          <span>
+            {r.player1.name} / {r.player2.name}
+          </span>
+          <span className="text-xs text-secondary">
+            {r.player1.community === r.player2.community
+              ? r.player1.community
+              : `${r.player1.community} / ${r.player2.community}`}
+          </span>
+        </div>
       ),
     },
     {
       label: "Advancement",
-      fnDataIndex: (r) => r.advancement ?? "pending",
+      fnDataIndex: (r) => r.advancement ?? "",
       render: (r) => {
-        const key = (r.advancement ?? "pending").toLowerCase();
-        const config = advancementConfig[key] ?? {
-          color: "neutral" as const,
-          label: r.advancement ?? "—",
-        };
-        return (
+        const config = r.advancement
+          ? (ADVANCEMENT_CONFIG[r.advancement] ?? {
+              color: "neutral" as const,
+              label: r.advancement,
+            })
+          : null;
+        return config ? (
           <Chip color={config.color} size="sm">
             {config.label}
+          </Chip>
+        ) : (
+          <Chip color="neutral" size="sm">
+            Not ranked
           </Chip>
         );
       },
@@ -153,6 +176,13 @@ export function SecondPlaceRankingsPage() {
           )}
         </div>
       </div>
+
+      {needsRegenerate && (
+        <p className="mb-4 text-sm text-secondary">
+          Some rankings are not ranked yet. This also happens after a score correction. Generate the
+          rankings again to refresh them.
+        </p>
+      )}
 
       {/* Table */}
       <Table
