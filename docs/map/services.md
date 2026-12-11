@@ -83,6 +83,20 @@ Shared plumbing: `utils.ts` (`handleResponse` throws `ApiError`; `getAuthHeaders
 | `players` | `usePlayersInfinite` | query | GET | `playerEndpoints.list` | `options: UsePlayersInfiniteOptions` |
 | `players` | `useRestorePlayer` | mutation | POST | `playerEndpoints.restore` | `tournamentId: string` |
 | `players` | `useUpdatePlayer` | mutation | PUT | `playerEndpoints.update` | `tournamentId: string` |
+| `prize` | `useCreatePrizeConfig` | mutation | POST | `prizeConfigEndpoints.create` | `tournamentId: string` |
+| `prize` | `useCreatePrizeRank` | mutation | POST | `prizeRankEndpoints.create` | `tournamentId: string` |
+| `prize` | `useDeletePrizeConfig` | mutation | DELETE | `prizeConfigEndpoints.delete` | `tournamentId: string` |
+| `prize` | `useDeletePrizeRank` | mutation | DELETE | `prizeRankEndpoints.delete` | `tournamentId: string` |
+| `prize` | `useGetPrizeConfig` | query | GET | `prizeConfigEndpoints.getById` | `tournamentId: string, id: string` |
+| `prize` | `useGetPrizeConfigs` | query | GET | `prizeConfigEndpoints.list` | `tournamentId: string, query?: ListPrizeConfigsQuery` |
+| `prize` | `useGetPrizeRank` | query | GET | `prizeRankEndpoints.getById` | `tournamentId: string, id: string` |
+| `prize` | `useGetPrizeRanks` | query | GET | `prizeRankEndpoints.list` | `tournamentId: string, query?: ListPrizeRanksQuery` |
+| `prize` | `useMarkPrizeRankPaid` | mutation | POST | `prizeRankEndpoints.markPaid` | `tournamentId: string` |
+| `prize` | `useRestorePrizeConfig` | mutation | POST | `prizeConfigEndpoints.restore` | `tournamentId: string` |
+| `prize` | `useRestorePrizeRank` | mutation | POST | `prizeRankEndpoints.restore` | `tournamentId: string` |
+| `prize` | `useUpdatePrizeConfig` | mutation | PUT | `prizeConfigEndpoints.update` | `tournamentId: string` |
+| `prize` | `useUpdatePrizeRank` | mutation | PUT | `prizeRankEndpoints.update` | `tournamentId: string` |
+| `prize` | `useVoidPrizeRankPayout` | mutation | POST | `prizeRankEndpoints.voidPayout` | `tournamentId: string` |
 | `roles` | `useGetRoles` | query | GET | `roleEndpoints.list` | `query?: ListRolesQuery` |
 | `rounds` | `useCreateRound` | mutation | POST | `roundEndpoints.create` | `phaseId: string` |
 | `rounds` | `useDeleteRound` | mutation | DELETE | `roundEndpoints.delete` | `phaseId: string` |
@@ -119,5 +133,6 @@ Shared plumbing: `utils.ts` (`handleResponse` throws `ApiError`; `getAuthHeaders
 - `matches` has the lifecycle mutations: `useStartMatch`, `useCompleteMatch`, `useWalkoverMatch`, `useCorrectScore`, `useResetMatch`, `useClearScheduleMatch`, `useSeedMatch`, `useUnseedMatchA/B`, `useGenerateBracket`. The API rejects invalid transitions with `409`.
 - `useXInfinite` hooks back the searchable infinite-scroll selects (see `docs/select-infinite-scroll.md`).
 - `useRestore*` hooks exist for most resources but no screen uses them yet.
+- `prize` has no screen yet. Prize rank requests carry placement only (`rank`, `pair_id`); `gross_amount`, `shuttle_deduction` and `net_amount` are response-only and calculated by the API. `useGetPrizeConfigs` returns a plain array in `data` (not paginated). A paid rank is locked (`409` on update/delete/restore) until `useVoidPrizeRankPayout`.
 - `player-registration` is the per-tournament registration of a player (register/unregister, registration summary); `players` is the global player record.
-- The API contract is `docs/api_endpoints.md`. Newer API behavior (prize ranks, payouts) is not in this frontend yet.
+- The API contract is `docs/api_endpoints.md`. Prize services exist (`prize` domain) but no UI uses them yet.
