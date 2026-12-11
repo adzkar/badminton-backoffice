@@ -1059,6 +1059,91 @@ Legend:
 
 ## Matches
 
+`MatchStatus` is one of `created` (legacy rows), `pending`, `ongoing`, `completed` or `walkover`. `next_match_slot` is one of `pair_a` or `pair_b`. Unless an endpoint says otherwise, match responses are `SuccessResponse` objects (`{ message, data }`) and the examples below describe `data`.
+
+`MatchDto` is the nested read shape returned by the list and detail endpoints. `pair_a`, `pair_b`, `court`, `points_to_win`, `shuttles_used`, the result fields (`winner_id`, `loser_id`, `winner_score`, `loser_score`, `walkover_reason`) and the schedule/bracket fields (`next_match_id`, `next_match_slot`, `scheduled_at`, `started_at`, `completed_at`) are nullable.
+
+```json
+{
+  "id": "uuid",
+  "tournament_id": "uuid",
+  "round_id": { "id": "uuid", "name": "string" },
+  "pair_a": "MatchPairDto | null",
+  "pair_b": "MatchPairDto | null",
+  "winner_id": "uuid",
+  "loser_id": "uuid",
+  "winner_score": 0,
+  "loser_score": 0,
+  "next_match_id": "uuid",
+  "next_match_slot": "pair_a",
+  "court": { "id": "uuid", "name": "string" },
+  "points_to_win": 0,
+  "shuttles_used": 0,
+  "scheduled_at": "datetime",
+  "started_at": "datetime",
+  "completed_at": "datetime",
+  "status": "pending",
+  "walkover_reason": "string",
+  "created_at": "datetime",
+  "updated_at": "datetime"
+}
+```
+
+`MatchPairDto` (`player_1`, `player_2` and `group` nullable):
+
+```json
+{
+  "id": "uuid",
+  "player_1": "MatchPlayerDto | null",
+  "player_2": "MatchPlayerDto | null",
+  "group": { "id": "uuid", "name": "string" }
+}
+```
+
+`MatchPlayerDto` (`community` nullable):
+
+```json
+{
+  "id": "uuid",
+  "name": "string",
+  "community": { "id": "uuid", "name": "string" }
+}
+```
+
+`MatchListDto` is the flat save shape returned by create, update, seed, unseed, start, complete, walkover, reset and clear-schedule. Despite the name, it is not the list-read shape. It carries ids rather than nested round, pair or court objects; every uuid/number/datetime/string field except `id`, `tournament_id`, `round_id`, `status`, `created_at` and `updated_at` is nullable.
+
+```json
+{
+  "id": "uuid",
+  "tournament_id": "uuid",
+  "round_id": "uuid",
+  "pair_a_id": "uuid",
+  "pair_b_id": "uuid",
+  "winner_id": "uuid",
+  "loser_id": "uuid",
+  "winner_score": 0,
+  "loser_score": 0,
+  "next_match_id": "uuid",
+  "next_match_slot": "pair_a",
+  "court_id": "uuid",
+  "points_to_win": 0,
+  "shuttles_used": 0,
+  "scheduled_at": "datetime",
+  "started_at": "datetime",
+  "completed_at": "datetime",
+  "status": "pending",
+  "walkover_reason": "string",
+  "player_a_id": "uuid",
+  "player_a2_id": "uuid",
+  "player_b_id": "uuid",
+  "player_b2_id": "uuid",
+  "community_a_id": "uuid",
+  "community_b_id": "uuid",
+  "created_at": "datetime",
+  "updated_at": "datetime"
+}
+```
+
 ### `GET /tournaments/{tournament_id}/matches` - List matches (authenticated, admin and superadmin)
 
 **Query Parameters:**
@@ -1067,53 +1152,14 @@ Legend:
 - `page_size` - number (O, default: 10)
 - `phase_id` - uuid (O) - Filter by phase
 - `round_id` - uuid (O) - Filter by round
-- `status` - string (O) - Filter by status
+- `status` - string (O) - Filter by status (`created`, `pending`, `ongoing`, `completed` or `walkover`)
 - `court_id` - uuid (O) - Filter by court
 - `pair_id` - uuid (O) - Filter by pair (either A or B)
 - `player_id` - uuid (O) - Filter by player (any of the 4 positions)
 - `community_id` - uuid (O) - Filter by community
 - `date` - date (O) - Filter by scheduled date
 
-**Response:** `ListResponse<MatchListDto>`
-
-```json
-{
-  "items": [
-    {
-      "id": "uuid",
-      "tournament_id": "uuid",
-      "round_id": "uuid",
-      "pair_a_id": "uuid",
-      "pair_b_id": "uuid",
-      "winner_id": "uuid",
-      "loser_id": "uuid",
-      "winner_score": 0,
-      "loser_score": 0,
-      "next_match_id": "uuid",
-      "next_match_slot": "string",
-      "court_id": "uuid",
-      "points_to_win": 0,
-      "shuttles_used": 0,
-      "scheduled_at": "datetime",
-      "started_at": "datetime",
-      "completed_at": "datetime",
-      "status": "string",
-      "walkover_reason": "string",
-      "player_a_id": "uuid",
-      "player_a2_id": "uuid",
-      "player_b_id": "uuid",
-      "player_b2_id": "uuid",
-      "community_a_id": "uuid",
-      "community_b_id": "uuid",
-      "created_at": "datetime",
-      "updated_at": "datetime"
-    }
-  ],
-  "total": 0,
-  "page": 1,
-  "limit": 10
-}
-```
+**Response:** `ListResponse<MatchDto>` — each item uses the nested read shape above.
 
 ---
 
@@ -1125,7 +1171,7 @@ Legend:
 {
   "round_id": "uuid (R)",
   "next_match_id": "uuid (O)",
-  "next_match_slot": "string (O)",
+  "next_match_slot": "pair_a | pair_b (O)",
   "pair_a_id": "uuid (O)",
   "pair_b_id": "uuid (O)",
   "court_id": "uuid (O)",
@@ -1135,89 +1181,13 @@ Legend:
 }
 ```
 
-**Response:** `MatchDto`
-
-```json
-{
-  "id": "uuid",
-  "tournament_id": "uuid",
-  "round_id": {
-    "id": "uuid",
-    "name": "string"
-  },
-  "pair_a": {
-    "id": "uuid",
-    "player_1": {
-      "id": "uuid",
-      "name": "string",
-      "community": {
-        "id": "uuid",
-        "name": "string"
-      }
-    },
-    "player_2": {
-      "id": "uuid",
-      "name": "string",
-      "community": {
-        "id": "uuid",
-        "name": "string"
-      }
-    },
-    "group": {
-      "id": "uuid",
-      "name": "string"
-    }
-  },
-  "pair_b": {
-    "id": "uuid",
-    "player_1": {
-      "id": "uuid",
-      "name": "string",
-      "community": {
-        "id": "uuid",
-        "name": "string"
-      }
-    },
-    "player_2": {
-      "id": "uuid",
-      "name": "string",
-      "community": {
-        "id": "uuid",
-        "name": "string"
-      }
-    },
-    "group": {
-      "id": "uuid",
-      "name": "string"
-    }
-  },
-  "winner_id": "uuid",
-  "loser_id": "uuid",
-  "winner_score": 0,
-  "loser_score": 0,
-  "next_match_id": "uuid",
-  "next_match_slot": "string",
-  "court": {
-    "id": "uuid",
-    "name": "string"
-  },
-  "points_to_win": 0,
-  "shuttles_used": 0,
-  "scheduled_at": "datetime",
-  "started_at": "datetime",
-  "completed_at": "datetime",
-  "status": "string",
-  "walkover_reason": "string",
-  "created_at": "datetime",
-  "updated_at": "datetime"
-}
-```
+**Response:** `MatchListDto` (flat save shape)
 
 ---
 
 ### `GET /tournaments/{tournament_id}/matches/{id}` - Get match by ID (authenticated, admin and superadmin)
 
-**Response:** `MatchDto`
+**Response:** `MatchDto` (nested read shape)
 
 ---
 
@@ -1234,7 +1204,7 @@ Legend:
 }
 ```
 
-**Response:** `MatchDto`
+**Response:** `MatchListDto` (flat save shape)
 
 ---
 
@@ -1249,13 +1219,29 @@ Legend:
 }
 ```
 
-**Response:** `MatchDto`
+**Response:** `MatchListDto` (flat save shape)
+
+---
+
+### `DELETE /tournaments/{tournament_id}/matches/{id}/seed/a` - Unseed slot A (authenticated, admin and superadmin)
+
+Clears `pair_a_id` from the match.
+
+**Response:** `MatchListDto` (flat save shape)
+
+---
+
+### `DELETE /tournaments/{tournament_id}/matches/{id}/seed/b` - Unseed slot B (authenticated, admin and superadmin)
+
+Clears `pair_b_id` from the match.
+
+**Response:** `MatchListDto` (flat save shape)
 
 ---
 
 ### `POST /tournaments/{tournament_id}/matches/{id}/start` - Start match (authenticated, admin and superadmin)
 
-**Response:** `MatchDto`
+**Response:** `MatchListDto` (flat save shape)
 
 ---
 
@@ -1272,7 +1258,9 @@ Legend:
 }
 ```
 
-**Response:** `MatchDto`
+Omitting `shuttles_used` clears the stored value to `null`.
+
+**Response:** `MatchListDto` (flat save shape)
 
 ---
 
@@ -1283,11 +1271,14 @@ Legend:
 ```json
 {
   "winner_id": "uuid (R)",
-  "walkover_reason": "string (R)"
+  "walkover_reason": "string (R)",
+  "shuttles_used": "number (O)"
 }
 ```
 
-**Response:** `MatchDto`
+The API stores `winner_score` as the match's `points_to_win` (default 21 when unset) and `loser_score` as 0. Omitting `shuttles_used` preserves the stored value.
+
+**Response:** `MatchListDto` (flat save shape)
 
 ---
 
@@ -1304,7 +1295,25 @@ Legend:
 }
 ```
 
-**Response:** `MatchDto`
+Omitting `shuttles_used` preserves the stored value.
+
+**Response:** `CorrectedMatchDto` — the flat `MatchListDto` fields plus `manual_prize_review_required: boolean` at the same level. The flag is true when a terminal downstream match was reset or the corrected match has no `next_match_id`, so prize payouts need a manual check.
+
+---
+
+### `POST /tournaments/{tournament_id}/matches/{id}/reset` - Reset match (authenticated, admin and superadmin)
+
+Resets a match to `pending` and clears its result.
+
+**Response:** `MatchListDto` (flat save shape)
+
+---
+
+### `POST /tournaments/{tournament_id}/matches/{id}/clear-schedule` - Clear match schedule (authenticated, admin and superadmin)
+
+Clears `scheduled_at` and `court_id` from the match.
+
+**Response:** `MatchListDto` (flat save shape)
 
 ---
 
@@ -1328,7 +1337,7 @@ Legend:
 }
 ```
 
-**Response:** `GeneratedBracketDto`
+**Response:** `GeneratedBracketDto` — unlike the other match endpoints, this response body is the bare object below, not wrapped in the usual success envelope. In each generated match, `next_match_id` and `next_match_slot` are nullable (terminal matches have neither).
 
 ```json
 {
@@ -1344,7 +1353,7 @@ Legend:
         {
           "id": "uuid",
           "next_match_id": "uuid",
-          "next_match_slot": "string"
+          "next_match_slot": "pair_a"
         }
       ]
     }
