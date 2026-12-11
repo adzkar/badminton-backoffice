@@ -13,6 +13,7 @@ import { Button } from "@/components/button/Button";
 import { Dialog } from "@/components/dialog/Dialog";
 import { Input } from "@/components/input/Input";
 import { Select } from "@/components/input/Select";
+import type { SelectOption } from "@/components/input/types";
 import { Table } from "@/components/table/Table";
 import type { TableColumn, TableCardLayout } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
@@ -27,6 +28,7 @@ import { TransactionInlineForm } from "./TransactionInlineForm";
 import { TransactionDialogForm } from "./TransactionDialogForm";
 import { TRANSACTION_TYPE_OPTIONS } from "@/constants/transaction";
 import { usePlayersInfinite } from "@/services/players/usePlayersInfinite";
+import { withSelectedOption } from "./utils";
 
 const ACTIONS_COL_SPAN = 1;
 const PAYOUT_LOCK_HINT = "Managed by prize payout; void the payout to change it.";
@@ -51,6 +53,8 @@ export function TransactionsPage() {
   const [filterPlayerId, setFilterPlayerId] = useState<string | undefined>(undefined);
   const [filterTransactionType, setFilterTransactionType] = useState<number | undefined>(undefined);
   const [playerFilterSearch, setPlayerFilterSearch] = useState("");
+  const [selectedFilterPlayerOption, setSelectedFilterPlayerOption] =
+    useState<SelectOption<string> | null>(null);
 
   const debouncedSearch = useDebounce(search);
   const debouncedPlayerFilterSearch = useDebounce(playerFilterSearch, 300);
@@ -67,14 +71,13 @@ export function TransactionsPage() {
     loadMore: loadMoreFilterPlayers,
   } = usePlayersInfinite({ tournamentId, search: debouncedPlayerFilterSearch });
 
-  const filterPlayerOptions = useMemo(
-    () =>
-      filterPlayers.map((p) => ({
-        value: p.id,
-        label: `${p.name} (${p.community.name})`,
-      })),
-    [filterPlayers],
-  );
+  const filterPlayerOptions = useMemo(() => {
+    const options = filterPlayers.map((p) => ({
+      value: p.id,
+      label: `${p.name} (${p.community.name})`,
+    }));
+    return withSelectedOption(options, selectedFilterPlayerOption);
+  }, [filterPlayers, selectedFilterPlayerOption]);
 
   const { data, isLoading } = useGetTransactions(tournamentId, {
     page,
@@ -385,7 +388,13 @@ export function TransactionsPage() {
             value={filterPlayerId ?? ""}
             options={[{ value: "", label: "All players" }, ...filterPlayerOptions]}
             onChange={(val) => {
-              setFilterPlayerId(val || undefined);
+              const nextPlayerId = val || undefined;
+              setFilterPlayerId(nextPlayerId);
+              setSelectedFilterPlayerOption(
+                nextPlayerId
+                  ? (filterPlayerOptions.find((option) => option.value === nextPlayerId) ?? null)
+                  : null,
+              );
               setPage(1);
             }}
             placeholder="Filter by player"
