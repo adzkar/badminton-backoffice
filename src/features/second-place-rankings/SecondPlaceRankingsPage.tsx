@@ -87,7 +87,12 @@ export function SecondPlaceRankingsPage() {
       label: "Advancement",
       fnDataIndex: (r) => r.advancement ?? "",
       render: (r) => {
-        const config = r.advancement ? ADVANCEMENT_CONFIG[r.advancement] : null;
+        const config = r.advancement
+          ? (ADVANCEMENT_CONFIG[r.advancement] ?? {
+              color: "neutral" as const,
+              label: r.advancement,
+            })
+          : null;
         return config ? (
           <Chip color={config.color} size="sm">
             {config.label}
