@@ -1,7 +1,7 @@
+import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useGetGroups } from "@/services/groups";
-import { storage, StorageKey } from "@/utils/storage";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
@@ -24,7 +24,7 @@ import { memberColumns } from "./columns";
  * Services: `groups`.
  */
 export function GroupsPage() {
-  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const tournamentId = useActiveTournament();
 
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);

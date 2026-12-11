@@ -1,3 +1,4 @@
+import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import {
@@ -6,7 +7,6 @@ import {
 } from "@/services/second-place-rankings";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/services/second-place-rankings";
-import { storage, StorageKey } from "@/utils/storage";
 import { Button } from "@/components/button/Button";
 import { Table } from "@/components/table/Table";
 import type { TableColumn } from "@/components/table/type";
@@ -36,7 +36,7 @@ const ADVANCEMENT_CONFIG: Record<
  * Services: `second-place-rankings`.
  */
 export function SecondPlaceRankingsPage() {
-  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const tournamentId = useActiveTournament();
   const alert = useAlert();
   const queryClient = useQueryClient();
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);

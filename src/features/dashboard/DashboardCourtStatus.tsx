@@ -1,9 +1,9 @@
+import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useMemo } from "react";
 import { Chip } from "@/components/chip/Chip";
 import { useGetCourts } from "@/services/courts";
 import { useGetMatches } from "@/services/matches";
 import { formatPairLabel } from "@/utils/pair";
-import { storage, StorageKey } from "@/utils/storage";
 
 type CourtStatusType = "available" | "live" | "maintenance";
 
@@ -71,7 +71,7 @@ function LoadingSkeleton() {
 }
 
 export function DashboardCourtStatus() {
-  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const tournamentId = useActiveTournament();
 
   const { data: courtsData, isLoading: courtsLoading } = useGetCourts(tournamentId, {
     all: true,

@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { Icon } from "@iconify/react";
-import { useLocation } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import classNames from "classnames";
 import { Button } from "@/components/button/Button";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
 import { useGetProfile } from "@/services/auth";
-import { storage, StorageKey } from "@/utils/storage";
+import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { ROLES } from "@/constants/auth";
 import { SelectTournamentDialog } from "@/features/select-tournament/SelectTournamentPage";
 import type { Role } from "@/types/auth";
@@ -151,6 +151,20 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const { data: profileData } = useGetProfile();
   const userRoles = profileData?.data?.roles ?? [];
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const activeTournamentId = useActiveTournament();
+  // Remounting the page on a switch drops tournament-scoped local state (selected phase, dialogs).
+  const [pageKey, setPageKey] = useState(activeTournamentId);
+
+  useEffect(() => {
+    if (pageKey === activeTournamentId) return;
+    // Clear the stale `?phase=` (matches/schedule) before the page remounts and reads it.
+    navigate({
+      to: ".",
+      search: (prev: Record<string, unknown>) => ({ ...prev, phase: undefined }),
+      replace: true,
+    }).finally(() => setPageKey(activeTournamentId));
+  }, [activeTournamentId, pageKey, navigate]);
 
   // Close the mobile drawer after navigating
   useEffect(() => {
@@ -159,14 +173,13 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
   // Check if user needs to select a tournament
   useEffect(() => {
-    const activeTournamentId = storage.get(StorageKey.ActiveTournamentId);
     const isAuthorized = userRoles.includes(ROLES.ADMIN) || userRoles.includes(ROLES.SUPERADMIN);
 
     // Show dialog for admin users who don't have a tournament selected
     if (isAuthorized && !activeTournamentId) {
       setShowTournamentDialog(true);
     }
-  }, [userRoles]);
+  }, [userRoles, activeTournamentId]);
 
   const visibleNavItems = navigationItems.filter(
     (item) => !item.roles || item.roles.some((role) => userRoles.includes(role)),
@@ -216,7 +229,9 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           sidebarCollapsed && "lg:ml-[var(--sidebar-collapsed-width)]",
         )}
       >
-        <div className="page-container py-6 animate-shuttle-up">{children}</div>
+        <div key={pageKey} className="page-container py-6 animate-shuttle-up">
+          {children}
+        </div>
       </main>
 
       {/* Collapse button - Desktop only */}

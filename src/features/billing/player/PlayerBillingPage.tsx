@@ -1,3 +1,4 @@
+import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { Icon } from "@iconify/react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -7,7 +8,6 @@ import {
 } from "@/services/billing";
 import { useGetMatches } from "@/services/matches";
 import type { MatchListItem } from "@/types/matches";
-import { storage, StorageKey } from "@/utils/storage";
 import { Skeleton } from "@/components/loadingAnimation/Skeleton";
 import { intlFormatDate } from "@/utils/date";
 
@@ -46,7 +46,7 @@ function SectionHeader({ title, icon }: { title: string; icon: string }) {
  * unseeded pairs/players.
  */
 export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
-  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const tournamentId = useActiveTournament();
 
   const { data: summaryRes, isLoading: isLoadingSummary } = useGetPlayerSummary(
     tournamentId,

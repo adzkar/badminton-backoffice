@@ -7,6 +7,7 @@
 | Hook | What it does | Use it when |
 | --- | --- | --- |
 | `useAlert()` | Returns a function `(options: AlertOptions) => void` that shows a toast through `AlertProvider`. | After mutations. Only works inside React. Code outside React (the `QueryClient` caches) uses `emitAlert` from `src/utils/alertEmitter.ts`; `AlertProvider` subscribes to it. Do not alert failures: the global handler does. |
+| `useActiveTournament()` | Reactive active tournament id (`""` if none); re-renders on `TOURNAMENT_CHANGE_EVENT`. | Any tournament-scoped page or component, instead of `storage.get(StorageKey.ActiveTournamentId)`. |
 | `useDebounce(value, delay=500)` | Debounced string. | Search inputs before querying. |
 | `useScreenSize()` and `useIsPhone/Tablet/Desktop/SmallPhone/SmallerThanDesktop/SmallerThanTablet/TabletOrPhone` | Viewport category. | JS-driven responsive behavior. Currently only used by `pagination` and `input`. |
 | `useSlicedPages({...})` | Client-side pagination of an in-memory array. | Lists fetched in full. |

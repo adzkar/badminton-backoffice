@@ -1,8 +1,8 @@
+import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useGetPlayerPairs } from "@/services/player-pairs";
 import { useGetCommunities } from "@/services/communities";
-import { storage, StorageKey } from "@/utils/storage";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
 import { Select } from "@/components/input/Select";
@@ -28,7 +28,7 @@ import { DetailPlayerPair } from "./DetailPlayerPair";
  * Services: `player-pairs`, `communities`.
  */
 export function PlayerPairsPage() {
-  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const tournamentId = useActiveTournament();
 
   const [search, setSearch] = useState("");
   const [communityId, setCommunityId] = useState<string | undefined>(undefined);

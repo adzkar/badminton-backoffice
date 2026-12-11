@@ -1,8 +1,8 @@
+import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useGetPlayers } from "@/services/players";
 import { useCommunitiesInfinite } from "@/services/communities/useCommunitiesInfinite";
-import { storage, StorageKey } from "@/utils/storage";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
 import { Select } from "@/components/input/Select";
@@ -31,7 +31,7 @@ import { Tooltip } from "@/components/tooltip/Tooltip";
  * Services: `players`, `player-registration`.
  */
 export function PlayersPage() {
-  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const tournamentId = useActiveTournament();
 
   const [search, setSearch] = useState("");
   const [communityId, setCommunityId] = useState<string | undefined>(undefined);

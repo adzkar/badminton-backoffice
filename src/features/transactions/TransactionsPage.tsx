@@ -1,3 +1,4 @@
+import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -8,7 +9,6 @@ import {
   useDeleteTransaction,
   queryKeys,
 } from "@/services/transactions";
-import { storage, StorageKey } from "@/utils/storage";
 import { Button } from "@/components/button/Button";
 import { Dialog } from "@/components/dialog/Dialog";
 import { Input } from "@/components/input/Input";
@@ -49,7 +49,7 @@ export function TransactionsPage() {
   const [playerFilterSearch, setPlayerFilterSearch] = useState("");
 
   const debouncedSearch = useDebounce(search);
-  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const tournamentId = useActiveTournament();
   const alert = useAlert();
   const queryClient = useQueryClient();
 
