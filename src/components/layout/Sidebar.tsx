@@ -16,9 +16,10 @@ interface NavItem {
 interface SidebarProps {
   items: NavItem[];
   collapsed?: boolean;
+  onNavItemClick?: () => void;
 }
 
-export const Sidebar = ({ items, collapsed = false }: SidebarProps) => {
+export const Sidebar = ({ items, collapsed = false, onNavItemClick }: SidebarProps) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { data: profileData, isLoading: isProfileLoading } = useGetProfile();
@@ -75,6 +76,7 @@ export const Sidebar = ({ items, collapsed = false }: SidebarProps) => {
             <Link
               key={item.to}
               to={item.to}
+              onClick={onNavItemClick}
               className={classNames("nav-item group", isActive && "active")}
               title={collapsed ? item.label : undefined}
             >

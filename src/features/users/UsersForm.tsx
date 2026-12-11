@@ -3,6 +3,7 @@ import { Button } from "@/components/button/Button";
 import FormValidator from "@/components/form/FormValidator";
 import { Input } from "@/components/input/Input";
 import { Select } from "@/components/input/Select";
+import { PASSWORD_LEN_MIN } from "@/constants/user";
 import type { FormRules } from "@/types/form";
 import type { CreateUserRequest, UpdateUserRequest } from "@/types/users";
 import type { Role } from "@/types/roles";
@@ -125,12 +126,14 @@ export const UsersForm = (props: UsersFormProps) => {
         <form.Field
           name="password"
           validators={{
-            onChange: (e) => validator(e.value, ["required", "minLength"]),
+            onChange: (e) =>
+              validator(e.value, ["required", "minLength"], { minLength: PASSWORD_LEN_MIN }),
           }}
           children={(field) => (
             <FormValidator
               validationKey={field.state.meta.errors.join(",") as FormRules}
               fieldAPI={field}
+              options={{ minLength: PASSWORD_LEN_MIN }}
             >
               {(errorText) => (
                 <Input
