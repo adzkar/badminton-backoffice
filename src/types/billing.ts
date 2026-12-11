@@ -1,8 +1,16 @@
+/**
+ * Billing responses are bespoke wrappers: `{ data }` with no `message`
+ * (unlike `DetailResponse`).
+ */
+export interface BillingResponse<T> {
+  data: T;
+}
+
 export interface OutstandingItem {
   type: string;
   description: string;
   amount: number;
-  due_date: string;
+  due_date: string | null;
 }
 
 export interface PlayerOutstanding {
@@ -12,6 +20,7 @@ export interface PlayerOutstanding {
   community_name: string;
   outstanding_items: OutstandingItem[];
   total_outstanding: number;
+  total_credit: number;
 }
 
 export interface ReceiptItem {
@@ -30,12 +39,14 @@ export interface PlayerReceipt {
   community_name: string;
   receipts: ReceiptItem[];
   total_paid: number;
+  total_credit: number;
 }
 
 export interface RegistrationFee {
   required: number;
   paid: number;
   outstanding: number;
+  credit: number;
   status: string;
 }
 
@@ -45,6 +56,7 @@ export interface ShuttleCockUsage {
   deposit_used: number;
   overflow_payment: number;
   remaining_deposit: number;
+  credit: number;
   status: string;
   shuttles_used: number;
 }
@@ -53,6 +65,7 @@ export interface OverallBalance {
   total_required: number;
   total_paid: number;
   total_outstanding: number;
+  total_credit: number;
   status: string;
 }
 
@@ -71,12 +84,15 @@ export interface CommunityOutstandingPlayer {
   player_name: string;
   items: OutstandingItem[];
   total_outstanding: number;
+  total_credit: number;
 }
 
+/** Computed over every player in the community, so it is a correct total on any page. */
 export interface CommunityOutstandingSummary {
   total_players: number;
   players_with_outstanding: number;
   total_outstanding_amount: number;
+  total_credit_amount: number;
 }
 
 export interface Pagination {
@@ -84,6 +100,12 @@ export interface Pagination {
   page_size: number;
   total_items: number;
   total_pages: number;
+}
+
+/** Paging params for the community outstanding/receipts endpoints (API defaults: page 1, page_size 20, clamped to 1..=100). Only `players` is paged. */
+export interface CommunityBillingQuery {
+  page?: number;
+  page_size?: number;
 }
 
 export interface CommunityOutstanding {
@@ -98,13 +120,16 @@ export interface CommunityReceiptPlayer {
   player_id: string;
   player_name: string;
   total_paid: number;
+  total_credit: number;
   receipts: ReceiptItem[];
 }
 
+/** Computed over every player in the community, so it is a correct total on any page. */
 export interface CommunityReceiptsSummary {
   total_players: number;
-  players_with_outstanding: number;
-  total_outstanding_amount: number;
+  players_with_payments: number;
+  total_paid_amount: number;
+  total_credit_amount: number;
 }
 
 export interface CommunityReceipts {
@@ -121,24 +146,29 @@ export interface CommunityBillingSummaryPlayer {
   status: string;
   total_paid: number;
   total_outstanding: number;
+  total_credit: number;
 }
 
 export interface CommunityBillingSummaryFees {
   total_required: number;
   total_paid: number;
   total_outstanding: number;
+  total_credit: number;
 }
 
 export interface CommunityBillingSummaryDeposits {
   total_deposits_paid: number;
   total_deposits_used: number;
+  total_overflow_payments: number;
   total_remaining: number;
+  total_credit: number;
 }
 
 export interface CommunityBillingSummaryBalance {
   total_required: number;
   total_paid: number;
   total_outstanding: number;
+  total_credit: number;
 }
 
 export interface CommunityBillingSummaryDetail {
