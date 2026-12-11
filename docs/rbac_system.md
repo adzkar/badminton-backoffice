@@ -142,7 +142,7 @@ INSERT INTO roles (id, name) VALUES
 **tournament_admins junction table**:
 
 - Links admin users to specific tournaments for contextual access control
-- Non-superadmin users can only manage tournaments they are assigned to
+- Non-superadmin users can only manage tournament-scoped resources in tournaments they are assigned to
 - Hard delete only (no soft delete)
 - Composite primary key: (tournament_id, user_id)
 
