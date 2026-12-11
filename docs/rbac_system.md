@@ -284,7 +284,7 @@ The system includes three test users for testing different permission levels:
 
 2. **admin@test.com** (password: admin123)
    - Role: admin
-   - Can access auth endpoints only
+   - Can access auth endpoints and tournament resources for assigned tournaments
 
 3. **viewer@test.com** (password: viewer123)
    - Role: viewer
@@ -303,7 +303,7 @@ TOKEN=$(curl -s -X POST http://localhost:3000/auth/login \
 curl -s http://localhost:3000/tournaments \
   -H "Authorization: Bearer $TOKEN" | jq
 
-# Test admin access to tournaments (should fail with 403)
+# Test admin access to tournaments (succeeds, filtered to assigned tournaments)
 TOKEN=$(curl -s -X POST http://localhost:3000/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"admin@test.com","password":"Admin123"}' | jq -r '.data.token')
@@ -326,7 +326,7 @@ The Postman collection generator scripts in `scripts/` need to be updated to tes
 
 ### Current Scripts
 
-- `gen_postman_auth.py` - Tests auth endpoints (login, register, profile, logout)
+- `gen_postman_auth.py` - Tests auth endpoints
 - `gen_postman_users.py` - Tests user CRUD operations
 - `gen_postman_tournaments.py` - Tests tournament CRUD operations
 - `gen_postman_roles.py` - Tests role listing
@@ -369,7 +369,7 @@ To properly test the RBAC system with Postman:
 # Test with superadmin (should succeed)
 BASE_URL=http://localhost:3000 LOGIN_PAYLOAD='{"email":"superadmin@test.com","password":"superadmin123"}' python3 scripts/gen_postman_tournaments.py
 
-# Test with admin (should fail with 403 on tournament endpoints)
+# Test with admin (succeeds with results filtered to assigned tournaments)
 BASE_URL=http://localhost:3000 LOGIN_PAYLOAD='{"email":"admin@test.com","password":"admin123"}' python3 scripts/gen_postman_tournaments.py
 ```
 
