@@ -8,7 +8,7 @@ import { Caption } from "@/components/text/Caption";
  * Text field with label, validation message and optional prefix/suffix icons. Controlled:
  * pass `value` and `onChange` (receives the change event). Show validation text with `error`
  * (typically from `FormValidator`), helper text with `message`. Wraps a native `<input>`; the
- * ref is forwarded. `PasswordInput` and `SearchInput` build on it.
+ * ref is forwarded. Pass `inputMode="numeric"` for score-like fields so phones show the number pad. `PasswordInput` and `SearchInput` build on it.
  *
  * @example
  * <Input name="name" label="Name" value={value} onChange={(e) => setValue(e.target.value)} error={error} />
@@ -19,6 +19,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     placeholder,
     name,
     type,
+    inputMode,
     value,
     onChange,
     onClick,
@@ -69,6 +70,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             id={name}
             name={name}
             type={type}
+            inputMode={inputMode}
             autoComplete={autoComplete}
             required={required}
             value={value}

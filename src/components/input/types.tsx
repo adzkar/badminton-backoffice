@@ -1,10 +1,19 @@
-import type { ChangeEvent, HTMLInputTypeAttribute, ReactNode, MouseEvent, JSX } from "react";
+import type {
+  ChangeEvent,
+  HTMLInputTypeAttribute,
+  ReactNode,
+  MouseEvent,
+  JSX,
+  HTMLAttributes,
+} from "react";
 
 export interface InputProps {
   label?: string;
   placeholder?: string;
   name: string;
   type?: HTMLInputTypeAttribute;
+  /** Virtual keyboard hint, e.g. `"numeric"` for scores. */
+  inputMode?: HTMLAttributes<HTMLInputElement>["inputMode"];
   value: string;
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
   onClick?: (e: MouseEvent<HTMLInputElement>) => void;
