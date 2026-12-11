@@ -6,6 +6,7 @@ import {
   useGetPlayerReceipts,
 } from "@/services/billing";
 import { useGetMatches } from "@/services/matches";
+import type { MatchListItem } from "@/types/matches";
 import { storage, StorageKey } from "@/utils/storage";
 import { Skeleton } from "@/components/loadingAnimation/Skeleton";
 import { intlFormatDate } from "@/utils/date";
@@ -19,6 +20,11 @@ function formatCurrency(amount: number | undefined | null) {
     style: "currency",
     currency: "IDR",
   });
+}
+
+/** Pairs and players can be unseeded (null in the API); show "TBD" instead of crashing. */
+function pairLabel(pair: MatchListItem["pair_a"] | null | undefined) {
+  return `${pair?.player_1?.name ?? "TBD"} / ${pair?.player_2?.name ?? "TBD"}`;
 }
 
 function SectionHeader({ title, icon }: { title: string; icon: string }) {
@@ -35,6 +41,9 @@ function SectionHeader({ title, icon }: { title: string; icon: string }) {
  *
  * Route: `/billing/players/$playerId` (see `docs/map/routes.md`).
  * Services: `billing`, `matches`, `players`.
+ *
+ * Credit (overpayment) cards appear only when non-zero. Matches tolerate
+ * unseeded pairs/players.
  */
 export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
@@ -60,6 +69,7 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
   const outstanding = outstandingRes?.data;
   const receipts = receiptsRes?.data;
   const matches = matchesRes?.data.items ?? [];
+  const totalMatches = matchesRes?.data.total ?? 0;
   const playerName = summary?.player_name ?? outstanding?.player_name ?? "";
 
   return (
@@ -130,6 +140,27 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
               value={formatCurrency(summary.overall_balance.total_outstanding)}
               highlight={(summary.overall_balance.total_outstanding ?? 0) > 0}
             />
+            {summary.registration_fee.credit > 0 && (
+              <SummaryCard
+                label="Registration Fee Credit"
+                value={formatCurrency(summary.registration_fee.credit)}
+                tone="success"
+              />
+            )}
+            {summary.shuttle_cock_usage.credit > 0 && (
+              <SummaryCard
+                label="Shuttle Credit"
+                value={formatCurrency(summary.shuttle_cock_usage.credit)}
+                tone="success"
+              />
+            )}
+            {summary.overall_balance.total_credit > 0 && (
+              <SummaryCard
+                label="Credit (Overpaid)"
+                value={formatCurrency(summary.overall_balance.total_credit)}
+                tone="success"
+              />
+            )}
           </div>
         ) : (
           <p className="text-secondary text-sm">No summary available.</p>
@@ -225,6 +256,14 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
                   {formatCurrency(receipts.total_paid)}
                 </span>
               </div>
+              {receipts.total_credit > 0 && (
+                <div className="mt-1 flex items-center justify-end gap-2">
+                  <span className="text-sm text-secondary">Credit</span>
+                  <span className="font-mono font-semibold text-[var(--color-success)]">
+                    {formatCurrency(receipts.total_credit)}
+                  </span>
+                </div>
+              )}
             </>
           ) : (
             <p className="text-secondary text-sm">No payment receipts found.</p>
@@ -235,6 +274,11 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
       {/* Matches Section */}
       <div className="mb-10">
         <SectionHeader title="Matches" icon="lucide:swords" />
+        {totalMatches > matches.length && (
+          <p className="text-secondary text-sm mb-3">
+            Showing the first {matches.length} of {totalMatches} matches.
+          </p>
+        )}
         {isLoadingMatches ? (
           <div className="space-y-2">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -245,40 +289,38 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
           <div className="card divide-y divide-[var(--color-border)]">
             {matches.map((match) => {
               const isPlayerInPairA =
-                match.pair_a.player_1.id === playerId || match.pair_a.player_2.id === playerId;
+                match.pair_a?.player_1?.id === playerId || match.pair_a?.player_2?.id === playerId;
               const myPair = isPlayerInPairA ? match.pair_a : match.pair_b;
               const opponentPair = isPlayerInPairA ? match.pair_b : match.pair_a;
               const myScore = isPlayerInPairA
-                ? match.winner_id === match.pair_a.id
+                ? match.winner_id === match.pair_a?.id
                   ? match.winner_score
                   : match.loser_score
-                : match.winner_id === match.pair_b.id
+                : match.winner_id === match.pair_b?.id
                   ? match.winner_score
                   : match.loser_score;
               const opponentScore = isPlayerInPairA
-                ? match.winner_id === match.pair_b.id
+                ? match.winner_id === match.pair_b?.id
                   ? match.winner_score
                   : match.loser_score
-                : match.winner_id === match.pair_a.id
+                : match.winner_id === match.pair_a?.id
                   ? match.winner_score
                   : match.loser_score;
               const isWinner =
                 match.status === "completed" &&
                 (isPlayerInPairA
-                  ? match.winner_id === match.pair_a.id
-                  : match.winner_id === match.pair_b.id);
+                  ? match.winner_id === match.pair_a?.id
+                  : match.winner_id === match.pair_b?.id);
               const isCompleted = match.status === "completed" || match.status === "walkover";
 
               return (
                 <div key={match.id} className="flex items-center justify-between py-3 px-4 gap-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="text-sm font-medium capitalize truncate">
-                        {myPair.player_1.name} / {myPair.player_2.name}
-                      </p>
+                      <p className="text-sm font-medium capitalize truncate">{pairLabel(myPair)}</p>
                       <span className="text-xs text-secondary">vs</span>
                       <p className="text-sm text-secondary capitalize truncate">
-                        {opponentPair.player_1.name} / {opponentPair.player_2.name}
+                        {pairLabel(opponentPair)}
                       </p>
                     </div>
                     <div className="flex items-center gap-2 mt-0.5 flex-wrap text-xs text-secondary">
@@ -352,17 +394,19 @@ interface SummaryCardProps {
   label: string;
   value: string;
   highlight?: boolean;
+  tone?: "success";
 }
 
-function SummaryCard({ label, value, highlight = false }: SummaryCardProps) {
+function SummaryCard({ label, value, highlight = false, tone }: SummaryCardProps) {
+  const color = highlight
+    ? "text-[var(--color-error)]"
+    : tone === "success"
+      ? "text-[var(--color-success)]"
+      : "";
   return (
     <div className="card p-4">
       <p className="text-xs text-secondary mb-1">{label}</p>
-      <p
-        className={`font-mono text-lg font-semibold ${highlight ? "text-[var(--color-error)]" : ""}`}
-      >
-        {value}
-      </p>
+      <p className={`font-mono text-lg font-semibold ${color}`}>{value}</p>
     </div>
   );
 }
