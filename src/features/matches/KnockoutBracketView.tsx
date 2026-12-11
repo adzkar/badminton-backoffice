@@ -43,7 +43,7 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
     all: true,
   });
 
-  const { data: roundsData } = useGetRounds(phaseId);
+  const { data: roundsData } = useGetRounds(phaseId, { all: true });
   const { data: playerPairsData } = useGetPlayerPairs(tournamentId, {
     all: true,
   });

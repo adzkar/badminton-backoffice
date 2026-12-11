@@ -5,6 +5,7 @@ import { storage, StorageKey } from "@/utils/storage";
 import { TOURNAMENT_CHANGE_EVENT } from "@/constants/tournament";
 import { Input } from "@/components/input/Input";
 import { Dialog } from "@/components/dialog";
+import { useDebounce } from "@/hooks/useDebounce";
 import type { Tournament, TournamentStatus } from "@/types/tournaments";
 
 const STATUS_CONFIG: Record<TournamentStatus, { label: string; dot: string; badge: string }> = {
@@ -107,10 +108,11 @@ type SelectTournamentDialogProps = {
 
 export function SelectTournamentDialog({ isOpen, onClose }: SelectTournamentDialogProps) {
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search);
 
   const { data, isLoading, isError } = useGetTournaments({
     all: true,
-    search: search || undefined,
+    search: debouncedSearch || undefined,
   });
 
   const tournaments = data?.data?.items ?? [];
