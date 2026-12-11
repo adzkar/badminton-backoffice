@@ -27,7 +27,7 @@ import { TRANSACTION_TYPE_OPTIONS } from "@/constants/transaction";
 import { usePlayersInfinite } from "@/services/players/usePlayersInfinite";
 
 const ACTIONS_COL_SPAN = 1;
-const PAYOUT_LOCK_HINT = "Created by prize payout. Void the payout in Prize ranks to change it.";
+const PAYOUT_LOCK_HINT = "Managed by prize payout; void the payout to change it.";
 
 /**
  * Payment ledger: filters (search, player, type), inline add/edit row, delete.
