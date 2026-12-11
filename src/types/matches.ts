@@ -162,6 +162,8 @@ export interface GeneratedBracket {
 }
 
 export interface ListMatchesQuery {
+  /** Fetch every page (100 per request) and ignore `page`/`page_size`. */
+  all?: boolean;
   page?: number;
   page_size?: number;
   phase_id?: string;

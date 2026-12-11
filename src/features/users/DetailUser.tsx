@@ -70,7 +70,7 @@ export const DetailUser = (props: DetailUserProps) => {
   const { isOpen, onClose, id } = props;
 
   const { data, isLoading } = useGetUser(id);
-  const { data: tournamentsData } = useGetTournaments();
+  const { data: tournamentsData } = useGetTournaments({ all: true });
 
   const tournamentMap = useMemo(() => {
     const map = new Map<string, string>();

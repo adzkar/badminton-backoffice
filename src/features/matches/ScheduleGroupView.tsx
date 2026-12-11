@@ -42,16 +42,13 @@ export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
 
   const { data: matchesData, isLoading: matchesLoading } = useGetMatches(tournamentId, {
     phase_id: phaseId,
-    page: 1,
-    page_size: 200,
+    all: true,
   });
   const { data: groupsData, isLoading: groupsLoading } = useGetGroups(tournamentId, {
-    page: 1,
-    page_size: 100,
+    all: true,
   });
   const { data: playerPairsData } = useGetPlayerPairs(tournamentId, {
-    page: 1,
-    page_size: 100,
+    all: true,
   });
 
   const startMatchMutation = useStartMatch(tournamentId);

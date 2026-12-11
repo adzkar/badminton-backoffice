@@ -43,8 +43,7 @@ export const KnockoutListView = (props: KnockoutListViewProps) => {
   });
 
   const { data: playerPairsData } = useGetPlayerPairs(tournamentId, {
-    page: 1,
-    page_size: 100,
+    all: true,
   });
 
   // Mutations

@@ -40,14 +40,12 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
 
   const { data: matchesData, refetch: refetchMatches } = useGetMatches(tournamentId, {
     phase_id: phaseId,
-    page: 1,
-    page_size: 100,
+    all: true,
   });
 
-  const { data: roundsData } = useGetRounds(phaseId);
+  const { data: roundsData } = useGetRounds(phaseId, { all: true });
   const { data: playerPairsData } = useGetPlayerPairs(tournamentId, {
-    page: 1,
-    page_size: 100,
+    all: true,
   });
 
   const startMatchMutation = useStartMatch(tournamentId);

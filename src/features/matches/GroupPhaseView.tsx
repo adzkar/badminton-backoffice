@@ -61,9 +61,9 @@ export const GroupPhaseView = (props: PhaseViewProps) => {
 
   const queryClient = useQueryClient();
 
-  const { data: courtsData } = useGetCourts(tournamentId);
-  const { data: communitiesData } = useGetCommunities(tournamentId);
-  const { data: playerPairsData } = useGetPlayerPairs(tournamentId);
+  const { data: courtsData } = useGetCourts(tournamentId, { all: true });
+  const { data: communitiesData } = useGetCommunities(tournamentId, { all: true });
+  const { data: playerPairsData } = useGetPlayerPairs(tournamentId, { all: true });
 
   // Mutations
   const startMatchMutation = useStartMatch(tournamentId);

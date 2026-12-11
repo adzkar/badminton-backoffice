@@ -23,8 +23,7 @@ export function SchedulePage() {
   const [activePhaseId, setActivePhaseId] = useState<string | null>(search.phase ?? null);
 
   const { data: phasesData, isLoading: phasesLoading } = useGetPhases(tournamentId, {
-    page: 1,
-    page_size: 100,
+    all: true,
   });
 
   const phases = phasesData?.data.items ?? [];
