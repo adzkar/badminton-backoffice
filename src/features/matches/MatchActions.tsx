@@ -1,0 +1,194 @@
+import { Fragment, useState, type MouseEvent } from "react";
+import { Icon } from "@iconify/react";
+import { Button } from "@/components/button/Button";
+import { Popover } from "@/components/popover/Popover";
+import type { MatchStatus } from "@/types/matches";
+import type { MatchCardActions } from "./useMatchActions";
+
+/** The match fields that decide which actions are valid (fits list items and bracket nodes). */
+export interface MatchActionTarget {
+  id: string;
+  status?: MatchStatus;
+  pair_a?: unknown;
+  pair_b?: unknown;
+  scheduled_at?: string | null;
+  court?: unknown;
+}
+
+interface MatchActionsProps extends Partial<MatchCardActions> {
+  match: MatchActionTarget;
+  onEditMatch?: (matchId: string) => void;
+  onViewDetail?: (matchId: string) => void;
+}
+
+interface ActionItem {
+  key: string;
+  label: string;
+  run: () => void;
+  danger?: boolean;
+}
+
+type ActionGroup = { label: string; items: ActionItem[] };
+
+/**
+ * One labelled primary action plus a labelled "Actions" menu for a match. Used by
+ * `ScheduleMatchCard`, `MatchesList` and `BracketTree` so every match view offers the
+ * same actions; spread `cardActions` from `useMatchActions` into it.
+ *
+ * Primary action by status: `created` → Seed; `pending` with both pairs → Start;
+ * `pending` missing a pair → Seed; `ongoing` → Enter score; `completed` → Correct score;
+ * `walkover` → none. The menu groups the remaining valid actions (Result / Schedule /
+ * Slots / View detail); danger actions live only in the menu.
+ *
+ * Pitfalls:
+ * - Actions whose handler is not passed are hidden, so omit a handler to hide an action.
+ * - Walkover needs both pairs seeded (`WalkoverModal` cannot pick a winner otherwise).
+ * - Clicks do not propagate, so it is safe inside a clickable card.
+ *
+ * @example
+ * <MatchActions match={match} {...cardActions} onViewDetail={openDetail} />
+ */
+export const MatchActions = (props: MatchActionsProps) => {
+  const {
+    match,
+    onStartMatch,
+    onCompleteMatch,
+    onWalkoverMatch,
+    onCorrectScore,
+    onSeedMatch,
+    onUnseedMatchA,
+    onUnseedMatchB,
+    onResetMatch,
+    onClearScheduleMatch,
+    onEditMatch,
+    onViewDetail,
+  } = props;
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const status = match.status ?? "pending";
+  const hasPairA = !!match.pair_a;
+  const hasPairB = !!match.pair_b;
+  const isSeeded = hasPairA && hasPairB;
+  const isOpenForResult = status === "pending" || status === "ongoing";
+  const canSeed = !isSeeded && (status === "created" || status === "pending");
+
+  const action = (
+    key: string,
+    label: string,
+    handler: ((id: string) => void) | undefined,
+    when: boolean,
+    danger = false,
+  ): ActionItem | null =>
+    handler && when ? { key, label, run: () => handler(match.id), danger } : null;
+
+  const seed = action("seed", "Seed pair", onSeedMatch, canSeed);
+  const start = action("start", "Start", onStartMatch, status === "pending" && isSeeded);
+  const enterScore = action("complete", "Enter score", onCompleteMatch, status === "ongoing");
+  const correct = action("correct", "Correct score", onCorrectScore, status === "completed");
+  const primary = start ?? enterScore ?? correct ?? seed;
+
+  const groups: ActionGroup[] = [
+    {
+      label: "Result",
+      items: [
+        action("walkover", "Walkover", onWalkoverMatch, isOpenForResult && isSeeded),
+        action(
+          "reset",
+          "Reset match",
+          onResetMatch,
+          status === "completed" || status === "walkover",
+          true,
+        ),
+      ].filter((item): item is ActionItem => !!item),
+    },
+    {
+      label: "Schedule",
+      items: [
+        action("edit", "Edit match", onEditMatch, status === "pending"),
+        action(
+          "clear-schedule",
+          "Clear schedule",
+          onClearScheduleMatch,
+          !!(match.scheduled_at || match.court),
+          true,
+        ),
+      ].filter((item): item is ActionItem => !!item),
+    },
+    {
+      label: "Slots",
+      items: [
+        primary === seed ? null : seed,
+        action("unseed-a", "Unseed pair A", onUnseedMatchA, hasPairA, true),
+        action("unseed-b", "Unseed pair B", onUnseedMatchB, hasPairB, true),
+      ].filter((item): item is ActionItem => !!item),
+    },
+    {
+      label: "",
+      items: [action("detail", "View detail", onViewDetail, true)].filter(
+        (item): item is ActionItem => !!item,
+      ),
+    },
+  ].filter((group) => group.items.length > 0);
+
+  const stop = (event: MouseEvent) => event.stopPropagation();
+
+  const runFromMenu = (item: ActionItem) => {
+    setIsMenuOpen(false);
+    item.run();
+  };
+
+  return (
+    <div className="flex items-center justify-end gap-1" onClick={stop}>
+      {primary && (
+        <Button variant="filled" color="primary" size="small" onClick={primary.run}>
+          {primary.label}
+        </Button>
+      )}
+      {groups.length > 0 && (
+        <Popover
+          id={`match-actions-${match.id}`}
+          position="bottom-left"
+          isOpen={isMenuOpen}
+          onOpenChange={setIsMenuOpen}
+          ariaLabel="Match actions"
+          trigger={
+            <Button
+              variant="text"
+              color="other"
+              size="small"
+              icon={<Icon icon="ri:more-fill" className="w-4 h-4" />}
+              aria-label="Match actions"
+            >
+              Actions
+            </Button>
+          }
+        >
+          <div className="flex flex-col p-1 min-w-40" onClick={stop}>
+            {groups.map((group, index) => (
+              <Fragment key={group.label || "detail"}>
+                {index > 0 && <div className="my-1 border-t border-[var(--color-border)]" />}
+                {group.label && (
+                  <span className="px-3 pt-1 text-xs text-[var(--color-text-tertiary)]">
+                    {group.label}
+                  </span>
+                )}
+                {group.items.map((item) => (
+                  <Button
+                    key={item.key}
+                    variant="text"
+                    color={item.danger ? "danger" : "primary"}
+                    size="small"
+                    className="justify-start"
+                    onClick={() => runFromMenu(item)}
+                  >
+                    {item.label}
+                  </Button>
+                ))}
+              </Fragment>
+            ))}
+          </div>
+        </Popover>
+      )}
+    </div>
+  );
+};
