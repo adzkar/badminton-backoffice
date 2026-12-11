@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Chip } from "@/components/chip/Chip";
 import { useGetCourts } from "@/services/courts";
 import { useGetMatches } from "@/services/matches";
+import { formatPairLabel } from "@/utils/pair";
 import { storage, StorageKey } from "@/utils/storage";
 
 type CourtStatusType = "available" | "live" | "maintenance";
@@ -69,13 +70,6 @@ function LoadingSkeleton() {
   );
 }
 
-function formatPairLabel(pair: {
-  player_1?: { name: string } | null;
-  player_2?: { name: string } | null;
-}): string {
-  return `${pair.player_1?.name ?? "TBD"} / ${pair.player_2?.name ?? "TBD"}`;
-}
-
 export function DashboardCourtStatus() {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
 
@@ -99,8 +93,8 @@ export function DashboardCourtStatus() {
     const courtMatchMap = new Map<string, string>();
     for (const match of ongoingMatches) {
       if (match.court) {
-        const pairALabel = match.pair_a ? formatPairLabel(match.pair_a) : "TBD";
-        const pairBLabel = match.pair_b ? formatPairLabel(match.pair_b) : "TBD";
+        const pairALabel = formatPairLabel(match.pair_a);
+        const pairBLabel = formatPairLabel(match.pair_b);
         courtMatchMap.set(match.court.id, `${pairALabel} vs ${pairBLabel}`);
       }
     }

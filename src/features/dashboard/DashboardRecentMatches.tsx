@@ -7,6 +7,7 @@ import { Table } from "@/components/table/Table";
 import type { InitRecordType, TableColumn } from "@/components/table/type";
 import type { MatchStatus } from "@/types/matches";
 import { useGetMatches } from "@/services/matches";
+import { formatPairLabel } from "@/utils/pair";
 import { storage, StorageKey } from "@/utils/storage";
 import { dataSourceFormatter } from "@/utils/table";
 import { useNavigate } from "@tanstack/react-router";
@@ -32,13 +33,6 @@ const STATUS_CHIP_MAP = {
   pending: { color: "neutral" as const, children: "Scheduled" },
   walkover: { color: "warning" as const, children: "Walkover" },
 } as const;
-
-function formatPairName(pair: {
-  player_1?: { name: string } | null;
-  player_2?: { name: string } | null;
-}): string {
-  return `${pair.player_1?.name ?? "TBD"} / ${pair.player_2?.name ?? "TBD"}`;
-}
 
 function formatScore(winnerScore: number | null, loserScore: number | null): string | null {
   if (winnerScore === null || loserScore === null) return null;
@@ -114,8 +108,8 @@ export function DashboardRecentMatches() {
     const items = data?.data.items ?? [];
     const formatted = items.map((match) => ({
       id: match.id,
-      pairA: match.pair_a ? formatPairName(match.pair_a) : "TBD",
-      pairB: match.pair_b ? formatPairName(match.pair_b) : "TBD",
+      pairA: formatPairLabel(match.pair_a),
+      pairB: formatPairLabel(match.pair_b),
       round: match.round_id?.name ?? "—",
       score: formatScore(match.winner_score, match.loser_score),
       status: match.status,

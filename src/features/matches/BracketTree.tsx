@@ -6,6 +6,7 @@ import { Tooltip } from "@/components/tooltip/Tooltip";
 import type { BracketRoundData, BracketMatchData } from "./type";
 import { MATCH_STATUS_CONFIG } from "./type";
 import { intlFormatDateWithTime } from "@/utils/date";
+import { formatPairLabel } from "@/utils/pair";
 
 interface BracketTreeProps {
   rounds: BracketRoundData[];
@@ -281,7 +282,7 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium truncate">
-                    {`${match.pair_a?.player_1?.name ?? "TBD"} / ${match.pair_a?.player_2?.name ?? "TBD"}`}
+                    {formatPairLabel(match.pair_a)}
                   </div>
                   <div className="text-xs text-muted truncate">
                     {match.pair_a?.player_1?.community?.name}
@@ -333,7 +334,7 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium truncate">
-                    {`${match.pair_b?.player_1?.name ?? "TBD"} / ${match.pair_b?.player_2?.name ?? "TBD"}`}
+                    {formatPairLabel(match.pair_b)}
                   </div>
                   <div className="text-xs text-muted truncate">
                     {match.pair_b?.player_1?.community?.name}

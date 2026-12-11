@@ -3,6 +3,7 @@ import { Button } from "@/components/button/Button";
 import { Chip } from "@/components/chip/Chip";
 import { Tooltip } from "@/components/tooltip/Tooltip";
 import { intlFormatDateWithTime } from "@/utils/date";
+import { formatPairLabel } from "@/utils/pair";
 import type { MatchListItem } from "@/types/matches";
 import { MATCH_STATUS_CONFIG } from "./type";
 
@@ -41,12 +42,8 @@ export const ScheduleMatchCard = (props: ScheduleMatchCardProps) => {
 
   const statusCfg = MATCH_STATUS_CONFIG[match.status];
 
-  const pairAName = match.pair_a
-    ? `${match.pair_a.player_1?.name ?? "?"} / ${match.pair_a.player_2?.name ?? "?"}`
-    : "TBD";
-  const pairBName = match.pair_b
-    ? `${match.pair_b.player_1?.name ?? "?"} / ${match.pair_b.player_2?.name ?? "?"}`
-    : "TBD";
+  const pairAName = formatPairLabel(match.pair_a, "?");
+  const pairBName = formatPairLabel(match.pair_b, "?");
 
   const communityAName = match.pair_a?.player_1?.community?.name ?? null;
   const communityBName = match.pair_b?.player_1?.community?.name ?? null;

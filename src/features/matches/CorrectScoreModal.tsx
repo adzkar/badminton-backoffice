@@ -5,6 +5,7 @@ import { Select } from "@/components/input/Select";
 import { Input } from "@/components/input/Input";
 import type { SelectOption } from "@/components/input/types";
 import type { MatchListItem, CorrectScoreRequest } from "@/types/matches";
+import { formatPairLabel } from "@/utils/pair";
 
 export interface CorrectScoreModalProps {
   match: MatchListItem;
@@ -30,18 +31,15 @@ export const CorrectScoreModal = (props: CorrectScoreModalProps) => {
     },
   });
 
-  const pairLabel = (pair: typeof match.pair_a | undefined) =>
-    pair ? `${pair.player_1?.name ?? "TBD"} / ${pair.player_2?.name ?? "TBD"}` : "TBD";
-
   const winnerOptions: SelectOption<string>[] = [match.pair_a, match.pair_b].flatMap((pair) =>
-    pair ? [{ label: pairLabel(pair), value: pair.id }] : [],
+    pair ? [{ label: formatPairLabel(pair), value: pair.id }] : [],
   );
 
   return (
     <Dialog isOpen={isOpen} onClose={onClose} title="Correct Score" className="min-w-96">
       <div className="mb-4">
         <div className="text-sm text-secondary mb-2">
-          {pairLabel(match.pair_a)} vs {pairLabel(match.pair_b)}
+          {formatPairLabel(match.pair_a)} vs {formatPairLabel(match.pair_b)}
         </div>
         <div className="text-xs text-muted">
           Current score: {match.winner_score || 0} - {match.loser_score || 0}

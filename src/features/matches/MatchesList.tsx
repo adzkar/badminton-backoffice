@@ -6,6 +6,7 @@ import type { TableColumn } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
 import { dataSourceFormatter } from "@/utils/table";
 import { intlFormatDateWithTime } from "@/utils/date";
+import { formatPairLabel } from "@/utils/pair";
 import type { MatchListItem } from "@/types/matches";
 import { MATCH_STATUS_CONFIG } from "./type";
 import { Tooltip } from "@/components/tooltip/Tooltip";
@@ -62,14 +63,8 @@ export const MatchesList = (props: MatchesListProps) => {
     {
       label: "Players",
       fnDataIndex: (r) => {
-        const pairA = r.pair_a;
-        const pairB = r.pair_b;
-        if (!pairA || !pairB) return "TBD";
-        const p1 = pairA.player_1?.name ?? "TBD";
-        const p2 = pairA.player_2?.name ?? "TBD";
-        const p3 = pairB.player_1?.name ?? "TBD";
-        const p4 = pairB.player_2?.name ?? "TBD";
-        return `${p1}/${p2} vs ${p3}/${p4}`;
+        if (!r.pair_a || !r.pair_b) return "TBD";
+        return `${formatPairLabel(r.pair_a)} vs ${formatPairLabel(r.pair_b)}`;
       },
       render: (r) => {
         const pairA = r.pair_a;
@@ -77,10 +72,8 @@ export const MatchesList = (props: MatchesListProps) => {
         if (!pairA || !pairB) {
           return <span className="text-muted text-sm">TBD</span>;
         }
-        const p1Name = pairA.player_1?.name ?? "TBD";
-        const p2Name = pairA.player_2?.name ?? "TBD";
-        const p3Name = pairB.player_1?.name ?? "TBD";
-        const p4Name = pairB.player_2?.name ?? "TBD";
+        const pairALabel = formatPairLabel(pairA);
+        const pairBLabel = formatPairLabel(pairB);
         const communityA = pairA.player_1?.community?.name ?? "-";
         const communityB = pairB.player_1?.community?.name ?? "-";
         const groupName = pairA.group?.name ?? "-";
@@ -88,9 +81,9 @@ export const MatchesList = (props: MatchesListProps) => {
         return (
           <div className="text-sm">
             <div className="font-medium">
-              {p1Name} / {p2Name}
+              {pairALabel}
               <span className="text-muted mx-1">vs</span>
-              {p3Name} / {p4Name}
+              {pairBLabel}
             </div>
             <div className="text-secondary text-xs">
               {communityA} vs {communityB} · {groupName}
