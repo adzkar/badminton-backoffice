@@ -26,12 +26,24 @@ export const Header = ({ onMenuToggle, sidebarCollapsed }: HeaderProps) => {
     limit: 20,
   });
 
+  const selectedTournamentName = storage.get(StorageKey.ActiveTournamentName);
+
   const tournamentOptions = useMemo(() => {
-    return tournaments.map((tournament: Tournament) => ({
+    const options = tournaments.map((tournament: Tournament) => ({
       value: tournament.id,
       label: tournament.name,
     }));
-  }, [tournaments]);
+
+    if (
+      !selectedTournamentId ||
+      !selectedTournamentName ||
+      options.some((option) => option.value === selectedTournamentId)
+    ) {
+      return options;
+    }
+
+    return [{ value: selectedTournamentId, label: selectedTournamentName }, ...options];
+  }, [tournaments, selectedTournamentId, selectedTournamentName]);
 
   const handleTournamentChange = (value: string) => {
     const selectedTournament = tournamentOptions.find((opt) => opt.value === value);
