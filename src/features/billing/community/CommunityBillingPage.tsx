@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -47,7 +47,9 @@ function SectionHeader({ title, icon }: { title: string; icon: string }) {
  *
  * Outstanding and receipts are paged per player (API max 100 per page); their
  * totals come from the server `summary`, which covers every player. Never sum
- * the visible page. Matches tolerate unseeded pairs/players.
+ * the visible page. Pagination follows `pagination.total_items` (not the rows
+ * on the current page) and out-of-range pages clamp back into range. Matches
+ * tolerate unseeded pairs/players.
  */
 export function CommunityBillingPage({ communityId }: CommunityBillingPageProps) {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
@@ -100,6 +102,18 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
   }, {});
 
   const communityName = summary?.community_name ?? outstanding?.community_name ?? "";
+
+  useEffect(() => {
+    if (!outstanding) return;
+    const lastPage = Math.max(1, outstanding.pagination.total_pages);
+    if (outstandingPage > lastPage) setOutstandingPage(lastPage);
+  }, [outstanding, outstandingPage]);
+
+  useEffect(() => {
+    if (!receipts) return;
+    const lastPage = Math.max(1, receipts.pagination.total_pages);
+    if (receiptsPage > lastPage) setReceiptsPage(lastPage);
+  }, [receipts, receiptsPage]);
 
   return (
     <>
@@ -196,7 +210,7 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
                 <Skeleton key={i} className="h-24 rounded-[var(--radius-md)]" />
               ))}
             </div>
-          ) : outstanding && outstanding.players.length > 0 ? (
+          ) : outstanding && outstanding.pagination.total_items > 0 ? (
             <div className="space-y-4">
               {outstanding.players.map((player) => (
                 <div key={player.player_id} className="card">
@@ -234,6 +248,9 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
                   </div>
                 </div>
               ))}
+              {outstanding.players.length === 0 && (
+                <p className="text-secondary text-sm">No players on this page.</p>
+              )}
               <div className="flex items-center justify-end gap-2 pt-1">
                 <span className="text-sm text-secondary">Total Community Outstanding</span>
                 <span className="font-mono font-semibold text-[var(--color-error)]">
@@ -267,7 +284,7 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
                 <Skeleton key={i} className="h-24 rounded-[var(--radius-md)]" />
               ))}
             </div>
-          ) : receipts && receipts.players.length > 0 ? (
+          ) : receipts && receipts.pagination.total_items > 0 ? (
             <div className="space-y-4">
               {receipts.players.map((player) => (
                 <div key={player.player_id} className="card">
@@ -306,6 +323,9 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
                   </div>
                 </div>
               ))}
+              {receipts.players.length === 0 && (
+                <p className="text-secondary text-sm">No players on this page.</p>
+              )}
               <div className="flex items-center justify-end gap-2 pt-1">
                 <span className="text-sm text-secondary">Total Community Paid</span>
                 <span className="font-mono font-semibold text-[var(--color-success)]">
