@@ -33,8 +33,11 @@ const STATUS_CHIP_MAP = {
   walkover: { color: "warning" as const, children: "Walkover" },
 } as const;
 
-function formatPairName(pair: { player_1: { name: string }; player_2: { name: string } }): string {
-  return `${pair.player_1.name} / ${pair.player_2.name}`;
+function formatPairName(pair: {
+  player_1?: { name: string } | null;
+  player_2?: { name: string } | null;
+}): string {
+  return `${pair.player_1?.name ?? "TBD"} / ${pair.player_2?.name ?? "TBD"}`;
 }
 
 function formatScore(winnerScore: number | null, loserScore: number | null): string | null {

@@ -69,8 +69,11 @@ function LoadingSkeleton() {
   );
 }
 
-function formatPairLabel(pair: { player_1: { name: string }; player_2: { name: string } }): string {
-  return `${pair.player_1.name} / ${pair.player_2.name}`;
+function formatPairLabel(pair: {
+  player_1?: { name: string } | null;
+  player_2?: { name: string } | null;
+}): string {
+  return `${pair.player_1?.name ?? "TBD"} / ${pair.player_2?.name ?? "TBD"}`;
 }
 
 export function DashboardCourtStatus() {

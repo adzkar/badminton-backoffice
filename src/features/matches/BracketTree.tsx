@@ -281,10 +281,10 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium truncate">
-                    {`${match.pair_a?.player_1.name} / ${match.pair_a?.player_2.name}`}
+                    {`${match.pair_a?.player_1?.name ?? "TBD"} / ${match.pair_a?.player_2?.name ?? "TBD"}`}
                   </div>
                   <div className="text-xs text-muted truncate">
-                    {match.pair_a?.player_1.community.name}
+                    {match.pair_a?.player_1?.community?.name}
                   </div>
                 </div>
                 {match.winner_id === match.pair_a?.id && match.winner_score != null && (
@@ -333,10 +333,10 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium truncate">
-                    {`${match.pair_b?.player_1.name} / ${match.pair_b?.player_2.name}`}
+                    {`${match.pair_b?.player_1?.name ?? "TBD"} / ${match.pair_b?.player_2?.name ?? "TBD"}`}
                   </div>
                   <div className="text-xs text-muted truncate">
-                    {match.pair_b?.player_1.community.name}
+                    {match.pair_b?.player_1?.community?.name}
                   </div>
                 </div>
                 {match.winner_id === match.pair_b?.id && match.winner_score != null && (

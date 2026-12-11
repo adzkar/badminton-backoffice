@@ -30,23 +30,18 @@ export const CompleteMatchModal = (props: CompleteMatchModalProps) => {
     },
   });
 
-  const winnerOptions: SelectOption<string>[] = [
-    {
-      label: `${match.pair_a.player_1.name} / ${match.pair_a.player_2.name}`,
-      value: match.pair_a.id,
-    },
-    {
-      label: `${match.pair_b.player_1.name} / ${match.pair_b.player_2.name}`,
-      value: match.pair_b.id,
-    },
-  ];
+  const pairLabel = (pair: typeof match.pair_a | undefined) =>
+    pair ? `${pair.player_1?.name ?? "TBD"} / ${pair.player_2?.name ?? "TBD"}` : "TBD";
+
+  const winnerOptions: SelectOption<string>[] = [match.pair_a, match.pair_b].flatMap((pair) =>
+    pair ? [{ label: pairLabel(pair), value: pair.id }] : [],
+  );
 
   return (
     <Dialog isOpen={isOpen} onClose={onClose} title="Complete Match" className="min-w-96">
       <div className="mb-4">
         <div className="text-sm text-secondary mb-2">
-          {match.pair_a.player_1.name} / {match.pair_a.player_2.name} vs{" "}
-          {match.pair_b.player_1.name} / {match.pair_b.player_2.name}
+          {pairLabel(match.pair_a)} vs {pairLabel(match.pair_b)}
         </div>
       </div>
 
