@@ -7,7 +7,7 @@ import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
 import { Select } from "@/components/input/Select";
 import { Table } from "@/components/table/Table";
-import type { TableColumn } from "@/components/table/type";
+import type { TableColumn, TableCardLayout } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
 import { useDebounce } from "@/hooks/useDebounce";
 import { dataSourceFormatter } from "@/utils/table";
@@ -23,9 +23,11 @@ import { UnregisterPlayer } from "./UnregisterPlayer";
 import { PlayerQRModal } from "./PlayerQRModal";
 import type { SelectOption } from "@/components/input/types";
 import { Tooltip } from "@/components/tooltip/Tooltip";
+import { Popover } from "@/components/popover/Popover";
 
 /**
  * Player list with search and community filter; create, update, delete, detail, register/unregister for the active tournament, and the player QR modal.
+ * Below `md` rows render as cards (Table `cardLayout`) with labelled Register/Unregister and QR buttons, so no action depends on a tooltip.
  *
  * Route: `/players` (see `docs/map/routes.md`).
  * Services: `players`, `player-registration`.
@@ -44,6 +46,7 @@ export function PlayersPage() {
   const [registerPlayerId, setRegisterPlayerId] = useState<string | null>(null);
   const [unregisterPlayerId, setUnregisterPlayerId] = useState<string | null>(null);
   const [qrPlayer, setQrPlayer] = useState<{ id: string; name: string } | null>(null);
+  const [menuPlayerId, setMenuPlayerId] = useState<string | null>(null);
 
   const debouncedSearch = useDebounce(search);
 
@@ -185,6 +188,93 @@ export function PlayersPage() {
     },
   ];
 
+  const openFromMenu = (open: () => void) => {
+    setMenuPlayerId(null);
+    open();
+  };
+
+  const cardLayout: TableCardLayout<PlayerDataSource> = {
+    title: (r) => <span className="capitalize">{r.name}</span>,
+    status: (r) => (
+      <Chip color={r.registration.registered ? "success" : "neutral"} size="sm">
+        {r.registration.registered ? "Registered" : "Not registered"}
+      </Chip>
+    ),
+    facts: [
+      { label: "Community", render: (r) => r.community.name },
+      { label: "Phone", render: (r) => r.phone ?? "-" },
+    ],
+    primaryAction: (r) => (
+      <div className="flex gap-2 [&>*]:flex-1">
+        <Button
+          variant="outlined"
+          color={r.registration.registered ? "danger" : "primary"}
+          icon={
+            <Icon
+              icon={r.registration.registered ? "lucide:user-minus" : "lucide:user-check"}
+              className="w-4 h-4"
+            />
+          }
+          onClick={() =>
+            r.registration.registered ? setUnregisterPlayerId(r.id) : setRegisterPlayerId(r.id)
+          }
+        >
+          {r.registration.registered ? "Unregister" : "Register"}
+        </Button>
+        <Button
+          variant="outlined"
+          color="primary"
+          icon={<Icon icon="lucide:qr-code" className="w-4 h-4" />}
+          onClick={() => setQrPlayer({ id: r.id, name: r.name })}
+        >
+          QR code
+        </Button>
+      </div>
+    ),
+    menu: (r) => (
+      <Popover
+        id={`player-menu-${r.id}`}
+        position="bottom-left"
+        isOpen={menuPlayerId === r.id}
+        onOpenChange={(open) => setMenuPlayerId(open ? r.id : null)}
+        ariaLabel="More actions"
+        trigger={
+          <Button
+            variant="text"
+            color="primary"
+            size="small"
+            icon={<Icon icon="lucide:more-vertical" className="w-4 h-4" />}
+            aria-label="More actions"
+          />
+        }
+      >
+        <div className="flex flex-col p-1 min-w-36">
+          <Button
+            variant="text"
+            color="primary"
+            onClick={() => openFromMenu(() => setDetailPlayerId(r.id))}
+          >
+            Detail
+          </Button>
+          <Button
+            variant="text"
+            color="primary"
+            onClick={() => openFromMenu(() => setUpdatePlayerId(r.id))}
+          >
+            Edit
+          </Button>
+          <Button
+            variant="text"
+            color="danger"
+            onClick={() => openFromMenu(() => setDeletePlayerId(r.id))}
+          >
+            Delete
+          </Button>
+        </div>
+      </Popover>
+    ),
+  };
+
   return (
     <>
       <CreatePlayer
@@ -287,6 +377,7 @@ export function PlayersPage() {
       <Table
         tableId="players"
         columns={playerColumns}
+        cardLayout={cardLayout}
         dataSource={players}
         isLoading={isLoading}
         emptyText="No players found."
