@@ -1,7 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import { useState, useEffect, useCallback } from "react";
 import { tournamentEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
+import { useInfiniteList } from "../useInfiniteList";
 import { queryKeys } from "./queryKeys";
 import type { Tournament, ListTournamentsQuery } from "@/types/tournaments";
 import type { ListResponse } from "@/types/common";
@@ -48,55 +47,28 @@ export function useTournamentsInfinite(
   options: UseTournamentsInfiniteOptions = {},
 ): TournamentsInfiniteResult {
   const { search = "", limit = DEFAULT_PAGE_SIZE, includeDeleted = false } = options;
-  const [page, setPage] = useState(1);
-  const [allTournaments, setAllTournaments] = useState<Tournament[]>([]);
 
-  // Reset page when filters change
-  useEffect(() => {
-    setPage(1);
-  }, [search, includeDeleted]);
-
-  const query = useQuery({
+  const query = useInfiniteList<Tournament>({
     queryKey: queryKeys.getTournaments({
-      page,
       page_size: limit,
       search,
       include_deleted: includeDeleted,
     }),
-    queryFn: () =>
+    fetchPage: (page) =>
       getTournaments({
         page,
         page_size: limit,
         search,
         include_deleted: includeDeleted,
       }),
+    limit,
   });
 
-  // Accumulate data for infinite scroll
-  useEffect(() => {
-    if (query.data) {
-      const items = query.data.data.items;
-      if (page === 1) {
-        setAllTournaments(items);
-      } else {
-        setAllTournaments((prev) => [...prev, ...items]);
-      }
-    }
-  }, [query.data, page]);
-
-  const loadMore = useCallback(() => {
-    if (!query.isFetching && query.data && query.data.data.items.length === limit) {
-      setPage((p) => p + 1);
-    }
-  }, [query.isFetching, query.data, limit]);
-
-  const hasMore = query.data ? query.data.data.items.length === limit : false;
-
   return {
-    tournaments: allTournaments,
-    isLoading: query.isLoading && page === 1,
-    isLoadingMore: query.isFetching && page > 1,
-    hasMore,
-    loadMore,
+    tournaments: query.items,
+    isLoading: query.isLoading,
+    isLoadingMore: query.isLoadingMore,
+    hasMore: query.hasMore,
+    loadMore: query.loadMore,
   };
 }

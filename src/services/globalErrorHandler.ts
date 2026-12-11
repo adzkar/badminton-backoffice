@@ -19,14 +19,22 @@ export function notifyApiError(error: unknown, meta?: Record<string, unknown>): 
  * Shows the API `message` of a failed query in the global alert, so a failed load never
  * looks like "no data".
  *
- * Wired to the `QueryCache` in `src/main.tsx`. Alerts only when the query has no data yet
- * (`query.state.data === undefined`): a failed background refetch keeps the last good data and
- * stays quiet (D-09). Skips `401` and queries with `meta: { silent: true }`.
+ * Wired to the `QueryCache` in `src/main.tsx`. Alerts when the query has no data yet
+ * (`query.state.data === undefined`) or when an infinite query fails to load another page:
+ * both are user-visible foreground loads. A failed background refetch keeps the last good
+ * data and stays quiet (D-09). Skips `401` and queries with `meta: { silent: true }`.
  */
 export function notifyQueryError(
   error: unknown,
-  query: { state: { data: unknown }; meta?: Record<string, unknown> },
+  query: {
+    state: {
+      data: unknown;
+      fetchMeta?: { fetchMore?: { direction?: string } } | null;
+    };
+    meta?: Record<string, unknown>;
+  },
 ): void {
-  if (query.state.data !== undefined) return;
+  const isPageFetchError = query.state.fetchMeta?.fetchMore !== undefined;
+  if (query.state.data !== undefined && !isPageFetchError) return;
   notifyApiError(error, query.meta);
 }

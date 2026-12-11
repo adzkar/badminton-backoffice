@@ -1,7 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import { useState, useEffect, useCallback } from "react";
 import { playerPairEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
+import { useInfiniteList } from "../useInfiniteList";
 import { queryKeys } from "./queryKeys";
 import type { PlayerPair, ListPlayerPairsQuery } from "@/types/player-pairs";
 import type { ListResponse } from "@/types/common";
@@ -52,21 +51,14 @@ export function usePlayerPairsInfinite(
   options: UsePlayerPairsInfiniteOptions,
 ): PlayerPairsInfiniteResult {
   const { tournamentId, search = "", includeDeleted = false, limit = DEFAULT_PAGE_SIZE } = options;
-  const [page, setPage] = useState(1);
-  const [allPlayerPairs, setAllPlayerPairs] = useState<PlayerPair[]>([]);
 
-  useEffect(() => {
-    setPage(1);
-  }, [search, includeDeleted]);
-
-  const query = useQuery({
+  const query = useInfiniteList<PlayerPair>({
     queryKey: queryKeys.getPlayerPairs(tournamentId, {
-      page,
       page_size: limit,
       search,
       include_deleted: includeDeleted,
     }),
-    queryFn: () =>
+    fetchPage: (page) =>
       getPlayerPairs(tournamentId, {
         page,
         page_size: limit,
@@ -74,32 +66,14 @@ export function usePlayerPairsInfinite(
         include_deleted: includeDeleted,
       }),
     enabled: !!tournamentId,
+    limit,
   });
 
-  useEffect(() => {
-    if (query.data) {
-      const items = query.data.data.items;
-      if (page === 1) {
-        setAllPlayerPairs(items);
-      } else {
-        setAllPlayerPairs((prev) => [...prev, ...items]);
-      }
-    }
-  }, [query.data, page]);
-
-  const loadMore = useCallback(() => {
-    if (!query.isFetching && query.data && query.data.data.items.length === limit) {
-      setPage((p) => p + 1);
-    }
-  }, [query.isFetching, query.data, limit]);
-
-  const hasMore = query.data ? query.data.data.items.length === limit : false;
-
   return {
-    playerPairs: allPlayerPairs,
-    isLoading: query.isLoading && page === 1,
-    isLoadingMore: query.isFetching && page > 1,
-    hasMore,
-    loadMore,
+    playerPairs: query.items,
+    isLoading: query.isLoading,
+    isLoadingMore: query.isLoadingMore,
+    hasMore: query.hasMore,
+    loadMore: query.loadMore,
   };
 }
