@@ -146,7 +146,7 @@ export function PrizeConfigsPage() {
             onClick={() => setIsCreateOpen(true)}
             disabled={!tournamentId}
           >
-            New Prize
+            New Prize Config
           </Button>
         </div>
       </div>
@@ -160,7 +160,7 @@ export function PrizeConfigsPage() {
         columns={columns}
         dataSource={configs}
         isLoading={isLoading}
-        emptyText={tournamentId ? "No prizes configured." : "No active tournament selected."}
+        emptyText={tournamentId ? "No prize configs found." : "No active tournament selected."}
       />
     </>
   );

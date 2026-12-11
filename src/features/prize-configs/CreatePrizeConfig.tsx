@@ -19,7 +19,7 @@ export const CreatePrizeConfig = (props: CreatePrizeConfigProps) => {
   const queryClient = useQueryClient();
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Create Prize" className="min-w-120">
+    <Dialog isOpen={isOpen} onClose={onClose} title="Create Prize Config" className="min-w-120">
       <PrizeConfigForm
         onCancel={onClose}
         isSubmitting={isPending}
@@ -27,7 +27,7 @@ export const CreatePrizeConfig = (props: CreatePrizeConfigProps) => {
           try {
             await createPrizeConfig(value, {
               onSuccess: () => {
-                alert({ message: "Prize created successfully", severity: "success" });
+                alert({ message: "Prize config created successfully", severity: "success" });
                 queryClient.invalidateQueries({
                   queryKey: ["tournaments", tournamentId, "prize-configs", "list"],
                 });

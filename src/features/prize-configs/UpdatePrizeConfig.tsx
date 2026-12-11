@@ -22,7 +22,7 @@ export const UpdatePrizeConfig = (props: UpdatePrizeConfigProps) => {
   const queryClient = useQueryClient();
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Update Prize" className="min-w-120">
+    <Dialog isOpen={isOpen} onClose={onClose} title="Update Prize Config" className="min-w-120">
       {config && (
         <PrizeConfigForm
           key={config.id}
@@ -36,7 +36,7 @@ export const UpdatePrizeConfig = (props: UpdatePrizeConfigProps) => {
                 { id: config.id, data: { amount, max_pairs } },
                 {
                   onSuccess: () => {
-                    alert({ message: "Prize updated successfully", severity: "success" });
+                    alert({ message: "Prize config updated successfully", severity: "success" });
                     queryClient.invalidateQueries({
                       queryKey: ["tournaments", tournamentId, "prize-configs", "list"],
                     });

@@ -23,7 +23,7 @@ export const DeletePrizeConfig = (props: DeletePrizeConfigProps) => {
     try {
       await deletePrizeConfig(id, {
         onSuccess: () => {
-          alert({ message: "Prize deleted successfully", severity: "success" });
+          alert({ message: "Prize config deleted successfully", severity: "success" });
           queryClient.invalidateQueries({
             queryKey: ["tournaments", tournamentId, "prize-configs", "list"],
           });
@@ -36,8 +36,8 @@ export const DeletePrizeConfig = (props: DeletePrizeConfigProps) => {
   };
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Delete Prize">
-      <p>Are you sure you want to delete this prize?</p>
+    <Dialog isOpen={isOpen} onClose={onClose} title="Delete Prize Config">
+      <p>Are you sure you want to delete this prize config?</p>
 
       <div className="flex justify-end gap-2 mt-4">
         <Button onClick={onClose} variant="outlined" disabled={isPending}>

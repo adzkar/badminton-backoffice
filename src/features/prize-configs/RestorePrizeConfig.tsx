@@ -26,7 +26,7 @@ export const RestorePrizeConfig = (props: RestorePrizeConfigProps) => {
   const handleRestore = async () => {
     try {
       await restorePrizeConfig(id);
-      alert({ message: "Prize restored successfully", severity: "success" });
+      alert({ message: "Prize config restored successfully", severity: "success" });
       queryClient.invalidateQueries({
         queryKey: ["tournaments", tournamentId, "prize-configs", "list"],
       });
@@ -37,8 +37,8 @@ export const RestorePrizeConfig = (props: RestorePrizeConfigProps) => {
   };
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Restore Prize">
-      <p>Are you sure you want to restore this prize?</p>
+    <Dialog isOpen={isOpen} onClose={onClose} title="Restore Prize Config">
+      <p>Are you sure you want to restore this prize config?</p>
 
       <div className="flex justify-end gap-2 mt-4">
         <Button onClick={onClose} variant="outlined" disabled={isPending}>
