@@ -73,7 +73,12 @@ export function GroupsPage() {
     {
       label: "Status",
       fnDataIndex: (r) => (r.deleted_at ? "deleted" : "active"),
-      render: (r) => <DeletedChip deletedAt={r.deleted_at} />,
+      render: (r) =>
+        r.deleted_at ? (
+          <DeletedChip deletedAt={r.deleted_at} />
+        ) : (
+          <span className="text-success">Active</span>
+        ),
     },
     {
       label: "",
