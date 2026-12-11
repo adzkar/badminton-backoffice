@@ -1,6 +1,8 @@
 import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
+import { ShowDeletedToggle } from "@/components/showDeletedToggle/ShowDeletedToggle";
+import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
 import { useGetGroups } from "@/services/groups";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
@@ -14,11 +16,14 @@ import type { GroupDataSource } from "./type";
 import { CreateGroup } from "./CreateGroup";
 import { UpdateGroup } from "./UpdateGroup";
 import { DeleteGroup } from "./DeleteGroup";
+import { RestoreGroup } from "./RestoreGroup";
 import { DetailGroup } from "./DetailGroup";
 import { memberColumns } from "./columns";
 
 /**
  * Group list with create, update, delete and detail dialogs.
+ * "Show deleted" (off by default) sets `include_deleted` and the query key; deleted rows show a
+ * `DeletedChip` and only Restore.
  *
  * Route: `/groups` (see `docs/map/routes.md`).
  * Services: `groups`.
@@ -33,6 +38,8 @@ export function GroupsPage() {
   const [updateGroupId, setUpdateGroupId] = useState<string | null>(null);
   const [detailGroupId, setDetailGroupId] = useState<string | null>(null);
   const [deleteGroupId, setDeleteGroupId] = useState<string | null>(null);
+  const [restoreGroupId, setRestoreGroupId] = useState<string | null>(null);
+  const [includeDeleted, setIncludeDeleted] = useState(false);
 
   const debouncedSearch = useDebounce(search);
 
@@ -40,6 +47,7 @@ export function GroupsPage() {
     page,
     page_size: pageSize,
     search: debouncedSearch || undefined,
+    include_deleted: includeDeleted || undefined,
   });
 
   const groups: GroupDataSource[] = useMemo(() => {
@@ -63,6 +71,11 @@ export function GroupsPage() {
       render: (r) => <span className="text-secondary">{formatDate(r.created_at)}</span>,
     },
     {
+      label: "Status",
+      fnDataIndex: (r) => (r.deleted_at ? "deleted" : "active"),
+      render: (r) => <DeletedChip deletedAt={r.deleted_at} />,
+    },
+    {
       label: "",
       fnDataIndex: (r) => r.id,
       render: (r) => (
@@ -77,22 +90,37 @@ export function GroupsPage() {
           >
             Detail
           </Button>
-          <Button
-            variant="text"
-            color="primary"
-            size="small"
-            icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
-            aria-label="Edit"
-            onClick={() => setUpdateGroupId(r.id)}
-          />
-          <Button
-            variant="text"
-            color="danger"
-            size="small"
-            icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
-            aria-label="Delete"
-            onClick={() => setDeleteGroupId(r.id)}
-          />
+          {r.deleted_at ? (
+            <Button
+              variant="outlined"
+              color="primary"
+              size="small"
+              icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+              aria-label="Restore"
+              onClick={() => setRestoreGroupId(r.id)}
+            >
+              Restore
+            </Button>
+          ) : (
+            <>
+              <Button
+                variant="text"
+                color="primary"
+                size="small"
+                icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
+                aria-label="Edit"
+                onClick={() => setUpdateGroupId(r.id)}
+              />
+              <Button
+                variant="text"
+                color="danger"
+                size="small"
+                icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
+                aria-label="Delete"
+                onClick={() => setDeleteGroupId(r.id)}
+              />
+            </>
+          )}
         </div>
       ),
     },
@@ -115,6 +143,12 @@ export function GroupsPage() {
         isOpen={!!deleteGroupId}
         onClose={() => setDeleteGroupId(null)}
         id={deleteGroupId ?? ""}
+        tournamentId={tournamentId}
+      />
+      <RestoreGroup
+        isOpen={!!restoreGroupId}
+        onClose={() => setRestoreGroupId(null)}
+        id={restoreGroupId ?? ""}
         tournamentId={tournamentId}
       />
       <DetailGroup
@@ -143,17 +177,26 @@ export function GroupsPage() {
       </div>
 
       {/* Search */}
-      <div className="mb-4 max-w-sm">
-        <Input
-          name="search"
-          type="text"
-          placeholder="Search groups..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
+      <div className="mb-4 flex flex-wrap items-center gap-4">
+        <div className="max-w-sm flex-1">
+          <Input
+            name="search"
+            type="text"
+            placeholder="Search groups..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
+          />
+        </div>
+        <ShowDeletedToggle
+          checked={includeDeleted}
+          onChange={(v) => {
+            setIncludeDeleted(v);
             setPage(1);
           }}
-          prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
         />
       </div>
 
