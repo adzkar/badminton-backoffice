@@ -86,7 +86,7 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
     name: round.name,
     sequence: round.sequence,
     matches: matches
-      .filter((m) => m.round_id.id === round.id)
+      .filter((m) => m.round_id?.id === round.id)
       .map((m) => ({
         id: m.id,
         next_match_id: m.next_match_id,
