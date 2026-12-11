@@ -65,8 +65,8 @@ export const DetailRound = (props: DetailRoundProps) => {
     <Dialog isOpen={isOpen} onClose={onClose} title="Round Details" className="min-w-120">
       {isLoading ? (
         <LoadingAnimation />
-      ) : data ? (
-        <DataList data={data} items={roundDetailItems} />
+      ) : data?.data ? (
+        <DataList data={data.data} items={roundDetailItems} />
       ) : (
         <p className="text-secondary">No data available.</p>
       )}

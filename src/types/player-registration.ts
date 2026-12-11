@@ -1,7 +1,7 @@
 export interface TournamentPlayer {
   id: string;
   name: string;
-  community: string;
+  community: string | null;
   registration: {
     registered: boolean;
     registered_at: string | null;
@@ -11,7 +11,7 @@ export interface TournamentPlayer {
 export interface TournamentPlayerDetail {
   id: string;
   name: string;
-  community: string;
+  community: string | null;
   tournament: {
     id: string;
     name: string;

@@ -3,13 +3,14 @@ import { roundEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import { queryKeys } from "./queryKeys";
 import type { Round } from "@/types/rounds";
+import type { DetailResponse } from "@/types/common";
 
-async function getRound(phaseId: string, id: string): Promise<Round> {
+async function getRound(phaseId: string, id: string): Promise<DetailResponse<Round>> {
   const response = await fetch(roundEndpoints.getById(phaseId, id), {
     headers: getAuthHeaders(),
   });
 
-  return handleResponse<Round>(response);
+  return handleResponse<DetailResponse<Round>>(response);
 }
 
 /**

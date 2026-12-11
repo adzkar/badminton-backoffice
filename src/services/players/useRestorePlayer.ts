@@ -2,14 +2,15 @@ import { useMutation } from "@tanstack/react-query";
 import { playerEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import type { Player } from "@/types/players";
+import type { DetailResponse } from "@/types/common";
 
-async function restorePlayer(tournamentId: string, id: string): Promise<Player> {
+async function restorePlayer(tournamentId: string, id: string): Promise<DetailResponse<Player>> {
   const response = await fetch(playerEndpoints.restore(tournamentId, id), {
     method: "POST",
     headers: getAuthHeaders(),
   });
 
-  return handleResponse<Player>(response);
+  return handleResponse<DetailResponse<Player>>(response);
 }
 
 /**

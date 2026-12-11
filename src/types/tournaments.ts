@@ -9,7 +9,7 @@ export interface Tournament {
   shuttle_deposit: number;
   shuttle_price: number;
   status: TournamentStatus;
-  created_by: string;
+  created_by: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

@@ -8,12 +8,12 @@ import { DetailResponse } from "@/types/common";
 async function getGroupStandings(
   tournamentId: string,
   groupId: string,
-): Promise<DetailResponse<GroupStanding>> {
+): Promise<DetailResponse<GroupStanding[]>> {
   const response = await fetch(groupEndpoints.groupStandings(tournamentId, groupId), {
     headers: getAuthHeaders(),
   });
 
-  return handleResponse<DetailResponse<GroupStanding>>(response);
+  return handleResponse<DetailResponse<GroupStanding[]>>(response);
 }
 
 /**

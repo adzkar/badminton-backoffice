@@ -8,7 +8,7 @@ export interface GroupStanding {
   pf: number;
   pa: number;
   pd: number;
-  position: number;
+  position: number | null;
   tiebreak_method: string | null;
   updated_at: string;
 }
