@@ -2,6 +2,7 @@ import classNames from "classnames";
 import type { InitRecordType, TableProps } from "./type";
 import { TableHeader } from "./TableHeader";
 import { TableBody } from "./TableBody";
+import { TableCardList } from "./TableCardList";
 import { Pagination } from "../pagination/Pagination";
 
 /**
@@ -9,7 +10,10 @@ import { Pagination } from "../pagination/Pagination";
  * with `dataSourceFormatter` (`src/utils/table.ts`). Describe columns with `columns`
  * (`fnDataIndex` for the value, `render` for custom cells, `sort`/`onChangeSort` for sorting).
  * Optional: `pagination`, `onRowClick`, `expandable` rows and an inline `editableRow`.
- * It scrolls horizontally on narrow screens (no card layout yet).
+ * It scrolls horizontally on narrow screens unless you pass `cardLayout`: then rows render as
+ * stacked cards below `md` (title, status chip, key facts, full-width primary action, overflow
+ * menu) and the table is hidden there. `cardLayout` is opt-in; column sorting controls,
+ * `expandable` and `editableRow` are not rendered in card mode.
  *
  * @example
  * <Table
@@ -17,6 +21,20 @@ import { Pagination } from "../pagination/Pagination";
  *   columns={[{ label: "Name", fnDataIndex: (c) => c.name }]}
  *   dataSource={dataSourceFormatter(courts, "id")}
  *   isLoading={isLoading}
+ * />
+ *
+ * @example Card layout on phones
+ * <Table
+ *   tableId="matches"
+ *   columns={columns}
+ *   dataSource={dataSourceFormatter(matches, "id")}
+ *   cardLayout={{
+ *     title: (m) => m.name,
+ *     status: (m) => <Chip color="info">{m.status}</Chip>,
+ *     facts: [{ label: "Court", render: (m) => m.court }],
+ *     primaryAction: (m) => <Button className="w-full">Start</Button>,
+ *     menu: (m) => <MatchMenu match={m} />,
+ *   }}
  * />
  */
 export const Table = <RecordType extends InitRecordType>(props: TableProps<RecordType>) => {
@@ -33,11 +51,26 @@ export const Table = <RecordType extends InitRecordType>(props: TableProps<Recor
     expandable,
     editableRow,
     tableRef,
+    cardLayout,
   } = props;
 
   return (
     <div ref={tableRef}>
-      <div className="max-w-full w-full overflow-x-auto">
+      {cardLayout && (
+        <TableCardList
+          tableId={tableId}
+          dataSource={dataSource}
+          isLoading={isLoading}
+          emptyText={emptyText}
+          onRowClick={onRowClick}
+          cardLayout={cardLayout}
+        />
+      )}
+      <div
+        className={classNames("max-w-full w-full overflow-x-auto", {
+          "hidden md:block": !!cardLayout,
+        })}
+      >
         <table
           className={classNames("w-full table-auto border-spacing-0 border-separate", className)}
           border={0}

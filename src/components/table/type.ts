@@ -106,6 +106,24 @@ export interface TableEditableRow<RecordType extends InitRecordType> {
   newRow?: JSX.Element | null;
 }
 
+/**
+ * Card layout shown below `md` instead of the table. Opt-in: omit it and the table scrolls
+ * horizontally as before. Every slot is optional and returns a node, so callers pass their own
+ * `Button`, `Chip` and menu.
+ */
+export interface TableCardLayout<RecordType extends InitRecordType> {
+  /** Title line of the card */
+  title: (record: RecordType) => React.ReactNode;
+  /** Status chip shown next to the title */
+  status?: (record: RecordType) => React.ReactNode;
+  /** Key facts, rendered as label/value pairs */
+  facts?: { label: string; render: (record: RecordType) => React.ReactNode }[];
+  /** Full-width primary action at the bottom of the card */
+  primaryAction?: (record: RecordType) => React.ReactNode;
+  /** Overflow menu in the top-right corner of the card */
+  menu?: (record: RecordType) => React.ReactNode;
+}
+
 /** Table Body Props */
 export interface TableBodyProps<RecordType extends InitRecordType>
   extends CoreTable, ExposedTableHeaderProps<RecordType> {
@@ -119,6 +137,15 @@ export interface TableBodyProps<RecordType extends InitRecordType>
   expandable?: TableExpandable<RecordType>;
   /** Inline editable row configuration */
   editableRow?: TableEditableRow<RecordType>;
+}
+
+/** Card layout props, handled by `Table` itself */
+export interface TableCardProps<RecordType extends InitRecordType> {
+  /**
+   * Render rows as cards below `md` (opt-in; the table is unchanged when omitted).
+   * Sorting controls stay in the hidden table header, so they are unavailable in card mode.
+   */
+  cardLayout?: TableCardLayout<RecordType>;
 }
 
 /** Exposed table body props */
@@ -137,4 +164,5 @@ export interface RowProps<RecordType extends InitRecordType> {
 /** Table Component Props */
 export type TableProps<RecordType extends InitRecordType> = ExposedTableHeaderProps<RecordType> &
   CoreTable &
-  ExposedTableBodyProps<RecordType>;
+  ExposedTableBodyProps<RecordType> &
+  TableCardProps<RecordType>;
