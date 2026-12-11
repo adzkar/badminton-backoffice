@@ -24,6 +24,7 @@
 | `string.ts` | `getInitials`, `formatCurrency` | |
 | `pair.ts` | `formatPairLabel` | Compact nullable-safe `Player 1 / Player 2` labels for match UI. |
 | `array.ts` | `arrToMap`, `groupArrayById`, `flatten`, `filterTree`, `paginateArray` | |
+| `routeGuards.ts` | `requireRoles(queryClient, allowed)` | `beforeLoad` role check; awaits the cached profile, redirects to `/` if no allowed role. For prize routes. |
 | `ripple.ts` | `createRipple` | Click ripple effect helper. |
 
 ## Types (`src/types/`)
