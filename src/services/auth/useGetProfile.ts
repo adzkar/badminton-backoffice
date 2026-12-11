@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { authEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import { storage, StorageKey } from "@/utils/storage";
@@ -15,6 +15,17 @@ async function getProfile(): Promise<DetailResponse<User>> {
 }
 
 /**
+ * Shared options for the profile query. Route guards pass them to `fetchQuery`
+ * so they reuse the same cache entry as `useGetProfile` while revalidating stale data.
+ */
+export const profileQueryOptions = queryOptions({
+  queryKey: queryKeys.getProfile(),
+  queryFn: getProfile,
+  retry: false,
+  staleTime: 5 * 60 * 1000,
+});
+
+/**
  * Get profile.
  *
  * `GET /auth/profile` (`authEndpoints.profile`).
@@ -24,10 +35,7 @@ export const useGetProfile = () => {
   const token = storage.get(StorageKey.AuthToken);
 
   return useQuery({
-    queryKey: queryKeys.getProfile(),
-    queryFn: getProfile,
-    retry: false,
-    staleTime: 5 * 60 * 1000,
+    ...profileQueryOptions,
     enabled: !!token,
   });
 };

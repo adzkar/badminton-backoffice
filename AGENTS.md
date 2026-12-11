@@ -59,7 +59,7 @@ Shared UI: `src/components/`. Types mirroring API DTOs: `src/types/`. Helpers: `
 
 ## Gotchas (verified against code)
 
-- **Roles are menu-only.** `ROLES` filter sidebar items in `DashboardLayout.tsx`; routes only check for a token. The API enforces real permissions. Superadmin / admin / viewer.
+- **Roles are menu-only, except prize routes.** `ROLES` filter sidebar items in `DashboardLayout.tsx`; routes only check for a token, apart from prize routes, which call `requireRoles` (`src/utils/routeGuards.ts`) in `beforeLoad` so viewers are redirected to `/`. The API enforces real permissions. Superadmin / admin / viewer.
 - **Duplicated match actions.** Start/complete/walkover/reset handlers are re-implemented in five match views (`GroupPhaseView`, `KnockoutBracketView`, `KnockoutListView`, `ScheduleCourtView`, `ScheduleGroupView`). Change all of them, or extract first.
 - Mutation errors (including API `409`) show the API `message` through the global handler; `401` is skipped there because `setupUnauthorizedHandler` handles it. Failed loads alert via the `QueryCache` handler only when the query has no data yet.
 - Self-registration is not supported: the API always returns `403` for `POST /auth/register`, so the frontend has no register hook or endpoint.

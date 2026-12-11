@@ -3,5 +3,5 @@ export { authEndpoints } from "@/services/endpoints";
 export { queryKeys } from "./queryKeys";
 export { useLogin } from "./useLogin";
 export { useLogout } from "./useLogout";
-export { useGetProfile } from "./useGetProfile";
+export { useGetProfile, profileQueryOptions } from "./useGetProfile";
 export { useAuth } from "./useAuth";
