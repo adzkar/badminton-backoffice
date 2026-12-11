@@ -8,10 +8,12 @@ import { InputNumber } from "@/components/input/InputNumber";
 import { Select } from "@/components/input/Select";
 import { DatePicker } from "@/components/input/DatePicker";
 import { usePlayersInfinite } from "@/services/players/usePlayersInfinite";
+import { useDebounce } from "@/hooks/useDebounce";
 import { validator } from "@/utils/form";
 import type { CreateTransactionRequest, UpdateTransactionRequest } from "@/types/transactions";
-import { PAYMENT_METHOD_OPTIONS, type PaymentMethod } from "./type";
+import { PAYMENT_METHOD_OPTIONS, type PaymentMethod, type TransactionDataSource } from "./type";
 import { TRANSACTION_TYPE_OPTIONS } from "@/constants/transaction";
+import { toTransactionPlayerOptions } from "./utils";
 
 type TransactionDialogValues = {
   player_id: string;
@@ -29,6 +31,7 @@ interface TransactionDialogFormProps {
   onCancel: () => void;
   onSubmit: (data: CreateTransactionRequest | UpdateTransactionRequest) => void;
   isSubmitting?: boolean;
+  record?: TransactionDataSource;
 }
 
 /**
@@ -37,17 +40,18 @@ interface TransactionDialogFormProps {
  * step with the inline form. Pitfall: it must be mounted only while open so the form state resets.
  */
 export function TransactionDialogForm(props: TransactionDialogFormProps) {
-  const { tournamentId, initialValues, onCancel, onSubmit, isSubmitting = false } = props;
+  const { tournamentId, initialValues, onCancel, onSubmit, isSubmitting = false, record } = props;
   const isEdit = !!initialValues?.player_id;
 
   const [playerSearch, setPlayerSearch] = useState("");
+  const debouncedPlayerSearch = useDebounce(playerSearch, 300);
   const { players, isLoading, isLoadingMore, hasMore, loadMore } = usePlayersInfinite({
     tournamentId,
-    search: playerSearch,
+    search: debouncedPlayerSearch,
   });
   const playerOptions = useMemo(
-    () => players.map((p) => ({ value: p.id, label: `${p.name} (${p.community.name})` })),
-    [players],
+    () => toTransactionPlayerOptions(players, record),
+    [players, record],
   );
 
   const form = useForm({
@@ -179,6 +183,7 @@ export function TransactionDialogForm(props: TransactionDialogFormProps) {
               value={field.state.value}
               onChange={(val) => field.handleChange(val)}
               placeholder="Date"
+              direction="column"
               isClearable
               error={requiredError(field.state.meta)}
             />

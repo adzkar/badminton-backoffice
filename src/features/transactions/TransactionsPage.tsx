@@ -53,6 +53,7 @@ export function TransactionsPage() {
   const [playerFilterSearch, setPlayerFilterSearch] = useState("");
 
   const debouncedSearch = useDebounce(search);
+  const debouncedPlayerFilterSearch = useDebounce(playerFilterSearch, 300);
   const tournamentId = useActiveTournament();
   const alert = useAlert();
   const queryClient = useQueryClient();
@@ -64,7 +65,7 @@ export function TransactionsPage() {
     isLoadingMore: isLoadingMoreFilterPlayers,
     hasMore: hasMoreFilterPlayers,
     loadMore: loadMoreFilterPlayers,
-  } = usePlayersInfinite({ tournamentId, search: playerFilterSearch });
+  } = usePlayersInfinite({ tournamentId, search: debouncedPlayerFilterSearch });
 
   const filterPlayerOptions = useMemo(
     () =>
@@ -456,6 +457,7 @@ export function TransactionsPage() {
           onCancel={() => setEditingId(null)}
           onSubmit={(values) => handleUpdate(editingRecord.id, values)}
           isSubmitting={isUpdating}
+          record={editingRecord}
         />
       )}
       <Dialog

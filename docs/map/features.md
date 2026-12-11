@@ -21,7 +21,7 @@
 | `second-place-rankings` | Generate and view the ranking of second-placed teams across groups. | `SecondPlaceRankingsPage`, `type` | `second-place-rankings` | `button`, `table`, `chip` |
 | `select-tournament` | Dialog content for choosing the active tournament (opened by the layout when none is set). | `SelectTournamentPage` | `tournaments` | `input`, `dialog` |
 | `tournaments` | CRUD for tournaments, including status. | `CreateTournament`, `DeleteTournament`, `DetailTournament`, `TournamentForm`, `TournamentsPage`, `UpdateTournament`, `type` | `tournaments` | `dialog`, `button`, `chip`, `dataList`, `loadingAnimation`, `form`, `input`, `table`, `pagination` |
-| `transactions` | Payment ledger for a tournament: list, inline create/edit (dialog form on phones), delete. | `TransactionDialogForm`, `TransactionInlineForm`, `TransactionsPage`, `type` | `transactions` | `button`, `input`, `dialog`, `table`, `pagination` |
+| `transactions` | Payment ledger for a tournament: list, inline create/edit (dialog form on phones), delete. | `TransactionDialogForm`, `TransactionInlineForm`, `TransactionsPage`, `type`, `utils` | `transactions` | `button`, `input`, `dialog`, `table`, `pagination` |
 | `users` | User management (superadmin): CRUD with role selection. | `CreateUser`, `DeleteUser`, `DetailUser`, `UpdateUser`, `UsersForm`, `UsersPage`, `type`, `utils` | `users`, `tournaments`, `roles` | `dialog`, `button`, `chip`, `dataList`, `loadingAnimation`, `form`, `input`, `table`, `pagination` |
 
 ## Matches feature in detail
