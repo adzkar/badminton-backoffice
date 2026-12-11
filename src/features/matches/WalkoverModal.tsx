@@ -5,6 +5,7 @@ import { Select } from "@/components/input/Select";
 import { TextAreaInput } from "@/components/input/TextAreaInput";
 import type { SelectOption } from "@/components/input/types";
 import type { MatchListItem, WalkoverMatchRequest } from "@/types/matches";
+import { formatPairLabel } from "@/utils/pair";
 
 export interface WalkoverModalProps {
   match: MatchListItem;
@@ -28,23 +29,15 @@ export const WalkoverModal = (props: WalkoverModalProps) => {
     },
   });
 
-  const winnerOptions: SelectOption<string>[] = [
-    {
-      label: `${match.pair_a.player_1.name} / ${match.pair_a.player_2.name}`,
-      value: match.pair_a.id,
-    },
-    {
-      label: `${match.pair_b.player_1.name} / ${match.pair_b.player_2.name}`,
-      value: match.pair_b.id,
-    },
-  ];
+  const winnerOptions: SelectOption<string>[] = [match.pair_a, match.pair_b].flatMap((pair) =>
+    pair ? [{ label: formatPairLabel(pair), value: pair.id }] : [],
+  );
 
   return (
     <Dialog isOpen={isOpen} onClose={onClose} title="Walkover Match" className="min-w-96">
       <div className="mb-4">
         <div className="text-sm text-secondary mb-2">
-          {match.pair_a.player_1.name} / {match.pair_a.player_2.name} vs{" "}
-          {match.pair_b.player_1.name} / {match.pair_b.player_2.name}
+          {formatPairLabel(match.pair_a)} vs {formatPairLabel(match.pair_b)}
         </div>
       </div>
 

@@ -48,16 +48,22 @@ export const DetailMatch = (props: DetailMatchProps) => {
                 <div>
                   <p className="text-xs text-secondary mb-1">Pair A</p>
                   <p className="font-medium">
-                    {match.pair_a?.player_1.name} & {match.pair_a?.player_2.name}
+                    {match.pair_a?.player_1?.name ?? "TBD"} &{" "}
+                    {match.pair_a?.player_2?.name ?? "TBD"}
                   </p>
-                  <p className="text-xs text-secondary">{match.pair_a?.player_1.community.name}</p>
+                  <p className="text-xs text-secondary">
+                    {match.pair_a?.player_1?.community?.name}
+                  </p>
                 </div>
                 <div>
                   <p className="text-xs text-secondary mb-1">Pair B</p>
                   <p className="font-medium">
-                    {match.pair_b?.player_1.name} & {match.pair_b?.player_2.name}
+                    {match.pair_b?.player_1?.name ?? "TBD"} &{" "}
+                    {match.pair_b?.player_2?.name ?? "TBD"}
                   </p>
-                  <p className="text-xs text-secondary">{match.pair_b?.player_1.community.name}</p>
+                  <p className="text-xs text-secondary">
+                    {match.pair_b?.player_1?.community?.name}
+                  </p>
                 </div>
               </div>
             </div>
@@ -91,7 +97,7 @@ export const DetailMatch = (props: DetailMatchProps) => {
             {/* Round */}
             <div className="flex items-center justify-between">
               <span className="text-secondary">Round</span>
-              <span>{match.round_id.name}</span>
+              <span>{match.round_id?.name ?? "—"}</span>
             </div>
 
             {/* Shuttles */}

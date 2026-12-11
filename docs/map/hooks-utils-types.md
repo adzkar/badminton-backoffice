@@ -21,6 +21,7 @@
 | `table.ts` | `dataSourceFormatter(data, idKey)` | Adds the `key` that `Table` needs. |
 | `date.ts` | many date helpers (`formatDate`, `formatDateRange`, `getStartOfDay`, `addDays`, `formatDuration`, ...) | No date library; plain `Date` helpers. |
 | `string.ts` | `getInitials`, `formatCurrency` | |
+| `pair.ts` | `formatPairLabel` | Compact nullable-safe `Player 1 / Player 2` labels for match UI. |
 | `array.ts` | `arrToMap`, `groupArrayById`, `flatten`, `filterTree`, `paginateArray` | |
 | `ripple.ts` | `createRipple` | Click ripple effect helper. |
 
