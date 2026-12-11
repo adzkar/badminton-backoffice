@@ -37,4 +37,4 @@
 | `useMatchActions` | Shared lifecycle actions: mutations, action-modal state, match query refetch (on success and error). Returns `cardActions` and `modals`; `onCorrectScoreSuccess` receives the `CorrectedMatch` response. |
 | `MatchForm`, `CreateMatch`, `UpdateMatch`, `UpdateMatchForm`, `DetailMatch`, `MatchFilters`, `MatchesList` | CRUD and filtering. |
 
-`ScheduleCourtView` and `ScheduleGroupView` take lifecycle actions from `useMatchActions`. `GroupPhaseView`, `KnockoutBracketView` and `KnockoutListView` still re-implement them until they are migrated (#24).
+`GroupPhaseView`, `KnockoutBracketView`, `KnockoutListView`, `ScheduleCourtView` and `ScheduleGroupView` take lifecycle actions from `useMatchActions`. Change match action behavior there, not in the views.
