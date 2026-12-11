@@ -35,6 +35,8 @@ Use infinite scroll + server-side search when:
 
 Domain infinite hooks delegate page accumulation to `useInfiniteList` (`src/services/useInfiniteList.ts`). Pass a base query key containing every scope, filter and page-size input **except `page`**. The helper adds an infinite-list discriminator and supplies the current page through TanStack Query's `pageParam`, so changing a tournament, parent id, search or visibility filter starts a fresh first-page list instead of mixing rows.
 
+The snippet below is illustrative pseudo-code using a hypothetical users infinite hook; copy the shape, not the names. For a concrete implementation, see `src/services/players/usePlayersInfinite.ts`.
+
 ```typescript
 // src/services/users/useUsersInfinite.ts
 import { useInfiniteList } from "../useInfiniteList";
