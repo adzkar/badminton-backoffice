@@ -15,8 +15,8 @@ async function getProfile(): Promise<DetailResponse<User>> {
 }
 
 /**
- * Shared options for the profile query. Route guards pass them to `ensureQueryData`
- * so they read the same cache entry as `useGetProfile`.
+ * Shared options for the profile query. Route guards pass them to `fetchQuery`
+ * so they reuse the same cache entry as `useGetProfile` while revalidating stale data.
  */
 export const profileQueryOptions = queryOptions({
   queryKey: queryKeys.getProfile(),

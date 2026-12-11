@@ -6,7 +6,7 @@ All authenticated routes live in `src/routes/_authenticated/`. `route.tsx` there
 
 > **Roles are enforced in the sidebar, and only for prize routes in the router.** `nav items` in `src/components/layout/DashboardLayout.tsx` filter by role, but apart from the prize layout below no route has a role guard, so a viewer can open any other URL directly. Treat the role column as menu visibility, not access control; the API is the real gate.
 >
-> **Prize guard.** Prize routes use `beforeLoad: ({ context }) => requireRoles(context.queryClient, [ROLES.SUPERADMIN, ROLES.ADMIN])` (`src/utils/routeGuards.ts`). It awaits the profile via `ensureQueryData(profileQueryOptions)` before rendering, so admins are not redirected while it loads and viewers see no flash; viewers go to `/`. Put it on a pathless `_prize` layout so every prize page inherits it (the generator drops a layout with no children, so add the layout together with its first page).
+> **Prize guard.** Prize routes use `beforeLoad: ({ context }) => requireRoles(context.queryClient, [ROLES.SUPERADMIN, ROLES.ADMIN])` (`src/utils/routeGuards.ts`). It awaits the profile via `fetchQuery(profileQueryOptions)` before rendering, reusing a fresh cached profile and refetching a stale one, so admins are not redirected while it loads and viewers see no flash; viewers go to `/`. Put it on a pathless `_prize` layout so every prize page inherits it (the generator drops a layout with no children, so add the layout together with its first page).
 
 | URL | Route file | Page component | Sidebar label | Visible to | Services used (domain folders in `src/services/`) |
 | --- | --- | --- | --- | --- | --- |
