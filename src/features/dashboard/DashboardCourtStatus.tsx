@@ -74,13 +74,11 @@ export function DashboardCourtStatus() {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
 
   const { data: courtsData, isLoading: courtsLoading } = useGetCourts(tournamentId, {
-    page: 1,
-    page_size: 50,
+    all: true,
   });
 
   const { data: ongoingData, isLoading: matchesLoading } = useGetMatches(tournamentId, {
-    page: 1,
-    page_size: 100,
+    all: true,
     status: "ongoing",
   });
 

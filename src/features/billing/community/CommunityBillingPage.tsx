@@ -74,7 +74,7 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
   );
   const { data: matchesRes, isLoading: isLoadingMatches } = useGetMatches(tournamentId, {
     community_id: communityId,
-    page_size: 100,
+    all: true,
   });
 
   const summary = summaryRes?.data;

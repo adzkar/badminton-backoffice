@@ -1,11 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { tournamentEndpoints } from "@/services/endpoints";
-import { getAuthHeaders, handleResponse } from "../utils";
+import { fetchAllPages, getAuthHeaders, handleResponse, MAX_PAGE_SIZE } from "../utils";
 import { queryKeys } from "./queryKeys";
 import type { Tournament, ListTournamentsQuery } from "@/types/tournaments";
 import type { ListResponse } from "@/types/common";
 
 async function getTournaments(query?: ListTournamentsQuery): Promise<ListResponse<Tournament>> {
+  if (query?.all)
+    return fetchAllPages((page) =>
+      getTournaments({ ...query, all: false, page, page_size: MAX_PAGE_SIZE }),
+    );
   const params = new URLSearchParams();
   if (query?.page) params.set("page", String(query.page));
   if (query?.page_size) params.set("page_size", String(query.page_size));

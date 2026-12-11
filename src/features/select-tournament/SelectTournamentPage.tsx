@@ -109,8 +109,7 @@ export function SelectTournamentDialog({ isOpen, onClose }: SelectTournamentDial
   const [search, setSearch] = useState("");
 
   const { data, isLoading, isError } = useGetTournaments({
-    page: 1,
-    page_size: 50,
+    all: true,
     search: search || undefined,
   });
 

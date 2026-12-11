@@ -226,8 +226,7 @@ export function GroupStandingsPage() {
     useGetAllGroupStandings(tournamentId);
 
   const { data: groupsData, isLoading: isLoadingGroups } = useGetGroups(tournamentId, {
-    page: 1,
-    page_size: 100,
+    all: true,
   });
 
   const isLoading = isLoadingStandings || isLoadingGroups;

@@ -36,8 +36,7 @@ export function MatchesPage() {
   const [detailMatchId, setDetailMatchId] = useState<string | null>(null);
 
   const { data: phasesData, isLoading: phasesLoading } = useGetPhases(tournamentId, {
-    page: 1,
-    page_size: 100,
+    all: true,
   });
 
   const generateBracket = useGenerateBracket(tournamentId);

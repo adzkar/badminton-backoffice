@@ -34,6 +34,8 @@ export interface UpdateGroupRequest {
 }
 
 export interface ListGroupsQuery {
+  /** Fetch every page (100 per request) and ignore `page`/`page_size`. */
+  all?: boolean;
   page?: number;
   page_size?: number;
   search?: string;

@@ -42,8 +42,7 @@ export function PlayerPairsPage() {
   const debouncedSearch = useDebounce(search);
 
   const { data: communitiesData } = useGetCommunities(tournamentId, {
-    page: 1,
-    page_size: 1000,
+    all: true,
   });
 
   const communityOptions: SelectOption<string>[] = useMemo(() => {

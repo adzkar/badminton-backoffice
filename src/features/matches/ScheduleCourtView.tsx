@@ -62,16 +62,13 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
 
   const { data: matchesData, isLoading: matchesLoading } = useGetMatches(tournamentId, {
     phase_id: phaseId,
-    page: 1,
-    page_size: 200,
+    all: true,
   });
   const { data: courtsData, isLoading: courtsLoading } = useGetCourts(tournamentId, {
-    page: 1,
-    page_size: 100,
+    all: true,
   });
   const { data: playerPairsData } = useGetPlayerPairs(tournamentId, {
-    page: 1,
-    page_size: 100,
+    all: true,
   });
 
   const startMatchMutation = useStartMatch(tournamentId);

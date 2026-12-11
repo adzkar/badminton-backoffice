@@ -62,7 +62,7 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
   );
   const { data: matchesRes, isLoading: isLoadingMatches } = useGetMatches(tournamentId, {
     player_id: playerId,
-    page_size: 100,
+    all: true,
   });
 
   const summary = summaryRes?.data;
