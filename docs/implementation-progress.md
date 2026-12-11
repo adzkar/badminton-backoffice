@@ -10,12 +10,12 @@
 
 | Metric          | Count |
 | --------------- | ----- |
-| Total Endpoints | 92    |
-| Implemented     | 86    |
-| Pending         | 6     |
-| Coverage        | 93.5% |
+| Total Endpoints | 91    |
+| Implemented     | 90    |
+| Pending         | 1     |
+| Coverage        | 98.9% |
 
-> ⏳ Pending: 6 endpoints without hooks — `GET /` (Health Check), and 5 additional endpoints to be identified.
+> ⏳ Pending: 1 endpoint without a hook — `GET /` (API root message).
 
 ### Feature Layer (UI Components)
 
