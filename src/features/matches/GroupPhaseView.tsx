@@ -3,19 +3,9 @@ import { Icon } from "@iconify/react";
 import { useGetMatches } from "@/services/matches";
 import { useGetCourts } from "@/services/courts";
 import { useGetCommunities } from "@/services/communities";
-import { useGetPlayerPairs } from "@/services/player-pairs";
-import { useStartMatch } from "@/services/matches/useStartMatch";
-import { useCompleteMatch } from "@/services/matches/useCompleteMatch";
-import { useWalkoverMatch } from "@/services/matches/useWalkoverMatch";
-import { useCorrectScore } from "@/services/matches/useCorrectScore";
-import { useSeedMatch } from "@/services/matches/useSeedMatch";
-import { useQueryClient } from "@tanstack/react-query";
 import { MatchesList } from "./MatchesList";
 import { MatchFilters } from "./MatchFilters";
-import { CompleteMatchModal } from "./CompleteMatchModal";
-import { WalkoverModal } from "./WalkoverModal";
-import { CorrectScoreModal } from "./CorrectScoreModal";
-import { SeedMatchModal } from "./SeedMatchModal";
+import { useMatchActions } from "./useMatchActions";
 import type { PhaseViewProps } from "./type";
 import type { PageSizeType } from "@/components/pagination/type";
 import type { SelectOption } from "@/components/input/types";
@@ -29,48 +19,8 @@ export const GroupPhaseView = (props: PhaseViewProps) => {
   const [selectedCourt, setSelectedCourt] = useState("");
   const [selectedCommunity, setSelectedCommunity] = useState("");
 
-  // Modal states
-  const [completeMatchModal, setCompleteMatchModal] = useState<{
-    isOpen: boolean;
-    matchId: string;
-  }>({
-    isOpen: false,
-    matchId: "",
-  });
-  const [walkoverModal, setWalkoverModal] = useState<{
-    isOpen: boolean;
-    matchId: string;
-  }>({
-    isOpen: false,
-    matchId: "",
-  });
-  const [correctScoreModal, setCorrectScoreModal] = useState<{
-    isOpen: boolean;
-    matchId: string;
-  }>({
-    isOpen: false,
-    matchId: "",
-  });
-  const [seedMatchModal, setSeedMatchModal] = useState<{
-    isOpen: boolean;
-    matchId: string;
-  }>({
-    isOpen: false,
-    matchId: "",
-  });
-
-  const queryClient = useQueryClient();
-
   const { data: courtsData } = useGetCourts(tournamentId, { all: true });
   const { data: communitiesData } = useGetCommunities(tournamentId, { all: true });
-  const { data: playerPairsData } = useGetPlayerPairs(tournamentId, { all: true });
-
-  // Mutations
-  const startMatchMutation = useStartMatch(tournamentId);
-  const completeMatchMutation = useCompleteMatch(tournamentId);
-  const walkoverMatchMutation = useWalkoverMatch(tournamentId);
-  const correctScoreMutation = useCorrectScore(tournamentId);
-  const seedMatchMutation = useSeedMatch(tournamentId);
 
   const courtOptions: SelectOption<string>[] = useMemo(() => {
     if (!courtsData?.data?.items) return [{ label: "All Courts", value: "" }];
@@ -103,36 +53,10 @@ export const GroupPhaseView = (props: PhaseViewProps) => {
     ...(selectedCommunity && { community_id: selectedCommunity }),
   });
 
-  // Action handlers
-  const handleStartMatch = (matchId: string) => {
-    startMatchMutation.mutate(matchId, {
-      onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: ["tournaments", tournamentId, "matches", "list"],
-        });
-      },
-    });
-  };
-
-  const handleCompleteMatch = (matchId: string) => {
-    setCompleteMatchModal({ isOpen: true, matchId });
-  };
-
-  const handleWalkoverMatch = (matchId: string) => {
-    setWalkoverModal({ isOpen: true, matchId });
-  };
-
-  const handleCorrectScore = (matchId: string) => {
-    setCorrectScoreModal({ isOpen: true, matchId });
-  };
-
-  const handleSeedMatch = (matchId: string) => {
-    setSeedMatchModal({ isOpen: true, matchId });
-  };
-
-  const getMatchById = (matchId: string) => {
-    return matchesData?.data.items.find((match) => match.id === matchId);
-  };
+  const { cardActions, modals } = useMatchActions({
+    tournamentId,
+    matches: matchesData?.data.items ?? [],
+  });
 
   return (
     <div className="space-y-6">
@@ -163,102 +87,12 @@ export const GroupPhaseView = (props: PhaseViewProps) => {
           onPageChange={setPage}
           onPageSizeChange={setPageSize}
           onViewDetail={(id) => onMatchClick?.(id)}
-          onStartMatch={handleStartMatch}
-          onCompleteMatch={handleCompleteMatch}
-          onWalkoverMatch={handleWalkoverMatch}
-          onCorrectScore={handleCorrectScore}
-          onSeedMatch={handleSeedMatch}
+          {...cardActions}
           onEditMatch={onEditMatch}
         />
       </div>
 
-      {/* Modals */}
-      {completeMatchModal.isOpen && getMatchById(completeMatchModal.matchId) && (
-        <CompleteMatchModal
-          match={getMatchById(completeMatchModal.matchId)!}
-          isOpen={completeMatchModal.isOpen}
-          onClose={() => setCompleteMatchModal({ isOpen: false, matchId: "" })}
-          onSubmit={(data) => {
-            completeMatchMutation.mutate(
-              { id: completeMatchModal.matchId, data },
-              {
-                onSuccess: () => {
-                  queryClient.invalidateQueries({
-                    queryKey: ["tournaments", tournamentId, "matches", "list"],
-                  });
-                },
-              },
-            );
-          }}
-          isLoading={completeMatchMutation.isPending}
-        />
-      )}
-
-      {walkoverModal.isOpen && getMatchById(walkoverModal.matchId) && (
-        <WalkoverModal
-          match={getMatchById(walkoverModal.matchId)!}
-          isOpen={walkoverModal.isOpen}
-          onClose={() => setWalkoverModal({ isOpen: false, matchId: "" })}
-          onSubmit={(data) => {
-            walkoverMatchMutation.mutate(
-              { id: walkoverModal.matchId, data },
-              {
-                onSuccess: () => {
-                  queryClient.invalidateQueries({
-                    queryKey: ["tournaments", tournamentId, "matches", "list"],
-                  });
-                },
-              },
-            );
-          }}
-          isLoading={walkoverMatchMutation.isPending}
-        />
-      )}
-
-      {correctScoreModal.isOpen && getMatchById(correctScoreModal.matchId) && (
-        <CorrectScoreModal
-          match={getMatchById(correctScoreModal.matchId)!}
-          isOpen={correctScoreModal.isOpen}
-          onClose={() => setCorrectScoreModal({ isOpen: false, matchId: "" })}
-          onSubmit={(data) => {
-            correctScoreMutation.mutate(
-              { id: correctScoreModal.matchId, data },
-              {
-                onSuccess: () => {
-                  queryClient.invalidateQueries({
-                    queryKey: ["tournaments", tournamentId, "matches", "list"],
-                  });
-                },
-              },
-            );
-          }}
-          isLoading={correctScoreMutation.isPending}
-        />
-      )}
-
-      {seedMatchModal.isOpen &&
-        getMatchById(seedMatchModal.matchId) &&
-        playerPairsData?.data?.items && (
-          <SeedMatchModal
-            match={getMatchById(seedMatchModal.matchId)!}
-            isOpen={seedMatchModal.isOpen}
-            onClose={() => setSeedMatchModal({ isOpen: false, matchId: "" })}
-            onSubmit={(data) => {
-              seedMatchMutation.mutate(
-                { id: seedMatchModal.matchId, data },
-                {
-                  onSuccess: () => {
-                    queryClient.invalidateQueries({
-                      queryKey: ["matches", tournamentId],
-                    });
-                  },
-                },
-              );
-            }}
-            isLoading={seedMatchMutation.isPending}
-            playerPairs={playerPairsData.data.items}
-          />
-        )}
+      {modals}
     </div>
   );
 };

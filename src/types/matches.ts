@@ -135,6 +135,8 @@ export interface CompleteMatchRequest {
 export interface WalkoverMatchRequest {
   winner_id: string;
   walkover_reason: string;
+  /** Omitted keeps the stored value (unlike complete, which writes `null`). */
+  shuttles_used?: number;
 }
 
 export interface CorrectScoreRequest {

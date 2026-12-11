@@ -11,7 +11,8 @@ export interface CorrectScoreModalProps {
   match: MatchListItem;
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (data: CorrectScoreRequest) => void;
+  /** Resolves when the request settles; the caller closes the modal on success. */
+  onSubmit: (data: CorrectScoreRequest) => Promise<unknown> | void;
   isLoading?: boolean;
 }
 
@@ -26,8 +27,7 @@ export const CorrectScoreModal = (props: CorrectScoreModalProps) => {
       shuttles_used: match.shuttles_used || 0,
     },
     onSubmit: async ({ value }) => {
-      onSubmit(value);
-      onClose();
+      await onSubmit(value);
     },
   });
 

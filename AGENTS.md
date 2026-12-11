@@ -45,6 +45,7 @@ Shared UI: `src/components/`. Types mirroring API DTOs: `src/types/`. Helpers: `
 
 - Call the API only through service hooks; never `fetch` in features. Mutations are handled by the **caller**: invalidate the query in `onSuccess`, show success feedback with `useAlert()` (`src/hooks/useAlert.ts`) in `onSuccess`. Failed mutations are alerted globally with the API `message` (`MutationCache` in `src/main.tsx`); do not add a local `onError` alert. Set `meta: { silent: true }` on the `useMutation` options only for a custom error UI (login). Callers that `await mutateAsync` must `try/catch`.
 - A caught `mutateAsync` does not skip code after the `try/catch`. Put success-only cleanup (closing a dialog, clearing editing state) in `onSuccess` or inside the `try` after the `await`, never unconditionally after the caught call (reference: the delete confirmation in `src/features/transactions/TransactionsPage.tsx`).
+- When changing a shared dialog's submit/close contract, audit every consumer. A `Promise<unknown> | void` prop still accepts fire-and-forget `mutate` callbacks, so TypeScript will not catch a view that relied on the dialog closing itself; close on mutation success in the caller instead (reference: `submitModal` in `src/features/matches/useMatchActions.tsx`).
 - Most resources are scoped to the **active tournament**: `useActiveTournament()` (`src/hooks/`; reads the cookie in `src/utils/storage.ts`, reactive on switch). Pass the id as the first hook argument. When adding a tournament-scoped detail route with path params, add its parent redirect to `tournamentSwitchDetailParents` in `DashboardLayout.tsx` so stale entity ids do not survive a tournament switch.
 - Lists use `Table` + `Pagination`; forms use TanStack Form + `FormValidator` + `validator()` from `src/utils/form.ts`. `minLength`/`maxLength` rules need an options argument or they do nothing.
 - Format pair/player names with `formatPairLabel` (`src/utils/pair.ts`) instead of reimplementing nullable `player_1`/`player_2` fallbacks in match or dashboard UI.
@@ -60,7 +61,7 @@ Shared UI: `src/components/`. Types mirroring API DTOs: `src/types/`. Helpers: `
 ## Gotchas (verified against code)
 
 - **Roles are menu-only, except prize routes.** `ROLES` filter sidebar items in `DashboardLayout.tsx`; routes only check for a token, apart from prize routes, which call `requireRoles` (`src/utils/routeGuards.ts`) in `beforeLoad` so viewers are redirected to `/`. The API enforces real permissions. Superadmin / admin / viewer.
-- **Duplicated match actions.** Start/complete/walkover/reset handlers are re-implemented in five match views (`GroupPhaseView`, `KnockoutBracketView`, `KnockoutListView`, `ScheduleCourtView`, `ScheduleGroupView`). Change all of them, or extract first.
+- **Match actions live in one hook.** `useMatchActions` (`src/features/matches/`) owns start/complete/walkover/correct-score/seed/unseed/reset/clear-schedule for the five match views (`GroupPhaseView`, `KnockoutBracketView`, `KnockoutListView`, `ScheduleCourtView`, `ScheduleGroupView`); views only render `cardActions` and `modals`. Action modals close only on success. Complete/walkover can return `409` after the result was committed, so match queries refetch on error too. `complete` writes `shuttles_used` as sent (omitted = `NULL`); walkover and correct-score keep the stored value when omitted.
 - Mutation errors (including API `409`) show the API `message` through the global handler; `401` is skipped there because `setupUnauthorizedHandler` handles it. Failed loads alert via the `QueryCache` handler only when the query has no data yet.
 - Self-registration is not supported: the API always returns `403` for `POST /auth/register`, so the frontend has no register hook or endpoint.
 - Frontend is behind the API (prize ranks, payouts, `include_deleted`/restore UI, billing credit fields). `useRestore*` hooks exist but no screen uses them. Planned work: `.plan/` (local, git-ignored).
@@ -98,7 +99,7 @@ Conflict hotspots: touch them in **one** task at a time, or keep your edit to a 
 | `src/services/endpoints.ts` | Everyone adds endpoints here. Append in a new block per domain. |
 | `src/components/layout/DashboardLayout.tsx` | Nav items for every new page. |
 | `src/types/*.ts` shared by several domains (`billing`, `transactions`, `matches`) | Same DTOs edited by several tasks. |
-| The five match views (see Gotchas) | Duplicated handlers; one agent owns match-action changes. |
+| `src/features/matches/useMatchActions.tsx` and the action modals | Shared by all five match views; one agent owns match-action changes. |
 | `package.json`, `package-lock.json` | Dependency changes: one task, merged first. |
 | `docs/map/*.md`, `AGENTS.md` | Update in the same PR as the structure change; if two PRs touch the same map file, rebase and re-run the check below. |
 

@@ -3,6 +3,7 @@ import { useForm } from "@tanstack/react-form";
 import { Button } from "@/components/button/Button";
 import { Select } from "@/components/input/Select";
 import { TextAreaInput } from "@/components/input/TextAreaInput";
+import { Input } from "@/components/input/Input";
 import type { SelectOption } from "@/components/input/types";
 import type { MatchListItem, WalkoverMatchRequest } from "@/types/matches";
 import { formatPairLabel } from "@/utils/pair";
@@ -11,7 +12,8 @@ export interface WalkoverModalProps {
   match: MatchListItem;
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (data: WalkoverMatchRequest) => void;
+  /** Resolves when the request settles; the caller closes the modal on success. */
+  onSubmit: (data: WalkoverMatchRequest) => Promise<unknown> | void;
   isLoading?: boolean;
 }
 
@@ -22,10 +24,10 @@ export const WalkoverModal = (props: WalkoverModalProps) => {
     defaultValues: {
       winner_id: "",
       walkover_reason: "",
+      shuttles_used: match.shuttles_used || 0,
     },
     onSubmit: async ({ value }) => {
-      onSubmit(value);
-      onClose();
+      await onSubmit(value);
     },
   });
 
@@ -83,6 +85,19 @@ export const WalkoverModal = (props: WalkoverModalProps) => {
               placeholder="Enter the reason for walkover..."
               rows={3}
               required
+            />
+          )}
+        </form.Field>
+
+        <form.Field name="shuttles_used">
+          {(field) => (
+            <Input
+              label="Shuttles Used"
+              name="shuttles_used"
+              type="number"
+              value={field.state.value.toString()}
+              onChange={(e) => field.handleChange(Number(e.target.value))}
+              error={field.state.meta.errors[0]}
             />
           )}
         </form.Field>
