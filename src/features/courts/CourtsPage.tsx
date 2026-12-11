@@ -1,7 +1,7 @@
+import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useGetCourts } from "@/services/courts";
-import { storage, StorageKey } from "@/utils/storage";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
@@ -32,7 +32,7 @@ export function CourtsPage() {
 
   const debouncedSearch = useDebounce(search);
 
-  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const tournamentId = useActiveTournament();
 
   const { data, isLoading } = useGetCourts(tournamentId, {
     page,

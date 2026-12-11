@@ -1,8 +1,8 @@
+import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useNavigate } from "@tanstack/react-router";
 import { useGetPhases } from "@/services/phases";
-import { storage, StorageKey } from "@/utils/storage";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
@@ -36,7 +36,7 @@ export function PhasesPage() {
 
   const debouncedSearch = useDebounce(search);
 
-  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const tournamentId = useActiveTournament();
 
   const { data, isLoading } = useGetPhases(tournamentId, {
     page,

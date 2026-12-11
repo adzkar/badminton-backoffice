@@ -1,9 +1,9 @@
+import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { Link } from "@tanstack/react-router";
 import { useGetRounds } from "@/services/rounds";
 import { useGetPhase } from "@/services/phases";
-import { storage, StorageKey } from "@/utils/storage";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
@@ -28,7 +28,7 @@ interface RoundsPageProps {
  * Services: `rounds`, `phases`.
  */
 export function RoundsPage({ phaseId }: RoundsPageProps) {
-  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const tournamentId = useActiveTournament();
   const { data: phaseData } = useGetPhase(tournamentId, phaseId);
   const phaseName = phaseData?.data.name;
   const [search, setSearch] = useState("");

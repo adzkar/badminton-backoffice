@@ -1,8 +1,8 @@
+import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useMemo } from "react";
 import { Icon } from "@iconify/react";
 import { useGetAllGroupStandings } from "@/services/group-standings";
 import { useGetGroups } from "@/services/groups";
-import { storage, StorageKey } from "@/utils/storage";
 import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
 import { Chip } from "@/components/chip/Chip";
 import type { AllGroupStandings, GroupStanding } from "@/types/group-standings";
@@ -221,7 +221,7 @@ function EmptyState() {
  * Services: `group-standings`, `groups`.
  */
 export function GroupStandingsPage() {
-  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const tournamentId = useActiveTournament();
 
   const { data: standingsData, isLoading: isLoadingStandings } =
     useGetAllGroupStandings(tournamentId);

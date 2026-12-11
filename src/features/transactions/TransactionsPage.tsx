@@ -1,3 +1,4 @@
+import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -8,29 +9,34 @@ import {
   useDeleteTransaction,
   queryKeys,
 } from "@/services/transactions";
-import { storage, StorageKey } from "@/utils/storage";
 import { Button } from "@/components/button/Button";
 import { Dialog } from "@/components/dialog/Dialog";
 import { Input } from "@/components/input/Input";
 import { Select } from "@/components/input/Select";
+import type { SelectOption } from "@/components/input/types";
 import { Table } from "@/components/table/Table";
-import type { TableColumn } from "@/components/table/type";
+import type { TableColumn, TableCardLayout } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useAlert } from "@/hooks/useAlert";
+import { useIsSmallerThanTablet } from "@/hooks/useScreenSize";
 import { dataSourceFormatter } from "@/utils/table";
 import { intlFormatDate } from "@/utils/date";
 import type { CreateTransactionRequest, UpdateTransactionRequest } from "@/types/transactions";
 import type { TransactionDataSource } from "./type";
 import { TransactionInlineForm } from "./TransactionInlineForm";
+import { TransactionDialogForm } from "./TransactionDialogForm";
 import { TRANSACTION_TYPE_OPTIONS } from "@/constants/transaction";
 import { usePlayersInfinite } from "@/services/players/usePlayersInfinite";
+import { withSelectedOption } from "./utils";
 
 const ACTIONS_COL_SPAN = 1;
 const PAYOUT_LOCK_HINT = "Managed by prize payout; void the payout to change it.";
 
 /**
  * Payment ledger: filters (search, player, type), inline add/edit row, delete.
+ * Below `md` rows render as cards (Table `cardLayout`) and add/edit opens `TransactionDialogForm`
+ * instead of the inline `<tr>`; payout-locked rows show the same hint and no actions.
  * Rows with `prize_rank_id` were written by a prize payout: the API answers 409 to edit/delete,
  * so the actions are replaced by a visible hint.
  *
@@ -47,11 +53,15 @@ export function TransactionsPage() {
   const [filterPlayerId, setFilterPlayerId] = useState<string | undefined>(undefined);
   const [filterTransactionType, setFilterTransactionType] = useState<number | undefined>(undefined);
   const [playerFilterSearch, setPlayerFilterSearch] = useState("");
+  const [selectedFilterPlayerOption, setSelectedFilterPlayerOption] =
+    useState<SelectOption<string> | null>(null);
 
   const debouncedSearch = useDebounce(search);
-  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const debouncedPlayerFilterSearch = useDebounce(playerFilterSearch, 300);
+  const tournamentId = useActiveTournament();
   const alert = useAlert();
   const queryClient = useQueryClient();
+  const isPhone = useIsSmallerThanTablet();
 
   const {
     players: filterPlayers,
@@ -59,16 +69,15 @@ export function TransactionsPage() {
     isLoadingMore: isLoadingMoreFilterPlayers,
     hasMore: hasMoreFilterPlayers,
     loadMore: loadMoreFilterPlayers,
-  } = usePlayersInfinite({ tournamentId, search: playerFilterSearch });
+  } = usePlayersInfinite({ tournamentId, search: debouncedPlayerFilterSearch });
 
-  const filterPlayerOptions = useMemo(
-    () =>
-      filterPlayers.map((p) => ({
-        value: p.id,
-        label: `${p.name} (${p.community.name})`,
-      })),
-    [filterPlayers],
-  );
+  const filterPlayerOptions = useMemo(() => {
+    const options = filterPlayers.map((p) => ({
+      value: p.id,
+      label: `${p.name} (${p.community.name})`,
+    }));
+    return withSelectedOption(options, selectedFilterPlayerOption);
+  }, [filterPlayers, selectedFilterPlayerOption]);
 
   const { data, isLoading } = useGetTransactions(tournamentId, {
     page,
@@ -244,6 +253,60 @@ export function TransactionsPage() {
     },
   ];
 
+  const formatAmount = (amount: number) =>
+    amount.toLocaleString("id-ID", { style: "currency", currency: "IDR" });
+
+  const cardLayout: TableCardLayout<TransactionDataSource> = {
+    title: (r) => (
+      <div>
+        <div className="capitalize">{r.player_name}</div>
+        <div className="text-xs text-secondary capitalize font-normal">{r.community_name}</div>
+      </div>
+    ),
+    status: (r) => <span className="font-mono">{formatAmount(r.amount)}</span>,
+    facts: [
+      {
+        label: "Type",
+        render: (r) =>
+          TRANSACTION_TYPE_OPTIONS.find((o) => o.value === r.transaction_type)?.label ??
+          r.transaction_type_name,
+      },
+      { label: "Method", render: (r) => <span className="capitalize">{r.payment_method}</span> },
+      { label: "Date", render: (r) => intlFormatDate(new Date(r.transacted_at), "en") },
+      { label: "Notes", render: (r) => r.notes || "-" },
+    ],
+    primaryAction: (r) =>
+      r.prize_rank_id ? (
+        <div className="flex items-start gap-1 text-xs text-secondary !w-auto">
+          <Icon icon="lucide:lock" className="w-4 h-4 shrink-0" />
+          <span>{PAYOUT_LOCK_HINT}</span>
+        </div>
+      ) : (
+        <div className="flex gap-2 [&>*]:flex-1">
+          <Button
+            variant="outlined"
+            color="primary"
+            icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
+            disabled={isDeleting}
+            onClick={() => setEditingId(r.id)}
+          >
+            Edit
+          </Button>
+          <Button
+            variant="outlined"
+            color="danger"
+            icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
+            disabled={isDeleting}
+            onClick={() => setConfirmingDeleteId(r.id)}
+          >
+            Delete
+          </Button>
+        </div>
+      ),
+  };
+
+  const editingRecord = editingId ? transactions.find((t) => t.id === editingId) : undefined;
+
   const newRow = isAddingRow ? (
     <TransactionInlineForm
       tournamentId={tournamentId}
@@ -319,13 +382,19 @@ export function TransactionsPage() {
             prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
           />
         </div>
-        <div className="w-56">
+        <div className="w-full sm:w-56">
           <Select
             name="filter_player_id"
             value={filterPlayerId ?? ""}
             options={[{ value: "", label: "All players" }, ...filterPlayerOptions]}
             onChange={(val) => {
-              setFilterPlayerId(val || undefined);
+              const nextPlayerId = val || undefined;
+              setFilterPlayerId(nextPlayerId);
+              setSelectedFilterPlayerOption(
+                nextPlayerId
+                  ? (filterPlayerOptions.find((option) => option.value === nextPlayerId) ?? null)
+                  : null,
+              );
               setPage(1);
             }}
             placeholder="Filter by player"
@@ -337,7 +406,7 @@ export function TransactionsPage() {
             isLoadingMore={isLoadingMoreFilterPlayers}
           />
         </div>
-        <div className="w-52">
+        <div className="w-full sm:w-52">
           <Select<number | "">
             name="filter_transaction_type"
             value={filterTransactionType ?? ""}
@@ -358,7 +427,8 @@ export function TransactionsPage() {
         dataSource={transactions}
         isLoading={isLoading}
         emptyText={tournamentId ? "No transactions found." : "No active tournament selected."}
-        editableRow={editableRow}
+        editableRow={isPhone ? undefined : editableRow}
+        cardLayout={cardLayout}
         pagination={{
           total,
           currentPage: page,
@@ -371,6 +441,34 @@ export function TransactionsPage() {
           hideOnOnePage: true,
         }}
       />
+      {isPhone && isAddingRow && (
+        <TransactionDialogForm
+          tournamentId={tournamentId}
+          onCancel={() => setIsAddingRow(false)}
+          onSubmit={handleCreate}
+          isSubmitting={isCreating}
+        />
+      )}
+      {isPhone && editingRecord && !editingRecord.prize_rank_id && (
+        <TransactionDialogForm
+          key={editingRecord.id}
+          tournamentId={tournamentId}
+          initialValues={{
+            player_id: editingRecord.player_id,
+            transaction_type: editingRecord.transaction_type,
+            payment_method: editingRecord.payment_method,
+            amount: editingRecord.amount,
+            notes: editingRecord.notes ?? "",
+            transacted_at: editingRecord.transacted_at
+              ? new Date(editingRecord.transacted_at)
+              : null,
+          }}
+          onCancel={() => setEditingId(null)}
+          onSubmit={(values) => handleUpdate(editingRecord.id, values)}
+          isSubmitting={isUpdating}
+          record={editingRecord}
+        />
+      )}
       <Dialog
         isOpen={!!confirmingDeleteId}
         onClose={() => setConfirmingDeleteId(null)}

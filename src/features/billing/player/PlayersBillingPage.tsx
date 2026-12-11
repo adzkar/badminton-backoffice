@@ -1,8 +1,8 @@
+import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useNavigate } from "@tanstack/react-router";
 import { useGetPlayers } from "@/services/players";
-import { storage, StorageKey } from "@/utils/storage";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
 import { Button } from "@/components/button/Button";
@@ -22,7 +22,7 @@ type PlayerDataSource = InitRecordType & Player;
  * Services: `billing`, `matches`, `players`.
  */
 export function PlayersBillingPage() {
-  const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const tournamentId = useActiveTournament();
   const navigate = useNavigate();
 
   const [search, setSearch] = useState("");

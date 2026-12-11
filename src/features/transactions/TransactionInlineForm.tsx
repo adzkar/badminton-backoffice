@@ -7,11 +7,13 @@ import { InputNumber } from "@/components/input/InputNumber";
 import { Select } from "@/components/input/Select";
 import { DatePicker } from "@/components/input/DatePicker";
 import { usePlayersInfinite } from "@/services/players/usePlayersInfinite";
+import { useDebounce } from "@/hooks/useDebounce";
 import { validator } from "@/utils/form";
 import type { CreateTransactionRequest, UpdateTransactionRequest } from "@/types/transactions";
 import type { TransactionDataSource, PaymentMethod } from "./type";
 import { PAYMENT_METHOD_OPTIONS } from "./type";
 import { TRANSACTION_TYPE_OPTIONS } from "@/constants/transaction";
+import { toTransactionPlayerOptions } from "./utils";
 
 type TransactionFormValues = {
   player_id: string;
@@ -42,9 +44,11 @@ export function TransactionInlineForm(props: TransactionInlineFormProps) {
     onSubmit,
     isSubmitting = false,
     isNewRow = false,
+    record,
   } = props;
 
   const [playerSearch, setPlayerSearch] = useState("");
+  const debouncedPlayerSearch = useDebounce(playerSearch, 300);
 
   const {
     players,
@@ -52,15 +56,11 @@ export function TransactionInlineForm(props: TransactionInlineFormProps) {
     isLoadingMore,
     hasMore,
     loadMore,
-  } = usePlayersInfinite({ tournamentId, search: playerSearch });
+  } = usePlayersInfinite({ tournamentId, search: debouncedPlayerSearch });
 
   const playerOptions = useMemo(
-    () =>
-      players.map((p) => ({
-        value: p.id,
-        label: `${p.name} (${p.community.name})`,
-      })),
-    [players],
+    () => toTransactionPlayerOptions(players, record),
+    [players, record],
   );
 
   const form = useForm({
