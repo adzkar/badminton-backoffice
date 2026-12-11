@@ -11,6 +11,7 @@ const DEFAULT_PAGE_SIZE = 20;
 interface UseRoundsInfiniteOptions {
   phaseId: string;
   search?: string;
+  includeDeleted?: boolean;
   limit?: number;
 }
 
@@ -27,6 +28,7 @@ async function getRounds(phaseId: string, query?: ListRoundsQuery): Promise<List
   if (query?.page) params.set("page", String(query.page));
   if (query?.page_size) params.set("page_size", String(query.page_size));
   if (query?.search) params.set("search", query.search);
+  if (query?.include_deleted) params.set("include_deleted", String(query.include_deleted));
 
   const url = `${roundEndpoints.list(phaseId)}?${params.toString()}`;
 
@@ -44,17 +46,28 @@ async function getRounds(phaseId: string, query?: ListRoundsQuery): Promise<List
  * Query hook; it stays disabled until its id arguments are set.
  */
 export function useRoundsInfinite(options: UseRoundsInfiniteOptions): RoundsInfiniteResult {
-  const { phaseId, search = "", limit = DEFAULT_PAGE_SIZE } = options;
+  const { phaseId, search = "", includeDeleted = false, limit = DEFAULT_PAGE_SIZE } = options;
   const [page, setPage] = useState(1);
   const [allRounds, setAllRounds] = useState<Round[]>([]);
 
   useEffect(() => {
     setPage(1);
-  }, [search]);
+  }, [search, includeDeleted]);
 
   const query = useQuery({
-    queryKey: queryKeys.getRounds(phaseId, { page, page_size: limit, search }),
-    queryFn: () => getRounds(phaseId, { page, page_size: limit, search }),
+    queryKey: queryKeys.getRounds(phaseId, {
+      page,
+      page_size: limit,
+      search,
+      include_deleted: includeDeleted,
+    }),
+    queryFn: () =>
+      getRounds(phaseId, {
+        page,
+        page_size: limit,
+        search,
+        include_deleted: includeDeleted,
+      }),
     enabled: !!phaseId,
   });
 

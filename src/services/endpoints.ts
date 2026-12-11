@@ -166,6 +166,8 @@ export const transactionEndpoints = toUrls({
   getById: (tournamentId: string, id: string) => `/tournaments/${tournamentId}/transactions/${id}`,
   update: (tournamentId: string, id: string) => `/tournaments/${tournamentId}/transactions/${id}`,
   delete: (tournamentId: string, id: string) => `/tournaments/${tournamentId}/transactions/${id}`,
+  restore: (tournamentId: string, id: string) =>
+    `/tournaments/${tournamentId}/transactions/${id}/restore`,
 });
 
 // Billing endpoints (nested under tournaments)

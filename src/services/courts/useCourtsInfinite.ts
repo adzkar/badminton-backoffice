@@ -11,6 +11,7 @@ const DEFAULT_PAGE_SIZE = 20;
 interface UseCourtsInfiniteOptions {
   tournamentId: string;
   search?: string;
+  includeDeleted?: boolean;
   limit?: number;
 }
 
@@ -30,6 +31,7 @@ async function getCourts(
   if (query?.page) params.set("page", String(query.page));
   if (query?.page_size) params.set("page_size", String(query.page_size));
   if (query?.search) params.set("search", query.search);
+  if (query?.include_deleted) params.set("include_deleted", String(query.include_deleted));
 
   const url = `${courtEndpoints.list(tournamentId)}?${params.toString()}`;
 
@@ -47,17 +49,28 @@ async function getCourts(
  * Query hook; it stays disabled until its id arguments are set.
  */
 export function useCourtsInfinite(options: UseCourtsInfiniteOptions): CourtsInfiniteResult {
-  const { tournamentId, search = "", limit = DEFAULT_PAGE_SIZE } = options;
+  const { tournamentId, search = "", includeDeleted = false, limit = DEFAULT_PAGE_SIZE } = options;
   const [page, setPage] = useState(1);
   const [allCourts, setAllCourts] = useState<Court[]>([]);
 
   useEffect(() => {
     setPage(1);
-  }, [search]);
+  }, [search, includeDeleted]);
 
   const query = useQuery({
-    queryKey: queryKeys.getCourts(tournamentId, { page, page_size: limit, search }),
-    queryFn: () => getCourts(tournamentId, { page, page_size: limit, search }),
+    queryKey: queryKeys.getCourts(tournamentId, {
+      page,
+      page_size: limit,
+      search,
+      include_deleted: includeDeleted,
+    }),
+    queryFn: () =>
+      getCourts(tournamentId, {
+        page,
+        page_size: limit,
+        search,
+        include_deleted: includeDeleted,
+      }),
     enabled: !!tournamentId,
   });
 

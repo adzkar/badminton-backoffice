@@ -11,6 +11,7 @@ const DEFAULT_PAGE_SIZE = 20;
 interface UsePlayerPairsInfiniteOptions {
   tournamentId: string;
   search?: string;
+  includeDeleted?: boolean;
   limit?: number;
 }
 
@@ -30,6 +31,7 @@ async function getPlayerPairs(
   if (query?.page) params.set("page", String(query.page));
   if (query?.page_size) params.set("page_size", String(query.page_size));
   if (query?.search) params.set("search", query.search);
+  if (query?.include_deleted) params.set("include_deleted", String(query.include_deleted));
 
   const url = `${playerPairEndpoints.list(tournamentId)}?${params.toString()}`;
 
@@ -49,21 +51,28 @@ async function getPlayerPairs(
 export function usePlayerPairsInfinite(
   options: UsePlayerPairsInfiniteOptions,
 ): PlayerPairsInfiniteResult {
-  const { tournamentId, search = "", limit = DEFAULT_PAGE_SIZE } = options;
+  const { tournamentId, search = "", includeDeleted = false, limit = DEFAULT_PAGE_SIZE } = options;
   const [page, setPage] = useState(1);
   const [allPlayerPairs, setAllPlayerPairs] = useState<PlayerPair[]>([]);
 
   useEffect(() => {
     setPage(1);
-  }, [search]);
+  }, [search, includeDeleted]);
 
   const query = useQuery({
     queryKey: queryKeys.getPlayerPairs(tournamentId, {
       page,
       page_size: limit,
       search,
+      include_deleted: includeDeleted,
     }),
-    queryFn: () => getPlayerPairs(tournamentId, { page, page_size: limit, search }),
+    queryFn: () =>
+      getPlayerPairs(tournamentId, {
+        page,
+        page_size: limit,
+        search,
+        include_deleted: includeDeleted,
+      }),
     enabled: !!tournamentId,
   });
 

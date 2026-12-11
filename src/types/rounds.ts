@@ -27,4 +27,5 @@ export interface ListRoundsQuery {
   page?: number;
   page_size?: number;
   search?: string;
+  include_deleted?: boolean;
 }

@@ -1543,6 +1543,14 @@ Clears `scheduled_at` and `court_id` from the match.
 
 ---
 
+### `POST /tournaments/{tournament_id}/transactions/{id}/restore` - Restore transaction (authenticated, superadmin; admin on assigned tournaments)
+
+Restores a soft-deleted transaction. The backoffice only offers it to superadmin.
+
+**Response:** `TransactionDto`
+
+---
+
 ## Billing
 
 ### `GET /tournaments/{tournament_id}/billing/players/{player_id}/outstanding` - Get player outstanding payments (authenticated, admin and superadmin)

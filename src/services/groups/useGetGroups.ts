@@ -17,6 +17,7 @@ async function getGroups(
   if (query?.page) params.set("page", String(query.page));
   if (query?.page_size) params.set("page_size", String(query.page_size));
   if (query?.search) params.set("search", query.search);
+  if (query?.include_deleted) params.set("include_deleted", String(query.include_deleted));
 
   const url = `${groupEndpoints.list(tournamentId)}?${params.toString()}`;
 

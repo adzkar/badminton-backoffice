@@ -39,4 +39,5 @@ export interface ListGroupsQuery {
   page?: number;
   page_size?: number;
   search?: string;
+  include_deleted?: boolean;
 }
