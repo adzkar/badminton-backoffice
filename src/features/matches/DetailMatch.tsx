@@ -97,7 +97,7 @@ export const DetailMatch = (props: DetailMatchProps) => {
             {/* Round */}
             <div className="flex items-center justify-between">
               <span className="text-secondary">Round</span>
-              <span>{match.round_id.name}</span>
+              <span>{match.round_id?.name ?? "—"}</span>
             </div>
 
             {/* Shuttles */}
