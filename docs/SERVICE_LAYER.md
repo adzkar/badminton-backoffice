@@ -17,7 +17,6 @@ src/services/
 ├── auth/
 │   ├── queryKeys.ts      # Query key definitions
 │   ├── useLogin.ts       # Login mutation hook
-│   ├── useRegister.ts    # Register mutation hook
 │   ├── useLogout.ts      # Logout mutation hook
 │   ├── useGetProfile.ts  # Profile query hook
 │   ├── useAuth.ts        # Composite auth hook
@@ -55,7 +54,7 @@ src/services/
 | Update   | `useUpdate{Resource}`   | `useUpdateTournament`             |
 | Delete   | `useDelete{Resource}`   | `useDeleteUser`                   |
 | Restore  | `useRestore{Resource}`  | `useRestoreTournament`            |
-| Other    | `use{Action}{Resource}` | `useRegister`, `useLogin`         |
+| Other    | `use{Action}{Resource}` | `useLogin`, `useLogout`          |
 
 ### Files
 
