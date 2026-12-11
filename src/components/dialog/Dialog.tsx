@@ -23,6 +23,9 @@ const DIALOG_DURATION = 150; // ms — should match --dialog-duration
  * Clicking outside closes it unless `disableClickOutside` is set (set it on forms
  * with unsaved input).
  *
+ * The panel is capped at `100vw - 2rem`; below `md` it fills that width and ignores
+ * `min-w-*`/`w-*` from `className`. From `md` up, caller widths apply unchanged.
+ *
  * @example
  * <Dialog isOpen={open} onClose={() => setOpen(false)} title="Delete court">
  *   ...
@@ -101,6 +104,9 @@ export function Dialog({
         <div
           className={classNames(
             "relative rounded-xl bg-secondary text-left shadow-xl p-6 sm:mt-40 mt-16 border border-default",
+            // Never wider than the viewport. Below md the panel fills the width and callers'
+            // `min-w-*` / `w-*` are overridden (min-width would otherwise beat max-width).
+            "max-w-[calc(100vw-2rem)] max-md:w-[calc(100vw-2rem)] max-md:min-w-0!",
             isExiting ? "dialog-panel-out" : "dialog-panel",
             className,
           )}
