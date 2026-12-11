@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -10,6 +11,8 @@ import type { MatchListItem } from "@/types/matches";
 import { storage, StorageKey } from "@/utils/storage";
 import { Skeleton } from "@/components/loadingAnimation/Skeleton";
 import { intlFormatDate } from "@/utils/date";
+import { Pagination } from "@/components/pagination/Pagination";
+import type { PageSizeType } from "@/components/pagination/type";
 
 interface CommunityBillingPageProps {
   communityId: string;
@@ -20,6 +23,11 @@ function formatCurrency(amount: number | undefined | null) {
     style: "currency",
     currency: "IDR",
   });
+}
+
+/** Pairs and players can be unseeded (null in the API); show "TBD" instead of crashing. */
+function pairLabel(pair: MatchListItem["pair_a"] | null | undefined) {
+  return `${pair?.player_1?.name ?? "TBD"} / ${pair?.player_2?.name ?? "TBD"}`;
 }
 
 function SectionHeader({ title, icon }: { title: string; icon: string }) {
@@ -36,9 +44,19 @@ function SectionHeader({ title, icon }: { title: string; icon: string }) {
  *
  * Route: `/billing/communities/$communityId` (see `docs/map/routes.md`).
  * Services: `communities`, `billing`, `matches`.
+ *
+ * Outstanding and receipts are paged per player (API max 100 per page); their
+ * totals come from the server `summary`, which covers every player. Never sum
+ * the visible page. Pagination follows `pagination.total_items` (not the rows
+ * on the current page) and out-of-range pages clamp back into range. Matches
+ * tolerate unseeded pairs/players.
  */
 export function CommunityBillingPage({ communityId }: CommunityBillingPageProps) {
   const tournamentId = storage.get(StorageKey.ActiveTournamentId) ?? "";
+  const [outstandingPage, setOutstandingPage] = useState(1);
+  const [outstandingPageSize, setOutstandingPageSize] = useState<PageSizeType>(25);
+  const [receiptsPage, setReceiptsPage] = useState(1);
+  const [receiptsPageSize, setReceiptsPageSize] = useState<PageSizeType>(25);
 
   const { data: summaryRes, isLoading: isLoadingSummary } = useGetCommunitySummary(
     tournamentId,
@@ -47,10 +65,12 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
   const { data: outstandingRes, isLoading: isLoadingOutstanding } = useGetCommunityOutstanding(
     tournamentId,
     communityId,
+    { page: outstandingPage, page_size: outstandingPageSize },
   );
   const { data: receiptsRes, isLoading: isLoadingReceipts } = useGetCommunityReceipts(
     tournamentId,
     communityId,
+    { page: receiptsPage, page_size: receiptsPageSize },
   );
   const { data: matchesRes, isLoading: isLoadingMatches } = useGetMatches(tournamentId, {
     community_id: communityId,
@@ -61,16 +81,17 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
   const outstanding = outstandingRes?.data;
   const receipts = receiptsRes?.data;
   const allMatches = matchesRes?.data.items ?? [];
+  const totalMatches = matchesRes?.data.total ?? 0;
 
   const matchesByPlayer = allMatches.reduce<
     Record<string, { name: string; matches: MatchListItem[] }>
   >((acc, match) => {
     const communityPlayers = [
-      match.pair_a.player_1,
-      match.pair_a.player_2,
-      match.pair_b.player_1,
-      match.pair_b.player_2,
-    ].filter((p) => p.community.id === communityId);
+      match.pair_a?.player_1,
+      match.pair_a?.player_2,
+      match.pair_b?.player_1,
+      match.pair_b?.player_2,
+    ].filter((p): p is NonNullable<typeof p> => !!p && p.community?.id === communityId);
     communityPlayers.forEach((p) => {
       if (!acc[p.id]) acc[p.id] = { name: p.name, matches: [] };
       if (!acc[p.id].matches.find((m) => m.id === match.id)) {
@@ -81,6 +102,18 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
   }, {});
 
   const communityName = summary?.community_name ?? outstanding?.community_name ?? "";
+
+  useEffect(() => {
+    if (!outstanding) return;
+    const lastPage = Math.max(1, outstanding.pagination.total_pages);
+    if (outstandingPage > lastPage) setOutstandingPage(lastPage);
+  }, [outstanding, outstandingPage]);
+
+  useEffect(() => {
+    if (!receipts) return;
+    const lastPage = Math.max(1, receipts.pagination.total_pages);
+    if (receiptsPage > lastPage) setReceiptsPage(lastPage);
+  }, [receipts, receiptsPage]);
 
   return (
     <>
@@ -147,6 +180,19 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
               value={formatCurrency(summary.summary.overall_balance.total_outstanding)}
               highlight={(summary.summary.overall_balance.total_outstanding ?? 0) > 0}
             />
+            {summary.summary.shuttle_deposits.total_overflow_payments > 0 && (
+              <SummaryCard
+                label="Shuttle Overflow Payments"
+                value={formatCurrency(summary.summary.shuttle_deposits.total_overflow_payments)}
+              />
+            )}
+            {summary.summary.overall_balance.total_credit > 0 && (
+              <SummaryCard
+                label="Credit (Overpaid)"
+                value={formatCurrency(summary.summary.overall_balance.total_credit)}
+                tone="success"
+              />
+            )}
           </div>
         ) : (
           <p className="text-secondary text-sm">No summary available.</p>
@@ -164,15 +210,18 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
                 <Skeleton key={i} className="h-24 rounded-[var(--radius-md)]" />
               ))}
             </div>
-          ) : outstanding && outstanding.players.length > 0 ? (
+          ) : outstanding && outstanding.pagination.total_items > 0 ? (
             <div className="space-y-4">
               {outstanding.players.map((player) => (
                 <div key={player.player_id} className="card">
                   <div className="flex items-center justify-between px-4 pt-3 pb-2">
                     <p className="font-medium capitalize">{player.player_name}</p>
-                    <span className="font-mono text-sm font-semibold text-[var(--color-error)]">
-                      {formatCurrency(player.total_outstanding)}
-                    </span>
+                    <div className="text-right">
+                      <span className="font-mono text-sm font-semibold text-[var(--color-error)]">
+                        {formatCurrency(player.total_outstanding)}
+                      </span>
+                      <CreditNote amount={player.total_credit} />
+                    </div>
                   </div>
                   <div className="divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">
                     {player.items.map((item) => (
@@ -199,12 +248,27 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
                   </div>
                 </div>
               ))}
+              {outstanding.players.length === 0 && (
+                <p className="text-secondary text-sm">No players on this page.</p>
+              )}
               <div className="flex items-center justify-end gap-2 pt-1">
                 <span className="text-sm text-secondary">Total Community Outstanding</span>
                 <span className="font-mono font-semibold text-[var(--color-error)]">
                   {formatCurrency(outstanding.summary.total_outstanding_amount)}
                 </span>
               </div>
+              <Pagination
+                name="community-outstanding"
+                total={outstanding.pagination.total_items}
+                currentPage={outstandingPage}
+                onChangeCurrentPage={setOutstandingPage}
+                pageSize={outstandingPageSize}
+                onChangePageSize={(size) => {
+                  setOutstandingPageSize(size);
+                  setOutstandingPage(1);
+                }}
+                hideOnOnePage
+              />
             </div>
           ) : (
             <p className="text-secondary text-sm">No outstanding charges.</p>
@@ -220,15 +284,18 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
                 <Skeleton key={i} className="h-24 rounded-[var(--radius-md)]" />
               ))}
             </div>
-          ) : receipts && receipts.players.length > 0 ? (
+          ) : receipts && receipts.pagination.total_items > 0 ? (
             <div className="space-y-4">
               {receipts.players.map((player) => (
                 <div key={player.player_id} className="card">
                   <div className="flex items-center justify-between px-4 pt-3 pb-2">
                     <p className="font-medium capitalize">{player.player_name}</p>
-                    <span className="font-mono text-sm font-semibold text-[var(--color-success)]">
-                      {formatCurrency(player.total_paid)}
-                    </span>
+                    <div className="text-right">
+                      <span className="font-mono text-sm font-semibold text-[var(--color-success)]">
+                        {formatCurrency(player.total_paid)}
+                      </span>
+                      <CreditNote amount={player.total_credit} />
+                    </div>
                   </div>
                   <div className="divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">
                     {player.receipts.map((receipt) => (
@@ -256,12 +323,35 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
                   </div>
                 </div>
               ))}
+              {receipts.players.length === 0 && (
+                <p className="text-secondary text-sm">No players on this page.</p>
+              )}
               <div className="flex items-center justify-end gap-2 pt-1">
                 <span className="text-sm text-secondary">Total Community Paid</span>
                 <span className="font-mono font-semibold text-[var(--color-success)]">
-                  {formatCurrency(receipts.players.reduce((sum, p) => sum + p.total_paid, 0))}
+                  {formatCurrency(receipts.summary.total_paid_amount)}
                 </span>
               </div>
+              {receipts.summary.total_credit_amount > 0 && (
+                <div className="flex items-center justify-end gap-2">
+                  <span className="text-sm text-secondary">Total Community Credit</span>
+                  <span className="font-mono font-semibold text-[var(--color-success)]">
+                    {formatCurrency(receipts.summary.total_credit_amount)}
+                  </span>
+                </div>
+              )}
+              <Pagination
+                name="community-receipts"
+                total={receipts.pagination.total_items}
+                currentPage={receiptsPage}
+                onChangeCurrentPage={setReceiptsPage}
+                pageSize={receiptsPageSize}
+                onChangePageSize={(size) => {
+                  setReceiptsPageSize(size);
+                  setReceiptsPage(1);
+                }}
+                hideOnOnePage
+              />
             </div>
           ) : (
             <p className="text-secondary text-sm">No payment receipts found.</p>
@@ -271,6 +361,11 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
       {/* Matches Section */}
       <div className="mb-10">
         <SectionHeader title="Matches" icon="lucide:swords" />
+        {totalMatches > allMatches.length && (
+          <p className="text-secondary text-sm mb-3">
+            Showing the first {allMatches.length} of {totalMatches} matches.
+          </p>
+        )}
         {isLoadingMatches ? (
           <div className="space-y-3">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -290,29 +385,29 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
                 <div className="divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">
                   {matches.map((match) => {
                     const isPlayerInPairA =
-                      match.pair_a.player_1.id === playerId ||
-                      match.pair_a.player_2.id === playerId;
+                      match.pair_a?.player_1?.id === playerId ||
+                      match.pair_a?.player_2?.id === playerId;
                     const myPair = isPlayerInPairA ? match.pair_a : match.pair_b;
                     const opponentPair = isPlayerInPairA ? match.pair_b : match.pair_a;
                     const myScore = isPlayerInPairA
-                      ? match.winner_id === match.pair_a.id
+                      ? match.winner_id === match.pair_a?.id
                         ? match.winner_score
                         : match.loser_score
-                      : match.winner_id === match.pair_b.id
+                      : match.winner_id === match.pair_b?.id
                         ? match.winner_score
                         : match.loser_score;
                     const opponentScore = isPlayerInPairA
-                      ? match.winner_id === match.pair_b.id
+                      ? match.winner_id === match.pair_b?.id
                         ? match.winner_score
                         : match.loser_score
-                      : match.winner_id === match.pair_a.id
+                      : match.winner_id === match.pair_a?.id
                         ? match.winner_score
                         : match.loser_score;
                     const isWinner =
                       match.status === "completed" &&
                       (isPlayerInPairA
-                        ? match.winner_id === match.pair_a.id
-                        : match.winner_id === match.pair_b.id);
+                        ? match.winner_id === match.pair_a?.id
+                        : match.winner_id === match.pair_b?.id);
                     const isCompleted = match.status === "completed" || match.status === "walkover";
 
                     return (
@@ -323,11 +418,11 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap text-sm">
                             <span className="font-medium capitalize truncate">
-                              {myPair.player_1.name} / {myPair.player_2.name}
+                              {pairLabel(myPair)}
                             </span>
                             <span className="text-xs text-secondary">vs</span>
                             <span className="text-secondary capitalize truncate">
-                              {opponentPair.player_1.name} / {opponentPair.player_2.name}
+                              {pairLabel(opponentPair)}
                             </span>
                           </div>
                           <div className="flex items-center gap-2 mt-0.5 flex-wrap text-xs text-secondary">
@@ -406,17 +501,25 @@ interface SummaryCardProps {
   label: string;
   value: string;
   highlight?: boolean;
+  tone?: "success";
 }
 
-function SummaryCard({ label, value, highlight = false }: SummaryCardProps) {
+function SummaryCard({ label, value, highlight = false, tone }: SummaryCardProps) {
+  const color = highlight
+    ? "text-[var(--color-error)]"
+    : tone === "success"
+      ? "text-[var(--color-success)]"
+      : "";
   return (
     <div className="card p-4">
       <p className="text-xs text-secondary mb-1">{label}</p>
-      <p
-        className={`font-mono text-lg font-semibold ${highlight ? "text-[var(--color-error)]" : ""}`}
-      >
-        {value}
-      </p>
+      <p className={`font-mono text-lg font-semibold ${color}`}>{value}</p>
     </div>
   );
+}
+
+/** Overpayment for one player; renders nothing when the credit is zero. */
+function CreditNote({ amount }: { amount: number }) {
+  if (amount <= 0) return null;
+  return <p className="text-xs text-[var(--color-success)]">credit {formatCurrency(amount)}</p>;
 }

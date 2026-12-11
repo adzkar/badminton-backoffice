@@ -29,6 +29,8 @@ async function getCommunityReceipts(
  * Query hook; it stays disabled until its id arguments are set.
  * Only `players` is paged (API default `page_size` 20, max 100); `summary` covers
  * every player in the community, so read totals from it, never sum `players`.
+ * Page changes keep the previous page as placeholder data for the same community
+ * so the controls and totals do not flicker while the next page loads.
  */
 export const useGetCommunityReceipts = (
   tournamentId: string,
@@ -38,6 +40,8 @@ export const useGetCommunityReceipts = (
   return useQuery({
     queryKey: queryKeys.getCommunityReceipts(tournamentId, communityId, query),
     queryFn: () => getCommunityReceipts(tournamentId, communityId, query),
+    placeholderData: (previousData) =>
+      previousData?.data.community_id === communityId ? previousData : undefined,
     enabled: !!tournamentId && !!communityId,
   });
 };
