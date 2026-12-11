@@ -88,10 +88,11 @@ export function TransactionInlineForm(props: TransactionInlineFormProps) {
     },
   });
 
-  const tdClass = "border-solid border-b-[1px] border-b-stone-200 px-4 py-2 bg-indigo-50/40";
+  const tdClass =
+    "border-solid border-b-[1px] border-b-[var(--color-border)] px-4 py-2 bg-[var(--color-bg-tertiary)]";
 
   return (
-    <tr className="text-sm border-solid bg-indigo-50/40">
+    <tr className="text-sm border-solid bg-[var(--color-bg-tertiary)]">
       {/* Player */}
       {(isNewRow || initialValues?.player_id) && (
         <td className={tdClass}>
