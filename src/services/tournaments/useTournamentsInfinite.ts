@@ -47,14 +47,14 @@ async function getTournaments(query?: ListTournamentsQuery): Promise<ListRespons
 export function useTournamentsInfinite(
   options: UseTournamentsInfiniteOptions = {},
 ): TournamentsInfiniteResult {
-  const { search = "", limit = DEFAULT_PAGE_SIZE, includeDeleted } = options;
+  const { search = "", limit = DEFAULT_PAGE_SIZE, includeDeleted = false } = options;
   const [page, setPage] = useState(1);
   const [allTournaments, setAllTournaments] = useState<Tournament[]>([]);
 
-  // Reset page when search changes
+  // Reset page when filters change
   useEffect(() => {
     setPage(1);
-  }, [search]);
+  }, [search, includeDeleted]);
 
   const query = useQuery({
     queryKey: queryKeys.getTournaments({

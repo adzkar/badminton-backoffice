@@ -11,6 +11,7 @@ const DEFAULT_PAGE_SIZE = 20;
 interface UsePlayersInfiniteOptions {
   tournamentId: string;
   search?: string;
+  includeDeleted?: boolean;
   limit?: number;
 }
 
@@ -49,22 +50,29 @@ async function getPlayers(
  * Query hook; it stays disabled until its id arguments are set.
  */
 export function usePlayersInfinite(options: UsePlayersInfiniteOptions): PlayersInfiniteResult {
-  const { tournamentId, search = "", limit = DEFAULT_PAGE_SIZE } = options;
+  const { tournamentId, search = "", includeDeleted = false, limit = DEFAULT_PAGE_SIZE } = options;
   const [page, setPage] = useState(1);
   const [allPlayers, setAllPlayers] = useState<Player[]>([]);
 
-  // Reset page when search changes
+  // Reset page when filters change
   useEffect(() => {
     setPage(1);
-  }, [search]);
+  }, [search, includeDeleted]);
 
   const query = useQuery({
     queryKey: queryKeys.getPlayers(tournamentId, {
       page,
       page_size: limit,
       search,
+      include_deleted: includeDeleted,
     }),
-    queryFn: () => getPlayers(tournamentId, { page, page_size: limit, search }),
+    queryFn: () =>
+      getPlayers(tournamentId, {
+        page,
+        page_size: limit,
+        search,
+        include_deleted: includeDeleted,
+      }),
     enabled: !!tournamentId,
   });
 

@@ -52,7 +52,8 @@ export function useRoundsInfinite(options: UseRoundsInfiniteOptions): RoundsInfi
 
   useEffect(() => {
     setPage(1);
-  }, [search, includeDeleted]);
+    setAllRounds([]);
+  }, [phaseId, search, includeDeleted]);
 
   const query = useQuery({
     queryKey: queryKeys.getRounds(phaseId, {

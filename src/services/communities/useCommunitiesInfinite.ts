@@ -11,6 +11,7 @@ const DEFAULT_PAGE_SIZE = 20;
 interface UseCommunitiesInfiniteOptions {
   tournamentId: string;
   search?: string;
+  includeDeleted?: boolean;
   limit?: number;
 }
 
@@ -50,22 +51,29 @@ async function getCommunities(
 export function useCommunitiesInfinite(
   options: UseCommunitiesInfiniteOptions,
 ): CommunitiesInfiniteResult {
-  const { tournamentId, search = "", limit = DEFAULT_PAGE_SIZE } = options;
+  const { tournamentId, search = "", includeDeleted = false, limit = DEFAULT_PAGE_SIZE } = options;
   const [page, setPage] = useState(1);
   const [allCommunities, setAllCommunities] = useState<Community[]>([]);
 
-  // Reset page when search changes
+  // Reset page when filters change
   useEffect(() => {
     setPage(1);
-  }, [search]);
+  }, [search, includeDeleted]);
 
   const query = useQuery({
     queryKey: queryKeys.getCommunities(tournamentId, {
       page,
       page_size: limit,
       search,
+      include_deleted: includeDeleted,
     }),
-    queryFn: () => getCommunities(tournamentId, { page, page_size: limit, search }),
+    queryFn: () =>
+      getCommunities(tournamentId, {
+        page,
+        page_size: limit,
+        search,
+        include_deleted: includeDeleted,
+      }),
     enabled: !!tournamentId,
   });
 
