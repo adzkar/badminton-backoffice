@@ -5,7 +5,7 @@ import { RouterProvider, createRouter } from "@tanstack/react-router";
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { routeTree } from "./routeTree.gen";
 import { setupUnauthorizedHandler } from "./services/errorHandler";
-import { notifyMutationError, notifyQueryError } from "./services/globalErrorHandler";
+import { notifyApiError, notifyQueryError } from "./services/globalErrorHandler";
 import { storage } from "./utils/storage";
 import "./index.css";
 
@@ -14,7 +14,7 @@ const queryClient = new QueryClient({
     onError: (error, query) => notifyQueryError(error, query),
   }),
   mutationCache: new MutationCache({
-    onError: (error, _variables, _context, mutation) => notifyMutationError(error, mutation.meta),
+    onError: (error, _variables, _context, mutation) => notifyApiError(error, mutation.meta),
   }),
 });
 
