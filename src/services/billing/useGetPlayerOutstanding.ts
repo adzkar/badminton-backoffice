@@ -2,18 +2,17 @@ import { useQuery } from "@tanstack/react-query";
 import { billingEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import { queryKeys } from "./queryKeys";
-import type { PlayerOutstanding } from "@/types/billing";
-import { DetailResponse } from "@/types/common";
+import type { BillingResponse, PlayerOutstanding } from "@/types/billing";
 
 async function getPlayerOutstanding(
   tournamentId: string,
   playerId: string,
-): Promise<DetailResponse<PlayerOutstanding>> {
+): Promise<BillingResponse<PlayerOutstanding>> {
   const response = await fetch(billingEndpoints.playerOutstanding(tournamentId, playerId), {
     headers: getAuthHeaders(),
   });
 
-  return handleResponse<DetailResponse<PlayerOutstanding>>(response);
+  return handleResponse<BillingResponse<PlayerOutstanding>>(response);
 }
 
 /**

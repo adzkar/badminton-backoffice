@@ -2,18 +2,24 @@ import { useQuery } from "@tanstack/react-query";
 import { billingEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import { queryKeys } from "./queryKeys";
-import type { CommunityOutstanding } from "@/types/billing";
-import { DetailResponse } from "@/types/common";
+import type { BillingResponse, CommunityBillingQuery, CommunityOutstanding } from "@/types/billing";
 
 async function getCommunityOutstanding(
   tournamentId: string,
   communityId: string,
-): Promise<DetailResponse<CommunityOutstanding>> {
-  const response = await fetch(billingEndpoints.communityOutstanding(tournamentId, communityId), {
+  query?: CommunityBillingQuery,
+): Promise<BillingResponse<CommunityOutstanding>> {
+  const params = new URLSearchParams();
+  if (query?.page) params.set("page", String(query.page));
+  if (query?.page_size) params.set("page_size", String(query.page_size));
+
+  const url = `${billingEndpoints.communityOutstanding(tournamentId, communityId)}?${params.toString()}`;
+
+  const response = await fetch(url, {
     headers: getAuthHeaders(),
   });
 
-  return handleResponse<DetailResponse<CommunityOutstanding>>(response);
+  return handleResponse<BillingResponse<CommunityOutstanding>>(response);
 }
 
 /**
@@ -21,11 +27,17 @@ async function getCommunityOutstanding(
  *
  * `GET /tournaments/{tournamentId}/billing/communities/{communityId}/outstanding` (`billingEndpoints.communityOutstanding`).
  * Query hook; it stays disabled until its id arguments are set.
+ * Only `players` is paged (API default `page_size` 20, max 100); `summary` covers
+ * every player in the community, so read totals from it, never sum `players`.
  */
-export const useGetCommunityOutstanding = (tournamentId: string, communityId: string) => {
+export const useGetCommunityOutstanding = (
+  tournamentId: string,
+  communityId: string,
+  query?: CommunityBillingQuery,
+) => {
   return useQuery({
-    queryKey: queryKeys.getCommunityOutstanding(tournamentId, communityId),
-    queryFn: () => getCommunityOutstanding(tournamentId, communityId),
+    queryKey: queryKeys.getCommunityOutstanding(tournamentId, communityId, query),
+    queryFn: () => getCommunityOutstanding(tournamentId, communityId, query),
     enabled: !!tournamentId && !!communityId,
   });
 };

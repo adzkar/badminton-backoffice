@@ -2,18 +2,17 @@ import { useQuery } from "@tanstack/react-query";
 import { billingEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
 import { queryKeys } from "./queryKeys";
-import type { CommunityBillingSummary } from "@/types/billing";
-import { DetailResponse } from "@/types/common";
+import type { BillingResponse, CommunityBillingSummary } from "@/types/billing";
 
 async function getCommunitySummary(
   tournamentId: string,
   communityId: string,
-): Promise<DetailResponse<CommunityBillingSummary>> {
+): Promise<BillingResponse<CommunityBillingSummary>> {
   const response = await fetch(billingEndpoints.communitySummary(tournamentId, communityId), {
     headers: getAuthHeaders(),
   });
 
-  return handleResponse<DetailResponse<CommunityBillingSummary>>(response);
+  return handleResponse<BillingResponse<CommunityBillingSummary>>(response);
 }
 
 /**
