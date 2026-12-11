@@ -5,7 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { ShowDeletedToggle } from "@/components/showDeletedToggle/ShowDeletedToggle";
 import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
 import { useGetRounds } from "@/services/rounds";
-import { useGetPhase } from "@/services/phases";
+import { useGetPhases } from "@/services/phases";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
@@ -27,17 +27,23 @@ interface RoundsPageProps {
 /**
  * Rounds of one phase (`phaseId` from the URL).
  * "Show deleted" (off by default) sets `include_deleted` and the query key; deleted rows show a
- * `DeletedChip` and Restore instead of edit/delete. Under a deleted phase the page is read-only
- * (no create, edit, delete or restore): restore the phase first.
+ * `DeletedChip` and Restore instead of edit/delete. The phase itself is looked up in the
+ * `include_deleted` phase list because the detail endpoint's deleted-entity behavior is not
+ * documented; write actions stay hidden until an active phase is found, so a failed or unresolved
+ * lookup fails closed instead of leaving rounds editable.
  *
  * Route: `/rounds/$phaseId` (see `docs/map/routes.md`).
  * Services: `rounds`, `phases`.
  */
 export function RoundsPage({ phaseId }: RoundsPageProps) {
   const tournamentId = useActiveTournament();
-  const { data: phaseData } = useGetPhase(tournamentId, phaseId);
-  const phaseName = phaseData?.data.name;
-  const isPhaseDeleted = !!phaseData?.data.deleted_at;
+  const { data: phasesData } = useGetPhases(tournamentId, {
+    all: true,
+    include_deleted: true,
+  });
+  const phase = phasesData?.data.items.find((item) => item.id === phaseId);
+  const phaseName = phase?.name;
+  const canWriteRounds = !!phase && !phase.deleted_at;
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<PageSizeType>(10);
@@ -96,7 +102,7 @@ export function RoundsPage({ phaseId }: RoundsPageProps) {
           >
             Detail
           </Button>
-          {isPhaseDeleted ? null : r.deleted_at ? (
+          {!canWriteRounds ? null : r.deleted_at ? (
             <Button
               variant="outlined"
               color="primary"
@@ -179,7 +185,7 @@ export function RoundsPage({ phaseId }: RoundsPageProps) {
             color="primary"
             icon={<Icon icon="lucide:plus" className="w-4 h-4" />}
             onClick={() => setIsCreateOpen(true)}
-            disabled={!phaseId || isPhaseDeleted}
+            disabled={!phaseId || !canWriteRounds}
           >
             New Round
           </Button>
