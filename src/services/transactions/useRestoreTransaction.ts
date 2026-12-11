@@ -21,8 +21,8 @@ async function restoreTransaction(
  *
  * `POST /tournaments/{tournamentId}/transactions/{id}/restore` (`transactionEndpoints.restore`).
  * Mutation hook: the caller invalidates related queries and shows feedback in `onSuccess`
- * (see `docs/map/services.md`). The API answers `409` when the restore is not allowed; the global
- * handler alerts it, so keep the row as is. The UI exposes it to superadmin only.
+ * (see `docs/map/services.md`). The API answers `409` when the restore is not allowed
+ * (including payout-linked rows); the global handler alerts it, so keep the row as is.
  */
 export const useRestoreTransaction = (tournamentId: string) => {
   return useMutation({
