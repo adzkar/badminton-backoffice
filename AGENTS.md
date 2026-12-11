@@ -67,6 +67,7 @@ Shared UI: `src/components/`. Types mirroring API DTOs: `src/types/`. Helpers: `
 - Self-registration is not supported: the API always returns `403` for `POST /auth/register`, so the frontend has no register hook or endpoint.
 - Frontend is behind the API for prize ranks, payouts, most `include_deleted`/restore UI, and billing credit fields. `useRestore*` hooks exist, but only users and tournaments wire them into screens today. Planned work: `.plan/` (local, git-ignored).
 - Tables scroll horizontally on phones; icon-button tooltips do not show on touch.
+- Phone sticky action rows depend on `interactive-widget=resizes-content` in the `index.html` viewport meta; Chrome/Android then shrink the layout viewport for the keyboard. iOS Safari does not, so treat keyboard-aware sticky footers as progressive enhancement there (reference: the match action modals in `src/features/matches/`).
 
 ## Parallel work: one task = one worktree + one branch
 
