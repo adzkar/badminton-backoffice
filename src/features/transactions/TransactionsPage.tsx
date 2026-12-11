@@ -21,15 +21,18 @@ import { useAlert } from "@/hooks/useAlert";
 import { dataSourceFormatter } from "@/utils/table";
 import { intlFormatDate } from "@/utils/date";
 import type { CreateTransactionRequest, UpdateTransactionRequest } from "@/types/transactions";
-import type { TransactionDataSource, PaymentMethod } from "./type";
+import type { TransactionDataSource } from "./type";
 import { TransactionInlineForm } from "./TransactionInlineForm";
 import { TRANSACTION_TYPE_OPTIONS } from "@/constants/transaction";
 import { usePlayersInfinite } from "@/services/players/usePlayersInfinite";
 
 const ACTIONS_COL_SPAN = 1;
+const PAYOUT_LOCK_HINT = "Created by prize payout. Void the payout in Prize ranks to change it.";
 
 /**
  * Payment ledger: filters (search, player, type), inline add/edit row, delete.
+ * Rows with `prize_rank_id` were written by a prize payout: the API answers 409 to edit/delete,
+ * so the actions are replaced by a visible hint.
  *
  * Route: `/transactions` (see `docs/map/routes.md`).
  * Services: `transactions`.
@@ -207,31 +210,37 @@ export function TransactionsPage() {
     {
       label: "",
       fnDataIndex: (r) => r.id,
-      render: (r) => (
-        <div className="flex items-center justify-end gap-1">
-          <Button
-            variant="text"
-            color="primary"
-            size="small"
-            icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
-            aria-label="Edit"
-            disabled={isDeleting || isAddingRow}
-            onClick={() => {
-              setIsAddingRow(false);
-              setEditingId(r.id);
-            }}
-          />
-          <Button
-            variant="text"
-            color="danger"
-            size="small"
-            icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
-            aria-label="Delete"
-            disabled={isDeleting || !!editingId || isAddingRow}
-            onClick={() => setConfirmingDeleteId(r.id)}
-          />
-        </div>
-      ),
+      render: (r) =>
+        r.prize_rank_id ? (
+          <div className="flex items-start justify-end gap-1 text-xs text-secondary max-w-56 text-right">
+            <Icon icon="lucide:lock" className="w-4 h-4 shrink-0" />
+            <span>{PAYOUT_LOCK_HINT}</span>
+          </div>
+        ) : (
+          <div className="flex items-center justify-end gap-1">
+            <Button
+              variant="text"
+              color="primary"
+              size="small"
+              icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
+              aria-label="Edit"
+              disabled={isDeleting || isAddingRow}
+              onClick={() => {
+                setIsAddingRow(false);
+                setEditingId(r.id);
+              }}
+            />
+            <Button
+              variant="text"
+              color="danger"
+              size="small"
+              icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
+              aria-label="Delete"
+              disabled={isDeleting || !!editingId || isAddingRow}
+              onClick={() => setConfirmingDeleteId(r.id)}
+            />
+          </div>
+        ),
     },
   ];
 
@@ -256,7 +265,7 @@ export function TransactionsPage() {
         initialValues={{
           player_id: record.player_id,
           transaction_type: record.transaction_type,
-          payment_method: record.payment_method as PaymentMethod,
+          payment_method: record.payment_method,
           amount: record.amount,
           notes: record.notes ?? "",
           transacted_at: record.transacted_at ? new Date(record.transacted_at) : null,
