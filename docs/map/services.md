@@ -130,7 +130,7 @@ Shared plumbing: `utils.ts` (`handleResponse` throws `ApiError`; `getAuthHeaders
 
 ## Notes
 
-- `matches` has the lifecycle mutations: `useStartMatch`, `useCompleteMatch`, `useWalkoverMatch`, `useCorrectScore`, `useResetMatch`, `useClearScheduleMatch`, `useSeedMatch`, `useUnseedMatchA/B`, `useGenerateBracket`. The API rejects invalid transitions with `409`.
+- `matches` has the lifecycle mutations: `useStartMatch`, `useCompleteMatch`, `useWalkoverMatch`, `useCorrectScore`, `useResetMatch`, `useClearScheduleMatch`, `useSeedMatch`, `useUnseedMatchA/B`, `useGenerateBracket`. The API rejects invalid transitions with `409`. Reads (`useGetMatches`, `useGetMatch`) return the nested `MatchListItem`; save actions return the flat `MatchRecord` (ids only, no nested pairs), `useCorrectScore` returns `CorrectedMatch` (adds `manual_prize_review_required`), and `useGenerateBracket` returns a bare `GeneratedBracket` with no `{ data, message }` envelope.
 - `useXInfinite` hooks back the searchable infinite-scroll selects (see `docs/select-infinite-scroll.md`).
 - `useRestore*` hooks exist for most resources but no screen uses them yet.
 - `prize` has no screen yet. Prize rank requests carry placement only (`rank`, `pair_id`); `gross_amount`, `shuttle_deduction` and `net_amount` are response-only and calculated by the API. `useGetPrizeConfigs` returns a plain array in `data` (not paginated). A paid rank is locked (`409` on update/delete/restore) until `useVoidPrizeRankPayout`.

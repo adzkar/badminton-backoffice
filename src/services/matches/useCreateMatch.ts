@@ -1,20 +1,20 @@
 import { useMutation } from "@tanstack/react-query";
 import { matchEndpoints } from "@/services/endpoints";
 import { getAuthHeaders, handleResponse } from "../utils";
-import type { MatchListItem, CreateMatchRequest } from "@/types/matches";
+import type { MatchRecord, CreateMatchRequest } from "@/types/matches";
 import type { DetailResponse } from "@/types/common";
 
 async function createMatch(
   tournamentId: string,
   data: CreateMatchRequest,
-): Promise<DetailResponse<MatchListItem>> {
+): Promise<DetailResponse<MatchRecord>> {
   const response = await fetch(matchEndpoints.create(tournamentId), {
     method: "POST",
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
   });
 
-  return handleResponse<DetailResponse<MatchListItem>>(response);
+  return handleResponse<DetailResponse<MatchRecord>>(response);
 }
 
 /**

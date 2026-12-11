@@ -1,4 +1,4 @@
-import type { MatchListItem, MatchStatus } from "@/types/matches";
+import type { MatchListItem, MatchPair, MatchStatus } from "@/types/matches";
 
 export interface MatchDataSource extends MatchListItem {
   key: string;
@@ -23,6 +23,7 @@ export const MATCH_STATUS_CONFIG: Record<
     color: "info" | "success" | "warning" | "error" | "neutral";
   }
 > = {
+  created: { label: "Created", color: "neutral" },
   pending: { label: "Pending", color: "neutral" },
   ongoing: { label: "Ongoing", color: "warning" },
   completed: { label: "Completed", color: "success" },
@@ -33,32 +34,8 @@ export interface BracketMatchData {
   id: string;
   next_match_id: string | null;
   next_match_slot: string | null;
-  pair_a?: {
-    id: string;
-    player_1: {
-      id: string;
-      name: string;
-      community: { id: string; name: string };
-    };
-    player_2: {
-      id: string;
-      name: string;
-      community: { id: string; name: string };
-    };
-  };
-  pair_b?: {
-    id: string;
-    player_1: {
-      id: string;
-      name: string;
-      community: { id: string; name: string };
-    };
-    player_2: {
-      id: string;
-      name: string;
-      community: { id: string; name: string };
-    };
-  };
+  pair_a?: MatchPair | null;
+  pair_b?: MatchPair | null;
   winner_id?: string | null;
   winner_score?: number | null;
   loser_score?: number | null;
