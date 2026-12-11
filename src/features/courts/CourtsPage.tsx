@@ -5,8 +5,12 @@ import { useGetCourts } from "@/services/courts";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
+import { ShowDeletedToggle } from "@/components/showDeletedToggle/ShowDeletedToggle";
+import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
 import type { TableColumn } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
+import { useGetProfile } from "@/services/auth";
+import { ROLES } from "@/constants/auth";
 import { useDebounce } from "@/hooks/useDebounce";
 import { dataSourceFormatter } from "@/utils/table";
 import type { CourtDataSource } from "./type";
@@ -14,9 +18,14 @@ import { CreateCourt } from "./CreateCourt";
 import { UpdateCourt } from "./UpdateCourt";
 import { DeleteCourt } from "./DeleteCourt";
 import { DetailCourt } from "./DetailCourt";
+import { RestoreCourt } from "./RestoreCourt";
 
 /**
  * Court list with create, update, delete and detail dialogs.
+ *
+ * Admins and superadmins can toggle "Show deleted" (off by default, changes `include_deleted` and the
+ * query key) and restore a soft-deleted court. Deleted rows show a `DeletedChip` and keep only
+ * Detail and Restore. Other roles never see deleted rows or Restore.
  *
  * Route: `/courts` (see `docs/map/routes.md`).
  * Services: `courts`.
@@ -29,6 +38,13 @@ export function CourtsPage() {
   const [updateCourtId, setUpdateCourtId] = useState<string | null>(null);
   const [detailCourtId, setDetailCourtId] = useState<string | null>(null);
   const [deleteCourtId, setDeleteCourtId] = useState<string | null>(null);
+  const [restoreCourtId, setRestoreCourtId] = useState<string | null>(null);
+  const [includeDeleted, setIncludeDeleted] = useState(false);
+
+  const { data: profileData } = useGetProfile();
+  const roles = profileData?.data?.roles ?? [];
+  const canRestore = roles.includes(ROLES.SUPERADMIN) || roles.includes(ROLES.ADMIN);
+  const showDeleted = canRestore && includeDeleted;
 
   const debouncedSearch = useDebounce(search);
 
@@ -38,6 +54,7 @@ export function CourtsPage() {
     page,
     page_size: pageSize,
     search: debouncedSearch || undefined,
+    include_deleted: showDeleted || undefined,
   });
 
   const courts: CourtDataSource[] = useMemo(() => {
@@ -53,11 +70,12 @@ export function CourtsPage() {
     {
       label: "Status",
       fnDataIndex: (r) => (r.deleted_at ? "deleted" : "active"),
-      render: (r) => (
-        <span className={r.deleted_at ? "text-error" : "text-success"}>
-          {r.deleted_at ? "Deleted" : "Active"}
-        </span>
-      ),
+      render: (r) =>
+        r.deleted_at ? (
+          <DeletedChip deletedAt={r.deleted_at} />
+        ) : (
+          <span className="text-success">Active</span>
+        ),
     },
     {
       label: "",
@@ -74,22 +92,39 @@ export function CourtsPage() {
           >
             Detail
           </Button>
-          <Button
-            variant="text"
-            color="primary"
-            size="small"
-            icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
-            aria-label="Edit"
-            onClick={() => setUpdateCourtId(r.id)}
-          />
-          <Button
-            variant="text"
-            color="danger"
-            size="small"
-            icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
-            aria-label="Delete"
-            onClick={() => setDeleteCourtId(r.id)}
-          />
+          {r.deleted_at ? (
+            canRestore && (
+              <Button
+                variant="outlined"
+                color="primary"
+                size="small"
+                icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+                aria-label="Restore"
+                onClick={() => setRestoreCourtId(r.id)}
+              >
+                Restore
+              </Button>
+            )
+          ) : (
+            <>
+              <Button
+                variant="text"
+                color="primary"
+                size="small"
+                icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
+                aria-label="Edit"
+                onClick={() => setUpdateCourtId(r.id)}
+              />
+              <Button
+                variant="text"
+                color="danger"
+                size="small"
+                icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
+                aria-label="Delete"
+                onClick={() => setDeleteCourtId(r.id)}
+              />
+            </>
+          )}
         </div>
       ),
     },
@@ -112,6 +147,12 @@ export function CourtsPage() {
         isOpen={!!deleteCourtId}
         onClose={() => setDeleteCourtId(null)}
         id={deleteCourtId ?? ""}
+        tournamentId={tournamentId}
+      />
+      <RestoreCourt
+        isOpen={!!restoreCourtId}
+        onClose={() => setRestoreCourtId(null)}
+        id={restoreCourtId ?? ""}
         tournamentId={tournamentId}
       />
       <DetailCourt
@@ -141,18 +182,29 @@ export function CourtsPage() {
       </div>
 
       {/* Search */}
-      <div className="mb-4 max-w-sm">
-        <Input
-          name="search"
-          type="text"
-          placeholder="Search courts..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-          prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
-        />
+      <div className="mb-4 flex flex-wrap items-center gap-4">
+        <div className="max-w-sm flex-1">
+          <Input
+            name="search"
+            type="text"
+            placeholder="Search courts..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
+          />
+        </div>
+        {canRestore && (
+          <ShowDeletedToggle
+            checked={includeDeleted}
+            onChange={(v) => {
+              setIncludeDeleted(v);
+              setPage(1);
+            }}
+          />
+        )}
       </div>
 
       {/* Table */}
