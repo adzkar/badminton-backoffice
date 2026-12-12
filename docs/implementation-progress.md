@@ -1,8 +1,8 @@
 # API Implementation Progress
 
-> **Status note (2026-12-10):** Last updated May 2026, before API changes up to December 2026 (prize ranks, payouts, restore, billing credit fields). Do not treat it as current. See `docs/map/services.md` for what the frontend implements.
+> **Status note (2026-12-10):** Last fully audited in May 2026, before API changes up to December 2026 (prize ranks, payouts, restore, billing credit fields). Some entries have been corrected piecemeal since. Do not treat it as current. See `docs/map/services.md` for what the frontend implements.
 
-**Last Updated:** May 12, 2026
+**Last full audit:** May 12, 2026
 
 ## Summary
 
@@ -10,12 +10,12 @@
 
 | Metric          | Count |
 | --------------- | ----- |
-| Total Endpoints | 92    |
-| Implemented     | 86    |
-| Pending         | 6     |
-| Coverage        | 93.5% |
+| Total Endpoints | 91    |
+| Implemented     | 90    |
+| Pending         | 1     |
+| Coverage        | 98.9% |
 
-> ⏳ Pending: 6 endpoints without hooks — `GET /` (Health Check), and 5 additional endpoints to be identified.
+> ⏳ Pending: 1 endpoint without a hook — `GET /` (API root message).
 
 ### Feature Layer (UI Components)
 
@@ -68,12 +68,11 @@
 
 ### Authentication
 
-| Endpoint              | Hook            | Status |
-| --------------------- | --------------- | ------ |
-| `POST /auth/login`    | `useLogin`      | ✅     |
-| `POST /auth/register` | `useRegister`   | ✅     |
-| `POST /auth/logout`   | `useLogout`     | ✅     |
-| `GET /auth/profile`   | `useGetProfile` | ✅     |
+| Endpoint            | Hook            | Status |
+| ------------------- | --------------- | ------ |
+| `POST /auth/login`  | `useLogin`      | ✅     |
+| `POST /auth/logout` | `useLogout`     | ✅     |
+| `GET /auth/profile` | `useGetProfile` | ✅     |
 
 ### Users
 
@@ -291,11 +290,10 @@
 
 ```
 src/services/
-├── auth/ (4 hooks)
+├── auth/ (3 hooks)
 │   ├── useGetProfile.ts
 │   ├── useLogin.ts
-│   ├── useLogout.ts
-│   └── useRegister.ts
+│   └── useLogout.ts
 ├── billing/ (6 hooks)
 │   ├── useGetCommunityOutstanding.ts
 │   ├── useGetCommunityReceipts.ts

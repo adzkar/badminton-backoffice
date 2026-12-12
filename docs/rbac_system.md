@@ -18,7 +18,7 @@ The system defines three roles with different access levels:
 
 - **ID**: 2
 - **Access**: Auth endpoints + assigned tournaments (contextual)
-- **Use Case**: Administrative users who can manage specific tournaments they are assigned to via the `tournament_admins` junction table
+- **Use Case**: Administrative users who can read assigned tournaments and manage tournament-scoped resources within them
 
 ### 3. viewer
 
@@ -31,11 +31,10 @@ The system defines three roles with different access levels:
 | Resource/Endpoint                                                             | Method | superadmin | admin | viewer |
 | ----------------------------------------------------------------------------- | ------ | ---------- | ----- | ------ |
 | `/auth/login`                                                                 | POST   | ✓          | ✓     | ✓      |
-| `/auth/register`                                                              | POST   | ✓          | ✓     | ✓      |
 | `/auth/logout`                                                                | POST   | ✓          | ✓     | ✓      |
 | `/auth/profile`                                                               | GET    | ✓          | ✓     | ✓      |
-| `/tournaments/{tournament_id}/player-registrations/{player_id}`               | GET    | ✓          | ✓     | ✓      |
-| `/tournaments/{tournament_id}/player-registrations/{player_id}/register`      | POST   | ✓          | ✓     | ✓      |
+| `/tournaments/{tournament_id}/player-registrations/{player_id}`               | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/player-registrations/{player_id}/register`      | POST   | ✓          | ✓     | ✗      |
 | `/tournaments/{tournament_id}/player-registrations`                           | GET    | ✓          | ✓     | ✗      |
 | `/tournaments/{tournament_id}/player-registrations/{player_id}/register`      | DELETE | ✓          | ✓     | ✗      |
 | `/tournaments/{tournament_id}/player-registrations/summary`                   | GET    | ✓          | ✓     | ✗      |
@@ -108,8 +107,8 @@ The system defines three roles with different access levels:
 | `/tournaments/{tournament_id}/brackets/generate`                              | POST   | ✓          | ✓     | ✗      |
 | `/tournaments/{tournament_id}/groups/{group_id}/standings`                    | GET    | ✓          | ✓     | ✗      |
 | `/tournaments/{tournament_id}/groups/standings`                               | GET    | ✓          | ✓     | ✗      |
-| `/tournaments/{tournament_id}/second-place-rankings`                          | GET    | ✓          | ✓     | ✓      |
-| `/tournaments/{tournament_id}/second-place-rankings/generate`                 | POST   | ✓          | ✓     | ✓      |
+| `/tournaments/{tournament_id}/second-place-rankings`                          | GET    | ✓          | ✓     | ✗      |
+| `/tournaments/{tournament_id}/second-place-rankings/generate`                 | POST   | ✓          | ✓     | ✗      |
 | `/tournaments/{tournament_id}/transactions`                                   | GET    | ✓          | ✓     | ✗      |
 | `/tournaments/{tournament_id}/transactions/{id}`                              | GET    | ✓          | ✓     | ✗      |
 | `/tournaments/{tournament_id}/transactions`                                   | POST   | ✓          | ✓     | ✗      |
@@ -143,7 +142,7 @@ INSERT INTO roles (id, name) VALUES
 **tournament_admins junction table**:
 
 - Links admin users to specific tournaments for contextual access control
-- Non-superadmin users can only manage tournaments they are assigned to
+- Non-superadmin users can only manage tournament-scoped resources in tournaments they are assigned to
 - Hard delete only (no soft delete)
 - Composite primary key: (tournament_id, user_id)
 
@@ -181,7 +180,6 @@ Routes are protected at different levels in `src/api/router.rs`:
 ```rust
 // Public routes (no auth required)
 .route("/auth/login", post(auth_handler::login))
-.route("/auth/register", post(auth_handler::register))
 
 // Authenticated routes (any authenticated user)
 .route_layer(axum::middleware::from_fn_with_state(
@@ -210,11 +208,11 @@ The system implements a role hierarchy where higher roles inherit lower role per
 
 The system implements resource-level permissions for tournament management through the `tournament_admins` junction table. This contextual access control applies to:
 
-- **Tournaments** - Full CRUD access
-- **Communities** - Full CRUD access
-- **Courts** - Full CRUD access
-- **Players** - Full CRUD access
-- **Player Pairs** - Full CRUD access
+- **Tournaments** - Read access filtered to assigned tournaments; create, update, delete, and restore are superadmin-only
+- **Communities** - Full CRUD access within assigned tournaments
+- **Courts** - Full CRUD access within assigned tournaments
+- **Players** - Full CRUD access within assigned tournaments
+- **Player Pairs** - Full CRUD access within assigned tournaments
 
 **Implementation:**
 
@@ -286,7 +284,7 @@ The system includes three test users for testing different permission levels:
 
 2. **admin@test.com** (password: admin123)
    - Role: admin
-   - Can access auth endpoints only
+   - Can access auth endpoints and tournament resources for assigned tournaments
 
 3. **viewer@test.com** (password: viewer123)
    - Role: viewer
@@ -300,15 +298,15 @@ Use the test users to verify permission boundaries:
 # Test superadmin access to tournaments
 TOKEN=$(curl -s -X POST http://localhost:3000/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"superadmin@test.com","password":"Superadmin123"}' | jq -r '.data.token')
+  -d '{"email":"superadmin@test.com","password":"superadmin123"}' | jq -r '.data.token')
 
 curl -s http://localhost:3000/tournaments \
   -H "Authorization: Bearer $TOKEN" | jq
 
-# Test admin access to tournaments (should fail with 403)
+# Test admin access to tournaments (succeeds, filtered to assigned tournaments)
 TOKEN=$(curl -s -X POST http://localhost:3000/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"admin@test.com","password":"Admin123"}' | jq -r '.data.token')
+  -d '{"email":"admin@test.com","password":"admin123"}' | jq -r '.data.token')
 
 curl -s http://localhost:3000/tournaments \
   -H "Authorization: Bearer $TOKEN" | jq
@@ -328,7 +326,7 @@ The Postman collection generator scripts in `scripts/` need to be updated to tes
 
 ### Current Scripts
 
-- `gen_postman_auth.py` - Tests auth endpoints (login, register, profile, logout)
+- `gen_postman_auth.py` - Tests auth endpoints
 - `gen_postman_users.py` - Tests user CRUD operations
 - `gen_postman_tournaments.py` - Tests tournament CRUD operations
 - `gen_postman_roles.py` - Tests role listing
@@ -356,7 +354,7 @@ To properly test the RBAC system with Postman:
    **admin@test.com**:
    - All auth endpoints: ✓
    - User endpoints: ✗ (403 Forbidden)
-   - Tournament endpoints: ✓ (contextual - only assigned tournaments)
+   - Tournament endpoints: GET ✓ (filtered to assigned tournaments); mutations ✗ (403 Forbidden)
    - Roles endpoint: ✗ (403 Forbidden)
 
    **viewer@test.com**:
@@ -371,7 +369,7 @@ To properly test the RBAC system with Postman:
 # Test with superadmin (should succeed)
 BASE_URL=http://localhost:3000 LOGIN_PAYLOAD='{"email":"superadmin@test.com","password":"superadmin123"}' python3 scripts/gen_postman_tournaments.py
 
-# Test with admin (should fail with 403 on tournament endpoints)
+# Test with admin (tournament reads are contextual; tournament mutations return 403)
 BASE_URL=http://localhost:3000 LOGIN_PAYLOAD='{"email":"admin@test.com","password":"admin123"}' python3 scripts/gen_postman_tournaments.py
 ```
 
