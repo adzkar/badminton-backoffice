@@ -26,6 +26,7 @@ All authenticated routes live in `src/routes/_authenticated/`. `route.tsx` there
 | `/player-pairs` | `player-pairs.tsx` | `features/player-pairs/PlayerPairsPage` (`PlayerPairsPage`) | Player Pairs | all (show deleted and restore: admin, superadmin) | `player-pairs`, `communities`, `auth` |
 | `/players` | `players.tsx` | `features/players/PlayersPage` (`PlayersPage`) | Players | superadmin, admin | `players`, `player-registration`, `auth` |
 | `/prize-configs` | `_prize.prize-configs.tsx` (under the `_prize.tsx` guard layout) | `features/prize-configs/PrizeConfigsPage` (`PrizeConfigsPage`) | Prize Config (Money group) | superadmin, admin (route-guarded) | `prize` |
+| `/prize-ranks` | `_prize.prize-ranks.tsx` (under the `_prize.tsx` guard layout) | `features/prize-ranks/PrizeRanksPage` (`PrizeRanksPage`) | Prize Ranks (Money group) | superadmin, admin (route-guarded) | `prize` |
 | `(layout)` | `_prize.tsx` | pathless prize guard: `requireRoles` in `beforeLoad` + `<Outlet />` | - | - | - |
 | `/rounds/$phaseId` | `rounds.$phaseId.tsx` | `features/rounds/RoundsPage` (`RoundsPage`) | - | - | `rounds`, `phases` |
 | `(layout)` | `route.tsx` | auth guard + `DashboardLayout` + `<Outlet />` | - | - | - |

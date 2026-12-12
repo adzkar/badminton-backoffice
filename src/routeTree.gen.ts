@@ -29,6 +29,7 @@ import { Route as AuthenticatedBillingRouteImport } from "./routes/_authenticate
 import { Route as AuthenticatedPrizeRouteImport } from "./routes/_authenticated/_prize";
 import { Route as AuthenticatedBillingIndexRouteImport } from "./routes/_authenticated/billing.index";
 import { Route as AuthenticatedRoundsPhaseIdRouteImport } from "./routes/_authenticated/rounds.$phaseId";
+import { Route as AuthenticatedPrizePrizeRanksRouteImport } from "./routes/_authenticated/_prize.prize-ranks";
 import { Route as AuthenticatedPrizePrizeConfigsRouteImport } from "./routes/_authenticated/_prize.prize-configs";
 import { Route as AuthenticatedBillingPlayersIndexRouteImport } from "./routes/_authenticated/billing.players.index";
 import { Route as AuthenticatedBillingCommunitiesIndexRouteImport } from "./routes/_authenticated/billing.communities.index";
@@ -141,6 +142,12 @@ const AuthenticatedRoundsPhaseIdRoute =
     path: "/rounds/$phaseId",
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any);
+const AuthenticatedPrizePrizeRanksRoute =
+  AuthenticatedPrizePrizeRanksRouteImport.update({
+    id: "/prize-ranks",
+    path: "/prize-ranks",
+    getParentRoute: () => AuthenticatedPrizeRoute,
+  } as any);
 const AuthenticatedPrizePrizeConfigsRoute =
   AuthenticatedPrizePrizeConfigsRouteImport.update({
     id: "/prize-configs",
@@ -190,6 +197,7 @@ export interface FileRoutesByFullPath {
   "/transactions": typeof AuthenticatedTransactionsRoute;
   "/users": typeof AuthenticatedUsersRoute;
   "/prize-configs": typeof AuthenticatedPrizePrizeConfigsRoute;
+  "/prize-ranks": typeof AuthenticatedPrizePrizeRanksRoute;
   "/rounds/$phaseId": typeof AuthenticatedRoundsPhaseIdRoute;
   "/billing/": typeof AuthenticatedBillingIndexRoute;
   "/billing/communities/$communityId": typeof AuthenticatedBillingCommunitiesCommunityIdRoute;
@@ -214,6 +222,7 @@ export interface FileRoutesByTo {
   "/transactions": typeof AuthenticatedTransactionsRoute;
   "/users": typeof AuthenticatedUsersRoute;
   "/prize-configs": typeof AuthenticatedPrizePrizeConfigsRoute;
+  "/prize-ranks": typeof AuthenticatedPrizePrizeRanksRoute;
   "/rounds/$phaseId": typeof AuthenticatedRoundsPhaseIdRoute;
   "/billing": typeof AuthenticatedBillingIndexRoute;
   "/billing/communities/$communityId": typeof AuthenticatedBillingCommunitiesCommunityIdRoute;
@@ -242,6 +251,7 @@ export interface FileRoutesById {
   "/_authenticated/users": typeof AuthenticatedUsersRoute;
   "/_authenticated/": typeof AuthenticatedIndexRoute;
   "/_authenticated/_prize/prize-configs": typeof AuthenticatedPrizePrizeConfigsRoute;
+  "/_authenticated/_prize/prize-ranks": typeof AuthenticatedPrizePrizeRanksRoute;
   "/_authenticated/rounds/$phaseId": typeof AuthenticatedRoundsPhaseIdRoute;
   "/_authenticated/billing/": typeof AuthenticatedBillingIndexRoute;
   "/_authenticated/billing/communities/$communityId": typeof AuthenticatedBillingCommunitiesCommunityIdRoute;
@@ -269,6 +279,7 @@ export interface FileRouteTypes {
     | "/transactions"
     | "/users"
     | "/prize-configs"
+    | "/prize-ranks"
     | "/rounds/$phaseId"
     | "/billing/"
     | "/billing/communities/$communityId"
@@ -293,6 +304,7 @@ export interface FileRouteTypes {
     | "/transactions"
     | "/users"
     | "/prize-configs"
+    | "/prize-ranks"
     | "/rounds/$phaseId"
     | "/billing"
     | "/billing/communities/$communityId"
@@ -320,6 +332,7 @@ export interface FileRouteTypes {
     | "/_authenticated/users"
     | "/_authenticated/"
     | "/_authenticated/_prize/prize-configs"
+    | "/_authenticated/_prize/prize-ranks"
     | "/_authenticated/rounds/$phaseId"
     | "/_authenticated/billing/"
     | "/_authenticated/billing/communities/$communityId"
@@ -475,6 +488,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthenticatedRoundsPhaseIdRouteImport;
       parentRoute: typeof AuthenticatedRouteRoute;
     };
+    "/_authenticated/_prize/prize-ranks": {
+      id: "/_authenticated/_prize/prize-ranks";
+      path: "/prize-ranks";
+      fullPath: "/prize-ranks";
+      preLoaderRoute: typeof AuthenticatedPrizePrizeRanksRouteImport;
+      parentRoute: typeof AuthenticatedPrizeRoute;
+    };
     "/_authenticated/_prize/prize-configs": {
       id: "/_authenticated/_prize/prize-configs";
       path: "/prize-configs";
@@ -515,10 +535,12 @@ declare module "@tanstack/react-router" {
 
 interface AuthenticatedPrizeRouteChildren {
   AuthenticatedPrizePrizeConfigsRoute: typeof AuthenticatedPrizePrizeConfigsRoute;
+  AuthenticatedPrizePrizeRanksRoute: typeof AuthenticatedPrizePrizeRanksRoute;
 }
 
 const AuthenticatedPrizeRouteChildren: AuthenticatedPrizeRouteChildren = {
   AuthenticatedPrizePrizeConfigsRoute: AuthenticatedPrizePrizeConfigsRoute,
+  AuthenticatedPrizePrizeRanksRoute: AuthenticatedPrizePrizeRanksRoute,
 };
 
 const AuthenticatedPrizeRouteWithChildren =
