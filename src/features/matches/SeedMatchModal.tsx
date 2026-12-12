@@ -38,7 +38,7 @@ export const SeedMatchModal = (props: SeedMatchModalProps) => {
   }));
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Seed Match" className="min-w-96">
+    <Dialog isOpen={isOpen} onClose={onClose} title="Seed Match">
       <div className="mb-4">
         <div className="text-sm text-secondary mb-2">Select pairs for this match</div>
       </div>
@@ -100,7 +100,7 @@ export const SeedMatchModal = (props: SeedMatchModalProps) => {
           )}
         </form.Field>
 
-        <div className="flex gap-3 pt-4">
+        <div className="flex gap-3 pt-4 max-md:sticky max-md:bottom-0 max-md:bg-secondary max-md:pb-1">
           <Button
             type="button"
             variant="outlined"

@@ -36,7 +36,7 @@ export const CompleteMatchModal = (props: CompleteMatchModalProps) => {
   );
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Complete Match" className="min-w-96">
+    <Dialog isOpen={isOpen} onClose={onClose} title="Complete Match">
       <div className="mb-4">
         <div className="text-sm text-secondary mb-2">
           {formatPairLabel(match.pair_a)} vs {formatPairLabel(match.pair_b)}
@@ -81,6 +81,8 @@ export const CompleteMatchModal = (props: CompleteMatchModalProps) => {
               label="Winner Score"
               name="winner_score"
               type="number"
+              inputMode="numeric"
+              className="text-xl tabular-nums"
               value={field.state.value.toString()}
               onChange={(e) => field.handleChange(Number(e.target.value))}
               error={field.state.meta.errors[0]}
@@ -100,6 +102,8 @@ export const CompleteMatchModal = (props: CompleteMatchModalProps) => {
               label="Loser Score"
               name="loser_score"
               type="number"
+              inputMode="numeric"
+              className="text-xl tabular-nums"
               value={field.state.value.toString()}
               onChange={(e) => field.handleChange(Number(e.target.value))}
               error={field.state.meta.errors[0]}
@@ -114,6 +118,8 @@ export const CompleteMatchModal = (props: CompleteMatchModalProps) => {
               label="Shuttles Used"
               name="shuttles_used"
               type="number"
+              inputMode="numeric"
+              className="text-xl tabular-nums"
               value={field.state.value.toString()}
               onChange={(e) => field.handleChange(Number(e.target.value))}
               error={field.state.meta.errors[0]}
@@ -121,7 +127,7 @@ export const CompleteMatchModal = (props: CompleteMatchModalProps) => {
           )}
         </form.Field>
 
-        <div className="flex gap-3 pt-4">
+        <div className="flex gap-3 pt-4 max-md:sticky max-md:bottom-0 max-md:bg-secondary max-md:pb-1">
           <Button
             type="button"
             variant="outlined"
