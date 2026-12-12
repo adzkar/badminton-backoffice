@@ -54,8 +54,10 @@ npm run preview
 Production is deployed to Netlify by `.github/workflows/deploy.yml` only when a release tag is pushed. Netlify's own automatic builds (including PR Deploy Previews) are turned off.
 
 ```bash
-git tag v1.2.3 && git push origin v1.2.3
+npm run release -- minor   # or patch | major | x.y.z
 ```
+
+`scripts/release.sh` must run on a clean, up-to-date `master`. It checks type-check, lint and format, bumps `package.json` and `package-lock.json`, commits, creates the tag and asks before pushing. The workflow fails if the tag does not match `package.json`.
 
 The workflow needs these repository secrets: `NETLIFY_AUTH_TOKEN`, `NETLIFY_SITE_ID`, `VITE_API_BASE_URL`, `VITE_PUBLIC_APP_BASE_URL`.
 

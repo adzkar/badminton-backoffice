@@ -19,7 +19,7 @@ There is **no test runner**; CI runs `npx tsc -b`, `npm run lint` and `npm run f
 
 ## Deploying
 
-Netlify automatic builds and PR Deploy Previews are off. Production deploys only when a `v*` tag is pushed (`.github/workflows/deploy.yml`); see the README "Deploying" section. Do not push release tags unless asked.
+Netlify automatic builds and PR Deploy Previews are off. Production deploys only when a `v*` tag is pushed (`.github/workflows/deploy.yml`); see the README "Deploying" section. Release with `npm run release -- <patch|minor|major>` (keeps `package.json` and the tag in sync); never create or push release tags by hand, and do not release unless asked.
 
 ## Architecture in one picture
 
