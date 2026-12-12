@@ -72,7 +72,7 @@ export const MatchActions = (props: MatchActionsProps) => {
   const hasPairB = !!match.pair_b;
   const isSeeded = hasPairA && hasPairB;
   const isOpenForResult = status === "pending" || status === "ongoing";
-  const canSeed = !isSeeded && (status === "created" || status === "pending");
+  const canSeed = status === "created" || (status === "pending" && !isSeeded);
 
   const action = (
     key: string,
@@ -141,7 +141,7 @@ export const MatchActions = (props: MatchActionsProps) => {
   };
 
   return (
-    <div className="flex items-center justify-end gap-1" onClick={stop}>
+    <div className="flex flex-wrap items-center justify-end gap-1" onClick={stop}>
       {primary && (
         <Button variant="filled" color="primary" size="small" onClick={primary.run}>
           {primary.label}
