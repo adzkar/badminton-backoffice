@@ -19,6 +19,8 @@ import { RestorePrizeRank } from "./RestorePrizeRank";
 import { CreatePrizeRank } from "./CreatePrizeRank";
 import { UpdatePrizeRank } from "./UpdatePrizeRank";
 import { DeletePrizeRank } from "./DeletePrizeRank";
+import { MarkPrizeRankPaid } from "./MarkPrizeRankPaid";
+import { VoidPrizeRankPayout } from "./VoidPrizeRankPayout";
 
 const formatDateTime = (value: string) => intlFormatDateWithTime(new Date(value), "en");
 
@@ -31,8 +33,9 @@ const formatDateTime = (value: string) => intlFormatDateWithTime(new Date(value)
  * snapshot when the rank has no live config). A paid row (`paid_at`) is "Frozen" at the payout
  * values and locked. `voided_at` is the last void time; the API clears it when the row is paid again.
  *
- * Placement (create/edit) sends rank and pair only; Edit and Delete are offered on live unpaid
- * rows (the API locks paid rows with `409`).
+ * Placement (create/edit) sends rank and pair only. Live unpaid rows offer Mark as Paid, Edit and
+ * Delete; live paid rows offer only Void Payout, with a note that the row is locked until voided
+ * (the API rejects edit/delete/restore of a paid row with `409`).
  *
  * "Show deleted" is off by default (`include_deleted`, part of the query key). Restore is offered
  * only on deleted unpaid rows; the API rejects restoring a paid row with `409`.
@@ -50,6 +53,8 @@ export function PrizeRanksPage() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [updateRank, setUpdateRank] = useState<PrizeRank | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [markPaidId, setMarkPaidId] = useState<string | null>(null);
+  const [voidId, setVoidId] = useState<string | null>(null);
 
   const { data, isLoading } = useGetPrizeRanks(tournamentId, {
     page,
@@ -131,8 +136,31 @@ export function PrizeRanksPage() {
       fnDataIndex: (r) => r.id,
       render: (r) => (
         <div className="flex items-center justify-end gap-2">
+          {!r.deleted_at && r.paid_at && (
+            <>
+              <span className="text-secondary text-sm">Locked: void to edit</span>
+              <Button
+                variant="outlined"
+                color="danger"
+                size="small"
+                icon={<Icon icon="lucide:rotate-ccw" className="w-4 h-4" />}
+                onClick={() => setVoidId(r.id)}
+              >
+                Void Payout
+              </Button>
+            </>
+          )}
           {!r.deleted_at && !r.paid_at && (
             <>
+              <Button
+                variant="outlined"
+                color="primary"
+                size="small"
+                icon={<Icon icon="lucide:banknote" className="w-4 h-4" />}
+                onClick={() => setMarkPaidId(r.id)}
+              >
+                Mark as Paid
+              </Button>
               <Button
                 variant="text"
                 color="primary"
@@ -185,6 +213,18 @@ export function PrizeRanksPage() {
         isOpen={!!deleteId}
         onClose={() => setDeleteId(null)}
         id={deleteId ?? ""}
+        tournamentId={tournamentId}
+      />
+      <MarkPrizeRankPaid
+        isOpen={!!markPaidId}
+        onClose={() => setMarkPaidId(null)}
+        id={markPaidId ?? ""}
+        tournamentId={tournamentId}
+      />
+      <VoidPrizeRankPayout
+        isOpen={!!voidId}
+        onClose={() => setVoidId(null)}
+        id={voidId ?? ""}
         tournamentId={tournamentId}
       />
       <RestorePrizeRank
