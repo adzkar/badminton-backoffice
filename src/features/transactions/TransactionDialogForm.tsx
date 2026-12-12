@@ -35,8 +35,8 @@ interface TransactionDialogFormProps {
 }
 
 /**
- * Phone replacement for `TransactionInlineForm` (which renders a `<tr>` and only fits the table).
- * `TransactionsPage` mounts it below `md` for both add and edit; keep its fields and payload in
+ * Dialog replacement for `TransactionInlineForm` (which renders a `<tr>` and only fits the table).
+ * `TransactionsPage` mounts it below `lg` for both add and edit; keep its fields and payload in
  * step with the inline form. Pitfall: it must be mounted only while open so the form state resets.
  */
 export function TransactionDialogForm(props: TransactionDialogFormProps) {
