@@ -33,7 +33,7 @@
 | `MatchesPage` | Phase tabs (from `useGetPhases`), picks a view by `phase_type`, generate-bracket button, create/update/detail dialogs. |
 | `GroupPhaseView`, `KnockoutPhaseView`, `PlayoffPhaseView` | Per-phase-type views of matches. |
 | `KnockoutBracketView`, `BracketTree`, `KnockoutListView` | Bracket tree and list rendering for knockout rounds. |
-| `SchedulePage` -> `SchedulePhaseView` -> `ScheduleCourtView` / `ScheduleGroupView` | Schedule by court or by group. |
+| `SchedulePage` -> `SchedulePhaseView` -> `ScheduleCourtView` / `ScheduleGroupView` | Schedule by court or by group. By court is a time × court grid from `lg` up and one picked court at a time below `lg`. |
 | `ScheduleMatchCard` | The match card used by the schedule views; actions via `MatchActions`. |
 | `MatchActions` | One labelled primary action by status plus a grouped "Actions" menu (Result / Schedule / Slots / View detail), shown only for valid status and seeding. Used by `ScheduleMatchCard`, `MatchesList` and `BracketTree`. |
 | `CompleteMatchModal`, `CorrectScoreModal`, `WalkoverModal`, `SeedMatchModal`, `GenerateBracketModal` | Dialogs for lifecycle steps. The action modals await `onSubmit` and do not close themselves. |

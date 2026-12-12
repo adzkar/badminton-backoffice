@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQueryClient, type UseMutationResult } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import {
   useStartMatch,
   useCompleteMatch,
@@ -139,6 +140,9 @@ const isFinished = (match: MatchListItem) =>
  * walkover match the copy says downstream advancement, standings, rankings and prize
  * effects are not reversed (D-08 Option A). Start has no confirmation.
  *
+ * When a score correction returns `manual_prize_review_required`, it raises a persistent
+ * alert that links to Prize ranks, so every view that can correct a score gets it.
+ *
  * Pitfalls:
  * - Modals close only when the request succeeds, so a `400`/`409` keeps the input.
  * - Complete/walkover can return `409` after the result was committed (deferred
@@ -167,6 +171,7 @@ export const useMatchActions = ({
   const [confirm, setConfirm] = useState<{ kind: ConfirmKind; matchId: string } | null>(null);
   const queryClient = useQueryClient();
   const alert = useAlert();
+  const navigate = useNavigate();
 
   const { data: playerPairsData } = useGetPlayerPairs(tournamentId, { all: true });
 
@@ -184,6 +189,15 @@ export const useMatchActions = ({
     queryClient.invalidateQueries({ queryKey: ["tournaments", tournamentId, "matches"] });
 
   const succeed = (message: string) => alert({ message, severity: "success" });
+
+  /** Stays until dismissed: payouts are not adjusted by a correction and need a manual check. */
+  const askForPrizeReview = (match: MatchListItem) =>
+    alert({
+      severity: "warning",
+      duration: null,
+      message: `Check prize payouts: the corrected score for ${formatPairLabel(match.pair_a)} vs ${formatPairLabel(match.pair_b)} needs a manual prize review.`,
+      action: { label: "Open Prize ranks", onClick: () => navigate({ to: "/prize-ranks" }) },
+    });
 
   const confirmMutations: Record<ConfirmKind, UseMutationResult<unknown, Error, string>> = {
     reset: resetMutation,
@@ -293,7 +307,9 @@ export const useMatchActions = ({
               (id) => correctScoreMutation.mutateAsync({ id, data }),
               "Score corrected",
             );
-            if (response) onCorrectScoreSuccess?.(response.data);
+            if (!response) return;
+            if (response.data.manual_prize_review_required) askForPrizeReview(correctScoreMatch);
+            onCorrectScoreSuccess?.(response.data);
           }}
           isLoading={correctScoreMutation.isPending}
         />
