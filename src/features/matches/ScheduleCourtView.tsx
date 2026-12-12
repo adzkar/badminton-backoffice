@@ -36,9 +36,11 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
     { phase_id: phaseId, all: true },
     { live: true },
   );
-  const { data: courtsData, isLoading: courtsLoading } = useGetCourts(tournamentId, {
-    all: true,
-  });
+  const { data: courtsData, isLoading: courtsLoading } = useGetCourts(
+    tournamentId,
+    { all: true },
+    { live: true },
+  );
 
   const matches = matchesData?.data.items ?? [];
   const courts = courtsData?.data.items ?? [];
