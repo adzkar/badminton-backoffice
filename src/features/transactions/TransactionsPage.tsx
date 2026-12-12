@@ -2,6 +2,7 @@ import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import {
   useGetTransactions,
   useCreateTransaction,
@@ -46,6 +47,7 @@ const PAYOUT_LOCK_HINT = "Managed by prize payout; void the payout to change it.
  * so the actions are replaced by a visible hint.
  * "Show deleted" (admin/superadmin, off by default, part of the query key) lists soft-deleted rows
  * with a "Deleted" chip and Restore instead of edit/delete. Payout rows never offer Restore.
+ * Payout rows link to their prize rank (`/prize-ranks?rank=<id>`) for admin/superadmin.
  *
  * Route: `/transactions` (see `docs/map/routes.md`).
  * Services: `transactions`.
@@ -70,6 +72,15 @@ export function TransactionsPage() {
   const roles = profileData?.data?.roles ?? [];
   const canRestore = roles.includes(ROLES.SUPERADMIN) || roles.includes(ROLES.ADMIN);
   const showDeleted = canRestore && includeDeleted;
+  // Same roles as the `/prize-ranks` route guard; anyone else would be redirected.
+  const canOpenPrizeRanks = roles.includes(ROLES.SUPERADMIN) || roles.includes(ROLES.ADMIN);
+
+  const prizeRankLink = (rankId: string) =>
+    canOpenPrizeRanks && (
+      <Link to="/prize-ranks" search={{ rank: rankId }} className="text-primary underline">
+        View prize rank
+      </Link>
+    );
 
   const debouncedSearch = useDebounce(search);
   const debouncedPlayerFilterSearch = useDebounce(playerFilterSearch, 300);
@@ -243,7 +254,10 @@ export function TransactionsPage() {
         r.prize_rank_id ? (
           <div className="flex items-start justify-end gap-1 text-xs text-secondary max-w-56 text-right">
             <Icon icon="lucide:lock" className="w-4 h-4 shrink-0" />
-            <span>{PAYOUT_LOCK_HINT}</span>
+            <div className="flex flex-col items-end gap-1">
+              <span>{PAYOUT_LOCK_HINT}</span>
+              {prizeRankLink(r.prize_rank_id)}
+            </div>
           </div>
         ) : r.deleted_at ? (
           <div className="flex justify-end">
@@ -316,7 +330,10 @@ export function TransactionsPage() {
       r.prize_rank_id ? (
         <div className="flex items-start gap-1 text-xs text-secondary !w-auto">
           <Icon icon="lucide:lock" className="w-4 h-4 shrink-0" />
-          <span>{PAYOUT_LOCK_HINT}</span>
+          <div className="flex flex-col items-start gap-1">
+            <span>{PAYOUT_LOCK_HINT}</span>
+            {prizeRankLink(r.prize_rank_id)}
+          </div>
         </div>
       ) : r.deleted_at ? (
         canRestore ? (
