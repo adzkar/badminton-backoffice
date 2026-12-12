@@ -10,6 +10,7 @@ import {
 import classNames from "classnames";
 import { Icon } from "@iconify/react";
 import { createPortal } from "react-dom";
+import { Button } from "@/components/button/Button";
 import { subscribeAlerts } from "@/utils/alertEmitter";
 import "./index.css";
 
@@ -18,7 +19,10 @@ export type AlertSeverity = "success" | "error" | "warning" | "info";
 export type AlertOptions = {
   severity: AlertSeverity;
   message: ReactNode | string;
-  duration?: number;
+  /** Auto-dismiss delay in ms (default 4000). `null` keeps the alert until it is dismissed. */
+  duration?: number | null;
+  /** Button under the message; clicking it runs `onClick` and dismisses the alert. */
+  action?: { label: string; onClick: () => void };
 };
 
 type AlertItem = AlertOptions & {
@@ -72,11 +76,11 @@ type AlertItemProps = {
 
 function AlertItemComponent({ item, onDismiss }: AlertItemProps) {
   const config = SEVERITY_CONFIG[item.severity];
-  const duration = item.duration ?? ALERT_DEFAULT_DURATION;
+  const duration = item.duration === undefined ? ALERT_DEFAULT_DURATION : item.duration;
   const progressRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!progressRef.current) return;
+    if (!progressRef.current || duration === null) return;
     const el = progressRef.current;
     el.style.transition = `width ${duration}ms linear`;
     requestAnimationFrame(() => {
@@ -89,7 +93,7 @@ function AlertItemComponent({ item, onDismiss }: AlertItemProps) {
       role="alert"
       aria-live="assertive"
       className={classNames(
-        "alert-base relative flex items-start gap-3 rounded-xs shadow-lg px-4 py-3 min-w-72 max-w-sm overflow-hidden",
+        "alert-base relative flex items-start gap-3 rounded-xs shadow-lg px-4 py-3 min-w-72 max-w-[min(24rem,calc(100vw-2rem))] overflow-hidden",
         config.containerClass,
         item.exiting ? "alert-exit-right" : "alert-enter-right",
       )}
@@ -98,7 +102,23 @@ function AlertItemComponent({ item, onDismiss }: AlertItemProps) {
         icon={config.icon}
         className={classNames("w-5 h-5 mt-0.5 shrink-0", config.iconClass)}
       />
-      <div className="flex-1 text-sm text-stone-800 leading-snug">{item.message}</div>
+      <div className="flex-1 text-sm text-stone-800 leading-snug">
+        {item.message}
+        {item.action && (
+          <div className="mt-2">
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={() => {
+                item.action?.onClick();
+                onDismiss(item.id);
+              }}
+            >
+              {item.action.label}
+            </Button>
+          </div>
+        )}
+      </div>
       <button
         onClick={() => onDismiss(item.id)}
         aria-label="Dismiss alert"
@@ -106,11 +126,13 @@ function AlertItemComponent({ item, onDismiss }: AlertItemProps) {
       >
         <Icon icon="ri:close-line" className="w-4 h-4" />
       </button>
-      <div
-        ref={progressRef}
-        className={classNames("absolute bottom-0 left-0 h-0.5 w-full", config.barClass)}
-        style={{ opacity: 0.6 }}
-      />
+      {duration !== null && (
+        <div
+          ref={progressRef}
+          className={classNames("absolute bottom-0 left-0 h-0.5 w-full", config.barClass)}
+          style={{ opacity: 0.6 }}
+        />
+      )}
     </div>
   );
 }
@@ -122,7 +144,14 @@ export type AlertProviderProps = {
 /**
  * Provides toast alerts to the app and renders them. Mounted once at the root; do not mount
  * it again. Show alerts with the `useAlert()` hook (`src/hooks/useAlert.ts`), which calls
- * `showAlert({ severity, message, duration? })`. It only works inside React components.
+ * `showAlert({ severity, message, duration?, action? })`. It only works inside React components.
+ * Alerts auto-dismiss after 4 s; pass `duration: null` for one that must be read (it stays
+ * until dismissed). Use `action` for a follow-up button: the provider sits outside the router,
+ * so a `<Link>` in `message` does not work; navigate from `onClick` instead.
+ *
+ * @example
+ * alert({ severity: "warning", message: "Check payouts", duration: null,
+ *   action: { label: "Open Prize ranks", onClick: () => navigate({ to: "/prize-ranks" }) } });
  * It also subscribes to `emitAlert` (`src/utils/alertEmitter.ts`) so the global TanStack cache
  * error handlers can raise alerts from outside React.
  */
@@ -140,9 +169,11 @@ export function AlertProvider({ children }: AlertProviderProps) {
   const showAlert = useCallback(
     (options: AlertOptions) => {
       const id = crypto.randomUUID();
-      const duration = options.duration ?? ALERT_DEFAULT_DURATION;
+      const duration = options.duration === undefined ? ALERT_DEFAULT_DURATION : options.duration;
 
       setAlerts((prev) => [...prev, { ...options, id, exiting: false }]);
+
+      if (duration === null) return;
 
       const timer = setTimeout(() => {
         dismiss(id);
