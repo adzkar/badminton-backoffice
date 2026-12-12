@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Icon } from "@iconify/react";
 import { Chip } from "@/components/chip/Chip";
 import { intlFormatDateWithTime } from "@/utils/date";
@@ -22,7 +23,15 @@ interface ScheduleMatchCardProps {
   compact?: boolean;
 }
 
-export const ScheduleMatchCard = (props: ScheduleMatchCardProps) => {
+/**
+ * One match card on the Schedule (by court or by group) with its status, pairs, score and
+ * `MatchActions`.
+ *
+ * Memoized: with stable handlers (`useMatchActions` `cardActions`, state setters) and
+ * structural sharing from the polled match query, unchanged cards skip re-renders on each
+ * background refetch. Pass stable callbacks, not inline arrows, or every card re-renders.
+ */
+export const ScheduleMatchCard = memo(function ScheduleMatchCard(props: ScheduleMatchCardProps) {
   const {
     match,
     onViewDetail,
@@ -150,4 +159,4 @@ export const ScheduleMatchCard = (props: ScheduleMatchCardProps) => {
       </div>
     </div>
   );
-};
+});

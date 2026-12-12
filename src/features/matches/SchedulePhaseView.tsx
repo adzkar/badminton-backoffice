@@ -106,16 +106,16 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
             <ScheduleCourtView
               phaseId={phase.id}
               tournamentId={tournamentId}
-              onMatchClick={(id) => setDetailMatchId(id)}
-              onEditMatch={(id) => setUpdateMatchId(id)}
+              onMatchClick={setDetailMatchId}
+              onEditMatch={setUpdateMatchId}
             />
           )}
           {groupSubTab === "group" && (
             <ScheduleGroupView
               phaseId={phase.id}
               tournamentId={tournamentId}
-              onMatchClick={(id) => setDetailMatchId(id)}
-              onEditMatch={(id) => setUpdateMatchId(id)}
+              onMatchClick={setDetailMatchId}
+              onEditMatch={setUpdateMatchId}
             />
           )}
         </>
@@ -149,8 +149,8 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
           <ScheduleCourtView
             phaseId={phase.id}
             tournamentId={tournamentId}
-            onMatchClick={(id) => setDetailMatchId(id)}
-            onEditMatch={(id) => setUpdateMatchId(id)}
+            onMatchClick={setDetailMatchId}
+            onEditMatch={setUpdateMatchId}
           />
         )}
         {knockoutSubTab === "bracket" && (
@@ -158,8 +158,8 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
             <KnockoutBracketView
               phaseId={phase.id}
               tournamentId={tournamentId}
-              onMatchClick={(id) => setDetailMatchId(id)}
-              onEditMatch={(id) => setUpdateMatchId(id)}
+              onMatchClick={setDetailMatchId}
+              onEditMatch={setUpdateMatchId}
               onRequestGenerate={() => setIsGenerateModalOpen(true)}
             />
           </div>
