@@ -1519,6 +1519,126 @@ Gross prize per pair at each rank. Admin (assigned tournaments) and superadmin o
 
 ---
 
+## Prize Ranks
+
+Placement of a pair at a rank, with system-calculated prize money. Admin (assigned tournaments) and superadmin only; viewers have no access. Amounts are integer IDR.
+
+- `gross_amount` is the rank's configured `amount`; `shuttle_deduction` is the pair's unsettled shuttle usage (each player's `max(usage - paid, 0)`, summed), capped at gross; `net_amount = gross_amount - shuttle_deduction`.
+- **Live vs frozen:** reads of an unpaid row recalculate the amounts from the live prize config and current billing. A row whose rank has no live config (legacy data, or a deleted row whose config is gone) shows its stored snapshot. A paid row (`paid_at` set) shows the payout frozen at mark-paid and is locked: update, delete and restore return `409` until the payout is voided.
+- `voided_at` / `voided_by` record the last void; mark-paid clears them.
+
+`PrizeRankDto`:
+
+```json
+{
+  "id": "uuid",
+  "tournament_id": "uuid",
+  "rank": 1,
+  "pair_id": "uuid",
+  "player1": { "id": "uuid", "name": "string", "community": "string" },
+  "player2": { "id": "uuid", "name": "string", "community": "string" },
+  "gross_amount": 0,
+  "shuttle_deduction": 0,
+  "net_amount": 0,
+  "paid_at": "datetime | null",
+  "paid_by": "uuid | null",
+  "voided_at": "datetime | null",
+  "voided_by": "uuid | null",
+  "created_at": "datetime",
+  "deleted_at": "datetime | null"
+}
+```
+
+### `GET /tournaments/{tournament_id}/prize-ranks` - List prize ranks (authenticated, admin and superadmin)
+
+**Query Parameters:**
+
+- `page` - number (O, default: 1)
+- `page_size` - number (O, default: 10)
+- `include_deleted` - boolean (O, default: false)
+
+**Response:** `ListResponse<PrizeRankDto>`, ordered by rank.
+
+---
+
+### `POST /tournaments/{tournament_id}/prize-ranks` - Create prize rank (authenticated, admin and superadmin)
+
+**Request Payload:**
+
+```json
+{
+  "rank": "number (R, >= 1)",
+  "pair_id": "uuid (R, live pair of this tournament)"
+}
+```
+
+Money fields are rejected as unknown fields (`400`).
+
+**Response:** `PrizeRankDto`. `400` invalid rank or rank without a live prize config; `404` pair not found; `409` rank already holds `max_pairs` pairs, or the pair already has a live prize rank.
+
+---
+
+### `GET /tournaments/{tournament_id}/prize-ranks/{id}` - Get prize rank by ID (authenticated, admin and superadmin)
+
+**Response:** `PrizeRankDto`
+
+---
+
+### `PUT /tournaments/{tournament_id}/prize-ranks/{id}` - Update prize rank (authenticated, admin and superadmin)
+
+**Request Payload:**
+
+```json
+{
+  "rank": "number (O, >= 1)",
+  "pair_id": "uuid (O)"
+}
+```
+
+Money fields are rejected as unknown fields (`400`).
+
+**Response:** `PrizeRankDto`. Same `400`/`404`/`409` cases as create; `409` when the row is paid.
+
+---
+
+### `DELETE /tournaments/{tournament_id}/prize-ranks/{id}` - Soft delete prize rank (authenticated, admin and superadmin)
+
+**Response:** Success message. `409` when already deleted or paid.
+
+---
+
+### `POST /tournaments/{tournament_id}/prize-ranks/{id}/restore` - Restore deleted prize rank (authenticated, admin and superadmin)
+
+Recalculates the amounts from the current config and billing.
+
+**Response:** `PrizeRankDto`. `400` rank without a live prize config; `409` not deleted, paid, rank full, or the pair already has a live prize rank.
+
+---
+
+### `POST /tournaments/{tournament_id}/prize-ranks/{id}/mark-paid` - Mark prize rank as paid (authenticated, admin and superadmin)
+
+**Request Payload:**
+
+```json
+{
+  "payment_method": "string (R, 'cash' | 'transfer')"
+}
+```
+
+Recalculates the amounts at confirm time, freezes them on the row (`paid_at`, `paid_by`; clears `voided_at`/`voided_by`) and writes the payout ledger rows linked by `prize_rank_id`: per player a negative prize-payout row (`transaction_type` 4; gross split, player 1 gets the remainder) and a positive shuttle-deposit row (`transaction_type` 2) for that player's own deduction. Zero amounts write no row. Unknown fields return `400`.
+
+**Response:** `PrizeRankDto` (frozen values). `400` invalid payment method or rank without a live prize config; `404` row not found or deleted; `409` already paid.
+
+---
+
+### `POST /tournaments/{tournament_id}/prize-ranks/{id}/void-payout` - Void prize payout (authenticated, admin and superadmin)
+
+No request body. Soft-deletes the payout ledger rows, clears `paid_at`/`paid_by`, sets `voided_at`/`voided_by` and unlocks the row (amounts go back to live).
+
+**Response:** `PrizeRankDto`. `404` row not found or deleted; `409` not paid.
+
+---
+
 ## Transactions
 
 ### `GET /tournaments/{tournament_id}/transactions` - List transactions (authenticated, admin and superadmin)

@@ -119,6 +119,13 @@ const navigationItems: NavItemConfig[] = [
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
     group: "Money",
   },
+  {
+    to: "/prize-ranks",
+    label: "Prize Ranks",
+    icon: <Icon icon="lucide:trophy" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+    group: "Money",
+  },
 
   // Admin
   {
