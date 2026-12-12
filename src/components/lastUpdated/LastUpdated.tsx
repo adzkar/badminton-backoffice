@@ -39,6 +39,8 @@ const formatClock = (time: number): string =>
  * Pitfalls:
  * - Keys must match the screen's queries exactly (build them with the domain's
  *   `queryKeys` helpers and the same query object); unknown keys are ignored.
+ * - Pass only keys for queries that poll on `intervalMs`; unpolled setup queries keep
+ *   their first `dataUpdatedAt` and would leave the label permanently stale.
  * - Fixed width and height, no per-poll animation: place it in the page header so the
  *   text changing never shifts layout. Renders nothing visible until the first load.
  *
@@ -46,7 +48,6 @@ const formatClock = (time: number): string =>
  * <LastUpdated
  *   queryKeys={[
  *     matchQueryKeys.getMatches(tournamentId, { phase_id: phaseId, all: true }),
- *     courtQueryKeys.getCourts(tournamentId, { all: true }),
  *   ]}
  * />
  */
