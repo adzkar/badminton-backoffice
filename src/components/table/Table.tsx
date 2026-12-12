@@ -11,7 +11,7 @@ import { Pagination } from "../pagination/Pagination";
  * (`fnDataIndex` for the value, `render` for custom cells, `sort`/`onChangeSort` for sorting).
  * Optional: `pagination`, `onRowClick`, `expandable` rows and an inline `editableRow`.
  * It scrolls horizontally on narrow screens unless you pass `cardLayout`: then rows render as
- * stacked cards below `md` (title, status chip, key facts, full-width primary action, overflow
+ * stacked cards below `md`, or `lg` with `cardLayout.below` (title, status chip, key facts, full-width primary action, overflow
  * menu) and the table is hidden there. `cardLayout` is opt-in; column sorting controls,
  * `expandable` and `editableRow` are not rendered in card mode.
  *
@@ -68,7 +68,8 @@ export const Table = <RecordType extends InitRecordType>(props: TableProps<Recor
       )}
       <div
         className={classNames("max-w-full w-full overflow-x-auto", {
-          "hidden md:block": !!cardLayout,
+          "hidden md:block": !!cardLayout && cardLayout.below !== "lg",
+          "hidden lg:block": cardLayout?.below === "lg",
         })}
       >
         <table

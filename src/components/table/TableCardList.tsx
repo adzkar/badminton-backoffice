@@ -13,7 +13,7 @@ interface TableCardListProps<RecordType extends InitRecordType> {
 }
 
 /**
- * Phone layout for `Table` (rendered only below `md`, and only when `cardLayout` is passed).
+ * Card layout for `Table` (shown only below `md`, or `lg` when `cardLayout.below` says so).
  * One card per row: title + status chip + overflow menu, key facts, full-width primary action.
  * A primary action slot returning `null`/`false` omits the action wrapper for that record.
  * Pitfall: clicks inside the menu and the action do not trigger `onRowClick`.
@@ -23,9 +23,11 @@ export const TableCardList = <RecordType extends InitRecordType>(
 ) => {
   const { tableId, dataSource, isLoading, emptyText, onRowClick, cardLayout } = props;
 
+  const hiddenFrom = cardLayout.below === "lg" ? "lg:hidden" : "md:hidden";
+
   if (isLoading) {
     return (
-      <div className="flex justify-center my-16 md:hidden">
+      <div className={classNames("flex justify-center my-16", hiddenFrom)}>
         <LoadingSpinner />
       </div>
     );
@@ -33,14 +35,14 @@ export const TableCardList = <RecordType extends InitRecordType>(
 
   if (dataSource.length === 0) {
     return (
-      <div className="md:hidden">
+      <div className={hiddenFrom}>
         <EmptyData className="py-10" text={emptyText} />
       </div>
     );
   }
 
   return (
-    <ul id={`${tableId}-cards`} className="flex flex-col gap-3 md:hidden">
+    <ul id={`${tableId}-cards`} className={classNames("flex flex-col gap-3", hiddenFrom)}>
       {dataSource.map((record) => {
         const primaryAction = cardLayout.primaryAction?.(record);
         const hasPrimaryAction =

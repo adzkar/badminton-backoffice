@@ -20,7 +20,7 @@ Shared UI lives in `src/components/<name>/` (layout rules: `docs/COMPONENT_STRUC
 | `pagination` | `DesktopViewPagination`, `MainPagination`, `MobileViewPagination`, `PageInformation`, `PageSize`, `Pagination`, `PaginationItem` | `Pagination` composes `MainPagination` + `PageSize` + `PageInformation` with desktop and mobile variants. Props: `total`, `currentPage`, `pageSize`, change handlers, `name`. | Normally passed to `Table` via its `pagination` prop, not used alone. | 17 | billing, communities, components/table, courts, groups, matches, phases, player-pairs, players, rounds, tournaments, transactions, users |
 | `popover` | `Popover` | Anchored floating panel that flips when clipped. `PopoverPosition`. | Dropdown panels (it backs `Select`, the date/time pickers, `Tooltip` and the sidebar). Props: `trigger`, `children`, `id`, `position`, `isOpen`/`onOpenChange`. | 7 | components/input, components/layout, players |
 | `showDeletedToggle` | `ShowDeletedToggle`, `DeletedChip` | `ShowDeletedToggle` is a controlled checkbox (`checked`, `onChange`, optional `id`/`label`/`disabled`) for a list's `include_deleted` flag; `DeletedChip` renders a red "Deleted" chip when `deletedAt` is set. | Lists that can show soft-deleted rows. Keep the state off by default and reset to page 1 on change. | 2 | tournaments, users |
-| `table` | `ExpandedRowContent`, `Table`, `TableBody`, `TableCardList`, `TableHeader`, `TableSorter` | Generic `Table<RecordType>` with `columns`, `dataSource`, `pagination`, sorting, expandable rows, inline editable row, `onRowClick`, opt-in `cardLayout`. Rows need a `key`; use `dataSourceFormatter` from `src/utils/table.ts`. | All list pages. Scrolls horizontally on narrow screens unless the opt-in `cardLayout` prop is passed (stacked cards below `md`). | 44 | billing, communities, courts, dashboard, groups, matches, phases, player-pairs, players, rounds, second-place-rankings, tournaments, transactions, users |
+| `table` | `ExpandedRowContent`, `Table`, `TableBody`, `TableCardList`, `TableHeader`, `TableSorter` | Generic `Table<RecordType>` with `columns`, `dataSource`, `pagination`, sorting, expandable rows, inline editable row, `onRowClick`, opt-in `cardLayout`. Rows need a `key`; use `dataSourceFormatter` from `src/utils/table.ts`. | All list pages. Scrolls horizontally on narrow screens unless the opt-in `cardLayout` prop is passed (stacked cards below `md`, or `lg` with `cardLayout.below`). | 44 | billing, communities, courts, dashboard, groups, matches, phases, player-pairs, players, rounds, second-place-rankings, tournaments, transactions, users |
 | `tabs` | `Tabs` | `Tabs` with `variant` (underline/pill), `size`, controlled `activeKey`. | Switching views on one page (billing, phases). | 7 | matches, routes |
 | `text` | `Caption`, `Paragraph`, `Subtitle`, `Title` | Typography wrappers `Title`, `Subtitle`, `Paragraph`, `Caption`. | Consistent headings/body text in dialogs and cards. | 10 | components/dialog, components/input |
 | `tooltip` | `Tooltip` | Hover tooltip with `position`. | Short labels for icon buttons. Does not show on touch devices, so do not rely on it alone. | 5 | components/input, matches, players |
@@ -65,13 +65,14 @@ tabs: TabItem[];
 
 ### `TableCardLayout<RecordType>` (`src/components/table/type.ts`, passed as `Table`'s `cardLayout`)
 ```ts
+below?: "md" | "lg";                  // breakpoint for cards, default md
 title: (record) => ReactNode;
 status?: (record) => ReactNode;       // chip
 facts?: { label: string; render: (record) => ReactNode }[];
 primaryAction?: (record) => ReactNode; // wrapped full-width; null/false omits the wrapper per record
 menu?: (record) => ReactNode;          // overflow menu
 ```
-Below `md` the cards replace the table; column sorting controls, `expandable` and `editableRow` are not rendered there.
+Below `md` (or `lg`, with `below: "lg"`) the cards replace the table; column sorting controls, `expandable` and `editableRow` are not rendered there.
 
 ### `TableHeaderProps<RecordType extends InitRecordType> extends CoreTable` (`src/components/table/type.ts`)
 ```ts
