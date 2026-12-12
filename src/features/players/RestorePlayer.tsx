@@ -34,6 +34,9 @@ export const RestorePlayer = (props: RestorePlayerProps) => {
       queryClient.invalidateQueries({
         queryKey: ["tournaments", tournamentId, "players", "list"],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["tournaments", tournamentId, "players", "detail", id],
+      });
       onClose();
     } catch {
       // Shown by the global MutationCache handler.
