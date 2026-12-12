@@ -15,6 +15,7 @@ interface TableCardListProps<RecordType extends InitRecordType> {
 /**
  * Phone layout for `Table` (rendered only below `md`, and only when `cardLayout` is passed).
  * One card per row: title + status chip + overflow menu, key facts, full-width primary action.
+ * A primary action slot returning `null`/`false` omits the action wrapper for that record.
  * Pitfall: clicks inside the menu and the action do not trigger `onRowClick`.
  */
 export const TableCardList = <RecordType extends InitRecordType>(
@@ -40,42 +41,50 @@ export const TableCardList = <RecordType extends InitRecordType>(
 
   return (
     <ul id={`${tableId}-cards`} className="flex flex-col gap-3 md:hidden">
-      {dataSource.map((record) => (
-        <li
-          key={record.key}
-          className={classNames("rounded-md border border-stone-200 bg-white p-4 text-sm", {
-            "cursor-pointer active:bg-stone-50": !!onRowClick,
-          })}
-          onClick={() => onRowClick?.(record)}
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0 flex-1 font-medium text-stone-900 break-words">
-              {cardLayout.title(record)}
+      {dataSource.map((record) => {
+        const primaryAction = cardLayout.primaryAction?.(record);
+        const hasPrimaryAction =
+          primaryAction !== null &&
+          primaryAction !== undefined &&
+          typeof primaryAction !== "boolean";
+
+        return (
+          <li
+            key={record.key}
+            className={classNames("rounded-md border border-stone-200 bg-white p-4 text-sm", {
+              "cursor-pointer active:bg-stone-50": !!onRowClick,
+            })}
+            onClick={() => onRowClick?.(record)}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0 flex-1 font-medium text-stone-900 break-words">
+                {cardLayout.title(record)}
+              </div>
+              {cardLayout.status && <div className="shrink-0">{cardLayout.status(record)}</div>}
+              {cardLayout.menu && (
+                <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
+                  {cardLayout.menu(record)}
+                </div>
+              )}
             </div>
-            {cardLayout.status && <div className="shrink-0">{cardLayout.status(record)}</div>}
-            {cardLayout.menu && (
-              <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
-                {cardLayout.menu(record)}
+            {!!cardLayout.facts?.length && (
+              <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+                {cardLayout.facts.map((fact, index) => (
+                  <div key={`${fact.label}-${index}`} className="contents">
+                    <dt className="text-stone-500">{fact.label}</dt>
+                    <dd className="text-stone-900 text-right break-words">{fact.render(record)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {hasPrimaryAction && (
+              <div className="mt-4 [&>*]:w-full" onClick={(e) => e.stopPropagation()}>
+                {primaryAction}
               </div>
             )}
-          </div>
-          {!!cardLayout.facts?.length && (
-            <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-              {cardLayout.facts.map((fact, index) => (
-                <div key={`${fact.label}-${index}`} className="contents">
-                  <dt className="text-stone-500">{fact.label}</dt>
-                  <dd className="text-stone-900 text-right break-words">{fact.render(record)}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          {cardLayout.primaryAction && (
-            <div className="mt-4 [&>*]:w-full" onClick={(e) => e.stopPropagation()}>
-              {cardLayout.primaryAction(record)}
-            </div>
-          )}
-        </li>
-      ))}
+          </li>
+        );
+      })}
     </ul>
   );
 };

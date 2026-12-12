@@ -34,7 +34,7 @@ import { Popover } from "@/components/popover/Popover";
  * Player list with search and community filter; create, update, delete, detail, register/unregister for the active tournament, and the player QR modal.
  * Admins and superadmins can toggle "Show deleted" (off by default, changes `include_deleted` and the query key) and restore a soft-deleted player.
  * Deleted rows show a `DeletedChip` and keep only Detail and Restore (no edit, delete, register or QR); other roles never see deleted rows or Restore.
- * Below `md` rows render as cards (Table `cardLayout`) with labelled Register/Unregister and QR buttons, so no action depends on a tooltip.
+ * Below `md` rows render as cards (Table `cardLayout`) with labelled Register/Unregister and QR buttons, so no action depends on a tooltip; deleted cards use Restore as the primary action.
  *
  * Route: `/players` (see `docs/map/routes.md`).
  * Services: `players`, `player-registration`, `auth`.
@@ -247,7 +247,18 @@ export function PlayersPage() {
       { label: "Phone", render: (r) => r.phone ?? "-" },
     ],
     primaryAction: (r) =>
-      r.deleted_at ? null : (
+      r.deleted_at ? (
+        canRestore ? (
+          <Button
+            variant="outlined"
+            color="primary"
+            icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+            onClick={() => setRestorePlayerId(r.id)}
+          >
+            Restore
+          </Button>
+        ) : null
+      ) : (
         <div className="flex gap-2 [&>*]:flex-1">
           <Button
             variant="outlined"
@@ -301,17 +312,7 @@ export function PlayersPage() {
           >
             Detail
           </Button>
-          {r.deleted_at ? (
-            canRestore && (
-              <Button
-                variant="text"
-                color="primary"
-                onClick={() => openFromMenu(() => setRestorePlayerId(r.id))}
-              >
-                Restore
-              </Button>
-            )
-          ) : (
+          {r.deleted_at ? null : (
             <>
               <Button
                 variant="text"
