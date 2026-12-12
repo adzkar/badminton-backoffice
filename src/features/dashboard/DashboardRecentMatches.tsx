@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/button/Button";
 import { Chip } from "@/components/chip/Chip";
 import { Table } from "@/components/table/Table";
-import type { InitRecordType, TableColumn } from "@/components/table/type";
+import type { InitRecordType, TableCardLayout, TableColumn } from "@/components/table/type";
 import type { MatchStatus } from "@/types/matches";
 import { useGetMatches } from "@/services/matches";
 import { formatPairLabel } from "@/utils/pair";
@@ -33,6 +33,22 @@ const STATUS_CHIP_MAP = {
   pending: { color: "neutral" as const, children: "Scheduled" },
   walkover: { color: "warning" as const, children: "Walkover" },
 } as const;
+
+/** Shared with `DashboardPage` so its "Last updated" label reads the same cache entry. */
+export const RECENT_MATCHES_QUERY = { page: 1, page_size: 5 } as const;
+
+const matchCardLayout: TableCardLayout<MatchRow> = {
+  title: (record) => `${record.pairA} vs ${record.pairB}`,
+  status: (record) => <Chip {...STATUS_CHIP_MAP[record.status]} />,
+  facts: [
+    { label: "Round", render: (record) => record.round },
+    {
+      label: "Score",
+      render: (record) => <span className="font-mono">{record.score ?? "—"}</span>,
+    },
+    { label: "Court", render: (record) => record.court },
+  ],
+};
 
 function formatScore(winnerScore: number | null, loserScore: number | null): string | null {
   if (winnerScore === null || loserScore === null) return null;
@@ -91,10 +107,7 @@ export function DashboardRecentMatches() {
     queryClient.invalidateQueries({ queryKey: ["tournaments"] });
   }, [tournamentId, queryClient]);
 
-  const { data, isLoading } = useGetMatches(tournamentId, {
-    page: 1,
-    page_size: 5,
-  });
+  const { data, isLoading } = useGetMatches(tournamentId, RECENT_MATCHES_QUERY, { live: true });
 
   const matches: MatchRow[] = useMemo(() => {
     const items = data?.data.items ?? [];
@@ -140,6 +153,7 @@ export function DashboardRecentMatches() {
         isLoading={isLoading}
         emptyText="No matches yet"
         size="small"
+        cardLayout={matchCardLayout}
       />
     </div>
   );

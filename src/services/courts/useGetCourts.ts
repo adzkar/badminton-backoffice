@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { EVENT_DAY_REFETCH_MS } from "@/constants/eventDay";
 import { courtEndpoints } from "@/services/endpoints";
 import { fetchAllPages, getAuthHeaders, handleResponse, MAX_PAGE_SIZE } from "../utils";
 import { queryKeys } from "./queryKeys";
@@ -33,11 +34,30 @@ async function getCourts(
  *
  * `GET /tournaments/{tournamentId}/courts` (`courtEndpoints.list`).
  * Query hook; it stays disabled until its id arguments are set.
+ *
+ * `options.live` (event-day screens only) polls every `EVENT_DAY_REFETCH_MS` while the
+ * tab is visible and keeps the previous list (same tournament only) as placeholder data
+ * while a new query loads, so gate loading UI on `isLoading`, never `isFetching`.
+ * Polling pauses while a first load keeps failing, so the global error alert does not
+ * repeat every interval; failed background polls keep the last data without alerting.
  */
-export const useGetCourts = (tournamentId: string, query?: ListCourtsQuery) => {
+export const useGetCourts = (
+  tournamentId: string,
+  query?: ListCourtsQuery,
+  options?: { live?: boolean },
+) => {
+  const live = !!options?.live;
   return useQuery({
     queryKey: queryKeys.getCourts(tournamentId, query),
     queryFn: () => getCourts(tournamentId, query),
     enabled: !!tournamentId,
+    refetchInterval: live
+      ? (q) =>
+          q.state.status === "error" && q.state.data === undefined ? false : EVENT_DAY_REFETCH_MS
+      : false,
+    placeholderData: live
+      ? (previousData, previousQuery) =>
+          previousQuery?.queryKey[1] === tournamentId ? previousData : undefined
+      : undefined,
   });
 };

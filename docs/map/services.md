@@ -33,7 +33,7 @@ Shared plumbing: `utils.ts` (`handleResponse` throws `ApiError`; `getAuthHeaders
 | `courts` | `useCreateCourt` | mutation | POST | `courtEndpoints.create` | `tournamentId: string` |
 | `courts` | `useDeleteCourt` | mutation | DELETE | `courtEndpoints.delete` | `tournamentId: string` |
 | `courts` | `useGetCourt` | query | GET | `courtEndpoints.getById` | `tournamentId: string, id: string` |
-| `courts` | `useGetCourts` | query | GET | `courtEndpoints.list` | `tournamentId: string, query?: ListCourtsQuery` |
+| `courts` | `useGetCourts` | query | GET | `courtEndpoints.list` | `tournamentId: string, query?: ListCourtsQuery, options?: { live?: boolean }` (`live`: polls every `EVENT_DAY_REFETCH_MS`, keeps previous data on key change) |
 | `courts` | `useRestoreCourt` | mutation | POST | `courtEndpoints.restore` | `tournamentId: string` |
 | `courts` | `useUpdateCourt` | mutation | PUT | `courtEndpoints.update` | `tournamentId: string` |
 | `group-standings` | `useGetAllGroupStandings` | query | GET | `groupEndpoints.standings` | `tournamentId: string` |
