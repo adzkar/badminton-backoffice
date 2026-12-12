@@ -12,6 +12,10 @@ import {
   useClearScheduleMatch,
 } from "@/services/matches";
 import { useGetPlayerPairs } from "@/services/player-pairs";
+import { Button } from "@/components/button/Button";
+import { Dialog } from "@/components/dialog/Dialog";
+import { useAlert } from "@/hooks/useAlert";
+import { formatPairLabel } from "@/utils/pair";
 import { CompleteMatchModal } from "./CompleteMatchModal";
 import { WalkoverModal } from "./WalkoverModal";
 import { CorrectScoreModal } from "./CorrectScoreModal";
@@ -26,6 +30,68 @@ import type {
 } from "@/types/matches";
 
 type ModalKind = "complete" | "walkover" | "correctScore" | "seed";
+type ConfirmKind = "reset" | "clearSchedule" | "unseedA" | "unseedB";
+
+interface ConfirmCopy {
+  title: string;
+  body: ReactNode;
+  confirmLabel: string;
+  successMessage: string;
+}
+
+/**
+ * Confirmation text per action (D-04, D-08 Option A). An unknown match gets the
+ * completed/walkover reset copy, the one that warns about downstream state.
+ */
+const confirmCopy = (kind: ConfirmKind, match: MatchListItem | undefined): ConfirmCopy => {
+  switch (kind) {
+    case "reset":
+      if (match?.status === "ongoing") {
+        return {
+          title: "Undo start",
+          body: "The match goes back to pending, as if it had not been started. Start it again when the pairs are ready.",
+          confirmLabel: "Undo start",
+          successMessage: "Match start undone",
+        };
+      }
+      return {
+        title: "Reset match",
+        body: (
+          <>
+            <p>This clears the result and puts the match back to pending.</p>
+            <p className="mt-2 font-medium text-[var(--color-danger)]">
+              It does NOT reverse what already followed from the result: winner advancement into
+              later matches, standings, rankings and prize effects stay as they are and must be
+              fixed by hand.
+            </p>
+            {match?.status === "completed" && (
+              <p className="mt-2">To fix a wrong score, use Correct score instead.</p>
+            )}
+          </>
+        ),
+        confirmLabel: "Reset match",
+        successMessage: "Match reset",
+      };
+    case "clearSchedule":
+      return {
+        title: "Clear schedule",
+        body: "This removes the court and time from the match. It stays in the draw and can be scheduled again.",
+        confirmLabel: "Clear schedule",
+        successMessage: "Schedule cleared",
+      };
+    case "unseedA":
+    case "unseedB": {
+      const slot = kind === "unseedA" ? "A" : "B";
+      const pair = kind === "unseedA" ? match?.pair_a : match?.pair_b;
+      return {
+        title: `Unseed pair ${slot}`,
+        body: `This removes ${pair ? formatPairLabel(pair) : "the pair"} from slot ${slot}. The slot can be seeded again.`,
+        confirmLabel: `Unseed pair ${slot}`,
+        successMessage: `Pair ${slot} unseeded`,
+      };
+    }
+  }
+};
 
 /** Handlers in the shape `MatchesList`, `BracketTree` and `ScheduleMatchCard` accept. */
 export interface MatchCardActions {
@@ -57,7 +123,12 @@ const isFinished = (match: MatchListItem) =>
  *
  * Owns the mutations, which action modal is open, and match query invalidation
  * (`["tournaments", tournamentId, "matches"]`, on success and on error). Errors are
- * alerted by the global `MutationCache` handler; there is no success alert.
+ * alerted by the global `MutationCache` handler; every action shows a success alert.
+ *
+ * Reset, clear schedule and unseed A/B open a confirmation first (D-04); Cancel sends
+ * no request. Reset on an `ongoing` match is worded "Undo start"; on a completed or
+ * walkover match the copy says downstream advancement, standings, rankings and prize
+ * effects are not reversed (D-08 Option A). Start has no confirmation.
  *
  * Pitfalls:
  * - Modals close only when the request succeeds, so a `400`/`409` keeps the input.
@@ -65,7 +136,8 @@ const isFinished = (match: MatchListItem) =>
  *   bracket-topology error). The refetch then shows the match as finished, and the
  *   Complete/Walkover modal is not rendered for a finished match, so it closes
  *   instead of inviting a retry that would fail.
- * - A row action is ignored while the same mutation is still pending.
+ * - A row action or confirmation is ignored while the same mutation is still pending.
+ * - Confirmations, like modals, close only when the request succeeds.
  *
  * @returns `cardActions` to spread into the list/bracket/card component and
  * `modals` to render once in the view.
@@ -76,7 +148,9 @@ export const useMatchActions = ({
   onCorrectScoreSuccess,
 }: UseMatchActionsOptions): { cardActions: MatchCardActions; modals: ReactNode } => {
   const [active, setActive] = useState<{ kind: ModalKind; matchId: string } | null>(null);
+  const [confirm, setConfirm] = useState<{ kind: ConfirmKind; matchId: string } | null>(null);
   const queryClient = useQueryClient();
+  const alert = useAlert();
 
   const { data: playerPairsData } = useGetPlayerPairs(tournamentId, { all: true });
 
@@ -93,18 +167,53 @@ export const useMatchActions = ({
   const refreshMatches = () =>
     queryClient.invalidateQueries({ queryKey: ["tournaments", tournamentId, "matches"] });
 
-  const runRowAction =
-    (mutation: UseMutationResult<unknown, Error, string>) => (matchId: string) => {
-      if (mutation.isPending) return;
-      mutation.mutate(matchId, { onSettled: refreshMatches });
-    };
+  const succeed = (message: string) => alert({ message, severity: "success" });
+
+  const confirmMutations: Record<ConfirmKind, UseMutationResult<unknown, Error, string>> = {
+    reset: resetMutation,
+    clearSchedule: clearScheduleMutation,
+    unseedA: unseedAMutation,
+    unseedB: unseedBMutation,
+  };
+
+  const startMatch = (matchId: string) => {
+    if (startMutation.isPending) return;
+    startMutation.mutate(matchId, {
+      onSuccess: () => succeed("Match started"),
+      onSettled: refreshMatches,
+    });
+  };
+
+  const ask = (kind: ConfirmKind) => (matchId: string) => setConfirm({ kind, matchId });
+
+  const confirmMatch = confirm ? matches.find((m) => m.id === confirm.matchId) : undefined;
+  const copy = confirm ? confirmCopy(confirm.kind, confirmMatch) : undefined;
+  const confirmMutation = confirm ? confirmMutations[confirm.kind] : undefined;
+
+  /** Sends the confirmed request; closes the confirmation only on success. */
+  const runConfirmed = async () => {
+    if (!confirm || !copy || !confirmMutation || confirmMutation.isPending) return;
+    try {
+      await confirmMutation.mutateAsync(confirm.matchId);
+      setConfirm(null);
+      succeed(copy.successMessage);
+    } catch {
+      // Shown by the global MutationCache handler; the confirmation stays open.
+    } finally {
+      void refreshMatches();
+    }
+  };
 
   /** Runs a modal submit; closes the modal only on success. */
-  const submitModal = async <T,>(request: (matchId: string) => Promise<T>) => {
+  const submitModal = async <T,>(
+    request: (matchId: string) => Promise<T>,
+    successMessage: string,
+  ) => {
     if (!active) return undefined;
     try {
       const result = await request(active.matchId);
       setActive(null);
+      succeed(successMessage);
       return result;
     } catch {
       // Shown by the global MutationCache handler; the modal keeps its input.
@@ -132,7 +241,7 @@ export const useMatchActions = ({
           isOpen
           onClose={close}
           onSubmit={(data: CompleteMatchRequest) =>
-            submitModal((id) => completeMutation.mutateAsync({ id, data }))
+            submitModal((id) => completeMutation.mutateAsync({ id, data }), "Match completed")
           }
           isLoading={completeMutation.isPending}
         />
@@ -143,7 +252,7 @@ export const useMatchActions = ({
           isOpen
           onClose={close}
           onSubmit={(data: WalkoverMatchRequest) =>
-            submitModal((id) => walkoverMutation.mutateAsync({ id, data }))
+            submitModal((id) => walkoverMutation.mutateAsync({ id, data }), "Walkover recorded")
           }
           isLoading={walkoverMutation.isPending}
         />
@@ -154,8 +263,9 @@ export const useMatchActions = ({
           isOpen
           onClose={close}
           onSubmit={async (data: CorrectScoreRequest) => {
-            const response = await submitModal((id) =>
-              correctScoreMutation.mutateAsync({ id, data }),
+            const response = await submitModal(
+              (id) => correctScoreMutation.mutateAsync({ id, data }),
+              "Score corrected",
             );
             if (response) onCorrectScoreSuccess?.(response.data);
           }}
@@ -168,26 +278,43 @@ export const useMatchActions = ({
           isOpen
           onClose={close}
           onSubmit={(data: SeedMatchRequest) =>
-            submitModal((id) => seedMutation.mutateAsync({ id, data }))
+            submitModal((id) => seedMutation.mutateAsync({ id, data }), "Pair seeded")
           }
           isLoading={seedMutation.isPending}
           playerPairs={playerPairsData?.data.items ?? []}
         />
+      )}
+      {confirm && copy && (
+        <Dialog isOpen onClose={() => setConfirm(null)} title={copy.title}>
+          <div className="max-w-md">{copy.body}</div>
+          <div className="flex justify-end gap-2 mt-4">
+            <Button
+              variant="outlined"
+              onClick={() => setConfirm(null)}
+              disabled={confirmMutation?.isPending}
+            >
+              Cancel
+            </Button>
+            <Button color="danger" onClick={runConfirmed} isLoading={confirmMutation?.isPending}>
+              {copy.confirmLabel}
+            </Button>
+          </div>
+        </Dialog>
       )}
     </>
   );
 
   return {
     cardActions: {
-      onStartMatch: runRowAction(startMutation),
+      onStartMatch: startMatch,
       onCompleteMatch: open("complete"),
       onWalkoverMatch: open("walkover"),
       onCorrectScore: open("correctScore"),
       onSeedMatch: open("seed"),
-      onUnseedMatchA: runRowAction(unseedAMutation),
-      onUnseedMatchB: runRowAction(unseedBMutation),
-      onResetMatch: runRowAction(resetMutation),
-      onClearScheduleMatch: runRowAction(clearScheduleMutation),
+      onUnseedMatchA: ask("unseedA"),
+      onUnseedMatchB: ask("unseedB"),
+      onResetMatch: ask("reset"),
+      onClearScheduleMatch: ask("clearSchedule"),
     },
     modals,
   };

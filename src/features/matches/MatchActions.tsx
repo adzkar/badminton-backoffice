@@ -38,7 +38,9 @@ type ActionGroup = { label: string; items: ActionItem[] };
  * Primary action by status: `created` → Seed; `pending` with both pairs → Start;
  * `pending` missing a pair → Seed; `ongoing` → Enter score; `completed` → Correct score;
  * `walkover` → none. The menu groups the remaining valid actions (Result / Schedule /
- * Slots / View detail); danger actions live only in the menu.
+ * Slots / View detail); danger actions live only in the menu. Reset is labelled "Undo
+ * start" on `ongoing` matches and "Reset match" on completed/walkover ones (D-08 Option A);
+ * `useMatchActions` asks for confirmation before reset, clear schedule and unseed.
  *
  * Pitfalls:
  * - Actions whose handler is not passed are hidden, so omit a handler to hide an action.
@@ -92,6 +94,7 @@ export const MatchActions = (props: MatchActionsProps) => {
       label: "Result",
       items: [
         action("walkover", "Walkover", onWalkoverMatch, isOpenForResult && isSeeded),
+        action("undo-start", "Undo start", onResetMatch, status === "ongoing", true),
         action(
           "reset",
           "Reset match",
