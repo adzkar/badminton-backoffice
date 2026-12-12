@@ -24,7 +24,7 @@ export const MATCH_STATUS_CONFIG: Record<
   }
 > = {
   created: { label: "Created", color: "neutral" },
-  pending: { label: "Pending", color: "neutral" },
+  pending: { label: "Pending", color: "info" },
   ongoing: { label: "Ongoing", color: "warning" },
   completed: { label: "Completed", color: "success" },
   walkover: { label: "Walkover", color: "error" },

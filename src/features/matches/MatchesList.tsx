@@ -1,5 +1,3 @@
-import { Icon } from "@iconify/react";
-import { Button } from "@/components/button/Button";
 import { Table } from "@/components/table/Table";
 import { Chip } from "@/components/chip/Chip";
 import type { TableColumn } from "@/components/table/type";
@@ -9,7 +7,7 @@ import { intlFormatDateWithTime } from "@/utils/date";
 import { formatPairLabel } from "@/utils/pair";
 import type { MatchListItem } from "@/types/matches";
 import { MATCH_STATUS_CONFIG } from "./type";
-import { Tooltip } from "@/components/tooltip/Tooltip";
+import { MatchActions } from "./MatchActions";
 
 interface MatchesListProps {
   matches: MatchListItem[];
@@ -25,6 +23,10 @@ interface MatchesListProps {
   onWalkoverMatch?: (id: string) => void;
   onCorrectScore?: (id: string) => void;
   onSeedMatch?: (id: string) => void;
+  onUnseedMatchA?: (id: string) => void;
+  onUnseedMatchB?: (id: string) => void;
+  onResetMatch?: (id: string) => void;
+  onClearScheduleMatch?: (id: string) => void;
   emptyText?: string;
   onEditMatch?: (id: string) => void;
 }
@@ -44,6 +46,10 @@ export const MatchesList = (props: MatchesListProps) => {
     onWalkoverMatch,
     onCorrectScore,
     onSeedMatch,
+    onUnseedMatchA,
+    onUnseedMatchB,
+    onResetMatch,
+    onClearScheduleMatch,
     onEditMatch,
     emptyText = "No matches found.",
   } = props;
@@ -147,90 +153,20 @@ export const MatchesList = (props: MatchesListProps) => {
       label: "",
       fnDataIndex: (r) => r.id,
       render: (r) => (
-        <div className="flex items-center justify-end gap-1">
-          {r.status === "pending" && onStartMatch && (
-            <Tooltip id={`start-match-${r.id}`} content="Start match">
-              <Button
-                variant="text"
-                color="primary"
-                size="small"
-                icon={<Icon icon="lucide:play" className="w-4 h-4" />}
-                aria-label="Start match"
-                onClick={() => onStartMatch(r.id)}
-              />
-            </Tooltip>
-          )}
-          {r.status === "ongoing" && onCompleteMatch && (
-            <Tooltip id={`complete-match-${r.id}`} content="Complete match">
-              <Button
-                variant="text"
-                color="primary"
-                size="small"
-                icon={<Icon icon="lucide:check-circle" className="w-4 h-4" />}
-                aria-label="Complete match"
-                onClick={() => onCompleteMatch(r.id)}
-              />
-            </Tooltip>
-          )}
-          {(r.status === "pending" || r.status === "ongoing") && onWalkoverMatch && (
-            <Tooltip id={`walkover-match-${r.id}`} content="Walkover match">
-              <Button
-                variant="text"
-                color="primary"
-                size="small"
-                icon={<Icon icon="lucide:flag" className="w-4 h-4" />}
-                aria-label="Walkover match"
-                onClick={() => onWalkoverMatch(r.id)}
-              />
-            </Tooltip>
-          )}
-          {r.status === "completed" && onCorrectScore && (
-            <Tooltip id={`correct-score-${r.id}`} content="Correct score">
-              <Button
-                variant="text"
-                color="primary"
-                size="small"
-                icon={<Icon icon="lucide:edit-3" className="w-4 h-4" />}
-                aria-label="Correct score"
-                onClick={() => onCorrectScore(r.id)}
-              />
-            </Tooltip>
-          )}
-          {(!r.pair_a || !r.pair_b) && onSeedMatch && (
-            <Tooltip id={`seed-match-${r.id}`} content="Seed match">
-              <Button
-                variant="text"
-                color="primary"
-                size="small"
-                icon={<Icon icon="lucide:git-branch" className="w-4 h-4" />}
-                aria-label="Seed match"
-                onClick={() => onSeedMatch(r.id)}
-              />
-            </Tooltip>
-          )}
-          {onEditMatch && r.status === "pending" && (
-            <Tooltip id={`edit-match-${r.id}`} content="Edit match">
-              <Button
-                variant="text"
-                color="primary"
-                size="small"
-                icon={<Icon icon="lucide:edit" className="w-4 h-4" />}
-                aria-label="Edit match"
-                onClick={() => onEditMatch(r.id)}
-              />
-            </Tooltip>
-          )}
-          <Tooltip id={`view-detail-${r.id}`} content="View detail">
-            <Button
-              variant="text"
-              color="primary"
-              size="small"
-              icon={<Icon icon="lucide:info" className="w-4 h-4" />}
-              aria-label="View detail"
-              onClick={() => onViewDetail(r.id)}
-            />
-          </Tooltip>
-        </div>
+        <MatchActions
+          match={r}
+          onStartMatch={onStartMatch}
+          onCompleteMatch={onCompleteMatch}
+          onWalkoverMatch={onWalkoverMatch}
+          onCorrectScore={onCorrectScore}
+          onSeedMatch={onSeedMatch}
+          onUnseedMatchA={onUnseedMatchA}
+          onUnseedMatchB={onUnseedMatchB}
+          onResetMatch={onResetMatch}
+          onClearScheduleMatch={onClearScheduleMatch}
+          onEditMatch={onEditMatch}
+          onViewDetail={onViewDetail}
+        />
       ),
     },
   ];

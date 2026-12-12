@@ -1,11 +1,10 @@
 import { Icon } from "@iconify/react";
-import { Button } from "@/components/button/Button";
 import { Chip } from "@/components/chip/Chip";
-import { Tooltip } from "@/components/tooltip/Tooltip";
 import { intlFormatDateWithTime } from "@/utils/date";
 import { formatPairLabel } from "@/utils/pair";
 import type { MatchListItem } from "@/types/matches";
 import { MATCH_STATUS_CONFIG } from "./type";
+import { MatchActions } from "./MatchActions";
 
 interface ScheduleMatchCardProps {
   match: MatchListItem;
@@ -133,140 +132,21 @@ export const ScheduleMatchCard = (props: ScheduleMatchCardProps) => {
         </div>
       )}
 
-      {/* Actions */}
-      <div className="flex items-center gap-1 pt-1 border-t border-[var(--color-border)]">
-        {match.status === "pending" && onStartMatch && (
-          <Tooltip id={`sched-start-${match.id}`} content="Start match">
-            <Button
-              variant="text"
-              color="primary"
-              size="small"
-              icon={<Icon icon="lucide:play" className="w-3.5 h-3.5" />}
-              aria-label="Start match"
-              onClick={() => onStartMatch(match.id)}
-            />
-          </Tooltip>
-        )}
-        {match.status === "ongoing" && onCompleteMatch && (
-          <Tooltip id={`sched-complete-${match.id}`} content="Complete match">
-            <Button
-              variant="text"
-              color="primary"
-              size="small"
-              icon={<Icon icon="lucide:check-circle" className="w-3.5 h-3.5" />}
-              aria-label="Complete match"
-              onClick={() => onCompleteMatch(match.id)}
-            />
-          </Tooltip>
-        )}
-        {(match.status === "pending" || match.status === "ongoing") && onWalkoverMatch && (
-          <Tooltip id={`sched-walkover-${match.id}`} content="Walkover">
-            <Button
-              variant="text"
-              color="primary"
-              size="small"
-              icon={<Icon icon="lucide:flag" className="w-3.5 h-3.5" />}
-              aria-label="Walkover"
-              onClick={() => onWalkoverMatch(match.id)}
-            />
-          </Tooltip>
-        )}
-        {match.status === "completed" && onCorrectScore && (
-          <Tooltip id={`sched-correct-${match.id}`} content="Correct score">
-            <Button
-              variant="text"
-              color="primary"
-              size="small"
-              icon={<Icon icon="lucide:edit-3" className="w-3.5 h-3.5" />}
-              aria-label="Correct score"
-              onClick={() => onCorrectScore(match.id)}
-            />
-          </Tooltip>
-        )}
-        {(!match.pair_a || !match.pair_b) && onSeedMatch && (
-          <Tooltip id={`sched-seed-${match.id}`} content="Seed match">
-            <Button
-              variant="text"
-              color="primary"
-              size="small"
-              icon={<Icon icon="lucide:git-branch" className="w-3.5 h-3.5" />}
-              aria-label="Seed match"
-              onClick={() => onSeedMatch(match.id)}
-            />
-          </Tooltip>
-        )}
-        {match.pair_a && onUnseedMatchA && (
-          <Tooltip id={`sched-unseed-a-${match.id}`} content="Unseed pair A">
-            <Button
-              variant="text"
-              color="danger"
-              size="small"
-              icon={<Icon icon="lucide:user-x" className="w-3.5 h-3.5" />}
-              aria-label="Unseed pair A"
-              onClick={() => onUnseedMatchA(match.id)}
-            />
-          </Tooltip>
-        )}
-        {match.pair_b && onUnseedMatchB && (
-          <Tooltip id={`sched-unseed-b-${match.id}`} content="Unseed pair B">
-            <Button
-              variant="text"
-              color="danger"
-              size="small"
-              icon={<Icon icon="lucide:user-x" className="w-3.5 h-3.5" />}
-              aria-label="Unseed pair B"
-              onClick={() => onUnseedMatchB(match.id)}
-            />
-          </Tooltip>
-        )}
-        {(match.scheduled_at || match.court) && onClearScheduleMatch && (
-          <Tooltip id={`sched-clear-schedule-${match.id}`} content="Clear schedule">
-            <Button
-              variant="text"
-              color="danger"
-              size="small"
-              icon={<Icon icon="lucide:calendar-x" className="w-3.5 h-3.5" />}
-              aria-label="Clear schedule"
-              onClick={() => onClearScheduleMatch(match.id)}
-            />
-          </Tooltip>
-        )}
-        {(match.status === "completed" || match.status === "walkover") && onResetMatch && (
-          <Tooltip id={`sched-reset-${match.id}`} content="Reset match">
-            <Button
-              variant="text"
-              color="danger"
-              size="small"
-              icon={<Icon icon="lucide:rotate-ccw" className="w-3.5 h-3.5" />}
-              aria-label="Reset match"
-              onClick={() => onResetMatch(match.id)}
-            />
-          </Tooltip>
-        )}
-        {match.status === "pending" && onEditMatch && (
-          <Tooltip id={`sched-edit-${match.id}`} content="Edit">
-            <Button
-              variant="text"
-              color="primary"
-              size="small"
-              icon={<Icon icon="lucide:edit" className="w-3.5 h-3.5" />}
-              aria-label="Edit match"
-              onClick={() => onEditMatch(match.id)}
-            />
-          </Tooltip>
-        )}
-        {onViewDetail && (
-          <Tooltip id={`sched-view-${match.id}`} content="View detail">
-            <Button
-              variant="text"
-              color="primary"
-              size="small"
-              icon={<Icon icon="lucide:info" className="w-3.5 h-3.5" />}
-              aria-label="View detail"
-              onClick={() => onViewDetail(match.id)}
-            />
-          </Tooltip>
-        )}
+      <div className="pt-2 border-t border-[var(--color-border)]">
+        <MatchActions
+          match={match}
+          onStartMatch={onStartMatch}
+          onCompleteMatch={onCompleteMatch}
+          onWalkoverMatch={onWalkoverMatch}
+          onCorrectScore={onCorrectScore}
+          onSeedMatch={onSeedMatch}
+          onUnseedMatchA={onUnseedMatchA}
+          onUnseedMatchB={onUnseedMatchB}
+          onResetMatch={onResetMatch}
+          onClearScheduleMatch={onClearScheduleMatch}
+          onEditMatch={onEditMatch}
+          onViewDetail={onViewDetail}
+        />
       </div>
     </div>
   );
