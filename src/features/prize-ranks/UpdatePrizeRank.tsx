@@ -10,7 +10,7 @@ interface UpdatePrizeRankProps {
   isOpen: boolean;
   onClose: () => void;
   tournamentId: string;
-  /** Row being edited, taken from the loaded list. Paid rows are locked (`409`) until voided. */
+  /** Row snapshot captured when edit opened. Paid rows are locked (`409`) until voided. */
   prizeRank: PrizeRank | null;
 }
 

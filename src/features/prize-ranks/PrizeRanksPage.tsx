@@ -13,6 +13,7 @@ import { dataSourceFormatter } from "@/utils/table";
 import { formatCurrency } from "@/utils/string";
 import { formatPairLabel } from "@/utils/pair";
 import { intlFormatDateWithTime } from "@/utils/date";
+import type { PrizeRank } from "@/types/prize";
 import type { PrizeRankDataSource } from "./type";
 import { RestorePrizeRank } from "./RestorePrizeRank";
 import { CreatePrizeRank } from "./CreatePrizeRank";
@@ -47,7 +48,7 @@ export function PrizeRanksPage() {
   const [includeDeleted, setIncludeDeleted] = useState(false);
   const [restoreId, setRestoreId] = useState<string | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [updateId, setUpdateId] = useState<string | null>(null);
+  const [updateRank, setUpdateRank] = useState<PrizeRank | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const { data, isLoading } = useGetPrizeRanks(tournamentId, {
@@ -60,7 +61,6 @@ export function PrizeRanksPage() {
     () => dataSourceFormatter(data?.data.items ?? [], (item) => item.id),
     [data],
   );
-  const updateRank = ranks.find((r) => r.id === updateId) ?? null;
 
   const columns: TableColumn<PrizeRankDataSource>[] = [
     {
@@ -139,7 +139,7 @@ export function PrizeRanksPage() {
                 size="small"
                 icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
                 aria-label="Edit"
-                onClick={() => setUpdateId(r.id)}
+                onClick={() => setUpdateRank(r)}
               />
               <Button
                 variant="text"
@@ -176,8 +176,8 @@ export function PrizeRanksPage() {
         tournamentId={tournamentId}
       />
       <UpdatePrizeRank
-        isOpen={!!updateId}
-        onClose={() => setUpdateId(null)}
+        isOpen={!!updateRank}
+        onClose={() => setUpdateRank(null)}
         tournamentId={tournamentId}
         prizeRank={updateRank}
       />
