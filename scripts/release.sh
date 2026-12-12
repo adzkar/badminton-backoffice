@@ -48,7 +48,7 @@ git tag -a "$tag" -m "$tag"
 echo
 read -r -p "Push master and $tag to origin (deploys to production)? [y/N] " answer
 if [ "$answer" = "y" ] || [ "$answer" = "Y" ]; then
-  git push origin master "$tag"
+  git push --atomic origin master "$tag"
 else
   echo "Not pushed. To undo: git tag -d $tag && git reset --hard HEAD~1"
 fi

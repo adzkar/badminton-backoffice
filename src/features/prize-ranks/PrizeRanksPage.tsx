@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
+import { getRouteApi } from "@tanstack/react-router";
 import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useGetPrizeRanks } from "@/services/prize";
 import { Button } from "@/components/button/Button";
@@ -21,6 +22,9 @@ import { UpdatePrizeRank } from "./UpdatePrizeRank";
 import { DeletePrizeRank } from "./DeletePrizeRank";
 import { MarkPrizeRankPaid } from "./MarkPrizeRankPaid";
 import { VoidPrizeRankPayout } from "./VoidPrizeRankPayout";
+import { PrizeRankDetail } from "./PrizeRankDetail";
+
+const route = getRouteApi("/_authenticated/_prize/prize-ranks");
 
 const formatDateTime = (value: string) => intlFormatDateWithTime(new Date(value), "en");
 
@@ -40,11 +44,16 @@ const formatDateTime = (value: string) => intlFormatDateWithTime(new Date(value)
  * "Show deleted" is off by default (`include_deleted`, part of the query key). Restore is offered
  * only on deleted unpaid rows; the API rejects restoring a paid row with `409`.
  *
+ * `?rank=<id>` (linked from payout transactions) opens `PrizeRankDetail`; closing it drops the
+ * param.
+ *
  * Route: `/prize-ranks` (admin/superadmin, guarded by `requireRoles`; see `docs/map/routes.md`).
  * Services: `prize`.
  */
 export function PrizeRanksPage() {
   const tournamentId = useActiveTournament();
+  const { rank: linkedRankId } = route.useSearch();
+  const navigate = route.useNavigate();
 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<PageSizeType>(10);
@@ -198,6 +207,13 @@ export function PrizeRanksPage() {
 
   return (
     <>
+      {linkedRankId && (
+        <PrizeRankDetail
+          id={linkedRankId}
+          tournamentId={tournamentId}
+          onClose={() => navigate({ search: {}, replace: true })}
+        />
+      )}
       <CreatePrizeRank
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}

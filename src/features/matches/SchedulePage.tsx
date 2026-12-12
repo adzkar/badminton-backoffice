@@ -15,7 +15,8 @@ import { SchedulePhaseView } from "./SchedulePhaseView";
 /**
  * Match schedule by phase (phase tabs from the `?phase=` search param), rendered per court or per group by `SchedulePhaseView`.
  * Match lists poll in the background; court setup also polls while the court view is mounted.
- * The header's `LastUpdated` label tracks those query keys (they must match the child views).
+ * The header's `LastUpdated` label tracks those query keys (the match key must match
+ * `ScheduleCourtView`/`ScheduleGroupView`/`KnockoutBracketView`).
  * Groups are setup data that is not polled, so they are left out or the label would always look stale.
  *
  * Route: `/schedule` (see `docs/map/routes.md`).
