@@ -9,6 +9,9 @@ const PrizeRanksPage = lazy(() =>
 );
 
 export const Route = createFileRoute("/_authenticated/_prize/prize-ranks")({
+  validateSearch: (search: Record<string, unknown>): { rank?: string } => ({
+    rank: typeof search.rank === "string" ? search.rank : undefined,
+  }),
   component: () => (
     <Suspense fallback={<LoadingAnimation />}>
       <PrizeRanksPage />
