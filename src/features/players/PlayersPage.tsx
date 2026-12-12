@@ -7,8 +7,12 @@ import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
 import { Select } from "@/components/input/Select";
 import { Table } from "@/components/table/Table";
+import { ShowDeletedToggle } from "@/components/showDeletedToggle/ShowDeletedToggle";
+import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
 import type { TableColumn, TableCardLayout } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
+import { useGetProfile } from "@/services/auth";
+import { ROLES } from "@/constants/auth";
 import { useDebounce } from "@/hooks/useDebounce";
 import { dataSourceFormatter } from "@/utils/table";
 import { formatDate } from "@/utils/date";
@@ -21,16 +25,19 @@ import { DetailPlayer } from "./DetailPlayer";
 import { RegisterPlayer } from "./RegisterPlayer";
 import { UnregisterPlayer } from "./UnregisterPlayer";
 import { PlayerQRModal } from "./PlayerQRModal";
+import { RestorePlayer } from "./RestorePlayer";
 import type { SelectOption } from "@/components/input/types";
 import { Tooltip } from "@/components/tooltip/Tooltip";
 import { Popover } from "@/components/popover/Popover";
 
 /**
  * Player list with search and community filter; create, update, delete, detail, register/unregister for the active tournament, and the player QR modal.
+ * Admins and superadmins can toggle "Show deleted" (off by default, changes `include_deleted` and the query key) and restore a soft-deleted player.
+ * Deleted rows show a `DeletedChip` and keep only Detail and Restore (no edit, delete, register or QR); other roles never see deleted rows or Restore.
  * Below `md` rows render as cards (Table `cardLayout`) with labelled Register/Unregister and QR buttons, so no action depends on a tooltip.
  *
  * Route: `/players` (see `docs/map/routes.md`).
- * Services: `players`, `player-registration`.
+ * Services: `players`, `player-registration`, `auth`.
  */
 export function PlayersPage() {
   const tournamentId = useActiveTournament();
@@ -47,6 +54,13 @@ export function PlayersPage() {
   const [unregisterPlayerId, setUnregisterPlayerId] = useState<string | null>(null);
   const [qrPlayer, setQrPlayer] = useState<{ id: string; name: string } | null>(null);
   const [menuPlayerId, setMenuPlayerId] = useState<string | null>(null);
+  const [restorePlayerId, setRestorePlayerId] = useState<string | null>(null);
+  const [includeDeleted, setIncludeDeleted] = useState(false);
+
+  const { data: profileData } = useGetProfile();
+  const roles = profileData?.data?.roles ?? [];
+  const canRestore = roles.includes(ROLES.SUPERADMIN) || roles.includes(ROLES.ADMIN);
+  const showDeleted = canRestore && includeDeleted;
 
   const debouncedSearch = useDebounce(search);
 
@@ -79,6 +93,7 @@ export function PlayersPage() {
     page_size: pageSize,
     search: debouncedSearch || undefined,
     community_id: communityId || undefined,
+    include_deleted: showDeleted || undefined,
   });
 
   const players: PlayerDataSource[] = useMemo(() => {
@@ -104,11 +119,14 @@ export function PlayersPage() {
     {
       label: "Registered",
       fnDataIndex: (r) => r.registration.registered,
-      render: (r) => (
-        <Chip color={r.registration.registered ? "success" : "neutral"} size="sm">
-          {r.registration.registered ? "Yes" : "No"}
-        </Chip>
-      ),
+      render: (r) =>
+        r.deleted_at ? (
+          <DeletedChip deletedAt={r.deleted_at} />
+        ) : (
+          <Chip color={r.registration.registered ? "success" : "neutral"} size="sm">
+            {r.registration.registered ? "Yes" : "No"}
+          </Chip>
+        ),
     },
     {
       label: "Created At",
@@ -132,57 +150,78 @@ export function PlayersPage() {
               Detail
             </Button>
           </Tooltip>
-          <Tooltip id={`edit-${r.id}`} content="Edit">
-            <Button
-              variant="text"
-              color="primary"
-              size="small"
-              icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
-              aria-label="Edit"
-              onClick={() => setUpdatePlayerId(r.id)}
-            />
-          </Tooltip>
-          <Tooltip
-            id={`register-${r.id}`}
-            content={r.registration.registered ? "Unregister" : "Register"}
-          >
-            <Button
-              variant="text"
-              color={r.registration.registered ? "danger" : "primary"}
-              size="small"
-              icon={
-                r.registration.registered ? (
-                  <Icon icon="lucide:user-minus" className="w-4 h-4" />
-                ) : (
-                  <Icon icon="lucide:user-check" className="w-4 h-4" />
-                )
-              }
-              aria-label={r.registration.registered ? "Unregister" : "Register"}
-              onClick={() =>
-                r.registration.registered ? setUnregisterPlayerId(r.id) : setRegisterPlayerId(r.id)
-              }
-            />
-          </Tooltip>
-          <Tooltip id={`qr-${r.id}`} content="Registration QR">
-            <Button
-              variant="text"
-              color="primary"
-              size="small"
-              icon={<Icon icon="lucide:qr-code" className="w-4 h-4" />}
-              aria-label="Registration QR"
-              onClick={() => setQrPlayer({ id: r.id, name: r.name })}
-            />
-          </Tooltip>
-          <Tooltip id={`delete-${r.id}`} content="Delete">
-            <Button
-              variant="text"
-              color="danger"
-              size="small"
-              icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
-              aria-label="Delete"
-              onClick={() => setDeletePlayerId(r.id)}
-            />
-          </Tooltip>
+          {r.deleted_at ? (
+            canRestore && (
+              <Tooltip id={`restore-${r.id}`} content="Restore">
+                <Button
+                  variant="outlined"
+                  color="primary"
+                  size="small"
+                  icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+                  aria-label="Restore"
+                  onClick={() => setRestorePlayerId(r.id)}
+                >
+                  Restore
+                </Button>
+              </Tooltip>
+            )
+          ) : (
+            <>
+              <Tooltip id={`edit-${r.id}`} content="Edit">
+                <Button
+                  variant="text"
+                  color="primary"
+                  size="small"
+                  icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
+                  aria-label="Edit"
+                  onClick={() => setUpdatePlayerId(r.id)}
+                />
+              </Tooltip>
+              <Tooltip
+                id={`register-${r.id}`}
+                content={r.registration.registered ? "Unregister" : "Register"}
+              >
+                <Button
+                  variant="text"
+                  color={r.registration.registered ? "danger" : "primary"}
+                  size="small"
+                  icon={
+                    r.registration.registered ? (
+                      <Icon icon="lucide:user-minus" className="w-4 h-4" />
+                    ) : (
+                      <Icon icon="lucide:user-check" className="w-4 h-4" />
+                    )
+                  }
+                  aria-label={r.registration.registered ? "Unregister" : "Register"}
+                  onClick={() =>
+                    r.registration.registered
+                      ? setUnregisterPlayerId(r.id)
+                      : setRegisterPlayerId(r.id)
+                  }
+                />
+              </Tooltip>
+              <Tooltip id={`qr-${r.id}`} content="Registration QR">
+                <Button
+                  variant="text"
+                  color="primary"
+                  size="small"
+                  icon={<Icon icon="lucide:qr-code" className="w-4 h-4" />}
+                  aria-label="Registration QR"
+                  onClick={() => setQrPlayer({ id: r.id, name: r.name })}
+                />
+              </Tooltip>
+              <Tooltip id={`delete-${r.id}`} content="Delete">
+                <Button
+                  variant="text"
+                  color="danger"
+                  size="small"
+                  icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
+                  aria-label="Delete"
+                  onClick={() => setDeletePlayerId(r.id)}
+                />
+              </Tooltip>
+            </>
+          )}
         </div>
       ),
     },
@@ -195,42 +234,46 @@ export function PlayersPage() {
 
   const cardLayout: TableCardLayout<PlayerDataSource> = {
     title: (r) => <span className="capitalize">{r.name}</span>,
-    status: (r) => (
-      <Chip color={r.registration.registered ? "success" : "neutral"} size="sm">
-        {r.registration.registered ? "Registered" : "Not registered"}
-      </Chip>
-    ),
+    status: (r) =>
+      r.deleted_at ? (
+        <DeletedChip deletedAt={r.deleted_at} />
+      ) : (
+        <Chip color={r.registration.registered ? "success" : "neutral"} size="sm">
+          {r.registration.registered ? "Registered" : "Not registered"}
+        </Chip>
+      ),
     facts: [
       { label: "Community", render: (r) => r.community.name },
       { label: "Phone", render: (r) => r.phone ?? "-" },
     ],
-    primaryAction: (r) => (
-      <div className="flex gap-2 [&>*]:flex-1">
-        <Button
-          variant="outlined"
-          color={r.registration.registered ? "danger" : "primary"}
-          icon={
-            <Icon
-              icon={r.registration.registered ? "lucide:user-minus" : "lucide:user-check"}
-              className="w-4 h-4"
-            />
-          }
-          onClick={() =>
-            r.registration.registered ? setUnregisterPlayerId(r.id) : setRegisterPlayerId(r.id)
-          }
-        >
-          {r.registration.registered ? "Unregister" : "Register"}
-        </Button>
-        <Button
-          variant="outlined"
-          color="primary"
-          icon={<Icon icon="lucide:qr-code" className="w-4 h-4" />}
-          onClick={() => setQrPlayer({ id: r.id, name: r.name })}
-        >
-          QR code
-        </Button>
-      </div>
-    ),
+    primaryAction: (r) =>
+      r.deleted_at ? null : (
+        <div className="flex gap-2 [&>*]:flex-1">
+          <Button
+            variant="outlined"
+            color={r.registration.registered ? "danger" : "primary"}
+            icon={
+              <Icon
+                icon={r.registration.registered ? "lucide:user-minus" : "lucide:user-check"}
+                className="w-4 h-4"
+              />
+            }
+            onClick={() =>
+              r.registration.registered ? setUnregisterPlayerId(r.id) : setRegisterPlayerId(r.id)
+            }
+          >
+            {r.registration.registered ? "Unregister" : "Register"}
+          </Button>
+          <Button
+            variant="outlined"
+            color="primary"
+            icon={<Icon icon="lucide:qr-code" className="w-4 h-4" />}
+            onClick={() => setQrPlayer({ id: r.id, name: r.name })}
+          >
+            QR code
+          </Button>
+        </div>
+      ),
     menu: (r) => (
       <Popover
         id={`player-menu-${r.id}`}
@@ -258,20 +301,34 @@ export function PlayersPage() {
           >
             Detail
           </Button>
-          <Button
-            variant="text"
-            color="primary"
-            onClick={() => openFromMenu(() => setUpdatePlayerId(r.id))}
-          >
-            Edit
-          </Button>
-          <Button
-            variant="text"
-            color="danger"
-            onClick={() => openFromMenu(() => setDeletePlayerId(r.id))}
-          >
-            Delete
-          </Button>
+          {r.deleted_at ? (
+            canRestore && (
+              <Button
+                variant="text"
+                color="primary"
+                onClick={() => openFromMenu(() => setRestorePlayerId(r.id))}
+              >
+                Restore
+              </Button>
+            )
+          ) : (
+            <>
+              <Button
+                variant="text"
+                color="primary"
+                onClick={() => openFromMenu(() => setUpdatePlayerId(r.id))}
+              >
+                Edit
+              </Button>
+              <Button
+                variant="text"
+                color="danger"
+                onClick={() => openFromMenu(() => setDeletePlayerId(r.id))}
+              >
+                Delete
+              </Button>
+            </>
+          )}
         </div>
       </Popover>
     ),
@@ -294,6 +351,12 @@ export function PlayersPage() {
         isOpen={!!deletePlayerId}
         onClose={() => setDeletePlayerId(null)}
         id={deletePlayerId ?? ""}
+        tournamentId={tournamentId}
+      />
+      <RestorePlayer
+        isOpen={!!restorePlayerId}
+        onClose={() => setRestorePlayerId(null)}
+        id={restorePlayerId ?? ""}
         tournamentId={tournamentId}
       />
       <DetailPlayer
@@ -340,7 +403,7 @@ export function PlayersPage() {
       </div>
 
       {/* Search and Filters */}
-      <div className="mb-4 flex flex-col sm:flex-row gap-4 max-w-2xl">
+      <div className="mb-4 flex flex-col sm:flex-row sm:items-center gap-4 max-w-2xl">
         <div className="flex-1">
           <Input
             name="search"
@@ -373,6 +436,15 @@ export function PlayersPage() {
             isLoadingMore={isCommunitiesLoadingMore}
           />
         </div>
+        {canRestore && (
+          <ShowDeletedToggle
+            checked={includeDeleted}
+            onChange={(v) => {
+              setIncludeDeleted(v);
+              setPage(1);
+            }}
+          />
+        )}
       </div>
 
       {/* Table */}
