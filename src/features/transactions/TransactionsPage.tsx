@@ -20,7 +20,7 @@ import type { TableColumn, TableCardLayout } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useAlert } from "@/hooks/useAlert";
-import { useIsSmallerThanTablet } from "@/hooks/useScreenSize";
+import { useIsSmallerThanDesktop } from "@/hooks/useScreenSize";
 import { dataSourceFormatter } from "@/utils/table";
 import { intlFormatDate } from "@/utils/date";
 import type { CreateTransactionRequest, UpdateTransactionRequest } from "@/types/transactions";
@@ -41,7 +41,7 @@ const PAYOUT_LOCK_HINT = "Managed by prize payout; void the payout to change it.
 
 /**
  * Payment ledger: filters (search, player, type), inline add/edit row, delete.
- * Below `md` rows render as cards (Table `cardLayout`) and add/edit opens `TransactionDialogForm`
+ * Below `lg` rows render as cards (Table `cardLayout`) and add/edit opens `TransactionDialogForm`
  * instead of the inline `<tr>`; payout-locked rows show the same hint and no actions.
  * Rows with `prize_rank_id` were written by a prize payout: the API answers 409 to edit/delete,
  * so the actions are replaced by a visible hint.
@@ -87,7 +87,7 @@ export function TransactionsPage() {
   const tournamentId = useActiveTournament();
   const alert = useAlert();
   const queryClient = useQueryClient();
-  const isPhone = useIsSmallerThanTablet();
+  const isCardView = useIsSmallerThanDesktop();
 
   const {
     players: filterPlayers,
@@ -305,6 +305,7 @@ export function TransactionsPage() {
     amount.toLocaleString("id-ID", { style: "currency", currency: "IDR" });
 
   const cardLayout: TableCardLayout<TransactionDataSource> = {
+    below: "lg",
     title: (r) => (
       <div>
         <div className="flex items-center gap-2">
@@ -505,7 +506,7 @@ export function TransactionsPage() {
         dataSource={transactions}
         isLoading={isLoading}
         emptyText={tournamentId ? "No transactions found." : "No active tournament selected."}
-        editableRow={isPhone ? undefined : editableRow}
+        editableRow={isCardView ? undefined : editableRow}
         cardLayout={cardLayout}
         pagination={{
           total,
@@ -519,7 +520,7 @@ export function TransactionsPage() {
           hideOnOnePage: true,
         }}
       />
-      {isPhone && isAddingRow && (
+      {isCardView && isAddingRow && (
         <TransactionDialogForm
           tournamentId={tournamentId}
           onCancel={() => setIsAddingRow(false)}
@@ -527,7 +528,7 @@ export function TransactionsPage() {
           isSubmitting={isCreating}
         />
       )}
-      {isPhone && editingRecord && !editingRecord.prize_rank_id && !editingRecord.deleted_at && (
+      {isCardView && editingRecord && !editingRecord.prize_rank_id && !editingRecord.deleted_at && (
         <TransactionDialogForm
           key={editingRecord.id}
           tournamentId={tournamentId}

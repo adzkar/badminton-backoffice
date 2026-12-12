@@ -107,11 +107,13 @@ export interface TableEditableRow<RecordType extends InitRecordType> {
 }
 
 /**
- * Card layout shown below `md` instead of the table. Opt-in: omit it and the table scrolls
+ * Card layout shown below `md` (or `lg`, see `below`) instead of the table. Opt-in: omit it and the table scrolls
  * horizontally as before. Every slot is optional and returns a node, so callers pass their own
  * `Button`, `Chip` and menu.
  */
 export interface TableCardLayout<RecordType extends InitRecordType> {
+  /** Cards replace the table below this Tailwind breakpoint. Default `md`; use `lg` for wide tables */
+  below?: "md" | "lg";
   /** Title line of the card */
   title: (record: RecordType) => React.ReactNode;
   /** Status chip shown next to the title */
