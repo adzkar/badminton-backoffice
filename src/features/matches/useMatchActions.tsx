@@ -59,7 +59,7 @@ const confirmCopy = (kind: ConfirmKind, match: MatchListItem | undefined): Confi
         body: (
           <>
             <p>This clears the result and puts the match back to pending.</p>
-            <p className="mt-2 font-medium text-[var(--color-danger)]">
+            <p className="mt-2 font-medium text-danger">
               It does NOT reverse what already followed from the result: winner advancement into
               later matches, standings, rankings and prize effects stay as they are and must be
               fixed by hand.
