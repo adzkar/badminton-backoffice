@@ -99,14 +99,12 @@ export function PrizeRanksPage() {
       render: (r) => (
         <div className="flex flex-col gap-1">
           {r.paid_at ? (
-            <span className="flex items-center gap-2">
+            <div className="flex items-center gap-2">
               <Chip color="success">Paid</Chip>
               <span className="text-secondary text-sm">{formatDateTime(r.paid_at)}</span>
-            </span>
+            </div>
           ) : (
-            <span>
-              <Chip color="warning">Unpaid</Chip>
-            </span>
+            <Chip color="warning">Unpaid</Chip>
           )}
           {r.voided_at && (
             <span className="text-secondary text-sm">
