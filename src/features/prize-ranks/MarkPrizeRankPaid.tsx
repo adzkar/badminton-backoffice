@@ -107,6 +107,9 @@ export const MarkPrizeRankPaid = (props: MarkPrizeRankPaidProps) => {
           {prizeRank.paid_at && (
             <p className="text-warning text-sm">This placement is already paid.</p>
           )}
+          {prizeRank.deleted_at && (
+            <p className="text-warning text-sm">This placement was deleted.</p>
+          )}
 
           <SegmentedControl<PaymentMethod>
             name="payment_method"
