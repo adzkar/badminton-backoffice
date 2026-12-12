@@ -161,6 +161,7 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
               onMatchClick={setDetailMatchId}
               onEditMatch={setUpdateMatchId}
               onRequestGenerate={() => setIsGenerateModalOpen(true)}
+              live
             />
           </div>
         )}
