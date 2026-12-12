@@ -2,8 +2,10 @@ import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { Link } from "@tanstack/react-router";
+import { ShowDeletedToggle } from "@/components/showDeletedToggle/ShowDeletedToggle";
+import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
 import { useGetRounds } from "@/services/rounds";
-import { useGetPhase } from "@/services/phases";
+import { useGetPhases } from "@/services/phases";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
@@ -15,6 +17,7 @@ import type { RoundDataSource } from "./type";
 import { CreateRound } from "./CreateRound";
 import { UpdateRound } from "./UpdateRound";
 import { DeleteRound } from "./DeleteRound";
+import { RestoreRound } from "./RestoreRound";
 import { DetailRound } from "./DetailRound";
 
 interface RoundsPageProps {
@@ -23,14 +26,24 @@ interface RoundsPageProps {
 
 /**
  * Rounds of one phase (`phaseId` from the URL).
+ * "Show deleted" (off by default) sets `include_deleted` and the query key; deleted rows show a
+ * `DeletedChip` and Restore instead of edit/delete. The phase itself is looked up in the
+ * `include_deleted` phase list because the detail endpoint's deleted-entity behavior is not
+ * documented; write actions stay hidden until an active phase is found, so a failed or unresolved
+ * lookup fails closed instead of leaving rounds editable.
  *
  * Route: `/rounds/$phaseId` (see `docs/map/routes.md`).
  * Services: `rounds`, `phases`.
  */
 export function RoundsPage({ phaseId }: RoundsPageProps) {
   const tournamentId = useActiveTournament();
-  const { data: phaseData } = useGetPhase(tournamentId, phaseId);
-  const phaseName = phaseData?.data.name;
+  const { data: phasesData } = useGetPhases(tournamentId, {
+    all: true,
+    include_deleted: true,
+  });
+  const phase = phasesData?.data.items.find((item) => item.id === phaseId);
+  const phaseName = phase?.name;
+  const canWriteRounds = !!phase && !phase.deleted_at;
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<PageSizeType>(10);
@@ -38,6 +51,8 @@ export function RoundsPage({ phaseId }: RoundsPageProps) {
   const [updateRoundId, setUpdateRoundId] = useState<string | null>(null);
   const [detailRoundId, setDetailRoundId] = useState<string | null>(null);
   const [deleteRoundId, setDeleteRoundId] = useState<string | null>(null);
+  const [restoreRoundId, setRestoreRoundId] = useState<string | null>(null);
+  const [includeDeleted, setIncludeDeleted] = useState(false);
 
   const debouncedSearch = useDebounce(search);
 
@@ -45,6 +60,7 @@ export function RoundsPage({ phaseId }: RoundsPageProps) {
     page,
     page_size: pageSize,
     search: debouncedSearch || undefined,
+    include_deleted: includeDeleted || undefined,
   });
 
   const rounds: RoundDataSource[] = useMemo(() => {
@@ -64,11 +80,12 @@ export function RoundsPage({ phaseId }: RoundsPageProps) {
     {
       label: "Status",
       fnDataIndex: (r) => (r.deleted_at ? "deleted" : "active"),
-      render: (r) => (
-        <span className={r.deleted_at ? "text-error" : "text-success"}>
-          {r.deleted_at ? "Deleted" : "Active"}
-        </span>
-      ),
+      render: (r) =>
+        r.deleted_at ? (
+          <DeletedChip deletedAt={r.deleted_at} />
+        ) : (
+          <span className="text-success">Active</span>
+        ),
     },
     {
       label: "",
@@ -85,22 +102,37 @@ export function RoundsPage({ phaseId }: RoundsPageProps) {
           >
             Detail
           </Button>
-          <Button
-            variant="text"
-            color="primary"
-            size="small"
-            icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
-            aria-label="Edit"
-            onClick={() => setUpdateRoundId(r.id)}
-          />
-          <Button
-            variant="text"
-            color="danger"
-            size="small"
-            icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
-            aria-label="Delete"
-            onClick={() => setDeleteRoundId(r.id)}
-          />
+          {!canWriteRounds ? null : r.deleted_at ? (
+            <Button
+              variant="outlined"
+              color="primary"
+              size="small"
+              icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+              aria-label="Restore"
+              onClick={() => setRestoreRoundId(r.id)}
+            >
+              Restore
+            </Button>
+          ) : (
+            <>
+              <Button
+                variant="text"
+                color="primary"
+                size="small"
+                icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
+                aria-label="Edit"
+                onClick={() => setUpdateRoundId(r.id)}
+              />
+              <Button
+                variant="text"
+                color="danger"
+                size="small"
+                icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
+                aria-label="Delete"
+                onClick={() => setDeleteRoundId(r.id)}
+              />
+            </>
+          )}
         </div>
       ),
     },
@@ -119,6 +151,12 @@ export function RoundsPage({ phaseId }: RoundsPageProps) {
         isOpen={!!deleteRoundId}
         onClose={() => setDeleteRoundId(null)}
         id={deleteRoundId ?? ""}
+        phaseId={phaseId}
+      />
+      <RestoreRound
+        isOpen={!!restoreRoundId}
+        onClose={() => setRestoreRoundId(null)}
+        id={restoreRoundId ?? ""}
         phaseId={phaseId}
       />
       <DetailRound
@@ -147,7 +185,7 @@ export function RoundsPage({ phaseId }: RoundsPageProps) {
             color="primary"
             icon={<Icon icon="lucide:plus" className="w-4 h-4" />}
             onClick={() => setIsCreateOpen(true)}
-            disabled={!phaseId}
+            disabled={!phaseId || !canWriteRounds}
           >
             New Round
           </Button>
@@ -155,17 +193,26 @@ export function RoundsPage({ phaseId }: RoundsPageProps) {
       </div>
 
       {/* Search */}
-      <div className="mb-4 max-w-sm">
-        <Input
-          name="search"
-          type="text"
-          placeholder="Search rounds..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
+      <div className="mb-4 flex flex-wrap items-center gap-4">
+        <div className="max-w-sm flex-1">
+          <Input
+            name="search"
+            type="text"
+            placeholder="Search rounds..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
+          />
+        </div>
+        <ShowDeletedToggle
+          checked={includeDeleted}
+          onChange={(v) => {
+            setIncludeDeleted(v);
             setPage(1);
           }}
-          prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
         />
       </div>
 

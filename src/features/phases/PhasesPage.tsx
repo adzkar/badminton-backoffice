@@ -2,6 +2,8 @@ import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useNavigate } from "@tanstack/react-router";
+import { ShowDeletedToggle } from "@/components/showDeletedToggle/ShowDeletedToggle";
+import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
 import { useGetPhases } from "@/services/phases";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
@@ -16,10 +18,13 @@ import { PHASE_TYPE_CONFIG } from "./type";
 import { CreatePhase } from "./CreatePhase";
 import { UpdatePhase } from "./UpdatePhase";
 import { DeletePhase } from "./DeletePhase";
+import { RestorePhase } from "./RestorePhase";
 import { DetailPhase } from "./DetailPhase";
 
 /**
  * Phase list with create, update, delete and detail dialogs; links to each phase's rounds.
+ * "Show deleted" (off by default) sets `include_deleted` and the query key; deleted rows show a
+ * `DeletedChip` and Restore instead of edit/delete.
  *
  * Route: `/phases` (see `docs/map/routes.md`).
  * Services: `phases`.
@@ -33,6 +38,8 @@ export function PhasesPage() {
   const [updatePhaseId, setUpdatePhaseId] = useState<string | null>(null);
   const [detailPhaseId, setDetailPhaseId] = useState<string | null>(null);
   const [deletePhaseId, setDeletePhaseId] = useState<string | null>(null);
+  const [restorePhaseId, setRestorePhaseId] = useState<string | null>(null);
+  const [includeDeleted, setIncludeDeleted] = useState(false);
 
   const debouncedSearch = useDebounce(search);
 
@@ -42,6 +49,7 @@ export function PhasesPage() {
     page,
     page_size: pageSize,
     search: debouncedSearch || undefined,
+    include_deleted: includeDeleted || undefined,
   });
 
   const phases: PhaseDataSource[] = useMemo(() => {
@@ -72,11 +80,12 @@ export function PhasesPage() {
     {
       label: "Status",
       fnDataIndex: (r) => (r.deleted_at ? "deleted" : "active"),
-      render: (r) => (
-        <span className={r.deleted_at ? "text-error" : "text-success"}>
-          {r.deleted_at ? "Deleted" : "Active"}
-        </span>
-      ),
+      render: (r) =>
+        r.deleted_at ? (
+          <DeletedChip deletedAt={r.deleted_at} />
+        ) : (
+          <span className="text-success">Active</span>
+        ),
     },
     {
       label: "",
@@ -103,22 +112,37 @@ export function PhasesPage() {
           >
             Detail
           </Button>
-          <Button
-            variant="text"
-            color="primary"
-            size="small"
-            icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
-            aria-label="Edit"
-            onClick={() => setUpdatePhaseId(r.id)}
-          />
-          <Button
-            variant="text"
-            color="danger"
-            size="small"
-            icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
-            aria-label="Delete"
-            onClick={() => setDeletePhaseId(r.id)}
-          />
+          {r.deleted_at ? (
+            <Button
+              variant="outlined"
+              color="primary"
+              size="small"
+              icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+              aria-label="Restore"
+              onClick={() => setRestorePhaseId(r.id)}
+            >
+              Restore
+            </Button>
+          ) : (
+            <>
+              <Button
+                variant="text"
+                color="primary"
+                size="small"
+                icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
+                aria-label="Edit"
+                onClick={() => setUpdatePhaseId(r.id)}
+              />
+              <Button
+                variant="text"
+                color="danger"
+                size="small"
+                icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
+                aria-label="Delete"
+                onClick={() => setDeletePhaseId(r.id)}
+              />
+            </>
+          )}
         </div>
       ),
     },
@@ -141,6 +165,12 @@ export function PhasesPage() {
         isOpen={!!deletePhaseId}
         onClose={() => setDeletePhaseId(null)}
         id={deletePhaseId ?? ""}
+        tournamentId={tournamentId}
+      />
+      <RestorePhase
+        isOpen={!!restorePhaseId}
+        onClose={() => setRestorePhaseId(null)}
+        id={restorePhaseId ?? ""}
         tournamentId={tournamentId}
       />
       <DetailPhase
@@ -170,17 +200,26 @@ export function PhasesPage() {
       </div>
 
       {/* Search */}
-      <div className="mb-4 max-w-sm">
-        <Input
-          name="search"
-          type="text"
-          placeholder="Search phases..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
+      <div className="mb-4 flex flex-wrap items-center gap-4">
+        <div className="max-w-sm flex-1">
+          <Input
+            name="search"
+            type="text"
+            placeholder="Search phases..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
+          />
+        </div>
+        <ShowDeletedToggle
+          checked={includeDeleted}
+          onChange={(v) => {
+            setIncludeDeleted(v);
             setPage(1);
           }}
-          prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
         />
       </div>
 
