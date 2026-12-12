@@ -15,6 +15,9 @@ import { formatPairLabel } from "@/utils/pair";
 import { intlFormatDateWithTime } from "@/utils/date";
 import type { PrizeRankDataSource } from "./type";
 import { RestorePrizeRank } from "./RestorePrizeRank";
+import { CreatePrizeRank } from "./CreatePrizeRank";
+import { UpdatePrizeRank } from "./UpdatePrizeRank";
+import { DeletePrizeRank } from "./DeletePrizeRank";
 
 const formatDateTime = (value: string) => intlFormatDateWithTime(new Date(value), "en");
 
@@ -26,6 +29,9 @@ const formatDateTime = (value: string) => intlFormatDateWithTime(new Date(value)
  * the rank's prize config and the pair's unsettled shuttle usage (it falls back to the last stored
  * snapshot when the rank has no live config). A paid row (`paid_at`) is "Frozen" at the payout
  * values and locked. `voided_at` is the last void time; the API clears it when the row is paid again.
+ *
+ * Placement (create/edit) sends rank and pair only; Edit and Delete are offered on live unpaid
+ * rows (the API locks paid rows with `409`).
  *
  * "Show deleted" is off by default (`include_deleted`, part of the query key). Restore is offered
  * only on deleted unpaid rows; the API rejects restoring a paid row with `409`.
@@ -40,6 +46,9 @@ export function PrizeRanksPage() {
   const [pageSize, setPageSize] = useState<PageSizeType>(10);
   const [includeDeleted, setIncludeDeleted] = useState(false);
   const [restoreId, setRestoreId] = useState<string | null>(null);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [updateId, setUpdateId] = useState<string | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const { data, isLoading } = useGetPrizeRanks(tournamentId, {
     page,
@@ -51,6 +60,7 @@ export function PrizeRanksPage() {
     () => dataSourceFormatter(data?.data.items ?? [], (item) => item.id),
     [data],
   );
+  const updateRank = ranks.find((r) => r.id === updateId) ?? null;
 
   const columns: TableColumn<PrizeRankDataSource>[] = [
     {
@@ -121,6 +131,26 @@ export function PrizeRanksPage() {
       fnDataIndex: (r) => r.id,
       render: (r) => (
         <div className="flex items-center justify-end gap-2">
+          {!r.deleted_at && !r.paid_at && (
+            <>
+              <Button
+                variant="text"
+                color="primary"
+                size="small"
+                icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
+                aria-label="Edit"
+                onClick={() => setUpdateId(r.id)}
+              />
+              <Button
+                variant="text"
+                color="danger"
+                size="small"
+                icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
+                aria-label="Delete"
+                onClick={() => setDeleteId(r.id)}
+              />
+            </>
+          )}
           {r.deleted_at && !r.paid_at && (
             <Button
               variant="outlined"
@@ -140,6 +170,23 @@ export function PrizeRanksPage() {
 
   return (
     <>
+      <CreatePrizeRank
+        isOpen={isCreateOpen}
+        onClose={() => setIsCreateOpen(false)}
+        tournamentId={tournamentId}
+      />
+      <UpdatePrizeRank
+        isOpen={!!updateId}
+        onClose={() => setUpdateId(null)}
+        tournamentId={tournamentId}
+        prizeRank={updateRank}
+      />
+      <DeletePrizeRank
+        isOpen={!!deleteId}
+        onClose={() => setDeleteId(null)}
+        id={deleteId ?? ""}
+        tournamentId={tournamentId}
+      />
       <RestorePrizeRank
         isOpen={!!restoreId}
         onClose={() => setRestoreId(null)}
@@ -148,11 +195,24 @@ export function PrizeRanksPage() {
       />
 
       <div className="mb-8 animate-shuttle-up">
-        <h1 className="font-display text-4xl">Prize Ranks</h1>
-        <p className="text-secondary mt-2">
-          Placements with gross prize, shuttle deduction and net payout. Unpaid values are live;
-          paid values are frozen.
-        </p>
+        <div className="flex items-start justify-between gap-4 flex-wrap">
+          <div>
+            <h1 className="font-display text-4xl">Prize Ranks</h1>
+            <p className="text-secondary mt-2">
+              Placements with gross prize, shuttle deduction and net payout. Unpaid values are live;
+              paid values are frozen.
+            </p>
+          </div>
+          <Button
+            variant="filled"
+            color="primary"
+            icon={<Icon icon="lucide:plus" className="w-4 h-4" />}
+            onClick={() => setIsCreateOpen(true)}
+            disabled={!tournamentId}
+          >
+            Place Pair
+          </Button>
+        </div>
       </div>
 
       <div className="mb-4">
