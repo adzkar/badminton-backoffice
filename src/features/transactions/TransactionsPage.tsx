@@ -26,6 +26,11 @@ import type { CreateTransactionRequest, UpdateTransactionRequest } from "@/types
 import type { TransactionDataSource } from "./type";
 import { TransactionInlineForm } from "./TransactionInlineForm";
 import { TransactionDialogForm } from "./TransactionDialogForm";
+import { RestoreTransaction } from "./RestoreTransaction";
+import { ShowDeletedToggle } from "@/components/showDeletedToggle/ShowDeletedToggle";
+import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
+import { useGetProfile } from "@/services/auth";
+import { ROLES } from "@/constants/auth";
 import { TRANSACTION_TYPE_OPTIONS } from "@/constants/transaction";
 import { usePlayersInfinite } from "@/services/players/usePlayersInfinite";
 import { withSelectedOption } from "./utils";
@@ -39,6 +44,8 @@ const PAYOUT_LOCK_HINT = "Managed by prize payout; void the payout to change it.
  * instead of the inline `<tr>`; payout-locked rows show the same hint and no actions.
  * Rows with `prize_rank_id` were written by a prize payout: the API answers 409 to edit/delete,
  * so the actions are replaced by a visible hint.
+ * "Show deleted" (admin/superadmin, off by default, part of the query key) lists soft-deleted rows
+ * with a "Deleted" chip and Restore instead of edit/delete. Payout rows never offer Restore.
  *
  * Route: `/transactions` (see `docs/map/routes.md`).
  * Services: `transactions`.
@@ -55,6 +62,14 @@ export function TransactionsPage() {
   const [playerFilterSearch, setPlayerFilterSearch] = useState("");
   const [selectedFilterPlayerOption, setSelectedFilterPlayerOption] =
     useState<SelectOption<string> | null>(null);
+
+  const [includeDeleted, setIncludeDeleted] = useState(false);
+  const [restoreId, setRestoreId] = useState<string | null>(null);
+
+  const { data: profileData } = useGetProfile();
+  const roles = profileData?.data?.roles ?? [];
+  const canRestore = roles.includes(ROLES.SUPERADMIN) || roles.includes(ROLES.ADMIN);
+  const showDeleted = canRestore && includeDeleted;
 
   const debouncedSearch = useDebounce(search);
   const debouncedPlayerFilterSearch = useDebounce(playerFilterSearch, 300);
@@ -85,6 +100,7 @@ export function TransactionsPage() {
     search: debouncedSearch || undefined,
     player_id: filterPlayerId,
     transaction_type: filterTransactionType,
+    include_deleted: showDeleted || undefined,
   });
 
   const { mutateAsync: createTransaction, isPending: isCreating } =
@@ -108,6 +124,7 @@ export function TransactionsPage() {
         search: debouncedSearch || undefined,
         player_id: filterPlayerId,
         transaction_type: filterTransactionType,
+        include_deleted: showDeleted || undefined,
       }),
     });
 
@@ -174,7 +191,10 @@ export function TransactionsPage() {
       fnDataIndex: (r) => r.player_name,
       render: (r) => (
         <div>
-          <div className="capitalize">{r.player_name}</div>
+          <div className="flex items-center gap-2">
+            <span className="capitalize">{r.player_name}</span>
+            <DeletedChip deletedAt={r.deleted_at} />
+          </div>
           <div className="text-xs text-secondary capitalize">{r.community_name}</div>
         </div>
       ),
@@ -225,6 +245,20 @@ export function TransactionsPage() {
             <Icon icon="lucide:lock" className="w-4 h-4 shrink-0" />
             <span>{PAYOUT_LOCK_HINT}</span>
           </div>
+        ) : r.deleted_at ? (
+          <div className="flex justify-end">
+            {canRestore && (
+              <Button
+                variant="outlined"
+                color="primary"
+                size="small"
+                icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+                onClick={() => setRestoreId(r.id)}
+              >
+                Restore
+              </Button>
+            )}
+          </div>
         ) : (
           <div className="flex items-center justify-end gap-1">
             <Button
@@ -259,7 +293,10 @@ export function TransactionsPage() {
   const cardLayout: TableCardLayout<TransactionDataSource> = {
     title: (r) => (
       <div>
-        <div className="capitalize">{r.player_name}</div>
+        <div className="flex items-center gap-2">
+          <span className="capitalize">{r.player_name}</span>
+          <DeletedChip deletedAt={r.deleted_at} />
+        </div>
         <div className="text-xs text-secondary capitalize font-normal">{r.community_name}</div>
       </div>
     ),
@@ -281,6 +318,17 @@ export function TransactionsPage() {
           <Icon icon="lucide:lock" className="w-4 h-4 shrink-0" />
           <span>{PAYOUT_LOCK_HINT}</span>
         </div>
+      ) : r.deleted_at ? (
+        canRestore ? (
+          <Button
+            variant="outlined"
+            color="primary"
+            icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+            onClick={() => setRestoreId(r.id)}
+          >
+            Restore
+          </Button>
+        ) : null
       ) : (
         <div className="flex gap-2 [&>*]:flex-1">
           <Button
@@ -418,6 +466,19 @@ export function TransactionsPage() {
             placeholder="Filter by type"
           />
         </div>
+        {canRestore && (
+          <div className="flex items-center">
+            <ShowDeletedToggle
+              checked={includeDeleted}
+              onChange={(checked) => {
+                setIncludeDeleted(checked);
+                setPage(1);
+                setEditingId(null);
+                setIsAddingRow(false);
+              }}
+            />
+          </div>
+        )}
       </div>
 
       {/* Table */}
@@ -449,7 +510,7 @@ export function TransactionsPage() {
           isSubmitting={isCreating}
         />
       )}
-      {isPhone && editingRecord && !editingRecord.prize_rank_id && (
+      {isPhone && editingRecord && !editingRecord.prize_rank_id && !editingRecord.deleted_at && (
         <TransactionDialogForm
           key={editingRecord.id}
           tournamentId={tournamentId}
@@ -469,15 +530,19 @@ export function TransactionsPage() {
           record={editingRecord}
         />
       )}
+      <RestoreTransaction
+        isOpen={!!restoreId}
+        onClose={() => setRestoreId(null)}
+        id={restoreId ?? ""}
+        tournamentId={tournamentId}
+      />
       <Dialog
         isOpen={!!confirmingDeleteId}
         onClose={() => setConfirmingDeleteId(null)}
         title="Delete Transaction"
         className="w-full max-w-sm"
       >
-        <p className="text-secondary text-sm">
-          Are you sure you want to delete this transaction? This action cannot be undone.
-        </p>
+        <p className="text-secondary text-sm">Are you sure you want to delete this transaction?</p>
         <div className="flex justify-end gap-2 mt-6">
           <Button
             variant="outlined"
