@@ -5,8 +5,12 @@ import { useGetCommunities } from "@/services/communities";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
+import { ShowDeletedToggle } from "@/components/showDeletedToggle/ShowDeletedToggle";
+import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
 import type { TableColumn } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
+import { useGetProfile } from "@/services/auth";
+import { ROLES } from "@/constants/auth";
 import { useDebounce } from "@/hooks/useDebounce";
 import { dataSourceFormatter } from "@/utils/table";
 import { formatDate } from "@/utils/date";
@@ -15,9 +19,14 @@ import { CreateCommunity } from "./CreateCommunity";
 import { UpdateCommunity } from "./UpdateCommunity";
 import { DeleteCommunity } from "./DeleteCommunity";
 import { DetailCommunity } from "./DetailCommunity";
+import { RestoreCommunity } from "./RestoreCommunity";
 
 /**
  * Community list (search, pagination) with create, update, delete and detail dialogs.
+ *
+ * Admins and superadmins can toggle "Show deleted" (off by default, changes `include_deleted` and the
+ * query key) and restore a soft-deleted community. Deleted rows show a `DeletedChip` and keep only
+ * Detail and Restore. Other roles never see deleted rows or Restore.
  *
  * Route: `/communities` (see `docs/map/routes.md`).
  * Services: `communities`.
@@ -32,6 +41,13 @@ export function CommunitiesPage() {
   const [updateCommunityId, setUpdateCommunityId] = useState<string | null>(null);
   const [detailCommunityId, setDetailCommunityId] = useState<string | null>(null);
   const [deleteCommunityId, setDeleteCommunityId] = useState<string | null>(null);
+  const [restoreCommunityId, setRestoreCommunityId] = useState<string | null>(null);
+  const [includeDeleted, setIncludeDeleted] = useState(false);
+
+  const { data: profileData } = useGetProfile();
+  const roles = profileData?.data?.roles ?? [];
+  const canRestore = roles.includes(ROLES.SUPERADMIN) || roles.includes(ROLES.ADMIN);
+  const showDeleted = canRestore && includeDeleted;
 
   const debouncedSearch = useDebounce(search);
 
@@ -39,6 +55,7 @@ export function CommunitiesPage() {
     page,
     page_size: pageSize,
     search: debouncedSearch || undefined,
+    include_deleted: showDeleted || undefined,
   });
 
   const communities: CommunityDataSource[] = useMemo(() => {
@@ -50,6 +67,12 @@ export function CommunitiesPage() {
     {
       label: "Name",
       fnDataIndex: (r) => r.name,
+      render: (r) => (
+        <div className="flex items-center gap-2">
+          <span>{r.name}</span>
+          <DeletedChip deletedAt={r.deleted_at} />
+        </div>
+      ),
     },
     {
       label: "Created At",
@@ -76,22 +99,39 @@ export function CommunitiesPage() {
           >
             Detail
           </Button>
-          <Button
-            variant="text"
-            color="primary"
-            size="small"
-            icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
-            aria-label="Edit"
-            onClick={() => setUpdateCommunityId(r.id)}
-          />
-          <Button
-            variant="text"
-            color="danger"
-            size="small"
-            icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
-            aria-label="Delete"
-            onClick={() => setDeleteCommunityId(r.id)}
-          />
+          {r.deleted_at ? (
+            canRestore && (
+              <Button
+                variant="outlined"
+                color="primary"
+                size="small"
+                icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+                aria-label="Restore"
+                onClick={() => setRestoreCommunityId(r.id)}
+              >
+                Restore
+              </Button>
+            )
+          ) : (
+            <>
+              <Button
+                variant="text"
+                color="primary"
+                size="small"
+                icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
+                aria-label="Edit"
+                onClick={() => setUpdateCommunityId(r.id)}
+              />
+              <Button
+                variant="text"
+                color="danger"
+                size="small"
+                icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
+                aria-label="Delete"
+                onClick={() => setDeleteCommunityId(r.id)}
+              />
+            </>
+          )}
         </div>
       ),
     },
@@ -114,6 +154,12 @@ export function CommunitiesPage() {
         isOpen={!!deleteCommunityId}
         onClose={() => setDeleteCommunityId(null)}
         id={deleteCommunityId ?? ""}
+        tournamentId={tournamentId}
+      />
+      <RestoreCommunity
+        isOpen={!!restoreCommunityId}
+        onClose={() => setRestoreCommunityId(null)}
+        id={restoreCommunityId ?? ""}
         tournamentId={tournamentId}
       />
       <DetailCommunity
@@ -142,18 +188,29 @@ export function CommunitiesPage() {
       </div>
 
       {/* Search */}
-      <div className="mb-4 max-w-sm">
-        <Input
-          name="search"
-          type="text"
-          placeholder="Search communities..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-          prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
-        />
+      <div className="mb-4 flex flex-wrap items-center gap-4">
+        <div className="max-w-sm flex-1">
+          <Input
+            name="search"
+            type="text"
+            placeholder="Search communities..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
+          />
+        </div>
+        {canRestore && (
+          <ShowDeletedToggle
+            checked={includeDeleted}
+            onChange={(v) => {
+              setIncludeDeleted(v);
+              setPage(1);
+            }}
+          />
+        )}
       </div>
 
       {/* Table */}
