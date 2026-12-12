@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Icon } from "@iconify/react";
 import { useGetPhases } from "@/services/phases";
+import { queryKeys as courtQueryKeys } from "@/services/courts";
 import { queryKeys as matchQueryKeys } from "@/services/matches";
 import { LastUpdated } from "@/components/lastUpdated/LastUpdated";
 import { Tabs } from "@/components/tabs/Tabs";
@@ -13,9 +14,10 @@ import { SchedulePhaseView } from "./SchedulePhaseView";
 
 /**
  * Match schedule by phase (phase tabs from the `?phase=` search param), rendered per court or per group by `SchedulePhaseView`.
- * Match lists poll in the background; the header's `LastUpdated` label tracks the phase's
- * match list (its key must match `ScheduleCourtView`/`ScheduleGroupView`/`KnockoutBracketView`).
- * Courts and groups are setup data that is not polled, so they are left out or the label would always look stale.
+ * Match lists poll in the background; court setup also polls while the court view is mounted.
+ * The header's `LastUpdated` label tracks those query keys (the match key must match
+ * `ScheduleCourtView`/`ScheduleGroupView`/`KnockoutBracketView`).
+ * Groups are setup data that is not polled, so they are left out or the label would always look stale.
  *
  * Route: `/schedule` (see `docs/map/routes.md`).
  * Services: `matches`, `courts`, `communities`, `player-pairs`, `phases`, `rounds`, `groups`.
@@ -82,6 +84,7 @@ export function SchedulePage() {
             <LastUpdated
               className="ml-auto"
               queryKeys={[
+                courtQueryKeys.getCourts(tournamentId, { all: true }),
                 matchQueryKeys.getMatches(tournamentId, { phase_id: activePhaseId, all: true }),
               ]}
             />

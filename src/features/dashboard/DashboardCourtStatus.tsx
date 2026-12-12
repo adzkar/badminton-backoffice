@@ -5,6 +5,10 @@ import { useGetCourts } from "@/services/courts";
 import { useGetMatches } from "@/services/matches";
 import { formatPairLabel } from "@/utils/pair";
 
+/** Shared with `DashboardPage` so its "Last updated" label reads the same cache entries. */
+export const COURTS_QUERY = { all: true } as const;
+export const ONGOING_MATCHES_QUERY = { all: true, status: "ongoing" } as const;
+
 type CourtStatusType = "available" | "live" | "maintenance";
 
 interface CourtStatusItem {
@@ -36,14 +40,14 @@ function CourtStatusRow({ court }: { court: CourtStatusItem }) {
   const config = STATUS_CONFIG[court.status];
 
   return (
-    <div className="flex items-center justify-between">
-      <div>
-        <p className="font-medium">{court.name}</p>
+    <div className="flex items-center justify-between gap-2">
+      <div className="min-w-0">
+        <p className="font-medium break-words">{court.name}</p>
         {court.matchLabel && (
           <p className="text-xs text-tertiary truncate max-w-[180px]">{court.matchLabel}</p>
         )}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <span className={`w-2 h-2 rounded-full ${config.dot}`} />
         <Chip color={config.color}>{config.label}</Chip>
       </div>
@@ -73,14 +77,15 @@ function LoadingSkeleton() {
 export function DashboardCourtStatus() {
   const tournamentId = useActiveTournament();
 
-  const { data: courtsData, isLoading: courtsLoading } = useGetCourts(tournamentId, {
-    all: true,
+  const { data: courtsData, isLoading: courtsLoading } = useGetCourts(tournamentId, COURTS_QUERY, {
+    live: true,
   });
 
-  const { data: ongoingData, isLoading: matchesLoading } = useGetMatches(tournamentId, {
-    all: true,
-    status: "ongoing",
-  });
+  const { data: ongoingData, isLoading: matchesLoading } = useGetMatches(
+    tournamentId,
+    ONGOING_MATCHES_QUERY,
+    { live: true },
+  );
 
   const isLoading = courtsLoading || matchesLoading;
 
