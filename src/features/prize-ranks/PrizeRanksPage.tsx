@@ -104,7 +104,9 @@ export function PrizeRanksPage() {
               <span className="text-secondary text-sm">{formatDateTime(r.paid_at)}</span>
             </div>
           ) : (
-            <Chip color="warning">Unpaid</Chip>
+            <div>
+              <Chip color="warning">Unpaid</Chip>
+            </div>
           )}
           {r.voided_at && (
             <span className="text-secondary text-sm">
