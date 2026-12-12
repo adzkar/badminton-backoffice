@@ -49,6 +49,16 @@ npm run build
 npm run preview
 ```
 
+## Deploying
+
+Production is deployed to Netlify by `.github/workflows/deploy.yml` only when a release tag is pushed. Netlify's own automatic builds (including PR Deploy Previews) are turned off.
+
+```bash
+git tag v1.2.3 && git push origin v1.2.3
+```
+
+The workflow needs these repository secrets: `NETLIFY_AUTH_TOKEN`, `NETLIFY_SITE_ID`, `VITE_API_BASE_URL`, `VITE_PUBLIC_APP_BASE_URL`.
+
 ## Scripts
 
 | Command                | Description                         |
