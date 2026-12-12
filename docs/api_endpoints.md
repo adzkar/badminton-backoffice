@@ -1453,6 +1453,86 @@ Clears `scheduled_at` and `court_id` from the match.
 
 ---
 
+## Prize Configuration
+
+Gross prize per pair at each rank. Admin (assigned tournaments) and superadmin only; viewers have no access. Amounts are integer IDR.
+
+`TournamentPrizeDto`:
+
+```json
+{
+  "id": "uuid",
+  "tournament_id": "uuid",
+  "rank": 1,
+  "amount": 0,
+  "max_pairs": 1,
+  "created_at": "datetime",
+  "updated_at": "datetime",
+  "deleted_at": "datetime | null"
+}
+```
+
+### `GET /tournaments/{tournament_id}/prize-configs` - List prize configs (authenticated, admin and superadmin)
+
+**Query Parameters:**
+
+- `include_deleted` - boolean (O, default: false)
+
+**Response:** plain array in `data` ordered by rank (not paginated): `{ "message": "string", "data": TournamentPrizeDto[] }`
+
+---
+
+### `POST /tournaments/{tournament_id}/prize-configs` - Create prize config (authenticated, admin and superadmin)
+
+**Request Payload:**
+
+```json
+{
+  "rank": "number (R, >= 1)",
+  "amount": "number (R, >= 0)",
+  "max_pairs": "number (O, >= 1, default: 1)"
+}
+```
+
+**Response:** `TournamentPrizeDto`. A second live config for the same rank returns `409`; unknown fields return `400`.
+
+---
+
+### `GET /tournaments/{tournament_id}/prize-configs/{id}` - Get prize config by ID (authenticated, admin and superadmin)
+
+**Response:** `TournamentPrizeDto`
+
+---
+
+### `PUT /tournaments/{tournament_id}/prize-configs/{id}` - Update prize config (authenticated, admin and superadmin)
+
+**Request Payload:**
+
+```json
+{
+  "amount": "number (O)",
+  "max_pairs": "number (O)"
+}
+```
+
+`rank` is immutable (unknown field, `400`): delete and recreate to move it.
+
+**Response:** `TournamentPrizeDto`
+
+---
+
+### `DELETE /tournaments/{tournament_id}/prize-configs/{id}` - Soft delete prize config (authenticated, admin and superadmin)
+
+**Response:** Success message. Returns `409` while live prize ranks hold the rank.
+
+---
+
+### `POST /tournaments/{tournament_id}/prize-configs/{id}/restore` - Restore deleted prize config (authenticated, admin and superadmin)
+
+**Response:** `TournamentPrizeDto`
+
+---
+
 ## Transactions
 
 ### `GET /tournaments/{tournament_id}/transactions` - List transactions (authenticated, admin and superadmin)

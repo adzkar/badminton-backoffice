@@ -26,8 +26,10 @@ import { Route as AuthenticatedGroupStandingsRouteImport } from "./routes/_authe
 import { Route as AuthenticatedCourtsRouteImport } from "./routes/_authenticated/courts";
 import { Route as AuthenticatedCommunitiesRouteImport } from "./routes/_authenticated/communities";
 import { Route as AuthenticatedBillingRouteImport } from "./routes/_authenticated/billing";
+import { Route as AuthenticatedPrizeRouteImport } from "./routes/_authenticated/_prize";
 import { Route as AuthenticatedBillingIndexRouteImport } from "./routes/_authenticated/billing.index";
 import { Route as AuthenticatedRoundsPhaseIdRouteImport } from "./routes/_authenticated/rounds.$phaseId";
+import { Route as AuthenticatedPrizePrizeConfigsRouteImport } from "./routes/_authenticated/_prize.prize-configs";
 import { Route as AuthenticatedBillingPlayersIndexRouteImport } from "./routes/_authenticated/billing.players.index";
 import { Route as AuthenticatedBillingCommunitiesIndexRouteImport } from "./routes/_authenticated/billing.communities.index";
 import { Route as AuthenticatedBillingPlayersPlayerIdRouteImport } from "./routes/_authenticated/billing.players.$playerId";
@@ -123,6 +125,10 @@ const AuthenticatedBillingRoute = AuthenticatedBillingRouteImport.update({
   path: "/billing",
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any);
+const AuthenticatedPrizeRoute = AuthenticatedPrizeRouteImport.update({
+  id: "/_prize",
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any);
 const AuthenticatedBillingIndexRoute =
   AuthenticatedBillingIndexRouteImport.update({
     id: "/",
@@ -134,6 +140,12 @@ const AuthenticatedRoundsPhaseIdRoute =
     id: "/rounds/$phaseId",
     path: "/rounds/$phaseId",
     getParentRoute: () => AuthenticatedRouteRoute,
+  } as any);
+const AuthenticatedPrizePrizeConfigsRoute =
+  AuthenticatedPrizePrizeConfigsRouteImport.update({
+    id: "/prize-configs",
+    path: "/prize-configs",
+    getParentRoute: () => AuthenticatedPrizeRoute,
   } as any);
 const AuthenticatedBillingPlayersIndexRoute =
   AuthenticatedBillingPlayersIndexRouteImport.update({
@@ -177,6 +189,7 @@ export interface FileRoutesByFullPath {
   "/tournaments": typeof AuthenticatedTournamentsRoute;
   "/transactions": typeof AuthenticatedTransactionsRoute;
   "/users": typeof AuthenticatedUsersRoute;
+  "/prize-configs": typeof AuthenticatedPrizePrizeConfigsRoute;
   "/rounds/$phaseId": typeof AuthenticatedRoundsPhaseIdRoute;
   "/billing/": typeof AuthenticatedBillingIndexRoute;
   "/billing/communities/$communityId": typeof AuthenticatedBillingCommunitiesCommunityIdRoute;
@@ -186,6 +199,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   "/login": typeof LoginRoute;
+  "/": typeof AuthenticatedIndexRoute;
   "/communities": typeof AuthenticatedCommunitiesRoute;
   "/courts": typeof AuthenticatedCourtsRoute;
   "/group-standings": typeof AuthenticatedGroupStandingsRoute;
@@ -199,7 +213,7 @@ export interface FileRoutesByTo {
   "/tournaments": typeof AuthenticatedTournamentsRoute;
   "/transactions": typeof AuthenticatedTransactionsRoute;
   "/users": typeof AuthenticatedUsersRoute;
-  "/": typeof AuthenticatedIndexRoute;
+  "/prize-configs": typeof AuthenticatedPrizePrizeConfigsRoute;
   "/rounds/$phaseId": typeof AuthenticatedRoundsPhaseIdRoute;
   "/billing": typeof AuthenticatedBillingIndexRoute;
   "/billing/communities/$communityId": typeof AuthenticatedBillingCommunitiesCommunityIdRoute;
@@ -211,6 +225,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   "/_authenticated": typeof AuthenticatedRouteRouteWithChildren;
   "/login": typeof LoginRoute;
+  "/_authenticated/_prize": typeof AuthenticatedPrizeRouteWithChildren;
   "/_authenticated/billing": typeof AuthenticatedBillingRouteWithChildren;
   "/_authenticated/communities": typeof AuthenticatedCommunitiesRoute;
   "/_authenticated/courts": typeof AuthenticatedCourtsRoute;
@@ -226,6 +241,7 @@ export interface FileRoutesById {
   "/_authenticated/transactions": typeof AuthenticatedTransactionsRoute;
   "/_authenticated/users": typeof AuthenticatedUsersRoute;
   "/_authenticated/": typeof AuthenticatedIndexRoute;
+  "/_authenticated/_prize/prize-configs": typeof AuthenticatedPrizePrizeConfigsRoute;
   "/_authenticated/rounds/$phaseId": typeof AuthenticatedRoundsPhaseIdRoute;
   "/_authenticated/billing/": typeof AuthenticatedBillingIndexRoute;
   "/_authenticated/billing/communities/$communityId": typeof AuthenticatedBillingCommunitiesCommunityIdRoute;
@@ -252,6 +268,7 @@ export interface FileRouteTypes {
     | "/tournaments"
     | "/transactions"
     | "/users"
+    | "/prize-configs"
     | "/rounds/$phaseId"
     | "/billing/"
     | "/billing/communities/$communityId"
@@ -261,6 +278,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo;
   to:
     | "/login"
+    | "/"
     | "/communities"
     | "/courts"
     | "/group-standings"
@@ -274,7 +292,7 @@ export interface FileRouteTypes {
     | "/tournaments"
     | "/transactions"
     | "/users"
-    | "/"
+    | "/prize-configs"
     | "/rounds/$phaseId"
     | "/billing"
     | "/billing/communities/$communityId"
@@ -285,6 +303,7 @@ export interface FileRouteTypes {
     | "__root__"
     | "/_authenticated"
     | "/login"
+    | "/_authenticated/_prize"
     | "/_authenticated/billing"
     | "/_authenticated/communities"
     | "/_authenticated/courts"
@@ -300,6 +319,7 @@ export interface FileRouteTypes {
     | "/_authenticated/transactions"
     | "/_authenticated/users"
     | "/_authenticated/"
+    | "/_authenticated/_prize/prize-configs"
     | "/_authenticated/rounds/$phaseId"
     | "/_authenticated/billing/"
     | "/_authenticated/billing/communities/$communityId"
@@ -434,6 +454,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthenticatedBillingRouteImport;
       parentRoute: typeof AuthenticatedRouteRoute;
     };
+    "/_authenticated/_prize": {
+      id: "/_authenticated/_prize";
+      path: "";
+      fullPath: "/";
+      preLoaderRoute: typeof AuthenticatedPrizeRouteImport;
+      parentRoute: typeof AuthenticatedRouteRoute;
+    };
     "/_authenticated/billing/": {
       id: "/_authenticated/billing/";
       path: "/";
@@ -447,6 +474,13 @@ declare module "@tanstack/react-router" {
       fullPath: "/rounds/$phaseId";
       preLoaderRoute: typeof AuthenticatedRoundsPhaseIdRouteImport;
       parentRoute: typeof AuthenticatedRouteRoute;
+    };
+    "/_authenticated/_prize/prize-configs": {
+      id: "/_authenticated/_prize/prize-configs";
+      path: "/prize-configs";
+      fullPath: "/prize-configs";
+      preLoaderRoute: typeof AuthenticatedPrizePrizeConfigsRouteImport;
+      parentRoute: typeof AuthenticatedPrizeRoute;
     };
     "/_authenticated/billing/players/": {
       id: "/_authenticated/billing/players/";
@@ -479,6 +513,17 @@ declare module "@tanstack/react-router" {
   }
 }
 
+interface AuthenticatedPrizeRouteChildren {
+  AuthenticatedPrizePrizeConfigsRoute: typeof AuthenticatedPrizePrizeConfigsRoute;
+}
+
+const AuthenticatedPrizeRouteChildren: AuthenticatedPrizeRouteChildren = {
+  AuthenticatedPrizePrizeConfigsRoute: AuthenticatedPrizePrizeConfigsRoute,
+};
+
+const AuthenticatedPrizeRouteWithChildren =
+  AuthenticatedPrizeRoute._addFileChildren(AuthenticatedPrizeRouteChildren);
+
 interface AuthenticatedBillingRouteChildren {
   AuthenticatedBillingIndexRoute: typeof AuthenticatedBillingIndexRoute;
   AuthenticatedBillingCommunitiesCommunityIdRoute: typeof AuthenticatedBillingCommunitiesCommunityIdRoute;
@@ -502,6 +547,7 @@ const AuthenticatedBillingRouteWithChildren =
   AuthenticatedBillingRoute._addFileChildren(AuthenticatedBillingRouteChildren);
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedPrizeRoute: typeof AuthenticatedPrizeRouteWithChildren;
   AuthenticatedBillingRoute: typeof AuthenticatedBillingRouteWithChildren;
   AuthenticatedCommunitiesRoute: typeof AuthenticatedCommunitiesRoute;
   AuthenticatedCourtsRoute: typeof AuthenticatedCourtsRoute;
@@ -521,6 +567,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedPrizeRoute: AuthenticatedPrizeRouteWithChildren,
   AuthenticatedBillingRoute: AuthenticatedBillingRouteWithChildren,
   AuthenticatedCommunitiesRoute: AuthenticatedCommunitiesRoute,
   AuthenticatedCourtsRoute: AuthenticatedCourtsRoute,

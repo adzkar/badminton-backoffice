@@ -25,6 +25,8 @@ All authenticated routes live in `src/routes/_authenticated/`. `route.tsx` there
 | `/phases` | `phases.tsx` | `features/phases/PhasesPage` (`PhasesPage`) | Phases & Rounds | superadmin, admin | `phases` |
 | `/player-pairs` | `player-pairs.tsx` | `features/player-pairs/PlayerPairsPage` (`PlayerPairsPage`) | Player Pairs | all | `player-pairs`, `communities` |
 | `/players` | `players.tsx` | `features/players/PlayersPage` (`PlayersPage`) | Players | superadmin, admin | `players`, `player-registration` |
+| `/prize-configs` | `_prize.prize-configs.tsx` (under the `_prize.tsx` guard layout) | `features/prize-configs/PrizeConfigsPage` (`PrizeConfigsPage`) | Prize Config (Money group) | superadmin, admin (route-guarded) | `prize` |
+| `(layout)` | `_prize.tsx` | pathless prize guard: `requireRoles` in `beforeLoad` + `<Outlet />` | - | - | - |
 | `/rounds/$phaseId` | `rounds.$phaseId.tsx` | `features/rounds/RoundsPage` (`RoundsPage`) | - | - | `rounds`, `phases` |
 | `(layout)` | `route.tsx` | auth guard + `DashboardLayout` + `<Outlet />` | - | - | - |
 | `/schedule` | `schedule.tsx` | `features/matches/SchedulePage` (`SchedulePage`) | Schedule | superadmin, admin | `matches`, `courts`, `communities`, `player-pairs`, `rounds`, `phases`, `groups` |

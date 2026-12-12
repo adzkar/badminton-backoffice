@@ -111,6 +111,15 @@ const navigationItems: NavItemConfig[] = [
     group: "Competition",
   },
 
+  // Money
+  {
+    to: "/prize-configs",
+    label: "Prize Config",
+    icon: <Icon icon="lucide:banknote" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+    group: "Money",
+  },
+
   // Admin
   {
     to: "/users",
