@@ -17,10 +17,11 @@ interface KnockoutBracketViewProps extends Pick<
 export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
   const { phaseId, tournamentId, onMatchClick, onEditMatch, onRequestGenerate } = props;
 
-  const { data: matchesData } = useGetMatches(tournamentId, {
-    phase_id: phaseId,
-    all: true,
-  });
+  const { data: matchesData } = useGetMatches(
+    tournamentId,
+    { phase_id: phaseId, all: true },
+    { live: true },
+  );
 
   const { data: roundsData } = useGetRounds(phaseId, { all: true });
   const matches = matchesData?.data.items ?? [];
