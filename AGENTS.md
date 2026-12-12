@@ -17,6 +17,10 @@ Badminton tournament **backoffice**: an admin web app for tournaments, players, 
 
 There is **no test runner**; CI runs `npx tsc -b`, `npm run lint` and `npm run format:check` on PRs and pushes to `master`. Before finishing a change run the same commands locally. The husky pre-commit hook runs oxfmt and oxlint only (no type-check). If `tsc` reports a missing module (e.g. `qrcode.react`), run `npm install`: `node_modules` can lag behind `package.json`.
 
+## Deploying
+
+Netlify automatic builds and PR Deploy Previews are off. Production deploys only when a numeric-leading release tag matching `v[0-9]*` is pushed (`.github/workflows/deploy.yml`); see the README "Deploying" section. Release with `npm run release -- <patch|minor|major>` (keeps `package.json` and the tag in sync); never create or push release tags by hand, and do not release unless asked. Keep deploy workflows least-privileged: declare the minimum `GITHUB_TOKEN` `permissions`, and never run a floating `@latest` package while deploy secrets are in scope — pin the CLI version or lock it as a dependency.
+
 ## Architecture in one picture
 
 ```
