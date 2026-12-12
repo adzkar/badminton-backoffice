@@ -1,7 +1,9 @@
-import { Fragment, useMemo } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useGetMatches } from "@/services/matches";
 import { useGetCourts } from "@/services/courts";
+import { useIsSmallerThanDesktop } from "@/hooks/useScreenSize";
+import { Button } from "@/components/button/Button";
 import { Skeleton } from "@/components/loadingAnimation/Skeleton";
 import { ScheduleMatchCard } from "./ScheduleMatchCard";
 import { useMatchActions } from "./useMatchActions";
@@ -28,6 +30,16 @@ function formatSlotLabel(date: Date): string {
   });
 }
 
+/**
+ * One phase's schedule by court. From `lg` up it is a time × court grid; below `lg` it shows
+ * one court at a time (court buttons, then that court's matches in time order) so phones and
+ * tablets never scroll sideways. Both list the courts that have scheduled matches.
+ *
+ * The picked court is kept by id, so a background refetch keeps it; if it leaves the data,
+ * the first court is shown.
+ *
+ * Services: `matches` (polled), `courts`.
+ */
 export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
   const { phaseId, tournamentId, onMatchClick, onEditMatch } = props;
 
@@ -39,6 +51,9 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
   const { data: courtsData, isLoading: courtsLoading } = useGetCourts(tournamentId, {
     all: true,
   });
+
+  const isCompactLayout = useIsSmallerThanDesktop();
+  const [pickedCourtId, setPickedCourtId] = useState<string | null>(null);
 
   const matches = matchesData?.data.items ?? [];
   const courts = courtsData?.data.items ?? [];
@@ -120,65 +135,92 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
     onEditMatch,
   };
 
+  const activeCourtId = courtIds.find((id) => id === pickedCourtId) ?? courtIds[0];
+  const activeCourtMatches = slots.flatMap(
+    (slot) => slotMatchMap[slotKey(slot)]?.[activeCourtId] ?? [],
+  );
+
   return (
     <>
       {modals}
 
       {/* Calendar Grid */}
       {slots.length > 0 && courtIds.length > 0 ? (
-        <div className="overflow-x-auto">
-          <div
-            className="grid"
-            style={{
-              gridTemplateColumns: `5rem repeat(${courtIds.length}, minmax(180px, 1fr))`,
-              minWidth: `${5 + courtIds.length * 180}px`,
-            }}
-          >
-            {/* Header row */}
-            <div className="sticky top-0 z-10 bg-[var(--color-bg-primary)] border-b border-r border-[var(--color-border)] px-2 py-2 text-xs font-medium text-[var(--color-text-tertiary)] uppercase tracking-wide">
-              Time
+        isCompactLayout ? (
+          <>
+            <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label="Court">
+              {courtIds.map((courtId) => (
+                <Button
+                  key={courtId}
+                  variant={courtId === activeCourtId ? "filled" : "outlined"}
+                  aria-pressed={courtId === activeCourtId}
+                  onClick={() => setPickedCourtId(courtId)}
+                >
+                  {courtMap[courtId] ?? courtId}
+                </Button>
+              ))}
             </div>
-            {courtIds.map((courtId) => (
-              <div
-                key={courtId}
-                className="sticky top-0 z-10 bg-[var(--color-bg-primary)] border-b border-r border-[var(--color-border)] px-3 py-2 text-sm font-semibold text-center"
-              >
-                {courtMap[courtId] ?? courtId}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {activeCourtMatches.map((m) => (
+                <ScheduleMatchCard key={m.id} match={m} {...sharedCardProps} />
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="overflow-x-auto">
+            <div
+              className="grid"
+              style={{
+                gridTemplateColumns: `5rem repeat(${courtIds.length}, minmax(180px, 1fr))`,
+                minWidth: `${5 + courtIds.length * 180}px`,
+              }}
+            >
+              {/* Header row */}
+              <div className="sticky top-0 z-10 bg-[var(--color-bg-primary)] border-b border-r border-[var(--color-border)] px-2 py-2 text-xs font-medium text-[var(--color-text-tertiary)] uppercase tracking-wide">
+                Time
               </div>
-            ))}
+              {courtIds.map((courtId) => (
+                <div
+                  key={courtId}
+                  className="sticky top-0 z-10 bg-[var(--color-bg-primary)] border-b border-r border-[var(--color-border)] px-3 py-2 text-sm font-semibold text-center"
+                >
+                  {courtMap[courtId] ?? courtId}
+                </div>
+              ))}
 
-            {/* Time slot rows */}
-            {slots.map((slot) => {
-              const sk = slotKey(slot);
-              const slotMatches = slotMatchMap[sk] ?? {};
+              {/* Time slot rows */}
+              {slots.map((slot) => {
+                const sk = slotKey(slot);
+                const slotMatches = slotMatchMap[sk] ?? {};
 
-              return (
-                <Fragment key={`time-${sk}`}>
-                  <div
-                    className="border-b border-r border-[var(--color-border)] px-2 py-2 text-xs text-[var(--color-text-tertiary)] flex items-start"
-                    style={{ minHeight: `${SLOT_HEIGHT_PX}px` }}
-                  >
-                    {formatSlotLabel(slot)}
-                  </div>
-                  {courtIds.map((courtId) => {
-                    const cellMatches = slotMatches[courtId] ?? [];
-                    return (
-                      <div
-                        key={`cell-${sk}-${courtId}`}
-                        className="border-b border-r border-[var(--color-border)] p-1.5 flex flex-col gap-1"
-                        style={{ minHeight: `${SLOT_HEIGHT_PX}px` }}
-                      >
-                        {cellMatches.map((m) => (
-                          <ScheduleMatchCard key={m.id} match={m} compact {...sharedCardProps} />
-                        ))}
-                      </div>
-                    );
-                  })}
-                </Fragment>
-              );
-            })}
+                return (
+                  <Fragment key={`time-${sk}`}>
+                    <div
+                      className="border-b border-r border-[var(--color-border)] px-2 py-2 text-xs text-[var(--color-text-tertiary)] flex items-start"
+                      style={{ minHeight: `${SLOT_HEIGHT_PX}px` }}
+                    >
+                      {formatSlotLabel(slot)}
+                    </div>
+                    {courtIds.map((courtId) => {
+                      const cellMatches = slotMatches[courtId] ?? [];
+                      return (
+                        <div
+                          key={`cell-${sk}-${courtId}`}
+                          className="border-b border-r border-[var(--color-border)] p-1.5 flex flex-col gap-1"
+                          style={{ minHeight: `${SLOT_HEIGHT_PX}px` }}
+                        >
+                          {cellMatches.map((m) => (
+                            <ScheduleMatchCard key={m.id} match={m} compact {...sharedCardProps} />
+                          ))}
+                        </div>
+                      );
+                    })}
+                  </Fragment>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )
       ) : (
         !isLoading &&
         scheduledMatches.length === 0 && (
