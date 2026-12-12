@@ -20,7 +20,7 @@ interface PrizeRankFormProps {
   isSubmitting?: boolean;
   /** Next step for a known API error (`getPlacementErrorHint`); the message itself is alerted globally. */
   errorHint?: string | null;
-  /** Called when a field changes, so the caller can clear a stale `errorHint`. */
+  /** Called when a field changes, so the caller can clear a stale `errorHint`. Not called while submitting. */
   onChange?: () => void;
 }
 
@@ -100,9 +100,10 @@ export const PrizeRankForm = (props: PrizeRankFormProps) => {
             options={rankOptions}
             onChange={(value) => {
               field.handleChange(value);
-              onChange?.();
+              if (!isSubmitting) onChange?.();
             }}
             label="Rank"
+            disabled={isSubmitting}
             placeholder="Select rank"
             direction="row"
             isLoading={isLoadingConfigs}
@@ -121,9 +122,10 @@ export const PrizeRankForm = (props: PrizeRankFormProps) => {
             options={pairOptions}
             onChange={(value) => {
               field.handleChange(value);
-              onChange?.();
+              if (!isSubmitting) onChange?.();
             }}
             label="Pair"
+            disabled={isSubmitting}
             placeholder="Select pair"
             direction="row"
             error={field.state.meta.errors[0]}

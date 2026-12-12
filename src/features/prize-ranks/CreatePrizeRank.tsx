@@ -27,9 +27,14 @@ export const CreatePrizeRank = (props: CreatePrizeRankProps) => {
     reset,
   } = useCreatePrizeRank(tournamentId);
 
-  const handleClose = () => {
+  const close = () => {
     reset();
     onClose();
+  };
+
+  // Closing (or resetting) mid-request would clear `isPending` and allow a second submit.
+  const handleClose = () => {
+    if (!isPending) close();
   };
 
   return (
@@ -48,7 +53,7 @@ export const CreatePrizeRank = (props: CreatePrizeRankProps) => {
               queryClient.invalidateQueries({
                 queryKey: ["tournaments", tournamentId, "prize-ranks", "list"],
               });
-              handleClose();
+              close();
             } catch {
               // Message shown by the global MutationCache handler; hint shown in the form.
             }
