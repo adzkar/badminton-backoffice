@@ -30,6 +30,15 @@ const playerDetailItems: DataListItem<Player>[] = [
     render: (record) => <span className="text-secondary">{record.phone ?? "-"}</span>,
   },
   {
+    label: "Status",
+    fnDataIndex: (record) => (record.deleted_at ? "Deleted" : "Active"),
+    render: (record) => (
+      <span className={record.deleted_at ? "text-error" : "text-success"}>
+        {record.deleted_at ? "Deleted" : "Active"}
+      </span>
+    ),
+  },
+  {
     label: "Registered",
     fnDataIndex: (record) => record.registration.registered,
     render: (record) => (
@@ -56,6 +65,11 @@ const playerDetailItems: DataListItem<Player>[] = [
     label: "Updated At",
     fnDataIndex: (record) => record.updated_at,
     render: (record) => formatDate(record.updated_at),
+  },
+  {
+    label: "Deleted At",
+    fnDataIndex: (record) => record.deleted_at ?? "-",
+    render: (record) => (record.deleted_at ? formatDate(record.deleted_at) : "-"),
   },
 ];
 

@@ -7,8 +7,12 @@ import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
 import { Select } from "@/components/input/Select";
 import { Table } from "@/components/table/Table";
+import { ShowDeletedToggle } from "@/components/showDeletedToggle/ShowDeletedToggle";
+import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
 import type { TableColumn } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
+import { useGetProfile } from "@/services/auth";
+import { ROLES } from "@/constants/auth";
 import { useDebounce } from "@/hooks/useDebounce";
 import { dataSourceFormatter } from "@/utils/table";
 import { formatDate } from "@/utils/date";
@@ -20,12 +24,17 @@ import { CreatePlayerPair } from "./CreatePlayerPair";
 import { UpdatePlayerPair } from "./UpdatePlayerPair";
 import { DeletePlayerPair } from "./DeletePlayerPair";
 import { DetailPlayerPair } from "./DetailPlayerPair";
+import { RestorePlayerPair } from "./RestorePlayerPair";
 
 /**
  * Player pair (doubles team) list with create, update, delete and detail dialogs.
  *
+ * Admins and superadmins can toggle "Show deleted" (off by default, changes `include_deleted` and the
+ * query key) and restore a soft-deleted pair. Deleted rows show a `DeletedChip` and keep only Detail
+ * and Restore. Other roles never see deleted rows or Restore.
+ *
  * Route: `/player-pairs` (see `docs/map/routes.md`).
- * Services: `player-pairs`, `communities`.
+ * Services: `player-pairs`, `communities`, `auth`.
  */
 export function PlayerPairsPage() {
   const tournamentId = useActiveTournament();
@@ -38,6 +47,13 @@ export function PlayerPairsPage() {
   const [updatePairId, setUpdatePairId] = useState<string | null>(null);
   const [detailPairId, setDetailPairId] = useState<string | null>(null);
   const [deletePairId, setDeletePairId] = useState<string | null>(null);
+  const [restorePairId, setRestorePairId] = useState<string | null>(null);
+  const [includeDeleted, setIncludeDeleted] = useState(false);
+
+  const { data: profileData } = useGetProfile();
+  const roles = profileData?.data?.roles ?? [];
+  const canRestore = roles.includes(ROLES.SUPERADMIN) || roles.includes(ROLES.ADMIN);
+  const showDeleted = canRestore && includeDeleted;
 
   const debouncedSearch = useDebounce(search);
 
@@ -60,6 +76,7 @@ export function PlayerPairsPage() {
     page_size: pageSize,
     search: debouncedSearch || undefined,
     community_id: communityId || undefined,
+    include_deleted: showDeleted || undefined,
   });
 
   const pairs: PlayerPairDataSource[] = useMemo(() => {
@@ -90,12 +107,15 @@ export function PlayerPairsPage() {
     },
     {
       label: "Status",
-      fnDataIndex: (r) => r.status,
-      render: (r) => (
-        <Chip color={PAIR_STATUS_CONFIG[r.status].color} size="sm">
-          {PAIR_STATUS_CONFIG[r.status].label}
-        </Chip>
-      ),
+      fnDataIndex: (r) => (r.deleted_at ? "deleted" : r.status),
+      render: (r) =>
+        r.deleted_at ? (
+          <DeletedChip deletedAt={r.deleted_at} />
+        ) : (
+          <Chip color={PAIR_STATUS_CONFIG[r.status].color} size="sm">
+            {PAIR_STATUS_CONFIG[r.status].label}
+          </Chip>
+        ),
     },
     {
       label: "Notes",
@@ -122,22 +142,39 @@ export function PlayerPairsPage() {
           >
             Detail
           </Button>
-          <Button
-            variant="text"
-            color="primary"
-            size="small"
-            icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
-            aria-label="Edit"
-            onClick={() => setUpdatePairId(r.id)}
-          />
-          <Button
-            variant="text"
-            color="danger"
-            size="small"
-            icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
-            aria-label="Delete"
-            onClick={() => setDeletePairId(r.id)}
-          />
+          {r.deleted_at ? (
+            canRestore && (
+              <Button
+                variant="outlined"
+                color="primary"
+                size="small"
+                icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+                aria-label="Restore"
+                onClick={() => setRestorePairId(r.id)}
+              >
+                Restore
+              </Button>
+            )
+          ) : (
+            <>
+              <Button
+                variant="text"
+                color="primary"
+                size="small"
+                icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
+                aria-label="Edit"
+                onClick={() => setUpdatePairId(r.id)}
+              />
+              <Button
+                variant="text"
+                color="danger"
+                size="small"
+                icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
+                aria-label="Delete"
+                onClick={() => setDeletePairId(r.id)}
+              />
+            </>
+          )}
         </div>
       ),
     },
@@ -160,6 +197,12 @@ export function PlayerPairsPage() {
         isOpen={!!deletePairId}
         onClose={() => setDeletePairId(null)}
         id={deletePairId ?? ""}
+        tournamentId={tournamentId}
+      />
+      <RestorePlayerPair
+        isOpen={!!restorePairId}
+        onClose={() => setRestorePairId(null)}
+        id={restorePairId ?? ""}
         tournamentId={tournamentId}
       />
       <DetailPlayerPair
@@ -188,7 +231,7 @@ export function PlayerPairsPage() {
       </div>
 
       {/* Search and Filters */}
-      <div className="mb-4 flex flex-col sm:flex-row gap-4 max-w-2xl">
+      <div className="mb-4 flex flex-col sm:flex-row sm:items-center gap-4 max-w-2xl">
         <div className="flex-1">
           <Input
             name="search"
@@ -215,6 +258,15 @@ export function PlayerPairsPage() {
             prefixIcon={<Icon icon="lucide:building" className="w-4 h-4" />}
           />
         </div>
+        {canRestore && (
+          <ShowDeletedToggle
+            checked={includeDeleted}
+            onChange={(v) => {
+              setIncludeDeleted(v);
+              setPage(1);
+            }}
+          />
+        )}
       </div>
 
       {/* Table */}

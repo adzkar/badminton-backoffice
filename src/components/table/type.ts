@@ -118,7 +118,7 @@ export interface TableCardLayout<RecordType extends InitRecordType> {
   status?: (record: RecordType) => React.ReactNode;
   /** Key facts, rendered as label/value pairs */
   facts?: { label: string; render: (record: RecordType) => React.ReactNode }[];
-  /** Full-width primary action at the bottom of the card */
+  /** Full-width primary action at the bottom of the card; return `null`/`false` to omit it per record */
   primaryAction?: (record: RecordType) => React.ReactNode;
   /** Overflow menu in the top-right corner of the card */
   menu?: (record: RecordType) => React.ReactNode;

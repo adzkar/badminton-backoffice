@@ -38,6 +38,15 @@ const pairDetailItems: DataListItem<PlayerPair>[] = [
   },
   {
     label: "Status",
+    fnDataIndex: (record) => (record.deleted_at ? "Deleted" : "Active"),
+    render: (record) => (
+      <span className={record.deleted_at ? "text-error" : "text-success"}>
+        {record.deleted_at ? "Deleted" : "Active"}
+      </span>
+    ),
+  },
+  {
+    label: "Pair Status",
     fnDataIndex: (record) => record.status,
     render: (record) => (
       <Chip color={PAIR_STATUS_CONFIG[record.status].color} size="sm">
@@ -77,6 +86,11 @@ const pairDetailItems: DataListItem<PlayerPair>[] = [
     label: "Updated At",
     fnDataIndex: (record) => record.updated_at,
     render: (record) => formatDate(record.updated_at),
+  },
+  {
+    label: "Deleted At",
+    fnDataIndex: (record) => record.deleted_at ?? "-",
+    render: (record) => (record.deleted_at ? formatDate(record.deleted_at) : "-"),
   },
 ];
 
