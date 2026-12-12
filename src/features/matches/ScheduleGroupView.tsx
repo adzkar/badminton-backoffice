@@ -17,10 +17,11 @@ interface ScheduleGroupViewProps {
 export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
   const { phaseId, tournamentId, onMatchClick, onEditMatch } = props;
 
-  const { data: matchesData, isLoading: matchesLoading } = useGetMatches(tournamentId, {
-    phase_id: phaseId,
-    all: true,
-  });
+  const { data: matchesData, isLoading: matchesLoading } = useGetMatches(
+    tournamentId,
+    { phase_id: phaseId, all: true },
+    { live: true },
+  );
   const { data: groupsData, isLoading: groupsLoading } = useGetGroups(tournamentId, {
     all: true,
   });

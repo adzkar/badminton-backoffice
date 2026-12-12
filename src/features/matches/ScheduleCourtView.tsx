@@ -31,10 +31,11 @@ function formatSlotLabel(date: Date): string {
 export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
   const { phaseId, tournamentId, onMatchClick, onEditMatch } = props;
 
-  const { data: matchesData, isLoading: matchesLoading } = useGetMatches(tournamentId, {
-    phase_id: phaseId,
-    all: true,
-  });
+  const { data: matchesData, isLoading: matchesLoading } = useGetMatches(
+    tournamentId,
+    { phase_id: phaseId, all: true },
+    { live: true },
+  );
   const { data: courtsData, isLoading: courtsLoading } = useGetCourts(tournamentId, {
     all: true,
   });
