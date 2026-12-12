@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQueryClient, type UseMutationResult } from "@tanstack/react-query";
 import {
   useStartMatch,
@@ -30,6 +30,15 @@ import type {
 } from "@/types/matches";
 
 type ModalKind = "complete" | "walkover" | "correctScore" | "seed";
+
+interface ActiveModal {
+  kind: ModalKind;
+  matchId: string;
+  /** The match as it was when the modal opened; the form is filled from it. */
+  match: MatchListItem | undefined;
+  /** Set once this admin submitted, so a refetch showing the match finished closes it. */
+  submitted: boolean;
+}
 type ConfirmKind = "reset" | "clearSchedule" | "unseedA" | "unseedB";
 
 interface ConfirmCopy {
@@ -133,11 +142,18 @@ const isFinished = (match: MatchListItem) =>
  * Pitfalls:
  * - Modals close only when the request succeeds, so a `400`/`409` keeps the input.
  * - Complete/walkover can return `409` after the result was committed (deferred
- *   bracket-topology error). The refetch then shows the match as finished, and the
- *   Complete/Walkover modal is not rendered for a finished match, so it closes
- *   instead of inviting a retry that would fail.
+ *   bracket-topology error). Once this admin has submitted, a refetch showing the
+ *   match finished closes the Complete/Walkover modal instead of inviting a retry
+ *   that would fail.
  * - A row action or confirmation is ignored while the same mutation is still pending.
  * - Confirmations, like modals, close only when the request succeeds.
+ * - Safe under background refetch (`EVENT_DAY_REFETCH_MS` on the Schedule): `cardActions`
+ *   keeps the same function identities across renders (memoized cards stay memoized),
+ *   modals render the match as it was when opened, so a refetch never resets their input,
+ *   and a match another admin finished meanwhile keeps its modal open for the API `409`
+ *   to explain on submit. Confirmations read the live match, so their copy can only
+ *   escalate (Undo start becomes the reset warning). There are no optimistic updates and
+ *   the post-mutation invalidation cancels any in-flight poll, so a card never reverts.
  *
  * @returns `cardActions` to spread into the list/bracket/card component and
  * `modals` to render once in the view.
@@ -147,7 +163,7 @@ export const useMatchActions = ({
   matches,
   onCorrectScoreSuccess,
 }: UseMatchActionsOptions): { cardActions: MatchCardActions; modals: ReactNode } => {
-  const [active, setActive] = useState<{ kind: ModalKind; matchId: string } | null>(null);
+  const [active, setActive] = useState<ActiveModal | null>(null);
   const [confirm, setConfirm] = useState<{ kind: ConfirmKind; matchId: string } | null>(null);
   const queryClient = useQueryClient();
   const alert = useAlert();
@@ -210,6 +226,7 @@ export const useMatchActions = ({
     successMessage: string,
   ) => {
     if (!active) return undefined;
+    setActive((current) => current && { ...current, submitted: true });
     try {
       const result = await request(active.matchId);
       setActive(null);
@@ -223,9 +240,18 @@ export const useMatchActions = ({
     }
   };
 
-  const open = (kind: ModalKind) => (matchId: string) => setActive({ kind, matchId });
+  const open = (kind: ModalKind) => (matchId: string) =>
+    setActive({
+      kind,
+      matchId,
+      match: matches.find((m) => m.id === matchId),
+      submitted: false,
+    });
 
-  const target = active ? matches.find((m) => m.id === active.matchId) : undefined;
+  const liveTarget = active ? matches.find((m) => m.id === active.matchId) : undefined;
+  const target = active?.match ?? liveTarget;
+  /** Complete/walkover close once this admin's submit left the match finished (late `409`). */
+  const finishedAfterSubmit = !!active?.submitted && !!liveTarget && isFinished(liveTarget);
   const modalMatch = (kind: ModalKind) => (active?.kind === kind ? target : undefined);
   const completeMatch = modalMatch("complete");
   const walkoverMatch = modalMatch("walkover");
@@ -235,7 +261,7 @@ export const useMatchActions = ({
 
   const modals = (
     <>
-      {completeMatch && !isFinished(completeMatch) && (
+      {completeMatch && !finishedAfterSubmit && (
         <CompleteMatchModal
           match={completeMatch}
           isOpen
@@ -246,7 +272,7 @@ export const useMatchActions = ({
           isLoading={completeMutation.isPending}
         />
       )}
-      {walkoverMatch && !isFinished(walkoverMatch) && (
+      {walkoverMatch && !finishedAfterSubmit && (
         <WalkoverModal
           match={walkoverMatch}
           isOpen
@@ -304,18 +330,40 @@ export const useMatchActions = ({
     </>
   );
 
+  const handlers: MatchCardActions = {
+    onStartMatch: startMatch,
+    onCompleteMatch: open("complete"),
+    onWalkoverMatch: open("walkover"),
+    onCorrectScore: open("correctScore"),
+    onSeedMatch: open("seed"),
+    onUnseedMatchA: ask("unseedA"),
+    onUnseedMatchB: ask("unseedB"),
+    onResetMatch: ask("reset"),
+    onClearScheduleMatch: ask("clearSchedule"),
+  };
+  const handlersRef = useRef(handlers);
+  useLayoutEffect(() => {
+    handlersRef.current = handlers;
+  });
+
+  /** Stable identities that call the latest handlers, so memoized cards skip re-renders. */
+  const cardActions = useMemo<MatchCardActions>(
+    () => ({
+      onStartMatch: (id) => handlersRef.current.onStartMatch(id),
+      onCompleteMatch: (id) => handlersRef.current.onCompleteMatch(id),
+      onWalkoverMatch: (id) => handlersRef.current.onWalkoverMatch(id),
+      onCorrectScore: (id) => handlersRef.current.onCorrectScore(id),
+      onSeedMatch: (id) => handlersRef.current.onSeedMatch(id),
+      onUnseedMatchA: (id) => handlersRef.current.onUnseedMatchA(id),
+      onUnseedMatchB: (id) => handlersRef.current.onUnseedMatchB(id),
+      onResetMatch: (id) => handlersRef.current.onResetMatch(id),
+      onClearScheduleMatch: (id) => handlersRef.current.onClearScheduleMatch(id),
+    }),
+    [],
+  );
+
   return {
-    cardActions: {
-      onStartMatch: startMatch,
-      onCompleteMatch: open("complete"),
-      onWalkoverMatch: open("walkover"),
-      onCorrectScore: open("correctScore"),
-      onSeedMatch: open("seed"),
-      onUnseedMatchA: ask("unseedA"),
-      onUnseedMatchB: ask("unseedB"),
-      onResetMatch: ask("reset"),
-      onClearScheduleMatch: ask("clearSchedule"),
-    },
+    cardActions,
     modals,
   };
 };
