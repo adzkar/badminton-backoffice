@@ -125,7 +125,7 @@ export function DashboardRecentMatches() {
 
   return (
     <div className="lg:col-span-2 space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xl font-semibold">Recent Matches</h2>
         <Button
           variant="text"
@@ -133,6 +133,7 @@ export function DashboardRecentMatches() {
           size="small"
           icon={<Icon icon="lucide:arrow-right" className="w-4 h-4" />}
           iconPosition="right"
+          className="shrink-0"
           onClick={() => {
             navigate({
               to: "/matches",
