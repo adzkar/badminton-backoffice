@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { forwardRef } from "react";
+import { forwardRef, type MouseEvent } from "react";
 import { Paragraph } from "@/components/text/Paragraph";
 
 interface CheckboxProps {
@@ -19,7 +19,8 @@ interface CheckboxProps {
 const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, forwardedRef) => {
   const { id, label, onChecked, checked, disabled, indeterminate = false } = props;
 
-  const handleChange = () => {
+  const handleChange = (event: MouseEvent) => {
+    event.stopPropagation();
     if (!disabled) {
       onChecked(!checked);
     }

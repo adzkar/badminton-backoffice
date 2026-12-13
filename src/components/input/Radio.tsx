@@ -60,7 +60,10 @@ const Radio = forwardRef<HTMLDivElement, RadioProps>((props, forwardedRef) => {
         {options.map((option) => (
           <span
             key={option.value}
-            className={classNames("flex items-center gap-2", option.disabled && "opacity-50")}
+            className={classNames(
+              "flex items-center gap-2 max-lg:min-h-touch",
+              option.disabled && "opacity-50",
+            )}
           >
             <input
               type="radio"
