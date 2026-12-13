@@ -9,7 +9,7 @@ interface SwitchProps {
   direction?: "row" | "column";
 }
 
-/** On/off toggle. Controlled by the caller. */
+/** On/off toggle. Controlled by the caller. Below `lg`, the compact track gets a transparent touch-sized hit area. */
 export const Switch = (props: SwitchProps) => {
   const { name, checked, onChange, label, className, direction } = props;
 
@@ -48,7 +48,7 @@ export const Switch = (props: SwitchProps) => {
         <label
           htmlFor={name}
           className={classNames(
-            "w-10 h-5 flex items-center cursor-pointer rounded-full border border-gray-300",
+            "relative w-10 h-5 flex items-center cursor-pointer rounded-full border border-gray-300 max-lg:touch-hit-area",
             {
               "bg-emerald-500": checked,
               "bg-gray-200": !checked,

@@ -36,7 +36,7 @@ export const PaginationItem = (props: PaginationItemProps) => {
       aria-label={ariaLabel}
       aria-current={ariaCurrent}
       className={classNames(
-        "relative overflow-hidden p-2 min-w-[2rem] min-h-[2rem] max-md:min-h-touch max-md:min-w-touch rounded-md text-sm flex justify-center items-center cursor-pointer font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2",
+        "relative overflow-hidden p-2 min-w-[2rem] min-h-[2rem] max-lg:min-h-touch max-lg:min-w-touch rounded-md text-sm flex justify-center items-center cursor-pointer font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2",
         {
           "bg-[var(--color-accent)] text-[var(--color-bg-primary)] hover:bg-[var(--color-accent-hover)] shadow-sm":
             isActive,

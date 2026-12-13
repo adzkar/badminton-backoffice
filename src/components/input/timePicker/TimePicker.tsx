@@ -7,6 +7,7 @@ import { buildHours, buildMinutes, parseTime } from "./timePicker.utility";
 import { TimeColumn } from "./TimeColumn";
 import { TimeTrigger } from "./TimeTrigger";
 
+/** Time picker in a popover. The trigger and option rows use touch-sized hit areas below `lg`. */
 export const TimePicker = (props: TimePickerProps) => {
   const {
     name,

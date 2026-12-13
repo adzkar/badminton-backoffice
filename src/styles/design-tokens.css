@@ -152,10 +152,10 @@
   --max-content-width: 80rem;
   --page-padding: 1.5rem;
 
-  /* Touch target: minimum hit area (WCAG 2.5.5 / Apple HIG) applied below md */
+  /* Touch target: minimum hit area (WCAG 2.5.5 / Apple HIG) applied below lg */
   --touch-target: 2.75rem;
 
-  /* Mobile type scale: used below md so phone text stays readable (>= 14px) */
+  /* Mobile type scale: used below md, and by inputs and small buttons below lg, so text stays readable (>= 14px) */
   --text-mobile-caption: 0.875rem;
   --text-mobile-label: 0.875rem;
   --text-mobile-body: 1rem;

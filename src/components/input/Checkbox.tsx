@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { forwardRef } from "react";
+import { forwardRef, type MouseEvent } from "react";
 import { Paragraph } from "@/components/text/Paragraph";
 
 interface CheckboxProps {
@@ -13,12 +13,14 @@ interface CheckboxProps {
 
 /**
  * Checkbox with optional `label` and `indeterminate` state. Controlled: pass `checked` and
- * `onChecked(nextValue)`. `id` is required.
+ * `onChecked(nextValue)`. `id` is required. Below `lg`, the compact visual box gets a
+ * transparent touch-sized hit area.
  */
 const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, forwardedRef) => {
   const { id, label, onChecked, checked, disabled, indeterminate = false } = props;
 
-  const handleChange = () => {
+  const handleChange = (event: MouseEvent) => {
+    event.stopPropagation();
     if (!disabled) {
       onChecked(!checked);
     }
@@ -32,7 +34,7 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, forwardedRe
     >
       <span
         className={classNames(
-          "w-4 h-4 rounded border flex items-center justify-center transition-colors",
+          "relative w-4 h-4 rounded border flex items-center justify-center transition-colors max-lg:touch-hit-area",
           !disabled && checked && !indeterminate && "bg-indigo-600 border-indigo-600",
           !disabled && indeterminate && "bg-white border-indigo-600",
           !disabled && !checked && !indeterminate && "border-gray-300 bg-white",

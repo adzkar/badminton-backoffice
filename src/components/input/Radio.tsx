@@ -7,7 +7,8 @@ import type { RadioProps } from "./types";
 
 /**
  * Radio group. Controlled: pass `value`, `options` (`RadioOption[]`, each may have a `tooltip`)
- * and `onChange(optionValue)`.
+ * and `onChange(optionValue)`. Below `lg`, each compact visual circle gets a transparent
+ * touch-sized hit area.
  */
 const Radio = forwardRef<HTMLDivElement, RadioProps>((props, forwardedRef) => {
   const {
@@ -59,7 +60,10 @@ const Radio = forwardRef<HTMLDivElement, RadioProps>((props, forwardedRef) => {
         {options.map((option) => (
           <span
             key={option.value}
-            className={classNames("flex items-center gap-2", option.disabled && "opacity-50")}
+            className={classNames(
+              "flex items-center gap-2 max-lg:min-h-touch",
+              option.disabled && "opacity-50",
+            )}
           >
             <input
               type="radio"
@@ -72,7 +76,7 @@ const Radio = forwardRef<HTMLDivElement, RadioProps>((props, forwardedRef) => {
             />
             <span
               className={classNames(
-                "w-4 h-4 rounded-full border flex items-center justify-center transition-colors flex-shrink-0 cursor-pointer",
+                "relative w-4 h-4 rounded-full border flex items-center justify-center transition-colors flex-shrink-0 cursor-pointer max-lg:touch-hit-area",
                 !(disabled || option.disabled) && value === option.value && "border-indigo-600",
                 !(disabled || option.disabled) &&
                   value !== option.value &&
