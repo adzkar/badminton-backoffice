@@ -308,6 +308,14 @@
     font-size: var(--text-xs);
   }
 
+  /* Phones (below md): 44px hit area, and 16px text so iOS does not zoom on focus */
+  @media (max-width: 767.98px) {
+    .input {
+      min-height: var(--touch-target);
+      font-size: var(--text-mobile-body);
+    }
+  }
+
   /* Input with icon */
   .input-wrapper {
     position: relative;

@@ -127,18 +127,23 @@ export const CompleteMatchModal = (props: CompleteMatchModalProps) => {
           )}
         </form.Field>
 
-        <div className="flex gap-3 pt-4 max-md:sticky max-md:bottom-0 max-md:bg-secondary max-md:pb-1">
+        <div className="flex gap-3 pt-4 max-md:flex-wrap max-md:sticky max-md:bottom-0 max-md:bg-secondary max-md:pb-1">
           <Button
             type="button"
             variant="outlined"
             color="other"
             onClick={onClose}
             disabled={isLoading}
-            className="flex-1"
+            className="flex-1 max-md:flex-auto"
           >
             Cancel
           </Button>
-          <Button type="submit" color="primary" isLoading={isLoading} className="flex-1">
+          <Button
+            type="submit"
+            color="primary"
+            isLoading={isLoading}
+            className="flex-1 max-md:flex-auto"
+          >
             Complete Match
           </Button>
         </div>
