@@ -18,7 +18,7 @@ export const TimeTrigger = memo(function TimeTrigger(props: TimeTriggerProps) {
     <div
       id={`timepicker-${name}`}
       className={classNames(
-        "appearance-none flex items-center w-full px-3 py-2 border border-gray-400/65 rounded-md min-h-[38px] max-lg:min-h-touch",
+        "appearance-none flex items-center w-full px-3 py-2 border border-gray-400/65 rounded-md max-lg:min-h-touch",
         "transition-colors",
         disabled ? "bg-gray-100 cursor-not-allowed" : "bg-white cursor-pointer",
         error && "border-red-500",
