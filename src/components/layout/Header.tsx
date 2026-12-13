@@ -68,7 +68,7 @@ export const Header = ({ onMenuToggle, sidebarCollapsed }: HeaderProps) => {
     >
       <div className="flex items-center justify-between h-full px-4 lg:px-6">
         {/* Left section */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 max-md:min-w-0 max-md:flex-1">
           {/* Mobile menu button */}
           <Button
             variant="text"
@@ -89,7 +89,7 @@ export const Header = ({ onMenuToggle, sidebarCollapsed }: HeaderProps) => {
             isLoading={isLoading}
             placeholder="Select tournament"
             prefixIcon={<Icon icon="lucide:trophy" className="w-4 h-4" />}
-            className="w-64"
+            className="w-64 max-md:min-w-0"
             size="sm"
             isSearchable
             onSearch={setTournamentSearch}

@@ -22,7 +22,7 @@ export const Tabs = (props: TabsProps) => {
   return (
     <div
       className={classNames(
-        "flex",
+        "flex max-md:flex-wrap",
         variant === "underline" && "border-b border-[var(--color-border)]",
         variant === "pill" && "bg-[var(--color-bg-tertiary)] p-1 rounded-[var(--radius-md)]",
         className,
@@ -63,7 +63,7 @@ const TabTrigger = ({ tab, isActive, variant, size, fullWidth, onClick }: TabTri
       onClick={onClick}
       className={classNames(
         "inline-flex items-center gap-[var(--space-2)] font-medium whitespace-nowrap cursor-pointer transition-all",
-        "duration-[var(--duration-fast)]",
+        "duration-[var(--duration-fast)] max-md:min-h-touch",
         sizeMap[size],
         fullWidth && "flex-1 justify-center",
         variant === "underline" && [
