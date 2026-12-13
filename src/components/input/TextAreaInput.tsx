@@ -77,7 +77,7 @@ export function TextAreaInput({
             disabled={disabled}
             placeholder={placeholder}
             className={classNames(
-              "input textarea min-h-[40px] max-md:min-h-touch",
+              "input textarea min-h-[40px] max-lg:min-h-touch",
               maxRows ? "overflow-y-auto" : "overflow-hidden",
               error && "border-error",
               success && "border-success",

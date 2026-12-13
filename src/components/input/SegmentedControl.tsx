@@ -85,7 +85,7 @@ export const SegmentedControl = <T extends string | number>(props: SegmentedCont
               }}
               onClick={(event) => handleClick(event, option.value)}
               className={classNames(
-                "flex-1 inline-flex items-center justify-center gap-1.5 font-medium rounded-md transition-all overflow-hidden relative max-md:min-h-touch",
+                "flex-1 inline-flex items-center justify-center gap-1.5 font-medium rounded-md transition-all overflow-hidden relative max-lg:min-h-touch",
                 segmentedControlSize(size),
                 isOptionDisabled ? "cursor-not-allowed" : "cursor-pointer",
                 isSelected

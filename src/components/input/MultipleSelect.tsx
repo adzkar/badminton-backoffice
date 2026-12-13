@@ -53,7 +53,7 @@ const MultipleSelectTrigger = memo(function MultipleSelectTrigger(
       id={`select-${name}`}
       disabled={disabled}
       className={classNames(
-        "relative appearance-none flex items-start w-full px-3 py-2 border border-gray-400/65 rounded-md focus-nd-border-primary text-sm text-left min-h-[38px] max-md:min-h-touch",
+        "relative appearance-none flex items-start w-full px-3 py-2 border border-gray-400/65 rounded-md focus-nd-border-primary text-sm text-left min-h-[38px] max-lg:min-h-touch",
         disabled ? "bg-gray-100 cursor-not-allowed" : "bg-white cursor-pointer",
         isLoading ? "pr-14" : "pr-8",
         prefixIcon ? "pl-9" : "",

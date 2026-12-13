@@ -82,7 +82,7 @@ Background patterns feature subtle geometric overlays:
 
 ### Mobile Type Scale
 
-Used below `md` (768px). Tokens live in `src/styles/design-tokens.css`; desktop keeps the scale above.
+Used below `md` (768px); inputs and small buttons also use it up to `lg` (1024px). Tokens live in `src/styles/design-tokens.css`; desktop keeps the scale above.
 
 | Token                   | Size            | Use                                    |
 | ----------------------- | --------------- | -------------------------------------- |
@@ -241,9 +241,9 @@ Staggered entrance sequence:
 **Touch target**
 
 - Token: `--touch-target` (2.75rem, 44px), also available as `min-h-touch` / `min-w-touch` / `size-touch`.
-- Below `md`, `.btn` (and so `Button`) has a minimum height and width of `--touch-target`. Desktop sizes are unchanged.
-- Below `md`, `.input` (inputs, selects, text areas, date picker) is at least `--touch-target` tall with `--text-mobile-body` text. `Tabs`, `SegmentedControl` and pagination buttons apply `max-md:min-h-touch`.
-- `.btn` sets a fixed minimum width below `md`, so a `flex-1` button can clip its label. In side-by-side footers use `max-md:flex-wrap` on the row and `max-md:flex-auto` on the buttons.
+- Below `lg` (phones and tablets), `.btn` (and so `Button`) has a minimum height and width of `--touch-target`. Desktop sizes are unchanged.
+- Below `lg`, `.input` (inputs, selects, text areas, date picker) is at least `--touch-target` tall with `--text-mobile-body` text. `Tabs`, `SegmentedControl` and pagination buttons apply `max-lg:min-h-touch`.
+- `.btn` sets a fixed minimum width below `lg`, so a `flex-1` button can clip its label. In side-by-side footers use `max-md:flex-wrap` on the row and `max-md:flex-auto` on the buttons.
 - Use the token for any other tappable control on event-day screens instead of one-off sizes.
 
 ### Cards

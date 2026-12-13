@@ -63,7 +63,7 @@ const TabTrigger = ({ tab, isActive, variant, size, fullWidth, onClick }: TabTri
       onClick={onClick}
       className={classNames(
         "inline-flex items-center gap-[var(--space-2)] font-medium whitespace-nowrap cursor-pointer transition-all",
-        "duration-[var(--duration-fast)] max-md:min-h-touch",
+        "duration-[var(--duration-fast)] max-lg:min-h-touch",
         sizeMap[size],
         fullWidth && "flex-1 justify-center",
         variant === "underline" && [
