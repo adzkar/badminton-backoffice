@@ -9,6 +9,7 @@ import { Caption } from "@/components/text/Caption";
  * pass `value` and `onChange` (receives the change event). Show validation text with `error`
  * (typically from `FormValidator`), helper text with `message`. Wraps a native `<input>`; the
  * ref is forwarded. Pass `inputMode="numeric"` for score-like fields so phones show the number pad. `PasswordInput` and `SearchInput` build on it.
+ * Clickable prefix/suffix icons expand to the touch target below `lg` without enlarging the visible icon.
  *
  * @example
  * <Input name="name" label="Name" value={value} onChange={(e) => setValue(e.target.value)} error={error} />
@@ -94,7 +95,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             <span
               onClick={disabled ? undefined : onPrefixIconClick}
               className={classNames(
-                "absolute left-3 inline-flex items-center text-tertiary",
+                "absolute left-3 inline-flex items-center justify-center text-tertiary max-lg:touch-hit-area",
                 disabled || !onPrefixIconClick
                   ? "cursor-not-allowed pointer-events-none text-muted"
                   : "cursor-pointer hover:text-secondary",
@@ -119,7 +120,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             <span
               onClick={disabled ? undefined : onSuffixIconClick}
               className={classNames(
-                "absolute right-4 inline-flex items-center text-tertiary",
+                "absolute right-4 inline-flex items-center justify-center text-tertiary max-lg:touch-hit-area",
                 disabled || !onSuffixIconClick
                   ? "cursor-not-allowed pointer-events-none text-muted"
                   : "cursor-pointer hover:text-secondary",

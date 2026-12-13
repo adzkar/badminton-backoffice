@@ -63,7 +63,7 @@ const SelectTrigger = memo(function SelectTrigger(props: SelectTriggerProps) {
             }
           }}
           className={classNames(
-            "absolute left-3 inline-flex items-center text-tertiary",
+            "absolute left-3 inline-flex items-center justify-center text-tertiary max-lg:touch-hit-area",
             disabled || !onPrefixIconClick
               ? "cursor-not-allowed pointer-events-none text-muted"
               : "cursor-pointer hover:text-secondary",
@@ -121,7 +121,8 @@ const SelectTrigger = memo(function SelectTrigger(props: SelectTriggerProps) {
  * Single-select dropdown built on `Popover`. Controlled: pass `value`, `options` and `onChange`.
  * Supports search (`isSearchable` + `onSearch`) and infinite loading
  * (`onLoadMore`, `hasMore`, `isLoadingMore`; see `docs/select-infinite-scroll.md`).
- * Show validation text with `error`.
+ * Show validation text with `error`. Option rows and nested expand chevrons use touch-sized
+ * hit areas below `lg`.
  *
  * @example
  * <Select name="court" label="Court" value={courtId} options={options} onChange={setCourtId} />
@@ -373,7 +374,7 @@ function SelectItem<T>(props: SelectItemProps<T>) {
     >
       <div
         className={classNames(
-          "w-full px-3 py-2 text-left transition-colors rounded-md flex items-center justify-between",
+          "w-full px-3 py-2 text-left transition-colors rounded-md flex items-center justify-between max-lg:min-h-touch",
           option.disabled ? "cursor-not-allowed" : "hover:bg-tertiary cursor-pointer",
           isSelected && "bg-accent/10 text-accent",
           !isSelected && !option.disabled && "text-primary",
@@ -400,7 +401,7 @@ function SelectItem<T>(props: SelectItemProps<T>) {
         </span>
 
         {hasSubMenu && (
-          <div className="rounded-full hover:bg-tertiary w-[20px] h-[20px] flex items-center justify-center">
+          <div className="relative rounded-full hover:bg-tertiary w-[20px] h-[20px] flex items-center justify-center max-lg:touch-hit-area">
             <svg
               className={classNames("w-4 h-4 transition-transform", isOpen ? "" : "rotate-180")}
               fill="none"

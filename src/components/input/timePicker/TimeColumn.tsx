@@ -34,7 +34,7 @@ export const TimeColumn = memo(function TimeColumn(props: TimeColumnProps) {
               data-selected={isSelected}
               onClick={() => onSelect(item)}
               className={classNames(
-                "w-full px-2 py-1.5 rounded-md text-sm text-center transition-colors",
+                "w-full px-2 py-1.5 rounded-md text-sm text-center transition-colors max-lg:min-h-touch",
                 isSelected
                   ? "bg-indigo-100 text-indigo-700 font-medium"
                   : "text-gray-800 hover:bg-indigo-50",

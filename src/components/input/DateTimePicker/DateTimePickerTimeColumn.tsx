@@ -35,7 +35,7 @@ export const DateTimePickerTimeColumn = memo(function DateTimePickerTimeColumn(
               data-selected={isSelected}
               onClick={() => onSelect(item)}
               className={classNames(
-                "w-full px-2 py-1.5 rounded-md text-sm text-center transition-colors",
+                "w-full px-2 py-1.5 rounded-md text-sm text-center transition-colors max-lg:min-h-touch",
                 isSelected
                   ? "bg-accent/10 text-accent font-medium"
                   : "text-primary hover:bg-tertiary",

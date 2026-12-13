@@ -71,7 +71,7 @@ const MultipleSelectTrigger = memo(function MultipleSelectTrigger(
             }
           }}
           className={classNames(
-            "absolute left-3 inline-flex items-center text-gray-500",
+            "absolute left-3 inline-flex items-center justify-center text-gray-500 max-lg:touch-hit-area",
             disabled || !onPrefixIconClick
               ? "cursor-not-allowed pointer-events-none text-gray-400"
               : "cursor-pointer",
@@ -138,7 +138,7 @@ function SelectAllItem({ state, onClick, size = "md", maxReached }: SelectAllIte
     <div
       onClick={maxReached ? undefined : onClick}
       className={classNames(
-        "w-full px-3 py-2 text-left transition-colors rounded-md flex items-center gap-2",
+        "w-full px-3 py-2 text-left transition-colors rounded-md flex items-center gap-2 max-lg:min-h-touch",
         maxReached ? "cursor-not-allowed opacity-40" : "hover:bg-indigo-50 cursor-pointer",
         size === "sm" ? "text-xs" : "text-sm",
       )}
@@ -178,7 +178,8 @@ function SelectAllItem({ state, onClick, size = "md", maxReached }: SelectAllIte
 /**
  * Multi-select dropdown with a "Select all" row, optional search and `maxSelected`, and infinite
  * loading (`onLoadMore`). Controlled: pass `value` (array), `options` and `onChange`.
- * Same field props as `Select` (`label`, `error`, `message`, `direction`).
+ * Same field props as `Select` (`label`, `error`, `message`, `direction`). Option rows and nested
+ * expand chevrons use touch-sized hit areas below `lg`.
  */
 export function MultipleSelect<T = string>(props: MultipleSelectProps<T>) {
   const {
@@ -465,7 +466,7 @@ function MultipleSelectItem<T>({ handleSelect, option, size, value }: MultipleSe
     <div onClick={onChecked} data-selected={isSelected}>
       <div
         className={classNames(
-          "w-full px-3 py-2 text-left transition-colors rounded-md flex items-center justify-between gap-2",
+          "w-full px-3 py-2 text-left transition-colors rounded-md flex items-center justify-between gap-2 max-lg:min-h-touch",
           option.disabled
             ? "cursor-disabled"
             : hasSubMenu
@@ -499,7 +500,7 @@ function MultipleSelectItem<T>({ handleSelect, option, size, value }: MultipleSe
         </span>
 
         {hasSubMenu && (
-          <div className="cursor-pointer rounded-full hover:bg-indigo-50 w-[20px] h-[20px] flex items-center justify-center">
+          <div className="relative cursor-pointer rounded-full hover:bg-indigo-50 w-[20px] h-[20px] flex items-center justify-center max-lg:touch-hit-area">
             <svg
               className={classNames("w-4 h-4 transition-transform", isOpen ? "" : "rotate-180")}
               fill="none"
