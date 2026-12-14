@@ -31,6 +31,7 @@ interface SelectTriggerProps {
   className?: string;
   size?: "sm" | "md";
   selectedIcon?: React.ReactNode;
+  valueId: string;
 }
 
 const SelectTrigger = memo(function SelectTrigger(props: SelectTriggerProps) {
@@ -48,6 +49,7 @@ const SelectTrigger = memo(function SelectTrigger(props: SelectTriggerProps) {
     size = "md",
     className,
     selectedIcon,
+    valueId,
   } = props;
 
   return (
@@ -90,6 +92,7 @@ const SelectTrigger = memo(function SelectTrigger(props: SelectTriggerProps) {
         )}
 
         <span
+          id={valueId}
           className={classNames(
             "flex-1 min-w-0 block truncate",
             !selectedLabel && "text-muted",
@@ -131,6 +134,7 @@ const SelectTrigger = memo(function SelectTrigger(props: SelectTriggerProps) {
 /**
  * Single-select dropdown built on `Popover`. Controlled: pass `value`, `options` and `onChange`.
  * Arrow keys move the active option, Enter selects and Escape returns to the trigger.
+ * The trigger exposes the label plus the selected value as its accessible name.
  * Supports search (`isSearchable` + `onSearch`) and infinite loading
  * (`onLoadMore`, `hasMore`, `isLoadingMore`; see `docs/select-infinite-scroll.md`).
  * Show validation text with `error`. Option rows and nested expand chevrons use touch-sized
@@ -171,6 +175,8 @@ export function Select<T = string>(props: SelectProps<T>) {
   const listRef = useRef<HTMLDivElement>(null);
   const uid = useId();
   const triggerId = `select-${name}-${uid}`;
+  const labelId = `label-${uid}`;
+  const valueId = `${triggerId}-value`;
   const listId = `list-${uid}`;
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [active, setActive] = useState<string>();
@@ -305,10 +311,10 @@ export function Select<T = string>(props: SelectProps<T>) {
         className,
       )}
     >
-      {label && (
+      {label ? (
         <label
           htmlFor={triggerId}
-          id={`label-${uid}`}
+          id={labelId}
           className={classNames(
             "block text-secondary",
             direction === "row" ? "flex items-center flex-shrink-0 text-sm w-32" : "text-xs mb-1",
@@ -323,6 +329,10 @@ export function Select<T = string>(props: SelectProps<T>) {
           )}
           {label}
         </label>
+      ) : (
+        <span id={labelId} className="sr-only">
+          {accessibleName}
+        </span>
       )}
       <div
         onKeyDown={handleKey}
@@ -337,8 +347,7 @@ export function Select<T = string>(props: SelectProps<T>) {
               attributes={{
                 ref: triggerRef,
                 role: "combobox",
-                "aria-labelledby": label ? `label-${uid}` : undefined,
-                "aria-label": accessibleName,
+                "aria-labelledby": `${labelId} ${valueId}`,
                 "aria-required": required,
                 "aria-expanded": isOpen,
                 "aria-controls": isOpen ? listId : undefined,
@@ -354,6 +363,7 @@ export function Select<T = string>(props: SelectProps<T>) {
               selectedIcon={selectedOption?.icon}
               placeholder={displayPlaceholder}
               size={size}
+              valueId={valueId}
             />
           }
           position="bottom"
