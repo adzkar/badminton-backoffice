@@ -30,12 +30,14 @@ interface PopoverProps {
   onOpenChange?: (isOpen: boolean) => void;
   ariaLabel?: string;
   fullWidth?: boolean;
+  listbox?: boolean;
 }
 
 /**
  * Floating panel anchored to a `trigger`, rendered in a portal. It flips to the opposite side
  * when clipped by the viewport and closes on outside click unless `closeOnClickOutside` is false.
  * Uncontrolled by default; pass `isOpen` + `onOpenChange` to control it. `id` must be unique.
+ * Portals stay inside the owning modal. Set listbox when the trigger and options own their ARIA roles.
  * Backs `Select`, the date/time pickers and the sidebar; use it for menus and dropdown content.
  */
 export function Popover({
@@ -51,6 +53,7 @@ export function Popover({
   triggerClassName = "",
   ariaLabel,
   fullWidth = false,
+  listbox = false,
 }: PopoverProps) {
   const [isOpenState, setIsOpenState] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -102,27 +105,8 @@ export function Popover({
     };
   }, [isOpen, fullWidth, position]);
 
-  const handleToggle = () => {
-    if (isOpen) {
-      // Closing - trigger exit animation
-      setIsExiting(true);
-      setTimeout(() => {
-        setIsExiting(false);
-        if (!isControlled) {
-          setIsOpenState(false);
-        }
-        onOpenChange?.(false);
-      }, POPOVER_DURATION);
-    } else {
-      // Opening
-      if (!isControlled) {
-        setIsOpenState(true);
-      }
-      onOpenChange?.(true);
-    }
-  };
-
   const closePopover = useCallback(() => {
+    if (isExiting) return;
     setIsExiting(true);
     setTimeout(() => {
       setIsExiting(false);
@@ -131,7 +115,13 @@ export function Popover({
       }
       onOpenChange?.(false);
     }, POPOVER_DURATION);
-  }, [isControlled, onOpenChange]);
+  }, [isControlled, onOpenChange, isExiting]);
+
+  const handleToggle = () => {
+    if (isOpen) return closePopover();
+    if (!isControlled) setIsOpenState(true);
+    onOpenChange?.(true);
+  };
 
   useEffect(() => {
     if (!closeOnClickOutside || !isOpen) return;
@@ -161,8 +151,8 @@ export function Popover({
       const isClickInsideTrigger = triggerRef.current?.contains(target);
 
       // Find if clicked popover's trigger is inside current popover
-      const clickedPopoverTrigger = document.querySelector(
-        `[aria-controls="${clickedPopover.id}"]`,
+      const clickedPopoverTrigger = document.getElementById(
+        clickedPopover.id.replace(/^popover-content-/, "popover-trigger-"),
       );
       const isChildPopoverTrigger =
         clickedPopoverTrigger && popoverRef.current?.contains(clickedPopoverTrigger);
@@ -182,7 +172,13 @@ export function Popover({
   // Close popover when pressing Escape key
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && isOpen) {
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || !isOpen) return;
+      const scope = Array.from(document.querySelectorAll("[data-modal-root]")).at(-1) ?? document;
+      if (Array.from(scope.querySelectorAll("[data-popover]")).at(-1) !== popoverRef.current)
+        return;
+      event.preventDefault();
+      if (!event.repeat) {
+        triggerRef.current?.querySelector<HTMLElement>("button, input, [tabindex]")?.focus();
         closePopover();
       }
     };
@@ -198,11 +194,11 @@ export function Popover({
         id={id ? `popover-trigger-${id}` : undefined}
         onClick={handleToggle}
         className={classNames("cursor-pointer flex", triggerClassName)}
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
-        aria-controls={isOpen ? `popover-content-${id}` : undefined}
+        aria-haspopup={listbox ? undefined : "dialog"}
+        aria-expanded={listbox ? undefined : isOpen}
+        aria-controls={!listbox && isOpen ? `popover-content-${id}` : undefined}
         aria-label={ariaLabel}
-        role="button"
+        role={listbox ? undefined : "button"}
       >
         {trigger}
       </div>
@@ -212,8 +208,8 @@ export function Popover({
           <div
             id={`popover-content-${id}`}
             ref={popoverRef}
-            role="dialog"
-            aria-modal="true"
+            data-popover=""
+            role={listbox ? undefined : "dialog"}
             aria-label={ariaLabel}
             style={{
               position: "fixed",
@@ -244,7 +240,7 @@ export function Popover({
           >
             <div className="p-2">{children}</div>
           </div>,
-          document.body,
+          triggerRef.current?.closest("[data-modal-root]") ?? document.body,
         )}
     </div>
   );

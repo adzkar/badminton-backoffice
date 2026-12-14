@@ -39,6 +39,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     className,
     wrapperClassName,
     step,
+    inputAttributes,
   },
   ref,
 ) {
@@ -67,6 +68,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       <div className={direction === "row" ? "flex-1" : ""}>
         <div className="relative flex items-center">
           <input
+            {...inputAttributes}
             ref={ref}
             id={name}
             name={name}

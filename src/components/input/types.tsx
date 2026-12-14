@@ -8,6 +8,15 @@ import type {
 } from "react";
 
 export interface InputProps {
+  inputAttributes?: Pick<
+    HTMLAttributes<HTMLInputElement>,
+    | "role"
+    | "aria-label"
+    | "aria-controls"
+    | "aria-expanded"
+    | "aria-activedescendant"
+    | "aria-autocomplete"
+  >;
   label?: string;
   placeholder?: string;
   name: string;

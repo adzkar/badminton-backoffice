@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useId, useRef, useState, type ReactNode } from "react";
 import classNames from "classnames";
 import { Icon } from "@iconify/react";
 import "./index.css";
@@ -20,9 +20,11 @@ const DIALOG_DURATION = 150; // ms — should match --dialog-duration
 /**
  * Modal dialog rendered in a portal, used for every create/update/delete/detail form
  * and confirmation. Closing plays a ~150 ms exit animation, then calls `onClose`.
- * Clicking outside closes it unless `disableClickOutside` is set (set it on forms
+ * Escape and outside clicks close it only with onClose and unless `disableClickOutside` is set (set it on forms
  * with unsaved input).
  *
+ * Focus starts on the dialog container so no action is armed, stays in the top dialog,
+ * including its popovers, and returns to the opener.
  * The panel is capped at `100vw - 2rem`; below `md` it fills that width and ignores
  * `min-w-*`/`w-*` from `className`. From `md` up, caller widths apply unchanged.
  *
@@ -40,55 +42,87 @@ export function Dialog({
   className = "",
   disableClickOutside = false,
 }: DialogProps) {
+  const titleId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
 
   const [isExiting, setIsExiting] = useState(false);
 
   const handleClose = useCallback(() => {
+    if (!onClose || isExiting) return;
     setIsExiting(true);
     setTimeout(() => {
       setIsExiting(false);
       onClose?.();
     }, DIALOG_DURATION);
-  }, [onClose]);
+  }, [onClose, isExiting]);
 
-  useEffect(() => {
-    const onClickOutside = () => {
-      if (!disableClickOutside) handleClose();
+  const visible = isOpen || isExiting;
+  useLayoutEffect(() => {
+    const root = containerRef.current;
+    if (!visible || !root) return;
+    const opener = document.activeElement;
+    const controls = () =>
+      Array.from(
+        root.querySelectorAll<HTMLElement>(
+          "button, input, select, textarea, a[href], [tabindex], [contenteditable=true]",
+        ),
+      ).filter(
+        (el) =>
+          el.tabIndex >= 0 &&
+          !el.matches(":disabled") &&
+          el.getClientRects().length &&
+          !el.closest("[inert]"),
+      );
+    const top = () => Array.from(document.querySelectorAll("[data-modal-root]")).at(-1) === root;
+    const focusRoot = () => root.focus();
+    const contain = (event: FocusEvent) => {
+      if (top() && !root.contains(event.target as Node)) focusRoot();
     };
-
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as Node;
-
-      // Ignore clicks on popovers (they're portaled siblings, not children)
-      const clickedInsidePopover = (target as Element).closest('[id^="popover-content-"]');
-      if (clickedInsidePopover) {
-        return;
-      }
-
-      // Ignore click inside another opened dialog (they're portaled siblings, not children)
-      const clickedInsideDialog = (target as Element).closest('[role="dialog"]');
-      if (clickedInsideDialog) {
-        return;
-      }
-
-      // Check if click is outside the dialog container
-      if (containerRef.current && !containerRef.current.contains(target)) {
-        onClickOutside();
+    const wrap = (event: KeyboardEvent) => {
+      if (!top() || event.key !== "Tab" || event.defaultPrevented) return;
+      const items = controls();
+      const first = items[0] ?? root;
+      const last = items.at(-1) ?? root;
+      if (
+        !items.includes(document.activeElement as HTMLElement) ||
+        document.activeElement === (event.shiftKey ? first : last)
+      ) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
       }
     };
-
-    document.addEventListener("mousedown", handleClickOutside);
-
+    if (top()) focusRoot();
+    document.addEventListener("focusin", contain);
+    document.addEventListener("keydown", wrap);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("focusin", contain);
+      document.removeEventListener("keydown", wrap);
+      if (
+        (top() || document.activeElement === document.body) &&
+        opener instanceof HTMLElement &&
+        opener.isConnected
+      )
+        opener.focus();
     };
-  }, [disableClickOutside, handleClose]);
+  }, [visible]);
 
   if (!isOpen && !isExiting) return null;
 
   return createPortal(
     <div
+      ref={containerRef}
+      data-modal-root=""
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      tabIndex={-1}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing)
+          return;
+        if (containerRef.current?.querySelector("[data-popover]")) return;
+        event.stopPropagation();
+        if (!disableClickOutside && !event.repeat) handleClose();
+      }}
       className="fixed inset-0 overflow-y-auto flex justify-center"
       style={{ zIndex: "var(--z-modal)" }}
     >
@@ -97,10 +131,13 @@ export function Dialog({
           "fixed inset-0 bg-black",
           isExiting ? "dialog-backdrop-out" : "dialog-backdrop",
         )}
+        onMouseDown={() => {
+          if (!disableClickOutside) handleClose();
+        }}
         aria-hidden="true"
       />
 
-      <div ref={containerRef} className={containerClassName}>
+      <div className={containerClassName}>
         <div
           className={classNames(
             "relative rounded-xl bg-secondary text-left shadow-xl p-6 sm:mt-40 mt-16 border border-default",
@@ -110,12 +147,9 @@ export function Dialog({
             isExiting ? "dialog-panel-out" : "dialog-panel",
             className,
           )}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-headline"
         >
           <div className="flex items-center justify-between mb-4">
-            <Subtitle className="leading-6" id="modal-headline">
+            <Subtitle className="leading-6" id={titleId}>
               {title}
             </Subtitle>
             {!!onClose && (
