@@ -58,7 +58,7 @@ function CourtStatusRow({ court }: { court: CourtStatusItem }) {
 
 function LoadingSkeleton() {
   return (
-    <div className="card space-y-3">
+    <div className="card space-y-3 p-6">
       {Array.from({ length: 3 }).map((_, i) => (
         <div key={i}>
           {i > 0 && <div className="divider mb-3" />}
@@ -121,9 +121,9 @@ export function DashboardCourtStatus() {
       {isLoading ? (
         <LoadingSkeleton />
       ) : courts.length === 0 ? (
-        <div className="card py-8 text-center text-secondary">No courts configured</div>
+        <div className="card px-6 py-8 text-center text-secondary">No courts configured</div>
       ) : (
-        <div className="card space-y-3">
+        <div className="card space-y-3 p-6">
           {courts.map((court, index) => (
             <div key={court.id}>
               {index > 0 && <div className="divider" />}
