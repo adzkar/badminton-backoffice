@@ -10,6 +10,7 @@ import { ScheduleMatchCard } from "./ScheduleMatchCard";
 import { useMatchActions } from "./useMatchActions";
 import type { MatchListItem } from "@/types/matches";
 import { compareCourtName } from "@/utils/court";
+import { intlFormatDate } from "@/utils/date";
 
 interface ScheduleCourtViewProps {
   phaseId: string;
@@ -33,8 +34,8 @@ function formatSlotLabel(date: Date): string {
 }
 
 /**
- * One phase's schedule by court. From `lg` up it is a time × court grid; below `lg` it shows
- * one court at a time (court buttons, then that court's matches in time order) so phones and
+ * One phase's schedule by court. From `lg` up it is a time × court grid with local date
+ * headings. Below `lg` it shows one court at a time with dates on the cards, so phones and
  * tablets never scroll sideways. Both list the courts that have scheduled matches.
  *
  * The picked court is kept by id, so a background refetch keeps it; if it leaves the data,
@@ -204,13 +205,18 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
                 </div>
               ))}
 
-              {/* Time slot rows */}
-              {slots.map((slot) => {
+              {slots.map((slot, index) => {
                 const sk = slotKey(slot);
                 const slotMatches = slotMatchMap[sk] ?? {};
+                const startsDay = slot.toDateString() !== slots[index - 1]?.toDateString();
 
                 return (
                   <Fragment key={`time-${sk}`}>
+                    {startsDay && (
+                      <h2 className="col-span-full border-b border-default bg-tertiary px-3 py-2 text-sm font-semibold">
+                        {intlFormatDate(slot, "en")}
+                      </h2>
+                    )}
                     <div
                       className="border-b border-r border-[var(--color-border)] px-2 py-2 text-xs text-[var(--color-text-tertiary)] flex items-start"
                       style={{ minHeight: `${SLOT_HEIGHT_PX}px` }}
