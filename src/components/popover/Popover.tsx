@@ -151,8 +151,8 @@ export function Popover({
       const isClickInsideTrigger = triggerRef.current?.contains(target);
 
       // Find if clicked popover's trigger is inside current popover
-      const clickedPopoverTrigger = document.querySelector(
-        `[aria-controls="${clickedPopover.id}"]`,
+      const clickedPopoverTrigger = document.getElementById(
+        clickedPopover.id.replace(/^popover-content-/, "popover-trigger-"),
       );
       const isChildPopoverTrigger =
         clickedPopoverTrigger && popoverRef.current?.contains(clickedPopoverTrigger);
