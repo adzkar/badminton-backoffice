@@ -175,7 +175,6 @@ export const useMatchActions = ({
 
   const { data: playerPairsData } = useGetPlayerPairs(tournamentId, { all: true });
 
-  const startMutation = useStartMatch(tournamentId);
   const completeMutation = useCompleteMatch(tournamentId);
   const walkoverMutation = useWalkoverMatch(tournamentId);
   const correctScoreMutation = useCorrectScore(tournamentId);
@@ -187,6 +186,9 @@ export const useMatchActions = ({
 
   const refreshMatches = () =>
     queryClient.invalidateQueries({ queryKey: ["tournaments", tournamentId, "matches"] });
+
+  // Refetching in the hook's `onSettled` keeps Start pending until the card has changed.
+  const startMutation = useStartMatch(tournamentId, { onSettled: refreshMatches });
 
   const succeed = (message: string) => alert({ message, severity: "success" });
 
@@ -210,7 +212,6 @@ export const useMatchActions = ({
     if (startMutation.isPending) return;
     startMutation.mutate(matchId, {
       onSuccess: () => succeed("Match started"),
-      onSettled: refreshMatches,
     });
   };
 
