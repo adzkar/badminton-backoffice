@@ -5,6 +5,7 @@ import { useAlert } from "@/hooks/useAlert";
 import { useQueryClient } from "@tanstack/react-query";
 import type { UpdateUserRequest } from "@/types/users";
 import { useGetUser } from "@/services/users";
+import { queryKeys as authQueryKeys } from "@/services/auth";
 import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
 import { ROLE_NAME_TO_ID } from "@/constants/user";
 
@@ -66,6 +67,7 @@ const UpdateUserContent = (props: UpdateUserContentProps) => {
               severity: "success",
             });
             queryClient.invalidateQueries({ queryKey: ["users", "list"] });
+            queryClient.invalidateQueries({ queryKey: authQueryKeys.getProfile() });
             onClose();
           },
         },

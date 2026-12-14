@@ -3,7 +3,6 @@ import { Dialog } from "@/components/dialog/Dialog";
 import { useAlert } from "@/hooks/useAlert";
 import { useDeleteRound } from "@/services/rounds";
 import { useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/services/rounds";
 
 interface DeleteRoundProps {
   isOpen: boolean;
@@ -28,7 +27,7 @@ export const DeleteRound = (props: DeleteRoundProps) => {
             severity: "success",
           });
           queryClient.invalidateQueries({
-            queryKey: queryKeys.getRounds(phaseId),
+            queryKey: ["phases", phaseId, "rounds", "list"],
           });
           onClose();
         },

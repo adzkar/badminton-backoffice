@@ -3,7 +3,6 @@ import { PhaseForm } from "./PhaseForm";
 import { useUpdatePhase, useGetPhase } from "@/services/phases";
 import { useAlert } from "@/hooks/useAlert";
 import { useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/services/phases";
 import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
 import type { UpdatePhaseRequest } from "@/types/phases";
 
@@ -63,7 +62,9 @@ const UpdatePhaseContent = (props: UpdatePhaseContentProps) => {
               message: "Phase updated successfully",
               severity: "success",
             });
-            queryClient.invalidateQueries({ queryKey: queryKeys.getPhases(tournamentId) });
+            queryClient.invalidateQueries({
+              queryKey: ["tournaments", tournamentId, "phases", "list"],
+            });
             onClose();
           },
         },

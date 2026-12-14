@@ -101,6 +101,7 @@ export function MatchesPage() {
       queryClient.invalidateQueries({
         queryKey: ["tournaments", tournamentId, "matches", "list"],
       });
+      queryClient.invalidateQueries({ queryKey: ["phases", activePhaseId, "rounds", "list"] });
     } catch {
       // Shown by the global MutationCache handler.
     }

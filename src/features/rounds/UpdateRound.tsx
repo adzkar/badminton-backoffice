@@ -3,7 +3,6 @@ import { RoundForm } from "./RoundForm";
 import { useUpdateRound, useGetRound } from "@/services/rounds";
 import { useAlert } from "@/hooks/useAlert";
 import { useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/services/rounds";
 import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
 import type { UpdateRoundRequest } from "@/types/rounds";
 
@@ -63,7 +62,7 @@ const UpdateRoundContent = (props: UpdateRoundContentProps) => {
               severity: "success",
             });
             queryClient.invalidateQueries({
-              queryKey: queryKeys.getRounds(phaseId),
+              queryKey: ["phases", phaseId, "rounds", "list"],
             });
             onClose();
           },
