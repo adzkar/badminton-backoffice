@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Chip } from "@/components/chip/Chip";
 import { useGetCourts } from "@/services/courts";
 import { useGetMatches } from "@/services/matches";
+import { compareCourtName } from "@/utils/court";
 import { formatPairLabel } from "@/utils/pair";
 
 /** Shared with `DashboardPage` so its "Last updated" label reads the same cache entries. */
@@ -57,7 +58,7 @@ function CourtStatusRow({ court }: { court: CourtStatusItem }) {
 
 function LoadingSkeleton() {
   return (
-    <div className="card space-y-3">
+    <div className="card space-y-3 p-6">
       {Array.from({ length: 3 }).map((_, i) => (
         <div key={i}>
           {i > 0 && <div className="divider mb-3" />}
@@ -102,7 +103,7 @@ export function DashboardCourtStatus() {
       }
     }
 
-    return courtItems.map((court) => {
+    return [...courtItems].sort(compareCourtName).map((court) => {
       if (court.deleted_at) {
         return { id: court.id, name: court.name, status: "maintenance" as const };
       }
@@ -120,9 +121,9 @@ export function DashboardCourtStatus() {
       {isLoading ? (
         <LoadingSkeleton />
       ) : courts.length === 0 ? (
-        <div className="card py-8 text-center text-secondary">No courts configured</div>
+        <div className="card px-6 py-8 text-center text-secondary">No courts configured</div>
       ) : (
-        <div className="card space-y-3">
+        <div className="card space-y-3 p-6">
           {courts.map((court, index) => (
             <div key={court.id}>
               {index > 0 && <div className="divider" />}

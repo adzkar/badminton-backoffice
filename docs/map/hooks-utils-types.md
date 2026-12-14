@@ -20,6 +20,7 @@
 | `alertEmitter.ts` | `emitAlert`, `subscribeAlerts` | Lets non-React code (TanStack cache handlers) raise a toast. `AlertProvider` subscribes. |
 | `form.ts` | `validator(value, rules, options)`, `passwordValidator` | Returns the first failing rule key. `minLength`/`maxLength` do nothing without `options`. `PASSWORD_LEN_MIN` is 12 in `constants/user.ts` (matches the API). |
 | `table.ts` | `dataSourceFormatter(data, idKey)` | Adds the `key` that `Table` needs. |
+| `court.ts` | `compareCourtName` | Natural name order for court lists; the API returns courts by id. |
 | `date.ts` | many date helpers (`formatDate`, `formatDateRange`, `getStartOfDay`, `addDays`, `formatDuration`, ...) | No date library; plain `Date` helpers. |
 | `string.ts` | `getInitials`, `formatCurrency` | |
 | `pair.ts` | `formatPairLabel` | Compact nullable-safe `Player 1 / Player 2` labels for match UI. |

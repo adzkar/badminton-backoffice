@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/loadingAnimation/Skeleton";
 import { ScheduleMatchCard } from "./ScheduleMatchCard";
 import { useMatchActions } from "./useMatchActions";
 import type { MatchListItem } from "@/types/matches";
+import { compareCourtName } from "@/utils/court";
 
 interface ScheduleCourtViewProps {
   phaseId: string;
@@ -86,12 +87,6 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
     const allSlots: Date[] = uniqueTimes.map((t) => new Date(t));
 
     const usedCourtIds = Array.from(new Set(scheduledMatches.map((m) => m.court!.id)));
-    const allCourtIds = courts.map((c) => c.id);
-    const sortedCourtIds = allCourtIds.filter((id) => usedCourtIds.includes(id));
-    usedCourtIds.forEach((id) => {
-      if (!sortedCourtIds.includes(id)) sortedCourtIds.push(id);
-    });
-
     const cMap: Record<string, string> = {};
     for (const c of courts) {
       cMap[c.id] = c.name;
@@ -101,6 +96,9 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
         cMap[m.court.id] = m.court.name;
       }
     }
+    const sortedCourtIds = usedCourtIds.sort((a, b) =>
+      compareCourtName({ name: cMap[a] }, { name: cMap[b] }),
+    );
 
     const smMap: Record<string, Record<string, MatchListItem[]>> = {};
     for (const m of scheduledMatches) {
