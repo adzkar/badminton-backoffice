@@ -53,7 +53,7 @@ Shared plumbing: `utils.ts` (`handleResponse` throws `ApiError`; `getAuthHeaders
 | `matches` | `useGetMatches` | query | GET | `matchEndpoints.list` | `tournamentId: string, query?: ListMatchesQuery, options?: { live?: boolean }` (`live`: polls every `EVENT_DAY_REFETCH_MS`, keeps previous data on key change) |
 | `matches` | `useResetMatch` | mutation | POST | `matchEndpoints.reset` | `tournamentId: string` |
 | `matches` | `useSeedMatch` | mutation | POST | `matchEndpoints.seed` | `tournamentId: string` |
-| `matches` | `useStartMatch` | mutation | POST | `matchEndpoints.start` | `tournamentId: string` |
+| `matches` | `useStartMatch` | mutation | POST | `matchEndpoints.start` | `tournamentId: string, options?: { onSettled?: () => unknown }` |
 | `matches` | `useUnseedMatchA` | mutation | DELETE | `matchEndpoints.unseedA` | `tournamentId: string` |
 | `matches` | `useUnseedMatchB` | mutation | DELETE | `matchEndpoints.unseedB` | `tournamentId: string` |
 | `matches` | `useUpdateMatch` | mutation | PATCH | `matchEndpoints.update` | `tournamentId: string` |
