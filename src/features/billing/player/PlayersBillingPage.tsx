@@ -6,7 +6,7 @@ import { useGetPlayers } from "@/services/players";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
 import { Button } from "@/components/button/Button";
-import type { TableColumn } from "@/components/table/type";
+import type { TableColumn, TableCardLayout } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
 import { useDebounce } from "@/hooks/useDebounce";
 import { dataSourceFormatter } from "@/utils/table";
@@ -17,6 +17,9 @@ type PlayerDataSource = InitRecordType & Player;
 
 /**
  * List of players with entry to each player's billing.
+ *
+ * Below `lg` rows render as cards (Table `cardLayout`): player, community and a View Billing button.
+ * The phone number is shown in the table only.
  *
  * Route: `/billing/players/` (see `docs/map/routes.md`).
  * Services: `billing`, `matches`, `players`.
@@ -44,6 +47,9 @@ export function PlayersBillingPage() {
 
   const total = playersData?.data.total ?? 0;
 
+  const viewBilling = (playerId: string) =>
+    navigate({ to: "/billing/players/$playerId", params: { playerId } });
+
   const playerColumns: TableColumn<PlayerDataSource>[] = [
     {
       label: "Name",
@@ -69,12 +75,7 @@ export function PlayersBillingPage() {
             color="primary"
             size="small"
             icon={<Icon icon="lucide:receipt" className="w-4 h-4" />}
-            onClick={() =>
-              navigate({
-                to: "/billing/players/$playerId",
-                params: { playerId: r.id },
-              })
-            }
+            onClick={() => viewBilling(r.id)}
           >
             View Billing
           </Button>
@@ -82,6 +83,27 @@ export function PlayersBillingPage() {
       ),
     },
   ];
+
+  const cardLayout: TableCardLayout<PlayerDataSource> = {
+    below: "lg",
+    title: (r) => <span className="wrap-anywhere">{r.name}</span>,
+    facts: [
+      {
+        label: "Community",
+        render: (r) => <span className="wrap-anywhere">{r.community.name}</span>,
+      },
+    ],
+    primaryAction: (r) => (
+      <Button
+        variant="outlined"
+        color="primary"
+        icon={<Icon icon="lucide:receipt" className="w-4 h-4" />}
+        onClick={() => viewBilling(r.id)}
+      >
+        View Billing
+      </Button>
+    ),
+  };
 
   return (
     <>
@@ -102,6 +124,7 @@ export function PlayersBillingPage() {
       <Table
         tableId="billing-players"
         columns={playerColumns}
+        cardLayout={cardLayout}
         dataSource={players}
         isLoading={isLoading}
         emptyText={tournamentId ? "No players found." : "No active tournament selected."}
