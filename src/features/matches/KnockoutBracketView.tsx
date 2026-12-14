@@ -1,7 +1,9 @@
+import { LoadError } from "@/components/loadError/LoadError";
 import { Icon } from "@iconify/react";
 import { useGetMatches } from "@/services/matches";
 import { useGetRounds } from "@/services/rounds";
 import { Button } from "@/components/button/Button";
+import { Skeleton } from "@/components/loadingAnimation/Skeleton";
 import { EmptyData } from "@/components/emptyData/EmptyData";
 import { BracketTree } from "./BracketTree";
 import { useMatchActions } from "./useMatchActions";
@@ -25,16 +27,37 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
     live = false,
   } = props;
 
-  const { data: matchesData } = useGetMatches(
-    tournamentId,
-    { phase_id: phaseId, all: true },
-    { live },
-  );
+  const matchesQuery = useGetMatches(tournamentId, { phase_id: phaseId, all: true }, { live });
 
-  const { data: roundsData } = useGetRounds(phaseId, { all: true });
-  const matches = matchesData?.data.items ?? [];
-  const rounds = roundsData?.data.items ?? [];
+  const roundsQuery = useGetRounds(phaseId, { all: true });
+  const matches = matchesQuery.data?.data.items ?? [];
+  const rounds = roundsQuery.data?.data.items ?? [];
   const { cardActions, modals } = useMatchActions({ tournamentId, matches });
+
+  if (matchesQuery.isLoadingError || roundsQuery.isLoadingError) {
+    return (
+      <div className="space-y-3">
+        {matchesQuery.isLoadingError && (
+          <LoadError
+            message="Could not load matches."
+            isRetrying={matchesQuery.isFetching}
+            onRetry={() => void matchesQuery.refetch()}
+          />
+        )}
+        {roundsQuery.isLoadingError && (
+          <LoadError
+            message="Could not load bracket rounds."
+            isRetrying={roundsQuery.isFetching}
+            onRetry={() => void roundsQuery.refetch()}
+          />
+        )}
+      </div>
+    );
+  }
+
+  if (matchesQuery.isLoading || matchesQuery.isPlaceholderData || roundsQuery.isLoading) {
+    return <Skeleton className="h-32 w-full" />;
+  }
 
   const bracketRounds = rounds.map((round) => ({
     id: round.id,
@@ -60,7 +83,7 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
   if (matches.length === 0) {
     return (
       <div className="py-12">
-        <EmptyData text="No bracket generated yet. Click the button above to generate a bracket." />
+        <EmptyData text="No bracket generated yet." />
         <div className="flex justify-center mt-4">
           <Button
             variant="filled"

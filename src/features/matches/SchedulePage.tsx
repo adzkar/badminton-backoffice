@@ -1,3 +1,4 @@
+import { LoadError } from "@/components/loadError/LoadError";
 import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useState, useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -17,7 +18,7 @@ import { SchedulePhaseView } from "./SchedulePhaseView";
  * Match lists poll in the background; court setup also polls while the court view is mounted.
  * The header's `LastUpdated` label tracks those query keys (the match key must match
  * `ScheduleCourtView`/`ScheduleGroupView`/`KnockoutBracketView`).
- * Groups are setup data that is not polled, so they are left out or the label would always look stale.
+ * The phase, group and round lists are unpolled setup data and stay out of the label.
  *
  * Route: `/schedule` (see `docs/map/routes.md`).
  * Services: `matches`, `courts`, `communities`, `player-pairs`, `phases`, `rounds`, `groups`.
@@ -29,10 +30,11 @@ export function SchedulePage() {
 
   const [activePhaseId, setActivePhaseId] = useState<string | null>(search.phase ?? null);
 
-  const { data: phasesData, isLoading: phasesLoading } = useGetPhases(tournamentId, {
+  const phasesQuery = useGetPhases(tournamentId, {
     all: true,
   });
 
+  const { data: phasesData, isLoading: phasesLoading } = phasesQuery;
   const phases = phasesData?.data.items ?? [];
 
   useEffect(() => {
@@ -93,7 +95,13 @@ export function SchedulePage() {
       </div>
 
       {/* Phase Tabs */}
-      {phasesLoading ? (
+      {phasesQuery.isLoadingError ? (
+        <LoadError
+          message="Could not load phases."
+          isRetrying={phasesQuery.isFetching}
+          onRetry={() => void phasesQuery.refetch()}
+        />
+      ) : phasesLoading ? (
         <div className="h-12 bg-tertiary rounded animate-pulse mb-6" />
       ) : phases.length > 0 ? (
         <div className="mb-6">
@@ -109,12 +117,12 @@ export function SchedulePage() {
             variant="underline"
           />
         </div>
-      ) : (
+      ) : phasesData ? (
         <div className="bg-secondary rounded-lg border border-default p-6 text-center mb-6">
           <Icon icon="lucide:alert-circle" className="w-8 h-8 mx-auto text-warning mb-2" />
           <p className="text-secondary">No phases found. Create phases first.</p>
         </div>
-      )}
+      ) : null}
 
       {/* Phase Content */}
       {activePhase ? (

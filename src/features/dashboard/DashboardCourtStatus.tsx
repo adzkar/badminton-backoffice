@@ -1,3 +1,4 @@
+import { LoadError } from "@/components/loadError/LoadError";
 import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useMemo } from "react";
 import { Chip } from "@/components/chip/Chip";
@@ -10,7 +11,7 @@ import { formatPairLabel } from "@/utils/pair";
 export const COURTS_QUERY = { all: true } as const;
 export const ONGOING_MATCHES_QUERY = { all: true, status: "ongoing" } as const;
 
-type CourtStatusType = "available" | "live" | "maintenance";
+type CourtStatusType = "available" | "live" | "maintenance" | "unknown";
 
 interface CourtStatusItem {
   id: string;
@@ -29,6 +30,11 @@ const STATUS_CONFIG = {
     label: "Live Match",
     color: "accent" as const,
     dot: "bg-[var(--color-accent)] animate-live",
+  },
+  unknown: {
+    label: "Unknown",
+    color: "neutral" as const,
+    dot: "bg-[var(--color-text-muted)]",
   },
   maintenance: {
     label: "Maintenance",
@@ -78,17 +84,15 @@ function LoadingSkeleton() {
 export function DashboardCourtStatus() {
   const tournamentId = useActiveTournament();
 
-  const { data: courtsData, isLoading: courtsLoading } = useGetCourts(tournamentId, COURTS_QUERY, {
+  const courtsQuery = useGetCourts(tournamentId, COURTS_QUERY, {
     live: true,
   });
 
-  const { data: ongoingData, isLoading: matchesLoading } = useGetMatches(
-    tournamentId,
-    ONGOING_MATCHES_QUERY,
-    { live: true },
-  );
+  const ongoingQuery = useGetMatches(tournamentId, ONGOING_MATCHES_QUERY, { live: true });
 
-  const isLoading = courtsLoading || matchesLoading;
+  const { data: courtsData } = courtsQuery;
+  const { data: ongoingData } = ongoingQuery;
+  const isLoading = courtsQuery.isLoading || ongoingQuery.isLoading;
 
   const courts: CourtStatusItem[] = useMemo(() => {
     const courtItems = courtsData?.data.items ?? [];
@@ -111,17 +115,33 @@ export function DashboardCourtStatus() {
       if (matchLabel) {
         return { id: court.id, name: court.name, status: "live" as const, matchLabel };
       }
-      return { id: court.id, name: court.name, status: "available" as const };
+      return { id: court.id, name: court.name, status: ongoingData ? "available" : "unknown" };
     });
   }, [courtsData, ongoingData]);
 
   return (
     <>
       <h2 className="text-xl font-semibold pt-4">Court Status</h2>
+      {courtsQuery.isLoadingError && (
+        <LoadError
+          message="Could not load courts."
+          isRetrying={courtsQuery.isFetching}
+          onRetry={() => void courtsQuery.refetch()}
+        />
+      )}
+      {ongoingQuery.isLoadingError && (
+        <LoadError
+          message="Could not load ongoing matches. Court occupancy is unknown."
+          isRetrying={ongoingQuery.isFetching}
+          onRetry={() => void ongoingQuery.refetch()}
+        />
+      )}
       {isLoading ? (
         <LoadingSkeleton />
       ) : courts.length === 0 ? (
-        <div className="card px-6 py-8 text-center text-secondary">No courts configured</div>
+        courtsData && (
+          <div className="card px-6 py-8 text-center text-secondary">No courts configured</div>
+        )
       ) : (
         <div className="card space-y-3 p-6">
           {courts.map((court, index) => (

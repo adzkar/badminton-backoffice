@@ -1,3 +1,4 @@
+import { LoadError } from "@/components/loadError/LoadError";
 import { Fragment, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useGetMatches } from "@/services/matches";
@@ -9,6 +10,7 @@ import { ScheduleMatchCard } from "./ScheduleMatchCard";
 import { useMatchActions } from "./useMatchActions";
 import type { MatchListItem } from "@/types/matches";
 import { compareCourtName } from "@/utils/court";
+import { intlFormatDate } from "@/utils/date";
 
 interface ScheduleCourtViewProps {
   phaseId: string;
@@ -32,8 +34,8 @@ function formatSlotLabel(date: Date): string {
 }
 
 /**
- * One phase's schedule by court. From `lg` up it is a time × court grid; below `lg` it shows
- * one court at a time (court buttons, then that court's matches in time order) so phones and
+ * One phase's schedule by court. From `lg` up it is a time × court grid with local date
+ * headings. Below `lg` it shows one court at a time with dates on the cards, so phones and
  * tablets never scroll sideways. Both list the courts that have scheduled matches.
  *
  * The picked court is kept by id, so a background refetch keeps it; if it leaves the data,
@@ -44,22 +46,18 @@ function formatSlotLabel(date: Date): string {
 export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
   const { phaseId, tournamentId, onMatchClick, onEditMatch } = props;
 
-  const { data: matchesData, isLoading: matchesLoading } = useGetMatches(
+  const matchesQuery = useGetMatches(
     tournamentId,
     { phase_id: phaseId, all: true },
     { live: true },
   );
-  const { data: courtsData, isLoading: courtsLoading } = useGetCourts(
-    tournamentId,
-    { all: true },
-    { live: true },
-  );
+  const courtsQuery = useGetCourts(tournamentId, { all: true }, { live: true });
 
   const isCompactLayout = useIsSmallerThanDesktop();
   const [pickedCourtId, setPickedCourtId] = useState<string | null>(null);
 
-  const matches = matchesData?.data.items ?? [];
-  const courts = courtsData?.data.items ?? [];
+  const matches = matchesQuery.data?.data.items ?? [];
+  const courts = courtsQuery.data?.data.items ?? [];
   const { cardActions, modals } = useMatchActions({ tournamentId, matches });
 
   const { scheduledMatches, unscheduledMatches } = useMemo(() => {
@@ -117,9 +115,28 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
     };
   }, [scheduledMatches, courts]);
 
-  const isLoading = matchesLoading || courtsLoading;
+  if (matchesQuery.isLoadingError || courtsQuery.isLoadingError) {
+    return (
+      <div className="space-y-3">
+        {matchesQuery.isLoadingError && (
+          <LoadError
+            message="Could not load matches."
+            isRetrying={matchesQuery.isFetching}
+            onRetry={() => void matchesQuery.refetch()}
+          />
+        )}
+        {courtsQuery.isLoadingError && (
+          <LoadError
+            message="Could not load courts."
+            isRetrying={courtsQuery.isFetching}
+            onRetry={() => void courtsQuery.refetch()}
+          />
+        )}
+      </div>
+    );
+  }
 
-  if (isLoading) {
+  if (matchesQuery.isLoading || matchesQuery.isPlaceholderData || courtsQuery.isLoading) {
     return (
       <div className="space-y-3">
         {Array.from({ length: 4 }).map((_, i) => (
@@ -188,13 +205,18 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
                 </div>
               ))}
 
-              {/* Time slot rows */}
-              {slots.map((slot) => {
+              {slots.map((slot, index) => {
                 const sk = slotKey(slot);
                 const slotMatches = slotMatchMap[sk] ?? {};
+                const startsDay = slot.toDateString() !== slots[index - 1]?.toDateString();
 
                 return (
                   <Fragment key={`time-${sk}`}>
+                    {startsDay && (
+                      <h2 className="col-span-full border-b border-default bg-tertiary px-3 py-2 text-sm font-semibold">
+                        {intlFormatDate(slot, "en")}
+                      </h2>
+                    )}
                     <div
                       className="border-b border-r border-[var(--color-border)] px-2 py-2 text-xs text-[var(--color-text-tertiary)] flex items-start"
                       style={{ minHeight: `${SLOT_HEIGHT_PX}px` }}
@@ -222,7 +244,6 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
           </div>
         )
       ) : (
-        !isLoading &&
         scheduledMatches.length === 0 && (
           <div className="bg-[var(--color-bg-secondary)] rounded-lg border border-[var(--color-border)] p-10 text-center">
             <Icon
