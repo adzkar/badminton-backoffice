@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Chip } from "@/components/chip/Chip";
 import { useGetCourts } from "@/services/courts";
 import { useGetMatches } from "@/services/matches";
+import { compareCourtName } from "@/utils/court";
 import { formatPairLabel } from "@/utils/pair";
 
 /** Shared with `DashboardPage` so its "Last updated" label reads the same cache entries. */
@@ -102,7 +103,7 @@ export function DashboardCourtStatus() {
       }
     }
 
-    return courtItems.map((court) => {
+    return [...courtItems].sort(compareCourtName).map((court) => {
       if (court.deleted_at) {
         return { id: court.id, name: court.name, status: "maintenance" as const };
       }

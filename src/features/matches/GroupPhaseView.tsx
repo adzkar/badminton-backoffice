@@ -9,6 +9,7 @@ import { useMatchActions } from "./useMatchActions";
 import type { PhaseViewProps } from "./type";
 import type { PageSizeType } from "@/components/pagination/type";
 import type { SelectOption } from "@/components/input/types";
+import { compareCourtName } from "@/utils/court";
 
 export const GroupPhaseView = (props: PhaseViewProps) => {
   const { phaseId, tournamentId, onMatchClick, onEditMatch } = props;
@@ -26,7 +27,7 @@ export const GroupPhaseView = (props: PhaseViewProps) => {
     if (!courtsData?.data?.items) return [{ label: "All Courts", value: "" }];
     return [
       { label: "All Courts", value: "" },
-      ...courtsData.data.items.map((court: any) => ({
+      ...[...courtsData.data.items].sort(compareCourtName).map((court: any) => ({
         label: court.name,
         value: court.id,
       })),
