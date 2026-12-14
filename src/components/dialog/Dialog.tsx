@@ -23,7 +23,8 @@ const DIALOG_DURATION = 150; // ms — should match --dialog-duration
  * Escape and outside clicks close it only with onClose and unless `disableClickOutside` is set (set it on forms
  * with unsaved input).
  *
- * Focus stays in the top dialog, including its popovers, and returns to the opener.
+ * Focus starts on the dialog container so no action is armed, stays in the top dialog,
+ * including its popovers, and returns to the opener.
  * The panel is capped at `100vw - 2rem`; below `md` it fills that width and ignores
  * `min-w-*`/`w-*` from `className`. From `md` up, caller widths apply unchanged.
  *
@@ -73,9 +74,9 @@ export function Dialog({
           !el.closest("[inert]"),
       );
     const top = () => Array.from(document.querySelectorAll("[data-modal-root]")).at(-1) === root;
-    const focusFirst = () => (controls()[0] ?? root).focus();
+    const focusRoot = () => root.focus();
     const contain = (event: FocusEvent) => {
-      if (top() && !root.contains(event.target as Node)) focusFirst();
+      if (top() && !root.contains(event.target as Node)) focusRoot();
     };
     const wrap = (event: KeyboardEvent) => {
       if (!top() || event.key !== "Tab" || event.defaultPrevented) return;
@@ -90,7 +91,7 @@ export function Dialog({
         (event.shiftKey ? last : first).focus();
       }
     };
-    if (top()) focusFirst();
+    if (top()) focusRoot();
     document.addEventListener("focusin", contain);
     document.addEventListener("keydown", wrap);
     return () => {
