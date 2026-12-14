@@ -171,8 +171,9 @@ interface DashboardLayoutProps {
  * App shell for every authenticated page (mounted by `routes/_authenticated/route.tsx`):
  * header, sidebar, mobile drawer and the active-tournament gate (opens the tournament
  * selector when none is chosen). On a tournament switch it redirects param-scoped detail
- * routes to their parent list and remounts the page. The `navigationItems` config at the
- * top of this file defines the sidebar; its `roles` only hide menu entries and are not access control.
+ * routes to their parent list, clears match and schedule search state, and remounts the page.
+ * The `navigationItems` config at the top of this file defines the sidebar; its `roles` only
+ * hide menu entries and are not access control.
  */
 export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -195,10 +196,14 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
     if (detailParent) {
       navigation = navigate({ to: detailParent, replace: true });
     } else {
-      // Clear the stale `?phase=` (matches/schedule) before the page remounts and reads it.
+      // Clear the previous tournament's match and schedule search state before remounting.
       navigation = navigate({
         to: ".",
-        search: (prev: Record<string, unknown>) => ({ ...prev, phase: undefined }),
+        search: (prev: Record<string, unknown>) => ({
+          ...prev,
+          phase: undefined,
+          createMatch: undefined,
+        }),
         replace: true,
       });
     }

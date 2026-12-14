@@ -9,8 +9,9 @@ const MatchesPage = lazy(() =>
 );
 
 export const Route = createFileRoute("/_authenticated/matches")({
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (search: Record<string, unknown>): { phase?: string; createMatch?: true } => ({
     phase: typeof search.phase === "string" ? search.phase : undefined,
+    createMatch: search.createMatch === true ? true : undefined,
   }),
   component: () => (
     <Suspense fallback={<LoadingAnimation />}>

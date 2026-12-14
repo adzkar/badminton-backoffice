@@ -32,10 +32,10 @@ async function getTournaments(query?: ListTournamentsQuery): Promise<ListRespons
  * Query hook.
  */
 export const useGetTournaments = (query?: ListTournamentsQuery) => {
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: queryKeys.getTournaments(query),
     queryFn: () => getTournaments(query),
   });
 
-  return { data, isLoading, isError };
+  return { data, isLoading, isError, isFetching, refetch };
 };
