@@ -1,3 +1,4 @@
+import { LoadError } from "@/components/loadError/LoadError";
 import { useMemo } from "react";
 import { Icon } from "@iconify/react";
 import { useGetMatches } from "@/services/matches";
@@ -17,17 +18,17 @@ interface ScheduleGroupViewProps {
 export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
   const { phaseId, tournamentId, onMatchClick, onEditMatch } = props;
 
-  const { data: matchesData, isLoading: matchesLoading } = useGetMatches(
+  const matchesQuery = useGetMatches(
     tournamentId,
     { phase_id: phaseId, all: true },
     { live: true },
   );
-  const { data: groupsData, isLoading: groupsLoading } = useGetGroups(tournamentId, {
+  const groupsQuery = useGetGroups(tournamentId, {
     all: true,
   });
 
-  const matches = matchesData?.data.items ?? [];
-  const groups = groupsData?.data.items ?? [];
+  const matches = matchesQuery.data?.data.items ?? [];
+  const groups = groupsQuery.data?.data.items ?? [];
   const { cardActions, modals } = useMatchActions({ tournamentId, matches });
 
   const groupedMatches = useMemo(() => {
@@ -59,9 +60,23 @@ export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
     return [...fromApi, ...extra];
   }, [groups, groupedMatches]);
 
-  const isLoading = matchesLoading || groupsLoading;
+  if (matchesQuery.isLoadingError || groupsQuery.isLoadingError) {
+    return (
+      <div className="space-y-3">
+        {matchesQuery.isLoadingError && (
+          <LoadError
+            message="Could not load matches."
+            onRetry={() => void matchesQuery.refetch()}
+          />
+        )}
+        {groupsQuery.isLoadingError && (
+          <LoadError message="Could not load groups." onRetry={() => void groupsQuery.refetch()} />
+        )}
+      </div>
+    );
+  }
 
-  if (isLoading) {
+  if (matchesQuery.isLoading || matchesQuery.isPlaceholderData || groupsQuery.isLoading) {
     return (
       <div className="space-y-4">
         {Array.from({ length: 3 }).map((_, i) => (

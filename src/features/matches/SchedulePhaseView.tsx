@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { Icon } from "@iconify/react";
-import { useGetMatches, useGenerateBracket } from "@/services/matches";
+import { useGenerateBracket } from "@/services/matches";
 import { useQueryClient } from "@tanstack/react-query";
 import { Tabs } from "@/components/tabs/Tabs";
-import { Button } from "@/components/button/Button";
 import type { TabItem } from "@/components/tabs/type";
 import { DetailMatch } from "./DetailMatch";
 import { UpdateMatch } from "./UpdateMatch";
@@ -34,13 +33,6 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
 
   const queryClient = useQueryClient();
   const generateBracket = useGenerateBracket(tournamentId);
-
-  const { data: matchesData } = useGetMatches(tournamentId, {
-    phase_id: phase.id,
-    page: 1,
-    page_size: 1,
-  });
-  const hasMatches = (matchesData?.data.total ?? 0) > 0;
 
   const handleGenerateBracket = async (
     rounds: GenerateBracketRound[],
@@ -125,7 +117,7 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
 
     return (
       <>
-        <div className="flex items-center justify-between mb-4">
+        <div className="mb-4">
           <Tabs
             tabs={knockoutSubTabs}
             activeKey={knockoutSubTab}
@@ -133,17 +125,6 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
             variant="pill"
             size="sm"
           />
-          {knockoutSubTab === "bracket" && !hasMatches && (
-            <Button
-              variant="filled"
-              color="primary"
-              size="small"
-              onClick={() => setIsGenerateModalOpen(true)}
-              icon={<Icon icon="lucide:wand-2" className="w-4 h-4" />}
-            >
-              Generate Bracket
-            </Button>
-          )}
         </div>
 
         {knockoutSubTab === "court" && (

@@ -1,3 +1,4 @@
+import { LoadError } from "@/components/loadError/LoadError";
 import { Fragment, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useGetMatches } from "@/services/matches";
@@ -44,22 +45,18 @@ function formatSlotLabel(date: Date): string {
 export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
   const { phaseId, tournamentId, onMatchClick, onEditMatch } = props;
 
-  const { data: matchesData, isLoading: matchesLoading } = useGetMatches(
+  const matchesQuery = useGetMatches(
     tournamentId,
     { phase_id: phaseId, all: true },
     { live: true },
   );
-  const { data: courtsData, isLoading: courtsLoading } = useGetCourts(
-    tournamentId,
-    { all: true },
-    { live: true },
-  );
+  const courtsQuery = useGetCourts(tournamentId, { all: true }, { live: true });
 
   const isCompactLayout = useIsSmallerThanDesktop();
   const [pickedCourtId, setPickedCourtId] = useState<string | null>(null);
 
-  const matches = matchesData?.data.items ?? [];
-  const courts = courtsData?.data.items ?? [];
+  const matches = matchesQuery.data?.data.items ?? [];
+  const courts = courtsQuery.data?.data.items ?? [];
   const { cardActions, modals } = useMatchActions({ tournamentId, matches });
 
   const { scheduledMatches, unscheduledMatches } = useMemo(() => {
@@ -117,9 +114,23 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
     };
   }, [scheduledMatches, courts]);
 
-  const isLoading = matchesLoading || courtsLoading;
+  if (matchesQuery.isLoadingError || courtsQuery.isLoadingError) {
+    return (
+      <div className="space-y-3">
+        {matchesQuery.isLoadingError && (
+          <LoadError
+            message="Could not load matches."
+            onRetry={() => void matchesQuery.refetch()}
+          />
+        )}
+        {courtsQuery.isLoadingError && (
+          <LoadError message="Could not load courts." onRetry={() => void courtsQuery.refetch()} />
+        )}
+      </div>
+    );
+  }
 
-  if (isLoading) {
+  if (matchesQuery.isLoading || matchesQuery.isPlaceholderData || courtsQuery.isLoading) {
     return (
       <div className="space-y-3">
         {Array.from({ length: 4 }).map((_, i) => (
@@ -222,7 +233,6 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
           </div>
         )
       ) : (
-        !isLoading &&
         scheduledMatches.length === 0 && (
           <div className="bg-[var(--color-bg-secondary)] rounded-lg border border-[var(--color-border)] p-10 text-center">
             <Icon
