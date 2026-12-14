@@ -1,5 +1,14 @@
 import classNames from "classnames";
-import { useState, useEffect, useRef, memo, useMemo, useCallback } from "react";
+import {
+  useLayoutEffect,
+  useId,
+  useState,
+  useEffect,
+  useRef,
+  memo,
+  useMemo,
+  useCallback,
+} from "react";
 import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
 import { Popover } from "@/components/popover/Popover";
 import type { SelectOption, SelectProps } from "./types";
@@ -9,6 +18,7 @@ import { Caption } from "@/components/text/Caption";
 
 interface SelectTriggerProps {
   name: string;
+  attributes: React.ButtonHTMLAttributes<HTMLButtonElement> & { ref: React.Ref<HTMLButtonElement> };
   disabled?: boolean;
   isLoading?: boolean;
   isOpen: boolean;
@@ -43,7 +53,8 @@ const SelectTrigger = memo(function SelectTrigger(props: SelectTriggerProps) {
   return (
     <button
       type="button"
-      id={`select-${name}`}
+      id={name}
+      {...props.attributes}
       disabled={disabled}
       className={classNames(
         "input text-left flex items-center",
@@ -119,6 +130,7 @@ const SelectTrigger = memo(function SelectTrigger(props: SelectTriggerProps) {
 
 /**
  * Single-select dropdown built on `Popover`. Controlled: pass `value`, `options` and `onChange`.
+ * Arrow keys move the active option, Enter selects and Escape returns to the trigger.
  * Supports search (`isSearchable` + `onSearch`) and infinite loading
  * (`onLoadMore`, `hasMore`, `isLoadingMore`; see `docs/select-infinite-scroll.md`).
  * Show validation text with `error`. Option rows and nested expand chevrons use touch-sized
@@ -157,13 +169,22 @@ export function Select<T = string>(props: SelectProps<T>) {
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const hasScrolledToSelectedRef = useRef(false);
+  const uid = useId();
+  const triggerId = `select-${name}-${uid}`;
+  const listId = `list-${uid}`;
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [active, setActive] = useState<string>();
+  const accessibleName = typeof label === "string" ? label : placeholder || name;
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   const flattenOptions = useMemo(() => {
     return flatten(options, (item) => item.options);
   }, [options]);
-  const selectedOption = flattenOptions.find((opt) => Object.is(opt.value, value));
+  // Clearing a remote search can put the chosen value outside the loaded pages.
+  const [lastChoice, setLastChoice] = useState<SelectOption<T>>();
+  const selectedOption =
+    flattenOptions.find((opt) => Object.is(opt.value, value)) ??
+    (onSearch && lastChoice && Object.is(lastChoice.value, value) ? lastChoice : undefined);
 
   const filteredOptions = useMemo(() => {
     if (!isSearchable) return options;
@@ -179,47 +200,75 @@ export function Select<T = string>(props: SelectProps<T>) {
     );
   }, [options, isSearchable, searchQuery]);
 
-  const handleSelect = (optionValue: T) => {
-    onChange(optionValue);
+  const handleSelect = (option: SelectOption<T>) => {
+    triggerRef.current?.focus();
+    if (onSearch) setLastChoice(option);
+    onChange(option.value);
     setIsOpen(false);
-    setSearchQuery("");
+    setActive(undefined);
+    if (searchQuery) handleSearchChange("");
   };
 
   const handleSearchChange = (value: string) => {
+    setActive(undefined);
     setSearchQuery(value);
     onSearch?.(value);
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (isOpen && isSearchable && searchInputRef.current) {
       searchInputRef.current.focus();
     }
   }, [isOpen, isSearchable]);
 
-  useEffect(() => {
+  const enabledRows = () =>
+    Array.from(
+      listRef.current?.querySelectorAll<HTMLElement>(
+        '[role="option"]:not([aria-disabled="true"])',
+      ) ?? [],
+    ).filter((row) => row.getClientRects().length);
+
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    const rows = enabledRows();
+    const current = rows.find((row) => row.id === active);
+    const next = current ?? rows.find((row) => row.ariaSelected === "true") ?? rows[0];
+    setActive(next?.id);
+    if (!current) next?.scrollIntoView({ block: "nearest" });
+  }, [filteredOptions, isOpen, active]);
+
+  const handleKey = (event: React.KeyboardEvent) => {
+    if (disabled || event.nativeEvent.isComposing) return;
+    const key = event.key;
+    const arrow = key === "ArrowDown" || key === "ArrowUp";
     if (!isOpen) {
-      hasScrolledToSelectedRef.current = false;
+      if (arrow && !isLoading) {
+        event.preventDefault();
+        setIsOpen(true);
+      }
       return;
     }
-
-    if (hasScrolledToSelectedRef.current) {
+    if (key === "Tab") {
+      triggerRef.current?.focus();
+      setIsOpen(false);
       return;
     }
-
-    if (!listRef.current || value === undefined) {
-      return;
+    const choose = key === "Enter" || (key === " " && !isSearchable);
+    if (!arrow && !choose && (isSearchable || (key !== "Home" && key !== "End"))) return;
+    event.preventDefault();
+    if (isLoading) return;
+    const rows = enabledRows();
+    const index = rows.findIndex((row) => row.id === active);
+    if (choose) return rows[index]?.click();
+    const target =
+      key === "Home" ? 0 : key === "End" ? rows.length - 1 : index + (key === "ArrowDown" ? 1 : -1);
+    if (target === rows.length && hasMore && !isLoadingMore) onLoadMore?.();
+    const next = rows[target];
+    if (next) {
+      setActive(next.id);
+      next.scrollIntoView({ block: "nearest" });
     }
-
-    hasScrolledToSelectedRef.current = true;
-
-    requestAnimationFrame(() => {
-      const selectedElement = listRef.current?.querySelector(
-        '[data-selected="true"]',
-      ) as HTMLElement;
-      selectedElement?.scrollIntoView({ block: "center" });
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen]);
+  };
 
   // Infinite scroll - Intersection Observer for load more
   const handleIntersection = useCallback(
@@ -233,7 +282,7 @@ export function Select<T = string>(props: SelectProps<T>) {
   );
 
   useEffect(() => {
-    if (!onLoadMore || !loadMoreRef.current) return;
+    if (!isOpen || !onLoadMore || !loadMoreRef.current) return;
 
     const observer = new IntersectionObserver(handleIntersection, {
       root: listRef.current,
@@ -244,7 +293,7 @@ export function Select<T = string>(props: SelectProps<T>) {
     observer.observe(loadMoreRef.current);
 
     return () => observer.disconnect();
-  }, [handleIntersection, onLoadMore]);
+  }, [handleIntersection, onLoadMore, isOpen, hasMore, filteredOptions.length]);
 
   const displayPlaceholder = placeholder || "Select a value";
 
@@ -258,6 +307,8 @@ export function Select<T = string>(props: SelectProps<T>) {
     >
       {label && (
         <label
+          htmlFor={triggerId}
+          id={`label-${uid}`}
           className={classNames(
             "block text-secondary",
             direction === "row" ? "flex items-center flex-shrink-0 text-sm w-32" : "text-xs mb-1",
@@ -265,16 +316,34 @@ export function Select<T = string>(props: SelectProps<T>) {
             size === "sm" && direction === "row" && "h-8.5",
           )}
         >
-          {required && <span className="text-error mr-1">*</span>}
+          {required && (
+            <span aria-hidden="true" className="text-error mr-1">
+              *
+            </span>
+          )}
           {label}
         </label>
       )}
-      <div className={classNames("min-w-0", direction === "row" ? "flex-1" : "")}>
+      <div
+        onKeyDown={handleKey}
+        className={classNames("min-w-0", direction === "row" ? "flex-1" : "")}
+      >
         <Popover
-          id={name}
+          id={triggerId}
+          listbox
           trigger={
             <SelectTrigger
-              name={name}
+              name={triggerId}
+              attributes={{
+                ref: triggerRef,
+                role: "combobox",
+                "aria-labelledby": label ? `label-${uid}` : undefined,
+                "aria-label": accessibleName,
+                "aria-required": required,
+                "aria-expanded": isOpen,
+                "aria-controls": isOpen ? listId : undefined,
+                "aria-activedescendant": isOpen && !isSearchable ? active : undefined,
+              }}
               disabled={disabled}
               isLoading={isLoading}
               isOpen={isOpen}
@@ -289,55 +358,74 @@ export function Select<T = string>(props: SelectProps<T>) {
           }
           position="bottom"
           isOpen={isOpen && !disabled}
-          onOpenChange={() => {
-            if (!isLoading) {
-              setIsOpen((prev) => !prev);
-            }
+          onOpenChange={(open) => {
+            if (open && (disabled || isLoading)) return;
+            setIsOpen(open);
+            if (!open) setActive(undefined);
+            else triggerRef.current?.focus();
           }}
           rootClassName="w-full"
           triggerClassName="w-full"
           fullWidth
           className="z-100"
         >
-          <div ref={listRef} className="flex flex-col w-full max-h-56 overflow-y-auto gap-1">
+          <div>
             {isSearchable && (
               <div className="sticky top-0 bg-secondary pb-1">
                 <SearchInput
                   ref={searchInputRef}
                   type="text"
-                  name="search-gender"
+                  name={`search-${uid}`}
+                  inputAttributes={{
+                    role: "combobox",
+                    "aria-label": `Search ${accessibleName}`,
+                    "aria-controls": listId,
+                    "aria-expanded": true,
+                    "aria-autocomplete": "list",
+                    "aria-activedescendant": active,
+                  }}
                   value={searchQuery}
                   onChange={(e) => handleSearchChange(e.target.value)}
                   placeholder="Find"
                   className=""
                   onClick={(e) => e.stopPropagation()}
                   isLoading={isLoading}
-                  onClear={() => setSearchQuery("")}
+                  onClear={() => handleSearchChange("")}
                 />
               </div>
             )}
-            {filteredOptions.length === 0 && !isLoading ? (
-              <div className="px-3 py-2 text-sm text-muted">No options</div>
-            ) : (
-              <>
-                {filteredOptions.map((option, index) => {
-                  return (
-                    <SelectItem
-                      key={index}
-                      handleSelect={handleSelect}
-                      option={option}
-                      value={value}
-                    />
-                  );
-                })}
-                {/* Load more sentinel and loading indicator */}
-                {(hasMore || isLoadingMore) && (
-                  <div ref={loadMoreRef} className="py-2 flex justify-center items-center">
-                    {isLoadingMore && <LoadingAnimation className="w-4 h-4 text-tertiary" />}
-                  </div>
-                )}
-              </>
-            )}
+            <div
+              ref={listRef}
+              role="listbox"
+              id={listId}
+              aria-label={accessibleName}
+              className="flex flex-col w-full max-h-56 overflow-y-auto gap-1"
+            >
+              {filteredOptions.length === 0 && !isLoading ? (
+                <div className="px-3 py-2 text-sm text-muted">No options</div>
+              ) : (
+                <>
+                  {filteredOptions.map((option, index) => {
+                    return (
+                      <SelectItem
+                        key={index}
+                        id={`${listId}-${index}`}
+                        active={active}
+                        handleSelect={handleSelect}
+                        option={option}
+                        value={value}
+                      />
+                    );
+                  })}
+                  {/* Load more sentinel and loading indicator */}
+                  {(hasMore || isLoadingMore) && (
+                    <div ref={loadMoreRef} className="py-2 flex justify-center items-center">
+                      {isLoadingMore && <LoadingAnimation className="w-4 h-4 text-tertiary" />}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
           </div>
         </Popover>
         {message && <Caption className="text-secondary mt-1">{message}</Caption>}
@@ -349,14 +437,16 @@ export function Select<T = string>(props: SelectProps<T>) {
 }
 
 type SelectItemProps<T> = {
+  id: string;
+  active?: string;
   value: T | undefined;
   option: SelectOption<T>;
   size?: "sm" | "md";
-  handleSelect: (value: T) => void;
+  handleSelect: (option: SelectOption<T>) => void;
 };
 
 function SelectItem<T>(props: SelectItemProps<T>) {
-  const { handleSelect, option, size, value } = props;
+  const { id, active, handleSelect, option, size, value } = props;
 
   const hasSubMenu = !!option?.options;
   const isSelected = Object.is(option.value, value);
@@ -364,16 +454,14 @@ function SelectItem<T>(props: SelectItemProps<T>) {
   const [isOpen, setIsOpen] = useState(true);
 
   return (
-    <div
-      onClick={() => {
-        if (!option?.disabled) {
-          handleSelect(option.value);
-        }
-      }}
-      data-selected={isSelected}
-    >
+    <div>
       <div
+        role="option"
+        id={id}
+        aria-selected={isSelected}
+        aria-disabled={option.disabled}
         className={classNames(
+          active === id && "ring-2 ring-inset ring-accent",
           "w-full px-3 py-2 text-left transition-colors rounded-md flex items-center justify-between max-lg:min-h-touch",
           option.disabled ? "cursor-not-allowed" : "hover:bg-tertiary cursor-pointer",
           isSelected && "bg-accent/10 text-accent",
@@ -383,6 +471,7 @@ function SelectItem<T>(props: SelectItemProps<T>) {
           option.className,
         )}
         onClick={() => {
+          if (!option.disabled) handleSelect(option);
           if (hasSubMenu) {
             setIsOpen((prev) => !prev);
           }
@@ -423,7 +512,13 @@ function SelectItem<T>(props: SelectItemProps<T>) {
           {option?.options?.map((item, index) => {
             return (
               <div key={index} className="pl-2">
-                <SelectItem handleSelect={handleSelect} option={item} value={value} />
+                <SelectItem
+                  id={`${id}-${index}`}
+                  active={active}
+                  handleSelect={handleSelect}
+                  option={item}
+                  value={value}
+                />
               </div>
             );
           })}
