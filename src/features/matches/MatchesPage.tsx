@@ -6,6 +6,8 @@ import { Icon } from "@iconify/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useGetPhases } from "@/services/phases";
 import { useGenerateBracket } from "@/services/matches";
+import { useGetProfile } from "@/services/auth";
+import { ROLES } from "@/constants/auth";
 import { Button } from "@/components/button/Button";
 import { Tabs } from "@/components/tabs/Tabs";
 import type { TabItem } from "@/components/tabs/type";
@@ -20,15 +22,17 @@ import { DetailMatch } from "./DetailMatch";
 
 /**
  * Matches by phase (phase tabs from `?phase=`): picks a group, knockout, playoff or list view by phase type; bracket generation and create/update/detail dialogs.
+ * The dashboard shortcut uses `?createMatch=true` to open the create form once a phase is available.
  *
  * Route: `/matches` (see `docs/map/routes.md`).
- * Services: `matches`, `courts`, `communities`, `player-pairs`, `phases`, `rounds`, `groups`.
+ * Services: `auth`, `matches`, `courts`, `communities`, `player-pairs`, `phases`, `rounds`, `groups`.
  */
 export function MatchesPage() {
   const tournamentId = useActiveTournament();
   const navigate = useNavigate({ from: "/matches" });
   const search = Route.useSearch();
   const queryClient = useQueryClient();
+  const { data: profile } = useGetProfile();
 
   const [activePhaseId, setActivePhaseId] = useState<string | null>(search.phase ?? null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -57,6 +61,21 @@ export function MatchesPage() {
   }, [phases, activePhaseId, navigate]);
 
   const activePhase = phases.find((p) => p.id === activePhaseId);
+  const roles = profile?.data.roles ?? [];
+  const canCreateMatch =
+    !!tournamentId &&
+    !!activePhase &&
+    (roles.includes(ROLES.SUPERADMIN) || roles.includes(ROLES.ADMIN));
+
+  const closeCreateMatch = () => {
+    setIsCreateOpen(false);
+    if (search.createMatch) {
+      void navigate({
+        search: (prev) => ({ ...prev, createMatch: undefined }),
+        replace: true,
+      });
+    }
+  };
 
   const tabs: TabItem[] = phases.map((phase) => ({
     key: phase.id,
@@ -166,8 +185,8 @@ export function MatchesPage() {
   return (
     <>
       <CreateMatch
-        isOpen={isCreateOpen}
-        onClose={() => setIsCreateOpen(false)}
+        isOpen={canCreateMatch && (isCreateOpen || search.createMatch === true)}
+        onClose={closeCreateMatch}
         tournamentId={tournamentId}
         phaseId={activePhaseId || undefined}
       />
@@ -198,7 +217,7 @@ export function MatchesPage() {
             color="primary"
             icon={<Icon icon="lucide:plus" className="w-4 h-4" />}
             onClick={() => setIsCreateOpen(true)}
-            disabled={!tournamentId || !activePhaseId}
+            disabled={!canCreateMatch}
           >
             New Match
           </Button>
