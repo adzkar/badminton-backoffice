@@ -3,7 +3,6 @@ import { RoundForm } from "./RoundForm";
 import { useCreateRound } from "@/services/rounds";
 import { useAlert } from "@/hooks/useAlert";
 import { useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/services/rounds";
 import type { CreateRoundRequest } from "@/types/rounds";
 
 interface CreateRoundProps {
@@ -28,7 +27,7 @@ export const CreateRound = (props: CreateRoundProps) => {
             severity: "success",
           });
           queryClient.invalidateQueries({
-            queryKey: queryKeys.getRounds(phaseId),
+            queryKey: ["phases", phaseId, "rounds", "list"],
           });
           onClose();
         },

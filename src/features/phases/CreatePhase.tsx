@@ -3,7 +3,6 @@ import { PhaseForm } from "./PhaseForm";
 import { useCreatePhase } from "@/services/phases";
 import { useAlert } from "@/hooks/useAlert";
 import { useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/services/phases";
 import type { CreatePhaseRequest } from "@/types/phases";
 
 interface CreatePhaseProps {
@@ -28,7 +27,7 @@ export const CreatePhase = (props: CreatePhaseProps) => {
             severity: "success",
           });
           queryClient.invalidateQueries({
-            queryKey: queryKeys.getPhases(tournamentId),
+            queryKey: ["tournaments", tournamentId, "phases", "list"],
           });
           onClose();
         },

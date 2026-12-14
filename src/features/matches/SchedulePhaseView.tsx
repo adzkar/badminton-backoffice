@@ -57,6 +57,7 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
       queryClient.invalidateQueries({
         queryKey: ["tournaments", tournamentId, "matches", "list"],
       });
+      queryClient.invalidateQueries({ queryKey: ["phases", phase.id, "rounds", "list"] });
       setIsGenerateModalOpen(false);
     } catch {
       // Shown by the global MutationCache handler.

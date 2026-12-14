@@ -3,7 +3,6 @@ import { Dialog } from "@/components/dialog/Dialog";
 import { useAlert } from "@/hooks/useAlert";
 import { useDeletePhase } from "@/services/phases";
 import { useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/services/phases";
 
 interface DeletePhaseProps {
   isOpen: boolean;
@@ -27,7 +26,9 @@ export const DeletePhase = (props: DeletePhaseProps) => {
             message: "Phase deleted successfully",
             severity: "success",
           });
-          queryClient.invalidateQueries({ queryKey: queryKeys.getPhases(tournamentId) });
+          queryClient.invalidateQueries({
+            queryKey: ["tournaments", tournamentId, "phases", "list"],
+          });
           onClose();
         },
       });
