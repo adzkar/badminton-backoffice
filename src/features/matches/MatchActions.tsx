@@ -1,7 +1,9 @@
 import { Fragment, useState, type MouseEvent } from "react";
 import { Icon } from "@iconify/react";
+import { useMutationState } from "@tanstack/react-query";
 import { Button } from "@/components/button/Button";
 import { Popover } from "@/components/popover/Popover";
+import { queryKeys } from "@/services/matches";
 import type { MatchStatus } from "@/types/matches";
 import type { MatchCardActions } from "./useMatchActions";
 
@@ -42,6 +44,8 @@ type ActionGroup = { label: string; items: ActionItem[] };
  * start" on `ongoing` matches and "Reset match" on completed/walkover ones (D-08 Option A);
  * `useMatchActions` asks for confirmation before reset, clear schedule and unseed.
  *
+ * Start shows a spinner on its own card while the request and the list refetch are pending.
+ *
  * Pitfalls:
  * - Actions whose handler is not passed are hidden, so omit a handler to hide an action.
  * - Walkover needs both pairs seeded (`WalkoverModal` cannot pick a winner otherwise).
@@ -66,6 +70,11 @@ export const MatchActions = (props: MatchActionsProps) => {
     onViewDetail,
   } = props;
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const startingIds = useMutationState({
+    filters: { mutationKey: queryKeys.startingMatches, status: "pending" },
+    select: (mutation) => mutation.state.variables,
+  });
+  const isStarting = startingIds.includes(match.id);
 
   const status = match.status ?? "pending";
   const hasPairA = !!match.pair_a;
@@ -143,8 +152,17 @@ export const MatchActions = (props: MatchActionsProps) => {
   return (
     <div className="flex flex-wrap items-center justify-end gap-1" onClick={stop}>
       {primary && (
-        <Button variant="filled" color="primary" size="small" onClick={primary.run}>
-          {primary.label}
+        <Button
+          variant="filled"
+          color="primary"
+          size="small"
+          onClick={primary.run}
+          isLoading={primary === start && isStarting}
+        >
+          {/* Transparent, not removed: keeps the width and name while the spinner covers it. */}
+          <span className={primary === start && isStarting ? "opacity-0" : undefined}>
+            {primary.label}
+          </span>
         </Button>
       )}
       {groups.length > 0 && (

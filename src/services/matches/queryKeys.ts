@@ -27,6 +27,8 @@ export const queryKeys = {
     ["tournaments", tournamentId, "matches", id, "reset"] as const,
   clearSchedule: (tournamentId: string, id: string) =>
     ["tournaments", tournamentId, "matches", id, "clear-schedule"] as const,
+  /** Mutation key shared by every start request, so any view can find the pending one. */
+  startingMatches: ["matches", "start"] as const,
   generateBracket: (tournamentId: string) =>
     ["tournaments", tournamentId, "brackets", "generate"] as const,
 };
