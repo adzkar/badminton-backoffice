@@ -123,11 +123,16 @@ export function DashboardCourtStatus() {
     <>
       <h2 className="text-xl font-semibold pt-4">Court Status</h2>
       {courtsQuery.isLoadingError && (
-        <LoadError message="Could not load courts." onRetry={() => void courtsQuery.refetch()} />
+        <LoadError
+          message="Could not load courts."
+          isRetrying={courtsQuery.isFetching}
+          onRetry={() => void courtsQuery.refetch()}
+        />
       )}
       {ongoingQuery.isLoadingError && (
         <LoadError
           message="Could not load ongoing matches. Court occupancy is unknown."
+          isRetrying={ongoingQuery.isFetching}
           onRetry={() => void ongoingQuery.refetch()}
         />
       )}

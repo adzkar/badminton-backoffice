@@ -96,7 +96,11 @@ export function SchedulePage() {
 
       {/* Phase Tabs */}
       {phasesQuery.isLoadingError ? (
-        <LoadError message="Could not load phases." onRetry={() => void phasesQuery.refetch()} />
+        <LoadError
+          message="Could not load phases."
+          isRetrying={phasesQuery.isFetching}
+          onRetry={() => void phasesQuery.refetch()}
+        />
       ) : phasesLoading ? (
         <div className="h-12 bg-tertiary rounded animate-pulse mb-6" />
       ) : phases.length > 0 ? (

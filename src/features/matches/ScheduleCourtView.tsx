@@ -120,11 +120,16 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
         {matchesQuery.isLoadingError && (
           <LoadError
             message="Could not load matches."
+            isRetrying={matchesQuery.isFetching}
             onRetry={() => void matchesQuery.refetch()}
           />
         )}
         {courtsQuery.isLoadingError && (
-          <LoadError message="Could not load courts." onRetry={() => void courtsQuery.refetch()} />
+          <LoadError
+            message="Could not load courts."
+            isRetrying={courtsQuery.isFetching}
+            onRetry={() => void courtsQuery.refetch()}
+          />
         )}
       </div>
     );

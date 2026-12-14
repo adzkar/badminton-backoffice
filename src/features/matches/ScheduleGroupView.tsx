@@ -66,11 +66,16 @@ export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
         {matchesQuery.isLoadingError && (
           <LoadError
             message="Could not load matches."
+            isRetrying={matchesQuery.isFetching}
             onRetry={() => void matchesQuery.refetch()}
           />
         )}
         {groupsQuery.isLoadingError && (
-          <LoadError message="Could not load groups." onRetry={() => void groupsQuery.refetch()} />
+          <LoadError
+            message="Could not load groups."
+            isRetrying={groupsQuery.isFetching}
+            onRetry={() => void groupsQuery.refetch()}
+          />
         )}
       </div>
     );

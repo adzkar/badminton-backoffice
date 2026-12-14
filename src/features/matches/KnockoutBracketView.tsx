@@ -40,12 +40,14 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
         {matchesQuery.isLoadingError && (
           <LoadError
             message="Could not load matches."
+            isRetrying={matchesQuery.isFetching}
             onRetry={() => void matchesQuery.refetch()}
           />
         )}
         {roundsQuery.isLoadingError && (
           <LoadError
             message="Could not load bracket rounds."
+            isRetrying={roundsQuery.isFetching}
             onRetry={() => void roundsQuery.refetch()}
           />
         )}
@@ -81,7 +83,7 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
   if (matches.length === 0) {
     return (
       <div className="py-12">
-        <EmptyData text="No bracket generated yet. Click the button above to generate a bracket." />
+        <EmptyData text="No bracket generated yet." />
         <div className="flex justify-center mt-4">
           <Button
             variant="filled"
