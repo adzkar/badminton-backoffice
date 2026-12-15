@@ -796,7 +796,7 @@ Legend:
       "tournament_id": "uuid",
       "phase_type": "group | knockout",
       "name": "string",
-      "sequence": 0,
+      "sequence": 1,
       "created_at": "datetime",
       "updated_at": "datetime",
       "deleted_at": "datetime"
@@ -807,6 +807,8 @@ Legend:
   "limit": 10
 }
 ```
+
+`sequence` is a signed 16-bit integer (`smallint`) constrained to positive values. Valid phase orders are whole numbers from 1 through 32767.
 
 ---
 
