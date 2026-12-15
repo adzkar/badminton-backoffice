@@ -1,4 +1,6 @@
 import { Button } from "@/components/button/Button";
+import { useMessages } from "@/i18n/locale";
+import { common } from "@/i18n/messages/common";
 
 interface LoadErrorProps {
   message: string;
@@ -19,13 +21,15 @@ interface LoadErrorProps {
  * />
  */
 export function LoadError({ message, onRetry, isRetrying = false }: LoadErrorProps) {
+  const t = useMessages(common);
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-default bg-secondary px-4 py-3">
       <p role="alert" className="text-sm text-secondary">
         {message}
       </p>
       <Button variant="outlined" size="small" onClick={onRetry} isLoading={isRetrying}>
-        Retry
+        {t.retry}
       </Button>
     </div>
   );

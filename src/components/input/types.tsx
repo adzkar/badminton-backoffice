@@ -16,6 +16,8 @@ export interface InputProps {
     | "aria-expanded"
     | "aria-activedescendant"
     | "aria-autocomplete"
+    | "aria-describedby"
+    | "aria-invalid"
   >;
   label?: string;
   placeholder?: string;

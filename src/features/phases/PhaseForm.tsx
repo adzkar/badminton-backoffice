@@ -1,21 +1,24 @@
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/button/Button";
 import FormValidator from "@/components/form/FormValidator";
 import { Input } from "@/components/input/Input";
-import { InputNumber } from "@/components/input/InputNumber";
 import { Select } from "@/components/input/Select";
 import type { FormRules } from "@/types/form";
-import type { CreatePhaseRequest, UpdatePhaseRequest, PhaseType } from "@/types/phases";
+import type { CreatePhaseRequest, PhaseType } from "@/types/phases";
 import { validator } from "@/utils/form";
 import { useForm } from "@tanstack/react-form";
 import type { SelectOption } from "@/components/input/types";
 import { useMessages } from "@/i18n/locale";
 import { phases } from "@/i18n/messages/phases";
-
-type PhaseFormValues = CreatePhaseRequest & Partial<UpdatePhaseRequest>;
+import { isValidPhaseOrder } from "./order";
 
 interface PhaseFormProps {
-  initialValues?: Partial<PhaseFormValues>;
-  onSubmit?: (data: PhaseFormValues) => void;
+  initialValues?: Partial<CreatePhaseRequest>;
+  /** Order to prefill once it is known. Never replaces a value the admin has typed. */
+  suggestedOrder?: number;
+  /** Explains why there is no suggestion. */
+  orderNotice?: string;
+  onSubmit?: (data: CreatePhaseRequest) => void;
   onCancel: () => void;
   isSubmitting?: boolean;
 }
@@ -23,7 +26,14 @@ interface PhaseFormProps {
 const PHASE_TYPES: PhaseType[] = ["group", "knockout", "playoff"];
 
 export const PhaseForm = (props: PhaseFormProps) => {
-  const { initialValues, onSubmit, onCancel, isSubmitting = false } = props;
+  const {
+    initialValues,
+    suggestedOrder,
+    orderNotice,
+    onSubmit,
+    onCancel,
+    isSubmitting = false,
+  } = props;
 
   const t = useMessages(phases);
   const phaseTypeOptions: SelectOption<PhaseType>[] = PHASE_TYPES.map((value) => ({
@@ -34,16 +44,25 @@ export const PhaseForm = (props: PhaseFormProps) => {
   const form = useForm({
     defaultValues: {
       name: initialValues?.name ?? "",
-      phase_type: initialValues?.phase_type ?? "group",
-      sequence: initialValues?.sequence ?? 1,
-    } satisfies PhaseFormValues,
+      phase_type: initialValues?.phase_type ?? ("group" as PhaseType),
+      // Kept as typed, so "-1" or "1.5" is rejected instead of being turned into another number.
+      sequence: initialValues?.sequence?.toString() ?? "",
+    },
     onSubmit: async ({ value }) => {
-      onSubmit?.(value);
+      onSubmit?.({ ...value, sequence: Number(value.sequence) });
     },
   });
 
+  const isOrderEdited = useRef(false);
+
+  useEffect(() => {
+    if (suggestedOrder === undefined || isOrderEdited.current) return;
+    form.setFieldValue("sequence", String(suggestedOrder), { dontUpdateMeta: true });
+  }, [form, suggestedOrder]);
+
   return (
     <form
+      noValidate
       onSubmit={(e) => {
         e.preventDefault();
         form.handleSubmit();
@@ -90,16 +109,35 @@ export const PhaseForm = (props: PhaseFormProps) => {
 
       <form.Field
         name="sequence"
-        children={(field) => (
-          <InputNumber
-            name={field.name}
-            value={field.state.value}
-            onChange={(value) => field.handleChange(value)}
-            label={t.form.order}
-            placeholder={t.form.orderPlaceholder}
-            direction="row"
-          />
-        )}
+        validators={{
+          onChange: (e) => (isValidPhaseOrder(e.value) ? undefined : "phaseOrder"),
+        }}
+        children={(field) => {
+          const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+          const hint = orderNotice ? `${t.form.orderHelp} ${orderNotice}` : t.form.orderHelp;
+
+          return (
+            <Input
+              name={field.name}
+              value={field.state.value}
+              onChange={(e) => {
+                isOrderEdited.current = true;
+                field.handleChange(e.target.value);
+              }}
+              type="text"
+              inputMode="numeric"
+              label={t.form.order}
+              placeholder={t.form.orderPlaceholder}
+              direction="row"
+              message={hint}
+              error={isInvalid ? t.form.orderInvalid : ""}
+              inputAttributes={{
+                "aria-invalid": isInvalid,
+                "aria-describedby": `${field.name}-message${isInvalid ? ` ${field.name}-error` : ""}`,
+              }}
+            />
+          );
+        }}
       />
 
       <div className="flex gap-2 justify-end">

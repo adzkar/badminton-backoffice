@@ -7,7 +7,8 @@ import { Caption } from "@/components/text/Caption";
 /**
  * Text field with label, validation message and optional prefix/suffix icons. Controlled:
  * pass `value` and `onChange` (receives the change event). Show validation text with `error`
- * (typically from `FormValidator`), helper text with `message`. Wraps a native `<input>`; the
+ * (typically from `FormValidator`), helper text with `message`; they get the ids `<name>-error` and
+ * `<name>-message` for `aria-describedby`. Wraps a native `<input>`; the
  * ref is forwarded. Pass `inputMode="numeric"` for score-like fields so phones show the number pad. `PasswordInput` and `SearchInput` build on it.
  * Clickable prefix/suffix icons expand to the touch target below `lg` without enlarging the visible icon.
  *
@@ -132,8 +133,16 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             </span>
           )}
         </div>
-        {message && <Caption className="text-secondary mt-1">{message}</Caption>}
-        {error && <Caption className="text-error mt-1">{error}</Caption>}
+        {message && (
+          <Caption id={`${name}-message`} className="text-secondary mt-1">
+            {message}
+          </Caption>
+        )}
+        {error && (
+          <Caption id={`${name}-error`} className="text-error mt-1">
+            {error}
+          </Caption>
+        )}
         {success && <Caption className="text-success mt-1">{success}</Caption>}
       </div>
     </div>

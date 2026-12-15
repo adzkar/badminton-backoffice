@@ -1,9 +1,10 @@
 import { Dialog } from "@/components/dialog/Dialog";
 import { PhaseForm } from "./PhaseForm";
-import { useUpdatePhase, useGetPhase } from "@/services/phases";
+import { useUpdatePhase, useGetPhase, queryKeys } from "@/services/phases";
 import { useAlert } from "@/hooks/useAlert";
 import { useQueryClient } from "@tanstack/react-query";
 import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
+import { LoadError } from "@/components/loadError/LoadError";
 import type { UpdatePhaseRequest } from "@/types/phases";
 import { useMessages } from "@/i18n/locale";
 import { phases } from "@/i18n/messages/phases";
@@ -19,21 +20,23 @@ export const UpdatePhase = (props: UpdatePhaseProps) => {
   const { isOpen, onClose, id, tournamentId } = props;
 
   const t = useMessages(phases);
-  const { data, isLoading } = useGetPhase(tournamentId, id);
+  const { data, isLoading, isFetching, refetch } = useGetPhase(tournamentId, id);
 
   return (
     <Dialog isOpen={isOpen} onClose={onClose} title={t.updateTitle} className="min-w-120">
       {isLoading ? (
         <LoadingAnimation />
+      ) : !data?.data ? (
+        <LoadError message={t.loadFailed} isRetrying={isFetching} onRetry={() => void refetch()} />
       ) : (
         <UpdatePhaseContent
           id={id}
           tournamentId={tournamentId}
           onClose={onClose}
           initialValues={{
-            name: data?.data.name ?? "",
-            phase_type: data?.data.phase_type ?? "group",
-            sequence: data?.data.sequence ?? 1,
+            name: data.data.name,
+            phase_type: data.data.phase_type,
+            sequence: data.data.sequence,
           }}
         />
       )}
@@ -61,7 +64,10 @@ const UpdatePhaseContent = (props: UpdatePhaseContentProps) => {
       await updatePhase(
         { id, data: value },
         {
-          onSuccess: () => {
+          onSuccess: (saved) => {
+            // Edit and Details read the cache first; give them the saved values right away.
+            queryClient.setQueryData(queryKeys.getPhase(tournamentId, id), saved);
+            queryClient.invalidateQueries({ queryKey: queryKeys.getPhase(tournamentId, id) });
             alert({
               message: t.updated,
               severity: "success",
