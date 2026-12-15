@@ -7,6 +7,7 @@ const en = {
   selectValue: "Select a value",
   search: (name: string) => `Search ${name}`,
   noData: "No data yet",
+  retry: "Retry",
   deleted: "Deleted",
   showDeleted: "Show deleted",
   pagination: {
@@ -37,6 +38,7 @@ const id: typeof en = {
   selectValue: "Pilih nilai",
   search: (name) => `Cari ${name}`,
   noData: "Belum ada data",
+  retry: "Coba lagi",
   deleted: "Dihapus",
   showDeleted: "Tampilkan yang dihapus",
   pagination: {
