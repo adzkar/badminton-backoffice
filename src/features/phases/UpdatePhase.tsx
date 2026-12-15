@@ -5,6 +5,8 @@ import { useAlert } from "@/hooks/useAlert";
 import { useQueryClient } from "@tanstack/react-query";
 import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
 import type { UpdatePhaseRequest } from "@/types/phases";
+import { useMessages } from "@/i18n/locale";
+import { phases } from "@/i18n/messages/phases";
 
 interface UpdatePhaseProps {
   isOpen: boolean;
@@ -16,10 +18,11 @@ interface UpdatePhaseProps {
 export const UpdatePhase = (props: UpdatePhaseProps) => {
   const { isOpen, onClose, id, tournamentId } = props;
 
+  const t = useMessages(phases);
   const { data, isLoading } = useGetPhase(tournamentId, id);
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Update Phase" className="min-w-120">
+    <Dialog isOpen={isOpen} onClose={onClose} title={t.updateTitle} className="min-w-120">
       {isLoading ? (
         <LoadingAnimation />
       ) : (
@@ -48,6 +51,7 @@ interface UpdatePhaseContentProps {
 const UpdatePhaseContent = (props: UpdatePhaseContentProps) => {
   const { id, tournamentId, onClose, initialValues } = props;
 
+  const t = useMessages(phases);
   const alert = useAlert();
   const { mutateAsync: updatePhase, isPending } = useUpdatePhase(tournamentId);
   const queryClient = useQueryClient();
@@ -59,7 +63,7 @@ const UpdatePhaseContent = (props: UpdatePhaseContentProps) => {
         {
           onSuccess: () => {
             alert({
-              message: "Phase updated successfully",
+              message: t.updated,
               severity: "success",
             });
             queryClient.invalidateQueries({

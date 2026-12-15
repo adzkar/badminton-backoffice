@@ -3,6 +3,8 @@ import { Dialog } from "@/components/dialog/Dialog";
 import { useAlert } from "@/hooks/useAlert";
 import { useRestorePhase } from "@/services/phases";
 import { useQueryClient } from "@tanstack/react-query";
+import { useMessages } from "@/i18n/locale";
+import { phases } from "@/i18n/messages/phases";
 
 interface RestorePhaseProps {
   isOpen: boolean;
@@ -21,13 +23,14 @@ export const RestorePhase = (props: RestorePhaseProps) => {
 
   const { mutateAsync: restorePhase, isPending } = useRestorePhase(tournamentId);
   const alert = useAlert();
+  const t = useMessages(phases);
   const queryClient = useQueryClient();
 
   const handleRestore = async () => {
     try {
       await restorePhase(id);
       alert({
-        message: "Phase restored successfully",
+        message: t.restored,
         severity: "success",
       });
       queryClient.invalidateQueries({
@@ -40,15 +43,15 @@ export const RestorePhase = (props: RestorePhaseProps) => {
   };
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Restore Phase">
-      <p>Are you sure you want to restore this phase?</p>
+    <Dialog isOpen={isOpen} onClose={onClose} title={t.restoreTitle}>
+      <p>{t.restoreConfirm}</p>
 
       <div className="flex justify-end gap-2 mt-4">
         <Button onClick={onClose} variant="outlined">
-          Cancel
+          {t.cancel}
         </Button>
         <Button onClick={handleRestore} disabled={isPending}>
-          Restore
+          {t.restore}
         </Button>
       </div>
     </Dialog>

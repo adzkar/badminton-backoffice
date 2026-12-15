@@ -3,6 +3,8 @@ import type { PaginationProps } from "./type";
 import { useSlicedPages } from "@/hooks/useSlicedPages";
 import { Icon } from "@iconify/react";
 import { LoadingAnimation } from "../loadingAnimation/LoadingDots";
+import { useMessages } from "@/i18n/locale";
+import { common } from "@/i18n/messages/common";
 
 type DesktopViewPaginationProps = Pick<
   PaginationProps,
@@ -14,6 +16,7 @@ type DesktopViewPaginationProps = Pick<
 export const DesktopViewPagination = (props: DesktopViewPaginationProps) => {
   const { currentPage, onChangeCurrentPage, isFetching, totalPage, name } = props;
 
+  const t = useMessages(common).pagination;
   const { slicedPages, showNavigation, showNext, showPrev } = useSlicedPages({
     currentPage,
     totalPage,
@@ -29,7 +32,7 @@ export const DesktopViewPagination = (props: DesktopViewPaginationProps) => {
             onChangeCurrentPage(currentPage - 1);
           }}
           id={`${name}-prev-page`}
-          ariaLabel="go to the prev page"
+          ariaLabel={t.previous}
         />
       )}
 
@@ -46,7 +49,7 @@ export const DesktopViewPagination = (props: DesktopViewPaginationProps) => {
               onChangeCurrentPage={() => {
                 onChangeCurrentPage(page);
               }}
-              ariaLabel={`go to the ${page}`}
+              ariaLabel={t.page(page)}
               id={`${name}-page-${page}`}
             />
           );
@@ -59,7 +62,7 @@ export const DesktopViewPagination = (props: DesktopViewPaginationProps) => {
             onChangeCurrentPage(currentPage + 1);
           }}
           id={`${name}-next-page`}
-          ariaLabel="go to the next page"
+          ariaLabel={t.next}
         />
       )}
     </div>

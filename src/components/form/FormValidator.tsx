@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { FormRules, FormRulesOptions } from "@/types/form";
+import { useMessages } from "@/i18n/locale";
+import { common } from "@/i18n/messages/common";
 
 interface FormValidatorProps {
   validationKey: FormRules;
@@ -22,18 +24,14 @@ interface FormValidatorProps {
  * </FormValidator>
  */
 function FormValidator({ validationKey, children, fieldAPI, options }: FormValidatorProps) {
+  const t = useMessages(common).validation;
   const errorText: string = useMemo(() => {
     // invalid validation
     if (fieldAPI.state.meta.isTouched && !fieldAPI.state.meta.isValid) {
       const ruleCheckers: Record<FormRules, string> = {
-        required: "This field is required",
-        minLength: `Must be at least ${options?.minLength} characters`,
-        maxLength: `Must be no more than ${options?.maxLength} characters`,
-        containsUrl: "URLs are not allowed",
-        containsHtmlOrScript: "HTML or script content is not allowed",
-        containsSuspiciousPattern: "Contains suspicious patterns",
-        containsDisallowedCharacters: "Contains disallowed characters",
-        invalidEmail: "Please enter a valid email address",
+        ...t,
+        minLength: t.minLength(options?.minLength),
+        maxLength: t.maxLength(options?.maxLength),
       };
 
       if (ruleCheckers[validationKey as FormRules] !== undefined) {
@@ -44,7 +42,7 @@ function FormValidator({ validationKey, children, fieldAPI, options }: FormValid
     }
 
     return "";
-  }, [fieldAPI.state.meta.isTouched, fieldAPI.state.meta.isValid, validationKey, options]);
+  }, [fieldAPI.state.meta.isTouched, fieldAPI.state.meta.isValid, validationKey, options, t]);
 
   return <>{children(errorText)}</>;
 }

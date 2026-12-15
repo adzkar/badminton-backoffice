@@ -4,6 +4,8 @@ import { PageSize } from "./PageSize";
 import { defaultPaginationOptions, type PaginationProps } from "./type";
 import { MainPagination } from "./MainPagination";
 import { useIsSmallPhone } from "../../hooks/useScreenSize";
+import { useMessages } from "@/i18n/locale";
+import { common } from "@/i18n/messages/common";
 
 /**
  * Page controls (page buttons, page size, "x of y" text) with desktop and mobile variants.
@@ -23,13 +25,14 @@ export const Pagination = (props: PaginationProps) => {
     pageSizeOptions = defaultPaginationOptions,
   } = props;
   const isSmallPhone = useIsSmallPhone();
+  const t = useMessages(common).pagination;
 
   return (
     <div
       className={classNames("flex justify-end", className)}
       id={`${name}-pagination`}
       role="region"
-      aria-label="Pagination"
+      aria-label={t.label}
     >
       <div className="flex items-center gap-3">
         <PageInformation total={total} pageSize={pageSize} currentPage={currentPage} />

@@ -1,5 +1,7 @@
 import { Select } from "../input/Select";
 import { defaultPaginationOptions, type PaginationProps } from "./type";
+import { useMessages } from "@/i18n/locale";
+import { common } from "@/i18n/messages/common";
 
 type PageSizeProps = Pick<
   PaginationProps,
@@ -15,6 +17,8 @@ export const PageSize = (props: PageSizeProps) => {
     pageSizeOptions = [],
   } = props;
 
+  const t = useMessages(common).pagination;
+
   const options = pageSizeOptions.map((item) => {
     return {
       label: `${item}`,
@@ -24,11 +28,12 @@ export const PageSize = (props: PageSizeProps) => {
 
   return (
     <div className="flex items-center flex-2 text-sm">
-      <div className="antialiased">Show</div>
+      <div className="antialiased">{t.pageSize}</div>
 
       <div className="ml-2">
         <Select
           name={`${name}-pagesize`}
+          placeholder={t.pageSize}
           onChange={(value) => {
             onChangePageSize(value);
           }}

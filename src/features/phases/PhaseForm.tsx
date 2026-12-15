@@ -8,6 +8,8 @@ import type { CreatePhaseRequest, UpdatePhaseRequest, PhaseType } from "@/types/
 import { validator } from "@/utils/form";
 import { useForm } from "@tanstack/react-form";
 import type { SelectOption } from "@/components/input/types";
+import { useMessages } from "@/i18n/locale";
+import { phases } from "@/i18n/messages/phases";
 
 type PhaseFormValues = CreatePhaseRequest & Partial<UpdatePhaseRequest>;
 
@@ -18,14 +20,16 @@ interface PhaseFormProps {
   isSubmitting?: boolean;
 }
 
-const phaseTypeOptions: SelectOption<PhaseType>[] = [
-  { value: "group", label: "Group" },
-  { value: "knockout", label: "Knockout" },
-  { value: "playoff", label: "Playoff" },
-];
+const PHASE_TYPES: PhaseType[] = ["group", "knockout", "playoff"];
 
 export const PhaseForm = (props: PhaseFormProps) => {
   const { initialValues, onSubmit, onCancel, isSubmitting = false } = props;
+
+  const t = useMessages(phases);
+  const phaseTypeOptions: SelectOption<PhaseType>[] = PHASE_TYPES.map((value) => ({
+    value,
+    label: t.types[value],
+  }));
 
   const form = useForm({
     defaultValues: {
@@ -59,8 +63,8 @@ export const PhaseForm = (props: PhaseFormProps) => {
                 name={field.name}
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
-                label="Name"
-                placeholder="Phase name"
+                label={t.form.name}
+                placeholder={t.form.namePlaceholder}
                 direction="row"
                 error={errorText}
               />
@@ -77,8 +81,8 @@ export const PhaseForm = (props: PhaseFormProps) => {
             value={field.state.value}
             onChange={(value) => field.handleChange(value)}
             options={phaseTypeOptions}
-            label="Phase Type"
-            placeholder="Select phase type"
+            label={t.form.type}
+            placeholder={t.form.typePlaceholder}
             direction="row"
           />
         )}
@@ -91,8 +95,8 @@ export const PhaseForm = (props: PhaseFormProps) => {
             name={field.name}
             value={field.state.value}
             onChange={(value) => field.handleChange(value)}
-            label="Sequence"
-            placeholder="Sequence order"
+            label={t.form.order}
+            placeholder={t.form.orderPlaceholder}
             direction="row"
           />
         )}
@@ -100,7 +104,7 @@ export const PhaseForm = (props: PhaseFormProps) => {
 
       <div className="flex gap-2 justify-end">
         <Button variant="outlined" onClick={onCancel} isLoading={isSubmitting}>
-          Cancel
+          {t.cancel}
         </Button>
         <form.Subscribe
           selector={(state) => [state.canSubmit, state.isSubmitting]}
@@ -110,7 +114,7 @@ export const PhaseForm = (props: PhaseFormProps) => {
               disabled={!canSubmit}
               isLoading={(isSubmittingState as boolean) || isSubmitting}
             >
-              Save
+              {t.save}
             </Button>
           )}
         />

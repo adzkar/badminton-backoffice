@@ -4,8 +4,9 @@ import type { ChipColorsType } from "@/components/chip/type";
 
 export type PhaseDataSource = InitRecordType & Phase;
 
-export const PHASE_TYPE_CONFIG: Record<PhaseType, { label: string; color: ChipColorsType }> = {
-  group: { label: "Group", color: "info" },
-  knockout: { label: "Knockout", color: "warning" },
-  playoff: { label: "Playoff", color: "success" },
+/** Chip color per phase type; labels come from the `phases` dictionary. */
+export const PHASE_TYPE_COLOR: Record<PhaseType, ChipColorsType> = {
+  group: "info",
+  knockout: "warning",
+  playoff: "success",
 };

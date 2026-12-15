@@ -137,7 +137,7 @@ const navigationItems: NavItemConfig[] = [
 ];
 
 // Screens whose content is translated. Every other page stays English and is marked as such.
-const localizedPaths = new Set<string>();
+const localizedPaths = new Set<string>(["/phases"]);
 
 const tournamentSwitchDetailParents: Array<
   [RegExp, "/phases" | "/billing/players" | "/billing/communities"]

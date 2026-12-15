@@ -3,6 +3,8 @@ import { Dialog } from "@/components/dialog/Dialog";
 import { useAlert } from "@/hooks/useAlert";
 import { useDeletePhase } from "@/services/phases";
 import { useQueryClient } from "@tanstack/react-query";
+import { useMessages } from "@/i18n/locale";
+import { phases } from "@/i18n/messages/phases";
 
 interface DeletePhaseProps {
   isOpen: boolean;
@@ -16,6 +18,7 @@ export const DeletePhase = (props: DeletePhaseProps) => {
 
   const { mutateAsync: deletePhase, isPending } = useDeletePhase(tournamentId);
   const alert = useAlert();
+  const t = useMessages(phases);
   const queryClient = useQueryClient();
 
   const handleDelete = async () => {
@@ -23,7 +26,7 @@ export const DeletePhase = (props: DeletePhaseProps) => {
       await deletePhase(id, {
         onSuccess: () => {
           alert({
-            message: "Phase deleted successfully",
+            message: t.removed,
             severity: "success",
           });
           queryClient.invalidateQueries({
@@ -38,15 +41,15 @@ export const DeletePhase = (props: DeletePhaseProps) => {
   };
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Delete Phase">
-      <p>Are you sure you want to delete this phase?</p>
+    <Dialog isOpen={isOpen} onClose={onClose} title={t.deleteTitle}>
+      <p>{t.deleteConfirm}</p>
 
       <div className="flex justify-end gap-2 mt-4">
         <Button onClick={onClose} variant="outlined" disabled={isPending}>
-          Cancel
+          {t.cancel}
         </Button>
         <Button onClick={handleDelete} color="danger" isLoading={isPending}>
-          Delete
+          {t.delete}
         </Button>
       </div>
     </Dialog>

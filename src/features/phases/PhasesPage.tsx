@@ -14,12 +14,14 @@ import type { PageSizeType } from "@/components/pagination/type";
 import { useDebounce } from "@/hooks/useDebounce";
 import { dataSourceFormatter } from "@/utils/table";
 import type { PhaseDataSource } from "./type";
-import { PHASE_TYPE_CONFIG } from "./type";
+import { PHASE_TYPE_COLOR } from "./type";
 import { CreatePhase } from "./CreatePhase";
 import { UpdatePhase } from "./UpdatePhase";
 import { DeletePhase } from "./DeletePhase";
 import { RestorePhase } from "./RestorePhase";
 import { DetailPhase } from "./DetailPhase";
+import { useMessages } from "@/i18n/locale";
+import { phases } from "@/i18n/messages/phases";
 
 /**
  * Phase list with create, update, delete and detail dialogs; links to each phase's rounds.
@@ -31,6 +33,7 @@ import { DetailPhase } from "./DetailPhase";
  */
 export function PhasesPage() {
   const navigate = useNavigate();
+  const t = useMessages(phases);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<PageSizeType>(10);
@@ -52,39 +55,37 @@ export function PhasesPage() {
     include_deleted: includeDeleted || undefined,
   });
 
-  const phases: PhaseDataSource[] = useMemo(() => {
+  const rows: PhaseDataSource[] = useMemo(() => {
     return dataSourceFormatter(data?.data.items ?? [], (item) => item.id);
   }, [data]);
   const total = data?.data.total ?? 0;
 
   const phaseColumns: TableColumn<PhaseDataSource>[] = [
     {
-      label: "Name",
+      label: t.columns.name,
       fnDataIndex: (r) => r.name,
     },
     {
-      label: "Type",
+      label: t.columns.type,
       fnDataIndex: (r) => r.phase_type,
-      render: (r) => {
-        const cfg = PHASE_TYPE_CONFIG[r.phase_type] ?? {
-          label: r.phase_type,
-          color: "neutral" as const,
-        };
-        return <Chip color={cfg.color}>{cfg.label}</Chip>;
-      },
+      render: (r) => (
+        <Chip color={PHASE_TYPE_COLOR[r.phase_type] ?? "neutral"}>
+          {t.types[r.phase_type] ?? r.phase_type}
+        </Chip>
+      ),
     },
     {
-      label: "Sequence",
+      label: t.columns.order,
       fnDataIndex: (r) => r.sequence,
     },
     {
-      label: "Status",
+      label: t.columns.status,
       fnDataIndex: (r) => (r.deleted_at ? "deleted" : "active"),
       render: (r) =>
         r.deleted_at ? (
           <DeletedChip deletedAt={r.deleted_at} />
         ) : (
-          <span className="text-success">Active</span>
+          <span className="text-success">{t.active}</span>
         ),
     },
     {
@@ -97,20 +98,20 @@ export function PhasesPage() {
             color="primary"
             size="small"
             icon={<Icon icon="lucide:list" className="w-4 h-4" />}
-            aria-label="Rounds"
+            aria-label={t.rounds}
             onClick={() => navigate({ to: "/rounds/$phaseId", params: { phaseId: r.id } })}
           >
-            Rounds
+            {t.rounds}
           </Button>
           <Button
             variant="outlined"
             color="primary"
             size="small"
             icon={<Icon icon="lucide:info" className="w-4 h-4" />}
-            aria-label="Detail"
+            aria-label={t.detail}
             onClick={() => setDetailPhaseId(r.id)}
           >
-            Detail
+            {t.detail}
           </Button>
           {r.deleted_at ? (
             <Button
@@ -118,10 +119,10 @@ export function PhasesPage() {
               color="primary"
               size="small"
               icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
-              aria-label="Restore"
+              aria-label={t.restore}
               onClick={() => setRestorePhaseId(r.id)}
             >
-              Restore
+              {t.restore}
             </Button>
           ) : (
             <>
@@ -130,7 +131,7 @@ export function PhasesPage() {
                 color="primary"
                 size="small"
                 icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
-                aria-label="Edit"
+                aria-label={t.edit}
                 onClick={() => setUpdatePhaseId(r.id)}
               />
               <Button
@@ -138,7 +139,7 @@ export function PhasesPage() {
                 color="danger"
                 size="small"
                 icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
-                aria-label="Delete"
+                aria-label={t.delete}
                 onClick={() => setDeletePhaseId(r.id)}
               />
             </>
@@ -184,8 +185,8 @@ export function PhasesPage() {
       <div className="mb-8 animate-shuttle-up">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="font-display text-4xl">Phases</h1>
-            <p className="text-secondary mt-2">Manage phases for the active tournament.</p>
+            <h1 className="font-display text-4xl">{t.title}</h1>
+            <p className="text-secondary mt-2">{t.subtitle}</p>
           </div>
           <Button
             variant="filled"
@@ -194,7 +195,7 @@ export function PhasesPage() {
             onClick={() => setIsCreateOpen(true)}
             disabled={!tournamentId}
           >
-            New Phase
+            {t.newPhase}
           </Button>
         </div>
       </div>
@@ -205,7 +206,7 @@ export function PhasesPage() {
           <Input
             name="search"
             type="text"
-            placeholder="Search phases..."
+            placeholder={t.searchPlaceholder}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -227,9 +228,9 @@ export function PhasesPage() {
       <Table
         tableId="phases"
         columns={phaseColumns}
-        dataSource={phases}
+        dataSource={rows}
         isLoading={isLoading}
-        emptyText={tournamentId ? "No phases found." : "No active tournament selected."}
+        emptyText={tournamentId ? t.empty : t.noTournament}
         pagination={{
           total,
           currentPage: page,

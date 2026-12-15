@@ -43,6 +43,6 @@ One file per API resource (`players.ts`, `matches.ts`, `transactions.ts`, ...) m
 | --- | --- | --- |
 | `locale.ts` | `useLocale`, `useMessages(namespace)`, `Locale`, `INTL_LOCALE` | Default `id`. |
 | `LocaleProvider.tsx` | `LocaleProvider`, `LocaleScope` | Provider persists `bo.locale` in `localStorage`. `LocaleScope` pins untranslated screens to English. |
-| `messages/*.ts` | `common`, `shell` | One file per namespace, `{ id, en }` with `id: typeof en`. |
+| `messages/*.ts` | `common`, `shell`, `phases` | One file per namespace, `{ id, en }` with `id: typeof en`. |
 
 A translated page must be added to `localizedPaths` in `DashboardLayout.tsx`; all other pages render as English with `lang="en"`.

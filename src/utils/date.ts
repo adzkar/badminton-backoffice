@@ -503,9 +503,9 @@ export const formatTime = (date: Date): string => {
 /**
  * Formats a date to a short readable string (e.g. `Mon, Jan 6`).
  */
-export function formatDate(value: string | null): string {
+export function formatDate(value: string | null, locale = "en-GB"): string {
   if (!value) return "—";
-  return new Date(value).toLocaleDateString("en-GB", {
+  return new Date(value).toLocaleDateString(locale, {
     day: "2-digit",
     month: "short",
     year: "numeric",
