@@ -12,7 +12,8 @@ export function notifyApiError(error: unknown, meta?: Record<string, unknown>): 
   if (meta?.silent) return;
   if (error instanceof ApiError && error.statusCode === 401) return;
   const message = error instanceof Error && error.message ? error.message : "Something went wrong";
-  emitAlert({ severity: "error", message });
+  // API messages are English whatever the interface language.
+  emitAlert({ severity: "error", message, lang: "en" });
 }
 
 /**

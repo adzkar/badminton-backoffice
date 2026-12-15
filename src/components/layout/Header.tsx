@@ -9,6 +9,9 @@ import { useMemo, useState } from "react";
 import type { Tournament } from "@/types/tournaments";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useActiveTournament } from "@/hooks/useActiveTournament";
+import { useMessages } from "@/i18n/locale";
+import { shell } from "@/i18n/messages/shell";
+import { LanguageSelector } from "./LanguageSelector";
 
 interface HeaderProps {
   onMenuToggle?: () => void;
@@ -17,6 +20,7 @@ interface HeaderProps {
 
 export const Header = ({ onMenuToggle, sidebarCollapsed }: HeaderProps) => {
   const selectedTournamentId = useActiveTournament();
+  const t = useMessages(shell);
 
   const [tournamentSearch, setTournamentSearch] = useState("");
   const debouncedTournamentSearch = useDebounce(tournamentSearch, 300);
@@ -66,7 +70,7 @@ export const Header = ({ onMenuToggle, sidebarCollapsed }: HeaderProps) => {
         sidebarCollapsed && "lg:pl-[var(--sidebar-collapsed-width)]",
       )}
     >
-      <div className="flex items-center justify-between h-full px-4 lg:px-6">
+      <div className="flex items-center justify-between gap-2 h-full px-4 lg:px-6">
         {/* Left section */}
         <div className="flex items-center gap-4 max-md:min-w-0 max-md:flex-1">
           {/* Mobile menu button */}
@@ -77,7 +81,7 @@ export const Header = ({ onMenuToggle, sidebarCollapsed }: HeaderProps) => {
             onClick={onMenuToggle}
             className="lg:hidden"
             icon={<Icon icon="lucide:menu" className="w-5 h-5" />}
-            aria-label="Toggle menu"
+            aria-label={t.toggleMenu}
           />
 
           {/* Tournament Selector */}
@@ -87,7 +91,7 @@ export const Header = ({ onMenuToggle, sidebarCollapsed }: HeaderProps) => {
             options={tournamentOptions}
             onChange={handleTournamentChange}
             isLoading={isLoading}
-            placeholder="Select tournament"
+            placeholder={t.selectTournament}
             prefixIcon={<Icon icon="lucide:trophy" className="w-4 h-4" />}
             className="w-64 max-md:min-w-0"
             size="sm"
@@ -98,6 +102,8 @@ export const Header = ({ onMenuToggle, sidebarCollapsed }: HeaderProps) => {
             isLoadingMore={isLoadingMore}
           />
         </div>
+
+        <LanguageSelector />
       </div>
     </header>
   );

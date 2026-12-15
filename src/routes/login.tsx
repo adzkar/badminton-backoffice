@@ -3,6 +3,7 @@ import { storage, StorageKey } from "@/utils/storage";
 import { ROLES } from "@/constants/auth";
 import { lazy, Suspense } from "react";
 import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
+import { LocaleScope } from "@/i18n/LocaleProvider";
 
 const LoginPage = lazy(() =>
   import("@/features/login/LoginPage").then((module) => ({
@@ -26,9 +27,14 @@ export const Route = createFileRoute("/login")({
   },
   component: () => {
     return (
-      <Suspense fallback={<LoadingAnimation />}>
-        <LoginPage />
-      </Suspense>
+      // Sign-in is not translated yet.
+      <LocaleScope locale="en">
+        <div lang="en">
+          <Suspense fallback={<LoadingAnimation />}>
+            <LoginPage />
+          </Suspense>
+        </div>
+      </LocaleScope>
     );
   },
 });

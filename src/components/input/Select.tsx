@@ -15,6 +15,8 @@ import type { SelectOption, SelectProps } from "./types";
 import { SearchInput } from "./SearchInput";
 import { filterTree, flatten } from "@/utils/array";
 import { Caption } from "@/components/text/Caption";
+import { useMessages } from "@/i18n/locale";
+import { common } from "@/i18n/messages/common";
 
 interface SelectTriggerProps {
   name: string;
@@ -169,6 +171,7 @@ export function Select<T = string>(props: SelectProps<T>) {
     isLoadingMore,
   } = props;
 
+  const t = useMessages(common);
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -301,7 +304,7 @@ export function Select<T = string>(props: SelectProps<T>) {
     return () => observer.disconnect();
   }, [handleIntersection, onLoadMore, isOpen, hasMore, filteredOptions.length]);
 
-  const displayPlaceholder = placeholder || "Select a value";
+  const displayPlaceholder = placeholder || t.selectValue;
 
   return (
     <div
@@ -388,7 +391,7 @@ export function Select<T = string>(props: SelectProps<T>) {
                   name={`search-${uid}`}
                   inputAttributes={{
                     role: "combobox",
-                    "aria-label": `Search ${accessibleName}`,
+                    "aria-label": t.search(accessibleName),
                     "aria-controls": listId,
                     "aria-expanded": true,
                     "aria-autocomplete": "list",
@@ -396,7 +399,7 @@ export function Select<T = string>(props: SelectProps<T>) {
                   }}
                   value={searchQuery}
                   onChange={(e) => handleSearchChange(e.target.value)}
-                  placeholder="Find"
+                  placeholder={t.find}
                   className=""
                   onClick={(e) => e.stopPropagation()}
                   isLoading={isLoading}
@@ -412,7 +415,7 @@ export function Select<T = string>(props: SelectProps<T>) {
               className="flex flex-col w-full max-h-56 overflow-y-auto gap-1"
             >
               {filteredOptions.length === 0 && !isLoading ? (
-                <div className="px-3 py-2 text-sm text-muted">No options</div>
+                <div className="px-3 py-2 text-sm text-muted">{t.noOptions}</div>
               ) : (
                 <>
                   {filteredOptions.map((option, index) => {

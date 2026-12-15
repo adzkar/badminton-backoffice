@@ -3,6 +3,8 @@ import type { PaginationProps } from "./type";
 import classNames from "classnames";
 import { Icon } from "@iconify/react";
 import { useSlicedPages } from "@/hooks/useSlicedPages";
+import { useMessages } from "@/i18n/locale";
+import { common } from "@/i18n/messages/common";
 
 type MobileViewPaginationProps = Pick<
   PaginationProps,
@@ -14,6 +16,7 @@ type MobileViewPaginationProps = Pick<
 export const MobileViewPagination = (props: MobileViewPaginationProps) => {
   const { onChangeCurrentPage, currentPage, totalPage, isFetching, name } = props;
 
+  const t = useMessages(common).pagination;
   const { showNext, showPrev } = useSlicedPages({
     currentPage,
     totalPage,
@@ -29,7 +32,7 @@ export const MobileViewPagination = (props: MobileViewPaginationProps) => {
         }}
         disabled={isFetching || !showPrev}
         id={`${name}-prev-page`}
-        ariaLabel="go to the prev page"
+        ariaLabel={t.previous}
       />
 
       <div
@@ -47,7 +50,7 @@ export const MobileViewPagination = (props: MobileViewPaginationProps) => {
         }}
         disabled={isFetching || !showNext}
         id={`${name}-next-page`}
-        ariaLabel="go to the next page"
+        ariaLabel={t.next}
       />
     </div>
   );

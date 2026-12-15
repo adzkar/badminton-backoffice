@@ -12,6 +12,8 @@ import { Icon } from "@iconify/react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/button/Button";
 import { subscribeAlerts } from "@/utils/alertEmitter";
+import { useMessages } from "@/i18n/locale";
+import { common } from "@/i18n/messages/common";
 import "./index.css";
 
 export type AlertSeverity = "success" | "error" | "warning" | "info";
@@ -23,6 +25,8 @@ export type AlertOptions = {
   duration?: number | null;
   /** Button under the message; clicking it runs `onClick` and dismisses the alert. */
   action?: { label: string; onClick: () => void };
+  /** Language of `message` and `action`; `useAlert` fills it from the caller's locale scope. */
+  lang?: string;
 };
 
 type AlertItem = AlertOptions & {
@@ -76,6 +80,7 @@ type AlertItemProps = {
 
 function AlertItemComponent({ item, onDismiss }: AlertItemProps) {
   const config = SEVERITY_CONFIG[item.severity];
+  const t = useMessages(common);
   const duration = item.duration === undefined ? ALERT_DEFAULT_DURATION : item.duration;
   const progressRef = useRef<HTMLDivElement>(null);
 
@@ -102,7 +107,7 @@ function AlertItemComponent({ item, onDismiss }: AlertItemProps) {
         icon={config.icon}
         className={classNames("w-5 h-5 mt-0.5 shrink-0", config.iconClass)}
       />
-      <div className="flex-1 text-sm text-stone-800 leading-snug">
+      <div lang={item.lang} className="flex-1 text-sm text-stone-800 leading-snug">
         {item.message}
         {item.action && (
           <div className="mt-2">
@@ -121,7 +126,7 @@ function AlertItemComponent({ item, onDismiss }: AlertItemProps) {
       </div>
       <button
         onClick={() => onDismiss(item.id)}
-        aria-label="Dismiss alert"
+        aria-label={t.dismissAlert}
         className="shrink-0 text-stone-400 hover:text-stone-600 transition-colors"
       >
         <Icon icon="ri:close-line" className="w-4 h-4" />

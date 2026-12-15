@@ -36,3 +36,13 @@ One file per API resource (`players.ts`, `matches.ts`, `transactions.ts`, ...) m
 
 - `auth.ts`: `ROLES` (`superadmin`, `admin`, `viewer`). `user.ts`: `USER_ROLES`, `ROLE_NAME_TO_ID` (superadmin 1, admin 2, viewer 3), `PASSWORD_LEN_MIN`.
 - `tournament.ts`: `TOURNAMENT_CHANGE_EVENT` (window event fired when the active tournament changes). `transaction.ts`: `TRANSACTION_TYPE_OPTIONS`. `time.ts`: time constants. `eventDay.ts`: `EVENT_DAY_REFETCH_MS` (20 s background refetch for event-day screens; Schedule match lists today).
+
+## Localization (`src/i18n/`)
+
+| File | Key exports | Notes |
+| --- | --- | --- |
+| `locale.ts` | `useLocale`, `useMessages(namespace)`, `Locale`, `INTL_LOCALE` | Default `id`. |
+| `LocaleProvider.tsx` | `LocaleProvider`, `LocaleScope` | Provider persists `bo.locale` in `localStorage`. `LocaleScope` pins untranslated screens to English. |
+| `messages/*.ts` | `common`, `shell`, `phases` | One file per namespace, `{ id, en }` with `id: typeof en`. |
+
+A translated page must be added to `localizedPaths` in `DashboardLayout.tsx`; all other pages render as English with `lang="en"`.

@@ -11,20 +11,21 @@ import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { ROLES } from "@/constants/auth";
 import { SelectTournamentDialog } from "@/features/select-tournament/SelectTournamentPage";
 import type { Role } from "@/types/auth";
+import { useMessages, type Locale } from "@/i18n/locale";
+import { LocaleScope } from "@/i18n/LocaleProvider";
+import { shell } from "@/i18n/messages/shell";
 
 interface NavItemConfig {
-  to: string;
-  label: string;
+  to: keyof (typeof shell)["en"]["nav"];
   icon: React.ReactNode;
   roles?: Role[];
-  group?: string;
+  group?: keyof (typeof shell)["en"]["groups"];
 }
 
 const navigationItems: NavItemConfig[] = [
   // Overview
   {
     to: "/",
-    label: "Dashboard",
     icon: <Icon icon="lucide:layout-dashboard" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
     group: "Overview",
@@ -33,21 +34,18 @@ const navigationItems: NavItemConfig[] = [
   // Tournament
   {
     to: "/tournaments",
-    label: "Tournaments",
     icon: <Icon icon="lucide:trophy" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
     group: "Tournament",
   },
   {
     to: "/phases",
-    label: "Phases & Rounds",
     icon: <Icon icon="lucide:layers" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
     group: "Tournament",
   },
   {
     to: "/courts",
-    label: "Courts",
     icon: <Icon icon="lucide:grid-3x3" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
     group: "Tournament",
@@ -56,20 +54,17 @@ const navigationItems: NavItemConfig[] = [
   // Players
   {
     to: "/communities",
-    label: "Communities",
     icon: <Icon icon="lucide:building" className="w-5 h-5" />,
     group: "Players",
   },
   {
     to: "/players",
-    label: "Players",
     icon: <Icon icon="lucide:users" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
     group: "Players",
   },
   {
     to: "/player-pairs",
-    label: "Player Pairs",
     icon: <Icon icon="lucide:users-round" className="w-5 h-5" />,
     group: "Players",
   },
@@ -77,35 +72,30 @@ const navigationItems: NavItemConfig[] = [
   // Competition
   {
     to: "/groups",
-    label: "Groups",
     icon: <Icon icon="lucide:layout-grid" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
     group: "Competition",
   },
   {
     to: "/group-standings",
-    label: "Standings",
     icon: <Icon icon="lucide:bar-chart-2" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
     group: "Competition",
   },
   {
     to: "/second-place-rankings",
-    label: "2nd Place Rankings",
     icon: <Icon icon="lucide:medal" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
     group: "Competition",
   },
   {
     to: "/matches",
-    label: "Matches",
     icon: <Icon icon="lucide:swords" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
     group: "Competition",
   },
   {
     to: "/schedule",
-    label: "Schedule",
     icon: <Icon icon="lucide:calendar" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
     group: "Competition",
@@ -114,14 +104,12 @@ const navigationItems: NavItemConfig[] = [
   // Money
   {
     to: "/prize-configs",
-    label: "Prize Config",
     icon: <Icon icon="lucide:banknote" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
     group: "Money",
   },
   {
     to: "/prize-ranks",
-    label: "Prize Ranks",
     icon: <Icon icon="lucide:award" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
     group: "Money",
@@ -130,26 +118,26 @@ const navigationItems: NavItemConfig[] = [
   // Admin
   {
     to: "/users",
-    label: "Users",
     icon: <Icon icon="lucide:user-cog" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN],
     group: "Admin",
   },
   {
     to: "/transactions",
-    label: "Transactions",
     icon: <Icon icon="lucide:receipt" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
     group: "Admin",
   },
   {
     to: "/billing",
-    label: "Billing",
     icon: <Icon icon="lucide:wallet" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
     group: "Admin",
   },
 ];
+
+// Screens whose content is translated. Every other page stays English and is marked as such.
+const localizedPaths = new Set<string>(["/phases"]);
 
 const tournamentSwitchDetailParents: Array<
   [RegExp, "/phases" | "/billing/players" | "/billing/communities"]
@@ -182,6 +170,8 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const { data: profileData } = useGetProfile();
   const userRoles = profileData?.data?.roles ?? [];
   const { pathname } = useLocation();
+  const t = useMessages(shell);
+  const contentLocale: Locale | undefined = localizedPaths.has(pathname) ? undefined : "en";
   const navigate = useNavigate();
   const activeTournamentId = useActiveTournament();
   // Remounting the page on a switch drops tournament-scoped local state (selected phase, dialogs).
@@ -226,9 +216,9 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
     }
   }, [userRoles, activeTournamentId]);
 
-  const visibleNavItems = navigationItems.filter(
-    (item) => !item.roles || item.roles.some((role) => userRoles.includes(role)),
-  );
+  const visibleNavItems = navigationItems
+    .filter((item) => !item.roles || item.roles.some((role) => userRoles.includes(role)))
+    .map((item) => ({ ...item, label: t.nav[item.to] }));
 
   return (
     <div className="min-h-screen bg-[var(--color-bg-primary)]">
@@ -274,15 +264,21 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           sidebarCollapsed && "lg:ml-[var(--sidebar-collapsed-width)]",
         )}
       >
-        <div key={pageKey} className="page-container py-6 animate-shuttle-up">
-          {isSwitchingTournament ? (
-            <div className="flex justify-center py-20">
-              <LoadingAnimation />
-            </div>
-          ) : (
-            children
-          )}
-        </div>
+        <LocaleScope locale={contentLocale}>
+          <div
+            key={pageKey}
+            lang={contentLocale}
+            className="page-container py-6 animate-shuttle-up"
+          >
+            {isSwitchingTournament ? (
+              <div className="flex justify-center py-20">
+                <LoadingAnimation />
+              </div>
+            ) : (
+              children
+            )}
+          </div>
+        </LocaleScope>
       </main>
 
       {/* Collapse button - Desktop only */}
@@ -307,7 +303,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
               className="w-4 h-4"
             />
           }
-          aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={sidebarCollapsed ? t.expandSidebar : t.collapseSidebar}
         />
       </div>
 

@@ -5,12 +5,14 @@ import { Skeleton } from "@/components/loadingAnimation/Skeleton";
 import { Popover } from "@/components/popover/Popover";
 import { useGetProfile, useLogout } from "@/services/auth";
 import { getInitials } from "@/utils/string";
+import { useMessages } from "@/i18n/locale";
+import { shell } from "@/i18n/messages/shell";
 
 interface NavItem {
   to: string;
   label: string;
   icon: React.ReactNode;
-  group?: string;
+  group?: keyof (typeof shell)["en"]["groups"];
 }
 
 interface SidebarProps {
@@ -25,6 +27,7 @@ export const Sidebar = ({ items, collapsed = false, onNavItemClick }: SidebarPro
   const { data: profileData, isLoading: isProfileLoading } = useGetProfile();
   const profile = profileData?.data;
   const logout = useLogout();
+  const t = useMessages(shell);
 
   return (
     <aside
@@ -67,7 +70,7 @@ export const Sidebar = ({ items, collapsed = false, onNavItemClick }: SidebarPro
                 key={`group-${item.group}`}
                 className="mt-4 mb-2 px-3 text-xs font-medium text-[var(--color-text-tertiary)] uppercase tracking-wider"
               >
-                {item.group}
+                {t.groups[item.group!]}
               </div>,
             );
           }
@@ -162,7 +165,7 @@ export const Sidebar = ({ items, collapsed = false, onNavItemClick }: SidebarPro
             )}
           >
             <Icon icon="ri:logout-box-r-line" className="w-4 h-4 flex-shrink-0" />
-            <span>Logout</span>
+            <span>{t.logout}</span>
           </button>
         </Popover>
       </div>

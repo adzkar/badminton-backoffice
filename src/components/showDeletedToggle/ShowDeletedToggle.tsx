@@ -1,4 +1,6 @@
 import { Checkbox } from "@/components/input/Checkbox";
+import { useMessages } from "@/i18n/locale";
+import { common } from "@/i18n/messages/common";
 
 interface ShowDeletedToggleProps {
   /** Current `include_deleted` value. */
@@ -22,9 +24,16 @@ interface ShowDeletedToggleProps {
  * <ShowDeletedToggle checked={includeDeleted} onChange={setIncludeDeleted} />
  */
 export const ShowDeletedToggle = (props: ShowDeletedToggleProps) => {
-  const { checked, onChange, id = "show-deleted", label = "Show deleted", disabled } = props;
+  const { checked, onChange, id = "show-deleted", label, disabled } = props;
+  const t = useMessages(common);
 
   return (
-    <Checkbox id={id} label={label} checked={checked} onChecked={onChange} disabled={disabled} />
+    <Checkbox
+      id={id}
+      label={label ?? t.showDeleted}
+      checked={checked}
+      onChecked={onChange}
+      disabled={disabled}
+    />
   );
 };

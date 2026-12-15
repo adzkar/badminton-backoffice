@@ -3,6 +3,7 @@ import { type ReactNode, useState, useRef, useEffect, useCallback } from "react"
 import { createPortal } from "react-dom";
 import { getPopoverPosition, type PopoverPosition } from "./type";
 import "./index.css";
+import { useLocale } from "@/i18n/locale";
 
 const POPOVER_DURATION = 80; // ms — should match --popover-duration
 
@@ -55,6 +56,7 @@ export function Popover({
   fullWidth = false,
   listbox = false,
 }: PopoverProps) {
+  const { locale } = useLocale();
   const [isOpenState, setIsOpenState] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLDivElement>(null);
@@ -209,6 +211,7 @@ export function Popover({
             id={`popover-content-${id}`}
             ref={popoverRef}
             data-popover=""
+            lang={locale}
             role={listbox ? undefined : "dialog"}
             aria-label={ariaLabel}
             style={{
