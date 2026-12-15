@@ -9,7 +9,7 @@ import { Select } from "@/components/input/Select";
 import { Table } from "@/components/table/Table";
 import { ShowDeletedToggle } from "@/components/showDeletedToggle/ShowDeletedToggle";
 import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
-import type { TableColumn } from "@/components/table/type";
+import type { TableColumn, TableCardLayout } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
 import { useGetProfile } from "@/services/auth";
 import { ROLES } from "@/constants/auth";
@@ -17,6 +17,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { dataSourceFormatter } from "@/utils/table";
 import { formatDate } from "@/utils/date";
 import { Chip } from "@/components/chip/Chip";
+import { Popover } from "@/components/popover/Popover";
 import type { SelectOption } from "@/components/input/types";
 import type { PlayerPairDataSource } from "./type";
 import { PAIR_STATUS_CONFIG } from "./type";
@@ -33,6 +34,10 @@ import { RestorePlayerPair } from "./RestorePlayerPair";
  * query key) and restore a soft-deleted pair. Deleted rows show a `DeletedChip` and keep only Detail
  * and Restore. Other roles never see deleted rows or Restore.
  *
+ * Below `lg` rows render as cards (Table `cardLayout`): both players with their communities, the status
+ * chip and a Detail button. Edit and Delete sit in the card menu; deleted cards have no menu and show
+ * Restore next to Detail.
+ *
  * Route: `/player-pairs` (see `docs/map/routes.md`).
  * Services: `player-pairs`, `communities`, `auth`.
  */
@@ -48,6 +53,7 @@ export function PlayerPairsPage() {
   const [detailPairId, setDetailPairId] = useState<string | null>(null);
   const [deletePairId, setDeletePairId] = useState<string | null>(null);
   const [restorePairId, setRestorePairId] = useState<string | null>(null);
+  const [menuPairId, setMenuPairId] = useState<string | null>(null);
   const [includeDeleted, setIncludeDeleted] = useState(false);
 
   const { data: profileData } = useGetProfile();
@@ -180,6 +186,93 @@ export function PlayerPairsPage() {
     },
   ];
 
+  const openFromMenu = (open: () => void) => {
+    setMenuPairId(null);
+    open();
+  };
+
+  const cardLayout: TableCardLayout<PlayerPairDataSource> = {
+    below: "lg",
+    title: (r) => (
+      <div className="flex flex-col gap-2 wrap-anywhere">
+        {[r.player1, r.player2].map((player) => (
+          <div key={player.id}>
+            <div>{player.name}</div>
+            <div className="text-secondary text-xs font-normal">{player.community.name}</div>
+          </div>
+        ))}
+      </div>
+    ),
+    status: (r) =>
+      r.deleted_at ? (
+        <DeletedChip deletedAt={r.deleted_at} />
+      ) : (
+        <Chip color={PAIR_STATUS_CONFIG[r.status].color} size="sm">
+          {PAIR_STATUS_CONFIG[r.status].label}
+        </Chip>
+      ),
+    primaryAction: (r) => (
+      <div className="flex flex-wrap gap-2 [&>*]:flex-auto">
+        <Button
+          variant="outlined"
+          color="primary"
+          icon={<Icon icon="lucide:info" className="w-4 h-4" />}
+          onClick={() => setDetailPairId(r.id)}
+        >
+          Detail
+        </Button>
+        {r.deleted_at && canRestore && (
+          <Button
+            variant="outlined"
+            color="primary"
+            icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+            onClick={() => setRestorePairId(r.id)}
+          >
+            Restore
+          </Button>
+        )}
+      </div>
+    ),
+    menu: (r) =>
+      r.deleted_at ? null : (
+        <Popover
+          id={`pair-menu-${r.id}`}
+          position="bottom-left"
+          isOpen={menuPairId === r.id}
+          onOpenChange={(open) =>
+            setMenuPairId((current) => (open ? r.id : current === r.id ? null : current))
+          }
+          ariaLabel="More actions"
+          trigger={
+            <Button
+              variant="text"
+              color="primary"
+              size="small"
+              icon={<Icon icon="lucide:more-vertical" className="w-4 h-4" />}
+              aria-label="More actions"
+            />
+          }
+        >
+          <div className="flex flex-col p-1 min-w-36">
+            <Button
+              variant="text"
+              color="primary"
+              onClick={() => openFromMenu(() => setUpdatePairId(r.id))}
+            >
+              Edit
+            </Button>
+            <Button
+              variant="text"
+              color="danger"
+              onClick={() => openFromMenu(() => setDeletePairId(r.id))}
+            >
+              Delete
+            </Button>
+          </div>
+        </Popover>
+      ),
+  };
+
   return (
     <>
       <CreatePlayerPair
@@ -273,6 +366,7 @@ export function PlayerPairsPage() {
       <Table
         tableId="player-pairs"
         columns={pairColumns}
+        cardLayout={cardLayout}
         dataSource={pairs}
         isLoading={isLoading}
         emptyText="No player pairs found."
