@@ -12,7 +12,8 @@ import { Pagination } from "../pagination/Pagination";
  * Optional: `pagination`, `onRowClick`, `expandable` rows and an inline `editableRow`.
  * It scrolls horizontally on narrow screens unless you pass `cardLayout`: then rows render as
  * stacked cards below `md`, or `lg` with `cardLayout.below` (title, status chip, key facts, full-width primary action, overflow
- * menu) and the table is hidden there. `cardLayout` is opt-in; column sorting controls,
+ * menu) and the table is hidden there. `primaryAction` and `menu` may return `null`/`false`
+ * per record to omit their wrappers. `cardLayout` is opt-in; column sorting controls,
  * `expandable` and `editableRow` are not rendered in card mode.
  *
  * @example

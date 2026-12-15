@@ -70,7 +70,7 @@ title: (record) => ReactNode;
 status?: (record) => ReactNode;       // chip
 facts?: { label: string; render: (record) => ReactNode }[];
 primaryAction?: (record) => ReactNode; // wrapped full-width; null/false omits the wrapper per record
-menu?: (record) => ReactNode;          // overflow menu
+menu?: (record) => ReactNode;          // overflow menu; null/false omits the wrapper per record
 ```
 Below `md` (or `lg`, with `below: "lg"`) the cards replace the table; column sorting controls, `expandable` and `editableRow` are not rendered there.
 

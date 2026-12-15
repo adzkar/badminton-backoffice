@@ -1,4 +1,5 @@
 import classNames from "classnames";
+import type { ReactNode } from "react";
 import type { InitRecordType, TableCardLayout } from "./type";
 import { EmptyData } from "../emptyData/EmptyData";
 import { LoadingSpinner } from "../loadingAnimation/LoadingSpinner";
@@ -12,10 +13,13 @@ interface TableCardListProps<RecordType extends InitRecordType> {
   cardLayout: TableCardLayout<RecordType>;
 }
 
+const hasRenderableNode = (node: ReactNode) =>
+  node !== null && node !== undefined && typeof node !== "boolean";
+
 /**
  * Card layout for `Table` (shown only below `md`, or `lg` when `cardLayout.below` says so).
  * One card per row: title + status chip + overflow menu, key facts, full-width primary action.
- * A primary action slot returning `null`/`false` omits the action wrapper for that record.
+ * Primary action and menu slots returning `null`/`false` omit their wrappers for that record.
  * Pitfall: clicks inside the menu and the action do not trigger `onRowClick`.
  */
 export const TableCardList = <RecordType extends InitRecordType>(
@@ -45,10 +49,9 @@ export const TableCardList = <RecordType extends InitRecordType>(
     <ul id={`${tableId}-cards`} className={classNames("flex flex-col gap-3", hiddenFrom)}>
       {dataSource.map((record) => {
         const primaryAction = cardLayout.primaryAction?.(record);
-        const hasPrimaryAction =
-          primaryAction !== null &&
-          primaryAction !== undefined &&
-          typeof primaryAction !== "boolean";
+        const hasPrimaryAction = hasRenderableNode(primaryAction);
+        const menu = cardLayout.menu?.(record);
+        const hasMenu = hasRenderableNode(menu);
 
         return (
           <li
@@ -63,9 +66,9 @@ export const TableCardList = <RecordType extends InitRecordType>(
                 {cardLayout.title(record)}
               </div>
               {cardLayout.status && <div className="shrink-0">{cardLayout.status(record)}</div>}
-              {cardLayout.menu && (
+              {hasMenu && (
                 <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
-                  {cardLayout.menu(record)}
+                  {menu}
                 </div>
               )}
             </div>
