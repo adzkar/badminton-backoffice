@@ -9,7 +9,8 @@ interface EmptyDataProps {
 }
 
 /**
- * Centered empty state (icon + text) for a list with no rows. `text` defaults to "No data yet".
+ * Centered empty state (icon + text) for a list with no rows. `text` defaults to the current
+ * locale's `common.noData` message.
  */
 export const EmptyData = (props: EmptyDataProps) => {
   const { text, className } = props;
