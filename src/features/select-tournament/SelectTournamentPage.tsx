@@ -11,38 +11,21 @@ import { Dialog } from "@/components/dialog";
 import { CreateTournament } from "@/features/tournaments/CreateTournament";
 import { useDebounce } from "@/hooks/useDebounce";
 import type { Tournament, TournamentStatus } from "@/types/tournaments";
+import { INTL_LOCALE, useLocale, useMessages, type Locale } from "@/i18n/locale";
+import { LocaleScope } from "@/i18n/LocaleProvider";
+import { shell } from "@/i18n/messages/shell";
 
-const STATUS_CONFIG: Record<TournamentStatus, { label: string; dot: string; badge: string }> = {
-  draft: {
-    label: "Draft",
-    dot: "bg-[var(--color-text-muted)]",
-    badge: "chip chip-neutral",
-  },
-  upcoming: {
-    label: "Upcoming",
-    dot: "bg-[var(--color-info)]",
-    badge: "chip chip-info",
-  },
-  active: {
-    label: "Active",
-    dot: "bg-[var(--color-success)] animate-live",
-    badge: "chip chip-success",
-  },
-  completed: {
-    label: "Completed",
-    dot: "bg-[var(--color-accent)]",
-    badge: "chip chip-primary",
-  },
-  cancelled: {
-    label: "Cancelled",
-    dot: "bg-[var(--color-error)]",
-    badge: "chip chip-danger",
-  },
+const STATUS_CONFIG: Record<TournamentStatus, { dot: string; badge: string }> = {
+  draft: { dot: "bg-[var(--color-text-muted)]", badge: "chip chip-neutral" },
+  upcoming: { dot: "bg-[var(--color-info)]", badge: "chip chip-info" },
+  active: { dot: "bg-[var(--color-success)] animate-live", badge: "chip chip-success" },
+  completed: { dot: "bg-[var(--color-accent)]", badge: "chip chip-primary" },
+  cancelled: { dot: "bg-[var(--color-error)]", badge: "chip chip-danger" },
 };
 
-function formatDate(value: string | null): string {
+function formatDate(value: string | null, locale: Locale): string {
   if (!value) return "—";
-  return new Date(value).toLocaleDateString("en-GB", {
+  return new Date(value).toLocaleDateString(INTL_LOCALE[locale], {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -56,8 +39,9 @@ function TournamentCard({
   tournament: Tournament;
   onSelect: (t: Tournament) => void;
 }) {
+  const { locale } = useLocale();
+  const t = useMessages(shell).picker;
   const cfg = STATUS_CONFIG[tournament.status] ?? {
-    label: tournament.status,
     dot: "bg-[var(--color-text-muted)]",
     badge: "chip chip-neutral",
   };
@@ -72,7 +56,7 @@ function TournamentCard({
         <div className="w-10 h-10 rounded-xl bg-[var(--color-accent)]/10 flex items-center justify-center flex-shrink-0 group-hover:bg-[var(--color-accent)]/20 transition-colors duration-fast">
           <Icon icon="lucide:trophy" className="w-5 h-5 text-[var(--color-accent)]" />
         </div>
-        <span className={cfg.badge}>{cfg.label}</span>
+        <span className={cfg.badge}>{t.status[tournament.status] ?? tournament.status}</span>
       </div>
 
       {/* Name */}
@@ -84,7 +68,7 @@ function TournamentCard({
       <div className="flex items-center gap-1.5 text-xs text-secondary mb-4">
         <Icon icon="lucide:calendar" className="w-3.5 h-3.5" />
         <span>
-          {formatDate(tournament.started_at)} – {formatDate(tournament.ended_at)}
+          {formatDate(tournament.started_at, locale)} – {formatDate(tournament.ended_at, locale)}
         </span>
       </div>
 
@@ -92,13 +76,13 @@ function TournamentCard({
       {tournament.status === "active" && (
         <div className="flex items-center gap-1.5 text-xs text-[var(--color-success)]">
           <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot}`} />
-          Live now
+          {t.liveNow}
         </div>
       )}
 
       {/* Enter hint */}
       <div className="flex items-center gap-1 mt-3 text-xs text-[var(--color-accent)] opacity-0 group-hover:opacity-100 transition-opacity duration-fast">
-        <span>Enter tournament</span>
+        <span>{t.enter}</span>
         <Icon icon="lucide:arrow-right" className="w-3.5 h-3.5" />
       </div>
     </button>
@@ -115,6 +99,7 @@ type SelectTournamentDialogProps = {
  * user selects a tournament or closes the picker. Superadmins can create the first tournament.
  */
 export function SelectTournamentDialog({ isOpen, onClose }: SelectTournamentDialogProps) {
+  const t = useMessages(shell).picker;
   const [search, setSearch] = useState("");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const searchInput = useRef<HTMLInputElement>(null);
@@ -143,22 +128,25 @@ export function SelectTournamentDialog({ isOpen, onClose }: SelectTournamentDial
   }
 
   if (isOpen && canCreate && isCreateOpen) {
-    return <CreateTournament isOpen onClose={() => setIsCreateOpen(false)} />;
+    // The tournament form is not translated yet.
+    return (
+      <LocaleScope locale="en">
+        <CreateTournament isOpen onClose={() => setIsCreateOpen(false)} />
+      </LocaleScope>
+    );
   }
 
   return (
     <Dialog
       isOpen={isOpen}
       onClose={onClose}
-      title="Select Tournament"
+      title={t.title}
       className="max-w-4xl w-full max-h-[80vh] overflow-y-auto"
       containerClassName="w-full max-w-4xl mx-4"
       disableClickOutside
     >
       {/* Description */}
-      <p className="text-secondary mb-6">
-        Choose a tournament to manage. You can switch at any time from the header.
-      </p>
+      <p className="text-secondary mb-6">{t.description}</p>
 
       {/* Search */}
       <div className="mb-6">
@@ -166,8 +154,8 @@ export function SelectTournamentDialog({ isOpen, onClose }: SelectTournamentDial
           ref={searchInput}
           name="tournament-picker-search"
           type="text"
-          label="Search tournaments"
-          placeholder="Search your tournaments..."
+          label={t.searchLabel}
+          placeholder={t.searchPlaceholder}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           prefixIcon={<Icon icon="lucide:search" className="w-4 h-4" />}
@@ -178,14 +166,14 @@ export function SelectTournamentDialog({ isOpen, onClose }: SelectTournamentDial
       {isLoading || searchTerm !== querySearch ? (
         <div role="status" className="flex items-center justify-center py-8 gap-3 text-secondary">
           <Icon icon="lucide:loader-circle" className="w-5 h-5 animate-spin" />
-          <span>Loading tournaments...</span>
+          <span>{t.loading}</span>
         </div>
       ) : isError ? (
         <div className="flex flex-col items-center py-8 gap-3 text-center text-error">
           <Icon icon="lucide:alert-circle" className="w-8 h-8" />
-          <p role="status">Failed to load tournaments. Please try again.</p>
+          <p role="status">{t.loadFailed}</p>
           <Button variant="outlined" isLoading={isFetching} onClick={() => void refetch()}>
-            Retry
+            {t.retry}
           </Button>
         </div>
       ) : tournaments.length === 0 ? (
@@ -193,7 +181,7 @@ export function SelectTournamentDialog({ isOpen, onClose }: SelectTournamentDial
           <Icon icon="lucide:trophy" className="w-8 h-8 opacity-40" />
           {querySearch ? (
             <>
-              <p role="status">No tournaments match your search.</p>
+              <p role="status">{t.noMatches}</p>
               <Button
                 variant="outlined"
                 onClick={() => {
@@ -201,19 +189,16 @@ export function SelectTournamentDialog({ isOpen, onClose }: SelectTournamentDial
                   searchInput.current?.focus();
                 }}
               >
-                Clear search
+                {t.clearSearch}
               </Button>
             </>
           ) : canCreate ? (
             <>
-              <p role="status">No tournaments are available. Create a tournament to get started.</p>
-              <Button onClick={() => setIsCreateOpen(true)}>New Tournament</Button>
+              <p role="status">{t.emptyCanCreate}</p>
+              <Button onClick={() => setIsCreateOpen(true)}>{t.create}</Button>
             </>
           ) : (
-            <p role="status">
-              No tournaments are assigned to your account. Ask a superadmin to assign you to a
-              tournament.
-            </p>
+            <p role="status">{t.notAssigned}</p>
           )}
         </div>
       ) : (

@@ -4,6 +4,8 @@ import { Icon } from "@iconify/react";
 import "./index.css";
 import { Subtitle } from "../text/Subtitle";
 import { createPortal } from "react-dom";
+import { useLocale } from "@/i18n/locale";
+import { common } from "@/i18n/messages/common";
 
 export type DialogProps = {
   isOpen: boolean;
@@ -43,6 +45,7 @@ export function Dialog({
   disableClickOutside = false,
 }: DialogProps) {
   const titleId = useId();
+  const { locale } = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
 
   const [isExiting, setIsExiting] = useState(false);
@@ -112,6 +115,7 @@ export function Dialog({
     <div
       ref={containerRef}
       data-modal-root=""
+      lang={locale}
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -153,7 +157,11 @@ export function Dialog({
               {title}
             </Subtitle>
             {!!onClose && (
-              <button onClick={handleClose} className="btn btn-ghost btn-icon" aria-label="Close">
+              <button
+                onClick={handleClose}
+                className="btn btn-ghost btn-icon"
+                aria-label={common[locale].close}
+              >
                 <Icon icon="ri:close-line" className="w-5 h-5" />
               </button>
             )}
