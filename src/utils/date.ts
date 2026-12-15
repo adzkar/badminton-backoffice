@@ -501,7 +501,7 @@ export const formatTime = (date: Date): string => {
 };
 
 /**
- * Formats a date to a short readable string (e.g. `Mon, Jan 6`).
+ * Formats a date to a short readable string (e.g. `06 Jan 2025`).
  * @param value - ISO date string, or null for an em dash.
  * @param locale - BCP 47 locale for formatting; defaults to `"en-GB"`. Pass `INTL_LOCALE[locale]`
  * for locale-aware output.
