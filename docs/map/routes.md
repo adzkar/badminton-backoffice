@@ -20,7 +20,7 @@ All authenticated routes live in `src/routes/_authenticated/`. `route.tsx` there
 | `/courts` | `courts.tsx` | `features/courts/CourtsPage` (`CourtsPage`) | Courts | superadmin, admin | `courts`, `auth` |
 | `/group-standings` | `group-standings.tsx` | `features/group-standings` (`GroupStandingsPage`) | Standings | superadmin, admin | `group-standings`, `groups` |
 | `/groups` | `groups.tsx` | `features/groups` (`GroupsPage`) | Groups | superadmin, admin | `groups` |
-| `/` | `index.tsx` | `features/dashboard` (`DashboardPage`, imported eagerly, not lazy) | Dashboard | superadmin, admin | `auth`, `courts`, `matches`, `tournaments`, `player-registration` |
+| `/` | `index.tsx` | `features/dashboard` (`DashboardPage`, imported eagerly, not lazy) | Dashboard | superadmin, admin | `auth`, `courts`, `matches`, `tournaments`, `player-registration`, `players`, `communities` |
 | `/matches` | `matches.tsx` | `features/matches/MatchesPage` (`MatchesPage`) | Matches | superadmin, admin | `auth`, `matches`, `courts`, `communities`, `player-pairs`, `rounds`, `phases`, `groups` |
 | `/phases` | `phases.tsx` | `features/phases/PhasesPage` (`PhasesPage`) | Phases & Rounds | superadmin, admin | `phases` |
 | `/player-pairs` | `player-pairs.tsx` | `features/player-pairs/PlayerPairsPage` (`PlayerPairsPage`) | Player Pairs | all (show deleted and restore: admin, superadmin) | `player-pairs`, `communities`, `auth` |

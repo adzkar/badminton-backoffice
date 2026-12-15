@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/")({
  * Landing page for the active tournament: stats grid, live court status, recent matches and quick actions.
  *
  * Route: `/` (see `docs/map/routes.md`).
- * Services: `tournaments`, `matches`, `player-registration`, `courts`.
+ * Services: `auth`, `courts`, `matches`, `tournaments`, `player-registration`, `players`, `communities`.
  *
  * Court status and recent matches poll (`live`); the "Last updated" label covers only those
  * queries. The stats grid is not polled, so adding its keys would leave the label stale.
