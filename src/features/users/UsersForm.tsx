@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/button/Button";
 import FormValidator from "@/components/form/FormValidator";
 import { Input } from "@/components/input/Input";
+import { PasswordInput } from "@/components/input/PasswordInput";
 import { Select } from "@/components/input/Select";
 import { PASSWORD_LEN_MIN } from "@/constants/user";
 import type { FormRules } from "@/types/form";
@@ -136,9 +137,9 @@ export const UsersForm = (props: UsersFormProps) => {
               options={{ minLength: PASSWORD_LEN_MIN }}
             >
               {(errorText) => (
-                <Input
+                <PasswordInput
                   name={field.name}
-                  type="password"
+                  autoComplete="new-password"
                   value={field.state.value}
                   onChange={(e) => field.handleChange(e.target.value)}
                   label="Password"

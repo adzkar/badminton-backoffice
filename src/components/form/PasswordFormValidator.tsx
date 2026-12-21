@@ -40,7 +40,6 @@ export function PasswordFormValidator(props: {
       label={"Password"}
       placeholder={"Enter your password"}
       name={name}
-      type="password"
       value={value}
       onChange={(e) => onChange(e.target.value)}
       required
