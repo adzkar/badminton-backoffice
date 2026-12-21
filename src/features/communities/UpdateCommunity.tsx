@@ -47,7 +47,7 @@ const UpdateCommunityContent = (props: UpdateCommunityContentProps) => {
   const { id, tournamentId, onClose, initialValues } = props;
 
   const alert = useAlert();
-  const { mutateAsync: updateCommunity } = useUpdateCommunity(tournamentId);
+  const { mutateAsync: updateCommunity, isPending } = useUpdateCommunity(tournamentId);
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: UpdateCommunityRequest) => {
@@ -75,5 +75,12 @@ const UpdateCommunityContent = (props: UpdateCommunityContentProps) => {
     }
   };
 
-  return <CommunityForm onCancel={onClose} onSubmit={handleSubmit} initialValues={initialValues} />;
+  return (
+    <CommunityForm
+      isSubmitting={isPending}
+      onCancel={onClose}
+      onSubmit={handleSubmit}
+      initialValues={initialValues}
+    />
+  );
 };

@@ -50,7 +50,7 @@ const UpdateUserContent = (props: UpdateUserContentProps) => {
   const { id, onClose, initialValues } = props;
 
   const alert = useAlert();
-  const { mutateAsync: updateUser } = useUpdateUser();
+  const { mutateAsync: updateUser, isPending } = useUpdateUser();
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: UpdateUserRequest) => {
@@ -79,6 +79,7 @@ const UpdateUserContent = (props: UpdateUserContentProps) => {
 
   return (
     <UsersForm
+      isSubmitting={isPending}
       onCancel={onClose}
       onSubmit={handleSubmit}
       initialValues={initialValues}

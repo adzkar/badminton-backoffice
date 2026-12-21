@@ -49,190 +49,192 @@ export const TournamentForm = (props: TournamentFormProps) => {
       }}
       className="flex flex-col gap-4"
     >
-      <form.Field
-        name="name"
-        validators={{ onChange: (e) => validator(e.value, ["required"]) }}
-        children={(field) => (
-          <FormValidator
-            validationKey={field.state.meta.errors.join(",") as FormRules}
-            fieldAPI={field}
-          >
-            {(errorText) => (
-              <Input
-                name={field.name}
-                value={field.state.value}
-                onChange={(e) => field.handleChange(e.target.value)}
-                label={t.fields.name}
-                placeholder={t.form.namePlaceholder}
-                direction="row"
-                error={errorText}
-              />
-            )}
-          </FormValidator>
-        )}
-      />
-
-      <form.Field
-        name="started_at"
-        validators={{ onChange: (e) => validator(e.value, ["required"]) }}
-        children={(field) => (
-          <FormValidator
-            validationKey={field.state.meta.errors.join(",") as FormRules}
-            fieldAPI={field}
-          >
-            {(errorText) => (
-              <DatePicker
-                name={field.name}
-                value={field.state.value ? new Date(field.state.value) : null}
-                onChange={(date) => field.handleChange(date ? date.toISOString() : "")}
-                label={t.fields.startDate}
-                placeholder={t.form.startPlaceholder}
-                direction="row"
-                isClearable
-                error={errorText}
-              />
-            )}
-          </FormValidator>
-        )}
-      />
-
-      <form.Field
-        name="ended_at"
-        validators={{ onChange: (e) => validator(e.value, ["required"]) }}
-        children={(field) => (
-          <FormValidator
-            validationKey={field.state.meta.errors.join(",") as FormRules}
-            fieldAPI={field}
-          >
-            {(errorText) => (
-              <DatePicker
-                name={field.name}
-                value={field.state.value ? new Date(field.state.value) : null}
-                onChange={(date) => field.handleChange(date ? date.toISOString() : "")}
-                label={t.fields.endDate}
-                placeholder={t.form.endPlaceholder}
-                direction="row"
-                isClearable
-                error={errorText}
-              />
-            )}
-          </FormValidator>
-        )}
-      />
-
-      <form.Field
-        name="registration_fee"
-        validators={{
-          onChange: (e) => validator(String(e.value), ["required"]),
-        }}
-        children={(field) => (
-          <FormValidator
-            validationKey={field.state.meta.errors.join(",") as FormRules}
-            fieldAPI={field}
-          >
-            {(errorText) => (
-              <InputNumber
-                name={field.name}
-                value={field.state.value ?? 0}
-                onChange={(value) => field.handleChange(value)}
-                label={t.fields.registrationFee}
-                placeholder="0"
-                direction="row"
-                error={errorText}
-              />
-            )}
-          </FormValidator>
-        )}
-      />
-
-      <form.Field
-        name="shuttle_deposit"
-        validators={{
-          onChange: (e) => validator(String(e.value), ["required"]),
-        }}
-        children={(field) => (
-          <FormValidator
-            validationKey={field.state.meta.errors.join(",") as FormRules}
-            fieldAPI={field}
-          >
-            {(errorText) => (
-              <InputNumber
-                name={field.name}
-                value={field.state.value ?? 0}
-                onChange={(value) => field.handleChange(value)}
-                label={t.fields.shuttleDeposit}
-                placeholder="0"
-                direction="row"
-                error={errorText}
-                message={t.form.shuttleDepositHelp}
-                inputAttributes={{
-                  "aria-describedby": `${field.name}-message${errorText ? ` ${field.name}-error` : ""}`,
-                }}
-              />
-            )}
-          </FormValidator>
-        )}
-      />
-
-      <form.Field
-        name="shuttle_price"
-        validators={{
-          onChange: (e) => validator(String(e.value), ["required"]),
-        }}
-        children={(field) => (
-          <FormValidator
-            validationKey={field.state.meta.errors.join(",") as FormRules}
-            fieldAPI={field}
-          >
-            {(errorText) => (
-              <InputNumber
-                name={field.name}
-                value={field.state.value ?? 0}
-                onChange={(value) => field.handleChange(value)}
-                label={t.fields.shuttlePrice}
-                placeholder="0"
-                direction="row"
-                error={errorText}
-                message={t.form.shuttlePriceHelp}
-                inputAttributes={{
-                  "aria-describedby": `${field.name}-message${errorText ? ` ${field.name}-error` : ""}`,
-                }}
-              />
-            )}
-          </FormValidator>
-        )}
-      />
-
-      <form.Field name="status">
-        {(field) => (
-          <Select
-            name={field.name}
-            value={field.state.value}
-            options={statusOptions}
-            onChange={(value) => field.handleChange(value)}
-            label={t.fields.status}
-            direction="row"
-          />
-        )}
-      </form.Field>
-
-      <div className="flex gap-2 justify-end">
-        <Button variant="outlined" onClick={onCancel} isLoading={isSubmitting}>
-          {t.cancel}
-        </Button>
-        <form.Subscribe
-          selector={(state) => [state.canSubmit, state.isSubmitting]}
-          children={([canSubmit, isSubmittingState]) => (
-            <Button
-              type="submit"
-              disabled={!canSubmit}
-              isLoading={(isSubmittingState as boolean) || isSubmitting}
+      <fieldset disabled={isSubmitting} className="contents">
+        <form.Field
+          name="name"
+          validators={{ onChange: (e) => validator(e.value, ["required"]) }}
+          children={(field) => (
+            <FormValidator
+              validationKey={field.state.meta.errors.join(",") as FormRules}
+              fieldAPI={field}
             >
-              {t.save}
-            </Button>
+              {(errorText) => (
+                <Input
+                  name={field.name}
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  label={t.fields.name}
+                  placeholder={t.form.namePlaceholder}
+                  direction="row"
+                  error={errorText}
+                />
+              )}
+            </FormValidator>
           )}
         />
-      </div>
+
+        <form.Field
+          name="started_at"
+          validators={{ onChange: (e) => validator(e.value, ["required"]) }}
+          children={(field) => (
+            <FormValidator
+              validationKey={field.state.meta.errors.join(",") as FormRules}
+              fieldAPI={field}
+            >
+              {(errorText) => (
+                <DatePicker
+                  name={field.name}
+                  value={field.state.value ? new Date(field.state.value) : null}
+                  onChange={(date) => field.handleChange(date ? date.toISOString() : "")}
+                  label={t.fields.startDate}
+                  placeholder={t.form.startPlaceholder}
+                  direction="row"
+                  isClearable
+                  error={errorText}
+                />
+              )}
+            </FormValidator>
+          )}
+        />
+
+        <form.Field
+          name="ended_at"
+          validators={{ onChange: (e) => validator(e.value, ["required"]) }}
+          children={(field) => (
+            <FormValidator
+              validationKey={field.state.meta.errors.join(",") as FormRules}
+              fieldAPI={field}
+            >
+              {(errorText) => (
+                <DatePicker
+                  name={field.name}
+                  value={field.state.value ? new Date(field.state.value) : null}
+                  onChange={(date) => field.handleChange(date ? date.toISOString() : "")}
+                  label={t.fields.endDate}
+                  placeholder={t.form.endPlaceholder}
+                  direction="row"
+                  isClearable
+                  error={errorText}
+                />
+              )}
+            </FormValidator>
+          )}
+        />
+
+        <form.Field
+          name="registration_fee"
+          validators={{
+            onChange: (e) => validator(String(e.value), ["required"]),
+          }}
+          children={(field) => (
+            <FormValidator
+              validationKey={field.state.meta.errors.join(",") as FormRules}
+              fieldAPI={field}
+            >
+              {(errorText) => (
+                <InputNumber
+                  name={field.name}
+                  value={field.state.value ?? 0}
+                  onChange={(value) => field.handleChange(value)}
+                  label={t.fields.registrationFee}
+                  placeholder="0"
+                  direction="row"
+                  error={errorText}
+                />
+              )}
+            </FormValidator>
+          )}
+        />
+
+        <form.Field
+          name="shuttle_deposit"
+          validators={{
+            onChange: (e) => validator(String(e.value), ["required"]),
+          }}
+          children={(field) => (
+            <FormValidator
+              validationKey={field.state.meta.errors.join(",") as FormRules}
+              fieldAPI={field}
+            >
+              {(errorText) => (
+                <InputNumber
+                  name={field.name}
+                  value={field.state.value ?? 0}
+                  onChange={(value) => field.handleChange(value)}
+                  label={t.fields.shuttleDeposit}
+                  placeholder="0"
+                  direction="row"
+                  error={errorText}
+                  message={t.form.shuttleDepositHelp}
+                  inputAttributes={{
+                    "aria-describedby": `${field.name}-message${errorText ? ` ${field.name}-error` : ""}`,
+                  }}
+                />
+              )}
+            </FormValidator>
+          )}
+        />
+
+        <form.Field
+          name="shuttle_price"
+          validators={{
+            onChange: (e) => validator(String(e.value), ["required"]),
+          }}
+          children={(field) => (
+            <FormValidator
+              validationKey={field.state.meta.errors.join(",") as FormRules}
+              fieldAPI={field}
+            >
+              {(errorText) => (
+                <InputNumber
+                  name={field.name}
+                  value={field.state.value ?? 0}
+                  onChange={(value) => field.handleChange(value)}
+                  label={t.fields.shuttlePrice}
+                  placeholder="0"
+                  direction="row"
+                  error={errorText}
+                  message={t.form.shuttlePriceHelp}
+                  inputAttributes={{
+                    "aria-describedby": `${field.name}-message${errorText ? ` ${field.name}-error` : ""}`,
+                  }}
+                />
+              )}
+            </FormValidator>
+          )}
+        />
+
+        <form.Field name="status">
+          {(field) => (
+            <Select
+              name={field.name}
+              value={field.state.value}
+              options={statusOptions}
+              onChange={(value) => field.handleChange(value)}
+              label={t.fields.status}
+              direction="row"
+            />
+          )}
+        </form.Field>
+
+        <div className="flex gap-2 justify-end">
+          <Button variant="outlined" onClick={onCancel} disabled={isSubmitting}>
+            {t.cancel}
+          </Button>
+          <form.Subscribe
+            selector={(state) => [state.canSubmit, state.isSubmitting]}
+            children={([canSubmit, isSubmittingState]) => (
+              <Button
+                type="submit"
+                disabled={!canSubmit}
+                isLoading={(isSubmittingState as boolean) || isSubmitting}
+              >
+                {t.save}
+              </Button>
+            )}
+          />
+        </div>
+      </fieldset>
     </form>
   );
 };

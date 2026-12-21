@@ -14,7 +14,7 @@ export const CreateUser = (props: CreateUserProps) => {
   const { isOpen, onClose } = props;
 
   const alert = useAlert();
-  const { mutateAsync: createUser } = useCreateUser();
+  const { mutateAsync: createUser, isPending } = useCreateUser();
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: CreateUserRequest | UpdateUserRequest) => {
@@ -36,7 +36,7 @@ export const CreateUser = (props: CreateUserProps) => {
 
   return (
     <Dialog isOpen={isOpen} onClose={onClose} title="Create User" className="min-w-180">
-      <UsersForm onCancel={onClose} onSubmit={handleSubmit} />
+      <UsersForm isSubmitting={isPending} onCancel={onClose} onSubmit={handleSubmit} />
     </Dialog>
   );
 };

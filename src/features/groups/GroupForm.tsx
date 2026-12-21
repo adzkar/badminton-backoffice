@@ -62,78 +62,80 @@ export const GroupForm = (props: GroupFormProps) => {
       }}
       className="flex flex-col gap-4"
     >
-      <form.Field
-        name="name"
-        validators={{ onChange: (e) => validator(e.value, ["required"]) }}
-        children={(field) => (
-          <FormValidator
-            validationKey={field.state.meta.errors.join(",") as FormRules}
-            fieldAPI={field}
-          >
-            {(errorText) => (
-              <Input
-                name={field.name}
-                value={field.state.value}
-                onChange={(e) => field.handleChange(e.target.value)}
-                label="Name"
-                placeholder="Group name (1–10 characters)"
-                direction="row"
-                error={errorText}
-              />
-            )}
-          </FormValidator>
-        )}
-      />
-
-      <form.Field
-        name="pair_ids"
-        validators={{
-          onChange: (e) => (e.value.length === 0 ? "required" : undefined),
-        }}
-        children={(field) => (
-          <FormValidator
-            validationKey={field.state.meta.errors.join(",") as FormRules}
-            fieldAPI={field}
-          >
-            {(errorText) => (
-              <MultipleSelect<string>
-                name={field.name}
-                value={field.state.value}
-                options={pairOptions}
-                onChange={(values) => field.handleChange(values)}
-                label="Pairs"
-                placeholder="Select player pairs"
-                direction="row"
-                error={errorText}
-                isSearchable
-                onSearch={setPairSearch}
-                isLoading={isLoadingPairs}
-                onLoadMore={loadMorePairs}
-                hasMore={hasMorePairs}
-                isLoadingMore={isLoadingMorePairs}
-              />
-            )}
-          </FormValidator>
-        )}
-      />
-
-      <div className="flex gap-2 justify-end">
-        <Button variant="outlined" onClick={onCancel} isLoading={isSubmitting}>
-          Cancel
-        </Button>
-        <form.Subscribe
-          selector={(state) => [state.canSubmit, state.isSubmitting]}
-          children={([canSubmit, isSubmittingState]) => (
-            <Button
-              type="submit"
-              disabled={!canSubmit}
-              isLoading={(isSubmittingState as boolean) || isSubmitting}
+      <fieldset disabled={isSubmitting} className="contents">
+        <form.Field
+          name="name"
+          validators={{ onChange: (e) => validator(e.value, ["required"]) }}
+          children={(field) => (
+            <FormValidator
+              validationKey={field.state.meta.errors.join(",") as FormRules}
+              fieldAPI={field}
             >
-              Save
-            </Button>
+              {(errorText) => (
+                <Input
+                  name={field.name}
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  label="Name"
+                  placeholder="Group name (1–10 characters)"
+                  direction="row"
+                  error={errorText}
+                />
+              )}
+            </FormValidator>
           )}
         />
-      </div>
+
+        <form.Field
+          name="pair_ids"
+          validators={{
+            onChange: (e) => (e.value.length === 0 ? "required" : undefined),
+          }}
+          children={(field) => (
+            <FormValidator
+              validationKey={field.state.meta.errors.join(",") as FormRules}
+              fieldAPI={field}
+            >
+              {(errorText) => (
+                <MultipleSelect<string>
+                  name={field.name}
+                  value={field.state.value}
+                  options={pairOptions}
+                  onChange={(values) => field.handleChange(values)}
+                  label="Pairs"
+                  placeholder="Select player pairs"
+                  direction="row"
+                  error={errorText}
+                  isSearchable
+                  onSearch={setPairSearch}
+                  isLoading={isLoadingPairs}
+                  onLoadMore={loadMorePairs}
+                  hasMore={hasMorePairs}
+                  isLoadingMore={isLoadingMorePairs}
+                />
+              )}
+            </FormValidator>
+          )}
+        />
+
+        <div className="flex gap-2 justify-end">
+          <Button variant="outlined" onClick={onCancel} disabled={isSubmitting}>
+            Cancel
+          </Button>
+          <form.Subscribe
+            selector={(state) => [state.canSubmit, state.isSubmitting]}
+            children={([canSubmit, isSubmittingState]) => (
+              <Button
+                type="submit"
+                disabled={!canSubmit}
+                isLoading={(isSubmittingState as boolean) || isSubmitting}
+              >
+                Save
+              </Button>
+            )}
+          />
+        </div>
+      </fieldset>
     </form>
   );
 };

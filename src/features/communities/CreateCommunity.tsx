@@ -15,7 +15,7 @@ export const CreateCommunity = (props: CreateCommunityProps) => {
   const { isOpen, onClose, tournamentId } = props;
 
   const alert = useAlert();
-  const { mutateAsync: createCommunity } = useCreateCommunity(tournamentId);
+  const { mutateAsync: createCommunity, isPending } = useCreateCommunity(tournamentId);
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: CreateCommunityRequest) => {
@@ -39,7 +39,7 @@ export const CreateCommunity = (props: CreateCommunityProps) => {
 
   return (
     <Dialog isOpen={isOpen} onClose={onClose} title="Create Community" className="min-w-120">
-      <CommunityForm onCancel={onClose} onSubmit={handleSubmit} />
+      <CommunityForm isSubmitting={isPending} onCancel={onClose} onSubmit={handleSubmit} />
     </Dialog>
   );
 };
