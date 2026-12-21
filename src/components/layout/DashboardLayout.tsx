@@ -23,82 +23,79 @@ interface NavItemConfig {
 }
 
 const navigationItems: NavItemConfig[] = [
-  // Overview
+  // Dashboard
   {
     to: "/",
     icon: <Icon icon="lucide:layout-dashboard" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
-    group: "Overview",
   },
 
-  // Tournament
+  // Setup
   {
     to: "/tournaments",
     icon: <Icon icon="lucide:trophy" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
-    group: "Tournament",
-  },
-  {
-    to: "/phases",
-    icon: <Icon icon="lucide:layers" className="w-5 h-5" />,
-    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
-    group: "Tournament",
+    group: "Setup",
   },
   {
     to: "/courts",
     icon: <Icon icon="lucide:grid-3x3" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
-    group: "Tournament",
+    group: "Setup",
   },
-
-  // Players
   {
     to: "/communities",
     icon: <Icon icon="lucide:building" className="w-5 h-5" />,
-    group: "Players",
+    group: "Setup",
   },
   {
     to: "/players",
     icon: <Icon icon="lucide:users" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
-    group: "Players",
+    group: "Setup",
   },
   {
     to: "/player-pairs",
     icon: <Icon icon="lucide:users-round" className="w-5 h-5" />,
-    group: "Players",
+    group: "Setup",
   },
-
-  // Competition
+  {
+    to: "/phases",
+    icon: <Icon icon="lucide:layers" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+    group: "Setup",
+  },
   {
     to: "/groups",
     icon: <Icon icon="lucide:layout-grid" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
-    group: "Competition",
+    group: "Setup",
   },
+
+  // Event day
   {
-    to: "/group-standings",
-    icon: <Icon icon="lucide:bar-chart-2" className="w-5 h-5" />,
+    to: "/schedule",
+    icon: <Icon icon="lucide:calendar" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
-    group: "Competition",
-  },
-  {
-    to: "/second-place-rankings",
-    icon: <Icon icon="lucide:medal" className="w-5 h-5" />,
-    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
-    group: "Competition",
+    group: "EventDay",
   },
   {
     to: "/matches",
     icon: <Icon icon="lucide:swords" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
-    group: "Competition",
+    group: "EventDay",
   },
   {
-    to: "/schedule",
-    icon: <Icon icon="lucide:calendar" className="w-5 h-5" />,
+    to: "/group-standings",
+    icon: <Icon icon="lucide:bar-chart-2" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
-    group: "Competition",
+    group: "EventDay",
+  },
+  {
+    to: "/second-place-rankings",
+    icon: <Icon icon="lucide:medal" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+    group: "EventDay",
   },
 
   // Money
@@ -114,24 +111,24 @@ const navigationItems: NavItemConfig[] = [
     roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
     group: "Money",
   },
+  {
+    to: "/transactions",
+    icon: <Icon icon="lucide:receipt" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+    group: "Money",
+  },
+  {
+    to: "/billing",
+    icon: <Icon icon="lucide:wallet" className="w-5 h-5" />,
+    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
+    group: "Money",
+  },
 
   // Admin
   {
     to: "/users",
     icon: <Icon icon="lucide:user-cog" className="w-5 h-5" />,
     roles: [ROLES.SUPERADMIN],
-    group: "Admin",
-  },
-  {
-    to: "/transactions",
-    icon: <Icon icon="lucide:receipt" className="w-5 h-5" />,
-    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
-    group: "Admin",
-  },
-  {
-    to: "/billing",
-    icon: <Icon icon="lucide:wallet" className="w-5 h-5" />,
-    roles: [ROLES.SUPERADMIN, ROLES.ADMIN],
     group: "Admin",
   },
 ];
