@@ -9,7 +9,8 @@ import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
 import { Chip } from "@/components/chip/Chip";
-import type { TableColumn } from "@/components/table/type";
+import { Popover } from "@/components/popover/Popover";
+import type { TableColumn, TableCardLayout } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
 import { useDebounce } from "@/hooks/useDebounce";
 import { dataSourceFormatter } from "@/utils/table";
@@ -28,6 +29,9 @@ import { phases } from "@/i18n/messages/phases";
  * "Show deleted" (off by default) sets `include_deleted` and the query key; deleted rows show a
  * `DeletedChip` and Restore instead of edit/delete.
  *
+ * Below `lg` rows render as cards (Table `cardLayout`): name, status, type and order, with Rounds and
+ * Detail buttons (plus Restore on deleted cards). Edit and Delete sit in the card menu.
+ *
  * Route: `/phases` (see `docs/map/routes.md`).
  * Services: `phases`.
  */
@@ -42,6 +46,7 @@ export function PhasesPage() {
   const [detailPhaseId, setDetailPhaseId] = useState<string | null>(null);
   const [deletePhaseId, setDeletePhaseId] = useState<string | null>(null);
   const [restorePhaseId, setRestorePhaseId] = useState<string | null>(null);
+  const [menuPhaseId, setMenuPhaseId] = useState<string | null>(null);
   const [includeDeleted, setIncludeDeleted] = useState(false);
 
   const debouncedSearch = useDebounce(search);
@@ -149,6 +154,103 @@ export function PhasesPage() {
     },
   ];
 
+  const openFromMenu = (open: () => void) => {
+    setMenuPhaseId(null);
+    open();
+  };
+
+  const cardLayout: TableCardLayout<PhaseDataSource> = {
+    below: "lg",
+    title: (r) => <div className="wrap-anywhere">{r.name}</div>,
+    status: (r) =>
+      r.deleted_at ? (
+        <DeletedChip deletedAt={r.deleted_at} />
+      ) : (
+        <span className="text-success">{t.active}</span>
+      ),
+    facts: [
+      {
+        label: t.columns.type,
+        render: (r) => (
+          <div>
+            <Chip color={PHASE_TYPE_COLOR[r.phase_type] ?? "neutral"}>
+              {t.types[r.phase_type] ?? r.phase_type}
+            </Chip>
+          </div>
+        ),
+      },
+      { label: t.columns.order, render: (r) => r.sequence },
+    ],
+    primaryAction: (r) => (
+      <div className="flex flex-wrap gap-2 [&>*]:flex-auto">
+        <Button
+          variant="outlined"
+          color="primary"
+          icon={<Icon icon="lucide:list" className="w-4 h-4" />}
+          onClick={() => navigate({ to: "/rounds/$phaseId", params: { phaseId: r.id } })}
+        >
+          {t.rounds}
+        </Button>
+        <Button
+          variant="outlined"
+          color="primary"
+          icon={<Icon icon="lucide:info" className="w-4 h-4" />}
+          onClick={() => setDetailPhaseId(r.id)}
+        >
+          {t.detail}
+        </Button>
+        {r.deleted_at && (
+          <Button
+            variant="outlined"
+            color="primary"
+            icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+            onClick={() => setRestorePhaseId(r.id)}
+          >
+            {t.restore}
+          </Button>
+        )}
+      </div>
+    ),
+    menu: (r) =>
+      r.deleted_at ? null : (
+        <Popover
+          id={`phase-menu-${r.id}`}
+          position="bottom-left"
+          isOpen={menuPhaseId === r.id}
+          onOpenChange={(open) =>
+            setMenuPhaseId((current) => (open ? r.id : current === r.id ? null : current))
+          }
+          ariaLabel={t.moreActions}
+          trigger={
+            <Button
+              variant="text"
+              color="primary"
+              size="small"
+              icon={<Icon icon="lucide:more-vertical" className="w-4 h-4" />}
+              aria-label={t.moreActions}
+            />
+          }
+        >
+          <div className="flex flex-col p-1 min-w-36">
+            <Button
+              variant="text"
+              color="primary"
+              onClick={() => openFromMenu(() => setUpdatePhaseId(r.id))}
+            >
+              {t.edit}
+            </Button>
+            <Button
+              variant="text"
+              color="danger"
+              onClick={() => openFromMenu(() => setDeletePhaseId(r.id))}
+            >
+              {t.delete}
+            </Button>
+          </div>
+        </Popover>
+      ),
+  };
+
   return (
     <>
       <CreatePhase
@@ -227,6 +329,7 @@ export function PhasesPage() {
       {/* Table */}
       <Table
         tableId="phases"
+        cardLayout={cardLayout}
         columns={phaseColumns}
         dataSource={rows}
         isLoading={isLoading}
