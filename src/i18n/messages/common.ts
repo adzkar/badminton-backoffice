@@ -2,6 +2,8 @@
 const en = {
   close: "Close",
   dismissAlert: "Dismiss alert",
+  showPassword: "Show password",
+  hidePassword: "Hide password",
   find: "Find",
   noOptions: "No options",
   selectValue: "Select a value",
@@ -33,6 +35,8 @@ const en = {
 const id: typeof en = {
   close: "Tutup",
   dismissAlert: "Tutup pemberitahuan",
+  showPassword: "Tampilkan kata sandi",
+  hidePassword: "Sembunyikan kata sandi",
   find: "Cari",
   noOptions: "Tidak ada pilihan",
   selectValue: "Pilih nilai",

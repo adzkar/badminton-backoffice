@@ -2,6 +2,8 @@ import { Input } from "./Input";
 import type { InputProps } from "./types";
 import { useState } from "react";
 import { Icon } from "@iconify/react";
+import { useMessages } from "@/i18n/locale";
+import { common } from "@/i18n/messages/common";
 
 type PasswordInputProps = Omit<InputProps, "type" | "suffixIcon" | "onSuffixIconClick">;
 
@@ -11,8 +13,8 @@ type PasswordInputProps = Omit<InputProps, "type" | "suffixIcon" | "onSuffixIcon
  * `new-password` on create/reset forms. The visibility state is local, so it resets to hidden when
  * the field unmounts (for example when its dialog closes).
  *
- * The toggle is a real `<button>` (keyboard reachable, `aria-label`, `aria-pressed`). Its click
- * bubbles to the suffix wrapper in `Input`, which owns the handler and the touch hit area.
+ * The toggle is a real `<button>` (keyboard reachable, localized `aria-label`, `aria-pressed`).
+ * Its click bubbles to the suffix wrapper in `Input`, which owns the handler and the touch hit area.
  *
  * @example
  * <PasswordInput name="password" label="Password" value={value} onChange={(e) => setValue(e.target.value)} autoComplete="new-password" />
@@ -22,6 +24,7 @@ export function PasswordInput({
   disabled,
   ...props
 }: PasswordInputProps) {
+  const t = useMessages(common);
   const [showPassword, setShowPassword] = useState(false);
   return (
     <Input
@@ -33,9 +36,9 @@ export function PasswordInput({
         <button
           type="button"
           disabled={disabled}
-          aria-label={showPassword ? "Hide password" : "Show password"}
+          aria-label={showPassword ? t.hidePassword : t.showPassword}
           aria-pressed={showPassword}
-          className="inline-flex items-center justify-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="inline-flex items-center justify-center rounded-sm"
         >
           <Icon icon={showPassword ? "ri:eye-line" : "ri:eye-close-line"} aria-hidden="true" />
         </button>
