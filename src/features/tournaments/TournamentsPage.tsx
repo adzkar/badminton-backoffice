@@ -25,6 +25,8 @@ import { UpdateTournament } from "./UpdateTournament";
 import { DeleteTournament } from "./DeleteTournament";
 import { DetailTournament } from "./DetailTournament";
 import { RestoreTournament } from "./RestoreTournament";
+import { INTL_LOCALE, useLocale, useMessages } from "@/i18n/locale";
+import { tournaments as tournamentMessages } from "@/i18n/messages/tournaments";
 
 /**
  * Tournament list with create, update, delete and detail dialogs.
@@ -39,6 +41,9 @@ import { RestoreTournament } from "./RestoreTournament";
  */
 export function TournamentsPage() {
   const navigate = useNavigate();
+  const t = useMessages(tournamentMessages);
+  const { locale } = useLocale();
+  const dateLocale = INTL_LOCALE[locale];
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<PageSizeType>(10);
@@ -80,34 +85,34 @@ export function TournamentsPage() {
 
   const tournamentColumns: TableColumn<TournamentDataSource>[] = [
     {
-      label: "Name",
+      label: t.fields.name,
       fnDataIndex: (r) => r.name,
     },
     {
-      label: "Status",
+      label: t.fields.status,
       fnDataIndex: (r) => r.status,
       render: (r) => {
         const cfg = STATUS_CONFIG[r.status];
         return (
           <div className="flex items-center gap-2">
-            <Chip color={cfg.color}>{cfg.label}</Chip>
+            <Chip color={cfg.color}>{t.statuses[r.status]}</Chip>
             <DeletedChip deletedAt={r.deleted_at} />
           </div>
         );
       },
     },
     {
-      label: "Start Date",
+      label: t.fields.startDate,
       fnDataIndex: (r) => r.started_at ?? "",
-      render: (r) => <span className="text-secondary">{formatDate(r.started_at)}</span>,
+      render: (r) => <span className="text-secondary">{formatDate(r.started_at, dateLocale)}</span>,
     },
     {
-      label: "End Date",
+      label: t.fields.endDate,
       fnDataIndex: (r) => r.ended_at ?? "",
-      render: (r) => <span className="text-secondary">{formatDate(r.ended_at)}</span>,
+      render: (r) => <span className="text-secondary">{formatDate(r.ended_at, dateLocale)}</span>,
     },
     {
-      label: "Reg. Fee",
+      label: t.fields.registrationFeeShort,
       fnDataIndex: (r) => r.registration_fee,
       render: (r) => <span className="text-secondary">{formatCurrency(r.registration_fee)}</span>,
     },
@@ -124,7 +129,7 @@ export function TournamentsPage() {
               onClick={() => handleEnter(r)}
               icon={<Icon icon="lucide:log-in" className="w-4 h-4" />}
             >
-              Enter
+              {t.enter}
             </Button>
           )}
           <Button
@@ -132,10 +137,10 @@ export function TournamentsPage() {
             color="primary"
             size="small"
             icon={<Icon icon="lucide:info" className="w-4 h-4" />}
-            aria-label="Detail"
+            aria-label={t.detail}
             onClick={() => setDetailTournamentId(r.id)}
           >
-            Detail
+            {t.detail}
           </Button>
           {r.deleted_at ? (
             isSuperadmin && (
@@ -144,10 +149,10 @@ export function TournamentsPage() {
                 color="primary"
                 size="small"
                 icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
-                aria-label="Restore"
+                aria-label={t.restore}
                 onClick={() => setRestoreTournamentId(r.id)}
               >
-                Restore
+                {t.restore}
               </Button>
             )
           ) : (
@@ -157,7 +162,7 @@ export function TournamentsPage() {
                 color="primary"
                 size="small"
                 icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
-                aria-label="Edit"
+                aria-label={t.edit}
                 onClick={() => setUpdateTournamentId(r.id)}
               />
               <Button
@@ -165,7 +170,7 @@ export function TournamentsPage() {
                 color="danger"
                 size="small"
                 icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
-                aria-label="Delete"
+                aria-label={t.delete}
                 onClick={() => setDeleteTournamentId(r.id)}
               />
             </>
@@ -203,8 +208,8 @@ export function TournamentsPage() {
       <div className="mb-8 animate-shuttle-up">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="font-display text-4xl">Tournaments</h1>
-            <p className="text-secondary mt-2">Manage all tournaments across the system.</p>
+            <h1 className="font-display text-4xl">{t.title}</h1>
+            <p className="text-secondary mt-2">{t.subtitle}</p>
           </div>
           <Button
             variant="filled"
@@ -212,7 +217,7 @@ export function TournamentsPage() {
             icon={<Icon icon="lucide:plus" className="w-4 h-4" />}
             onClick={() => setIsCreateOpen(true)}
           >
-            New Tournament
+            {t.newTournament}
           </Button>
         </div>
       </div>
@@ -223,7 +228,7 @@ export function TournamentsPage() {
           <Input
             name="search"
             type="text"
-            placeholder="Search tournaments..."
+            placeholder={t.searchPlaceholder}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -249,7 +254,7 @@ export function TournamentsPage() {
         columns={tournamentColumns}
         dataSource={tournaments}
         isLoading={isLoading}
-        emptyText="No tournaments found."
+        emptyText={t.empty}
         pagination={{
           total,
           currentPage: page,

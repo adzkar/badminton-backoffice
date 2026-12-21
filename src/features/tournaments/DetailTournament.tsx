@@ -8,6 +8,8 @@ import { formatCurrency } from "@/utils/string";
 import { STATUS_CONFIG } from "./type";
 import type { Tournament } from "@/types/tournaments";
 import type { DataListItem } from "@/components/dataList/type";
+import { INTL_LOCALE, useLocale, useMessages } from "@/i18n/locale";
+import { tournaments } from "@/i18n/messages/tournaments";
 
 interface DetailTournamentProps {
   isOpen: boolean;
@@ -15,69 +17,72 @@ interface DetailTournamentProps {
   id: string;
 }
 
-const tournamentDetailItems: DataListItem<Tournament>[] = [
-  {
-    label: "Name",
-    fnDataIndex: (record) => record.name,
-  },
-  {
-    label: "Status",
-    fnDataIndex: (record) => record.status,
-    render: (record) => {
-      const cfg = STATUS_CONFIG[record.status];
-      return <Chip color={cfg.color}>{cfg.label}</Chip>;
+function tournamentDetailItems(
+  t: typeof tournaments.en,
+  dateLocale: string,
+): DataListItem<Tournament>[] {
+  return [
+    { label: t.fields.name, fnDataIndex: (record) => record.name },
+    {
+      label: t.fields.status,
+      fnDataIndex: (record) => record.status,
+      render: (record) => (
+        <Chip color={STATUS_CONFIG[record.status].color}>{t.statuses[record.status]}</Chip>
+      ),
     },
-  },
-  {
-    label: "Start Date",
-    fnDataIndex: (record) => record.started_at ?? "-",
-    render: (record) => formatDate(record.started_at),
-  },
-  {
-    label: "End Date",
-    fnDataIndex: (record) => record.ended_at ?? "-",
-    render: (record) => formatDate(record.ended_at),
-  },
-  {
-    label: "Registration Fee",
-    fnDataIndex: (record) => record.registration_fee,
-    render: (record) => formatCurrency(record.registration_fee),
-  },
-  {
-    label: "Shuttle Deposit",
-    fnDataIndex: (record) => record.shuttle_deposit,
-    render: (record) => formatCurrency(record.shuttle_deposit),
-  },
-  {
-    label: "Shuttle Price",
-    fnDataIndex: (record) => record.shuttle_price,
-    render: (record) => formatCurrency(record.shuttle_price),
-  },
-  {
-    label: "Created At",
-    fnDataIndex: (record) => record.created_at,
-    render: (record) => formatDate(record.created_at),
-  },
-  {
-    label: "Updated At",
-    fnDataIndex: (record) => record.updated_at,
-    render: (record) => formatDate(record.updated_at),
-  },
-];
+    {
+      label: t.fields.startDate,
+      fnDataIndex: (record) => record.started_at ?? "-",
+      render: (record) => formatDate(record.started_at, dateLocale),
+    },
+    {
+      label: t.fields.endDate,
+      fnDataIndex: (record) => record.ended_at ?? "-",
+      render: (record) => formatDate(record.ended_at, dateLocale),
+    },
+    {
+      label: t.fields.registrationFee,
+      fnDataIndex: (record) => record.registration_fee,
+      render: (record) => formatCurrency(record.registration_fee),
+    },
+    {
+      label: t.fields.shuttleDeposit,
+      fnDataIndex: (record) => record.shuttle_deposit,
+      render: (record) => formatCurrency(record.shuttle_deposit),
+    },
+    {
+      label: t.fields.shuttlePrice,
+      fnDataIndex: (record) => record.shuttle_price,
+      render: (record) => formatCurrency(record.shuttle_price),
+    },
+    {
+      label: t.fields.createdAt,
+      fnDataIndex: (record) => record.created_at,
+      render: (record) => formatDate(record.created_at, dateLocale),
+    },
+    {
+      label: t.fields.updatedAt,
+      fnDataIndex: (record) => record.updated_at,
+      render: (record) => formatDate(record.updated_at, dateLocale),
+    },
+  ];
+}
 
 export const DetailTournament = (props: DetailTournamentProps) => {
   const { isOpen, onClose, id } = props;
 
+  const t = useMessages(tournaments);
+  const { locale } = useLocale();
   const { data, isLoading } = useGetTournament(id);
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Tournament Details" className="min-w-120">
+    <Dialog isOpen={isOpen} onClose={onClose} title={t.detailTitle} className="min-w-120">
       {isLoading ? (
         <LoadingAnimation />
       ) : data?.data ? (
-        <DataList data={data.data} items={tournamentDetailItems} />
+        <DataList data={data.data} items={tournamentDetailItems(t, INTL_LOCALE[locale])} />
       ) : (
-        <p className="text-secondary">No data available.</p>
+        <p className="text-secondary">{t.noData}</p>
       )}
     </Dialog>
   );
