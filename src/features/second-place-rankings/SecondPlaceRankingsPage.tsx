@@ -9,7 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/services/second-place-rankings";
 import { Button } from "@/components/button/Button";
 import { Table } from "@/components/table/Table";
-import type { TableColumn } from "@/components/table/type";
+import type { TableCardLayout, TableColumn } from "@/components/table/type";
 import { Chip } from "@/components/chip/Chip";
 import { dataSourceFormatter } from "@/utils/table";
 import { formatDate } from "@/utils/date";
@@ -31,6 +31,9 @@ const ADVANCEMENT_CONFIG: Record<
  *
  * A null `rank`/`advancement` is a normal state (not generated yet, or reset by a score
  * correction); the page shows "Not ranked" and asks for a regenerate.
+ *
+ * Below `lg` rows render as cards (Table `cardLayout`): rank and pair, advancement chip, group,
+ * community and update time.
  *
  * Route: `/second-place-rankings` (see `docs/map/routes.md`).
  * Services: `second-place-rankings`.
@@ -111,6 +114,39 @@ export function SecondPlaceRankingsPage() {
     },
   ];
 
+  const cardLayout: TableCardLayout<SecondPlaceRankingDataSource> = {
+    below: "lg",
+    title: (r) => (
+      <span className="wrap-anywhere">
+        {r.rank === null ? "Not ranked" : `#${r.rank}`} · {r.player1.name} / {r.player2.name}
+      </span>
+    ),
+    status: (r) => {
+      const config = r.advancement
+        ? (ADVANCEMENT_CONFIG[r.advancement] ?? { color: "neutral" as const, label: r.advancement })
+        : null;
+      return (
+        <Chip color={config?.color ?? "neutral"} size="sm">
+          {config?.label ?? "Not ranked"}
+        </Chip>
+      );
+    },
+    facts: [
+      { label: "Group", render: (r) => <span className="wrap-anywhere">{r.group_name}</span> },
+      {
+        label: "Community",
+        render: (r) => (
+          <span className="wrap-anywhere">
+            {r.player1.community === r.player2.community
+              ? r.player1.community
+              : `${r.player1.community} / ${r.player2.community}`}
+          </span>
+        ),
+      },
+      { label: "Updated", render: (r) => formatDate(r.updated_at) },
+    ],
+  };
+
   const handleGenerate = () => {
     generate(undefined, {
       onSuccess: () => {
@@ -150,7 +186,7 @@ export function SecondPlaceRankingsPage() {
               Generate Rankings
             </Button>
           ) : (
-            <div className="flex items-center gap-2 bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-[var(--radius-md)] px-4 py-2">
+            <div className="flex flex-wrap items-center gap-2 bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-[var(--radius-md)] px-4 py-2">
               <span className="text-sm text-[var(--color-text-secondary)]">
                 This will overwrite existing rankings. Continue?
               </span>
@@ -188,6 +224,7 @@ export function SecondPlaceRankingsPage() {
       <Table
         tableId="second-place-rankings"
         columns={columns}
+        cardLayout={cardLayout}
         dataSource={rankings}
         isLoading={isLoading}
         emptyText="No second place rankings found. Click 'Generate Rankings' to compute them."

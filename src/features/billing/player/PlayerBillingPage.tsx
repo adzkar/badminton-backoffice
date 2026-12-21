@@ -75,7 +75,7 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
   return (
     <>
       <div className="mb-8 animate-shuttle-up">
-        <div className="flex items-center gap-2 mb-1 text-sm text-secondary">
+        <div className="flex flex-wrap items-center gap-2 mb-1 text-sm text-secondary">
           <Link
             to="/billing/players"
             className="hover:text-[var(--color-accent)] transition-colors"
@@ -93,13 +93,13 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
           {isLoadingSummary ? (
             <Skeleton className="h-4 w-24" />
           ) : (
-            <span className="capitalize">{playerName}</span>
+            <span className="capitalize wrap-anywhere">{playerName}</span>
           )}
         </div>
         {isLoadingSummary ? (
           <Skeleton className="h-10 w-48 mt-1" />
         ) : (
-          <h1 className="font-display text-4xl capitalize">{playerName}</h1>
+          <h1 className="font-display text-4xl capitalize wrap-anywhere">{playerName}</h1>
         )}
         <p className="text-secondary mt-2">Billing overview for this player.</p>
       </div>
@@ -184,10 +184,12 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
                 {outstanding.outstanding_items.map((item) => (
                   <div
                     key={`${item.type}-${item.description}`}
-                    className="flex items-center justify-between py-3 px-4"
+                    className="flex items-center justify-between gap-4 py-3 px-4"
                   >
-                    <div>
-                      <p className="text-sm font-medium capitalize">{item.description}</p>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium capitalize wrap-anywhere">
+                        {item.description}
+                      </p>
                       <p className="text-xs text-secondary capitalize">
                         {item.type}
                         {item.due_date && (
@@ -197,7 +199,7 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
                         )}
                       </p>
                     </div>
-                    <span className="font-mono text-sm font-medium text-[var(--color-error)]">
+                    <span className="shrink-0 font-mono text-sm font-medium text-[var(--color-error)]">
                       {formatCurrency(item.amount)}
                     </span>
                   </div>
@@ -230,16 +232,16 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
                 {receipts.receipts.map((receipt) => (
                   <div
                     key={receipt.transaction_id}
-                    className="flex items-center justify-between py-3 px-4"
+                    className="flex items-center justify-between gap-4 py-3 px-4"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-sm font-medium capitalize">{receipt.type}</p>
                       <p className="text-xs text-secondary">
                         <span className="capitalize">{receipt.payment_method}</span>
-                        {receipt.notes && <span> · {receipt.notes}</span>}
+                        {receipt.notes && <span className="wrap-anywhere"> · {receipt.notes}</span>}
                       </p>
                     </div>
-                    <div className="text-right">
+                    <div className="shrink-0 text-right">
                       <p className="font-mono text-sm font-medium text-[var(--color-success)]">
                         {formatCurrency(receipt.amount)}
                       </p>
@@ -314,12 +316,17 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
               const isCompleted = match.status === "completed" || match.status === "walkover";
 
               return (
-                <div key={match.id} className="flex items-center justify-between py-3 px-4 gap-4">
+                <div
+                  key={match.id}
+                  className="flex flex-col gap-2 py-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="text-sm font-medium capitalize truncate">{pairLabel(myPair)}</p>
+                      <p className="text-sm font-medium capitalize wrap-anywhere">
+                        {pairLabel(myPair)}
+                      </p>
                       <span className="text-xs text-secondary">vs</span>
-                      <p className="text-sm text-secondary capitalize truncate">
+                      <p className="text-sm text-secondary capitalize wrap-anywhere">
                         {pairLabel(opponentPair)}
                       </p>
                     </div>
@@ -332,7 +339,7 @@ export function PlayerBillingPage({ playerId }: PlayerBillingPageProps) {
                       {match.shuttles_used != null && <span>· {match.shuttles_used} shuttles</span>}
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 shrink-0">
+                  <div className="flex items-center gap-3 sm:shrink-0">
                     {isCompleted && myScore != null && opponentScore != null ? (
                       <span className="font-mono text-sm font-semibold">
                         {myScore} – {opponentScore}

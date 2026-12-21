@@ -6,7 +6,7 @@ import { useGetCommunities } from "@/services/communities";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
 import { Button } from "@/components/button/Button";
-import type { TableColumn } from "@/components/table/type";
+import type { TableCardLayout, TableColumn } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
 import { useDebounce } from "@/hooks/useDebounce";
 import { dataSourceFormatter } from "@/utils/table";
@@ -17,6 +17,8 @@ type CommunityDataSource = InitRecordType & Community;
 
 /**
  * List of communities with entry to each community's billing.
+ *
+ * Below `lg` rows render as cards (Table `cardLayout`): community name and a View Billing button.
  *
  * Route: `/billing/communities/` (see `docs/map/routes.md`).
  * Services: `communities`, `billing`, `matches`.
@@ -44,6 +46,9 @@ export function CommunitiesBillingPage() {
 
   const total = communitiesData?.data.total ?? 0;
 
+  const viewBilling = (communityId: string) =>
+    navigate({ to: "/billing/communities/$communityId", params: { communityId } });
+
   const communityColumns: TableColumn<CommunityDataSource>[] = [
     {
       label: "Name",
@@ -59,12 +64,7 @@ export function CommunitiesBillingPage() {
             color="primary"
             size="small"
             icon={<Icon icon="lucide:receipt" className="w-4 h-4" />}
-            onClick={() =>
-              navigate({
-                to: "/billing/communities/$communityId",
-                params: { communityId: r.id },
-              })
-            }
+            onClick={() => viewBilling(r.id)}
           >
             View Billing
           </Button>
@@ -72,6 +72,21 @@ export function CommunitiesBillingPage() {
       ),
     },
   ];
+
+  const cardLayout: TableCardLayout<CommunityDataSource> = {
+    below: "lg",
+    title: (r) => <span className="wrap-anywhere">{r.name}</span>,
+    primaryAction: (r) => (
+      <Button
+        variant="outlined"
+        color="primary"
+        icon={<Icon icon="lucide:receipt" className="w-4 h-4" />}
+        onClick={() => viewBilling(r.id)}
+      >
+        View Billing
+      </Button>
+    ),
+  };
 
   return (
     <>
@@ -92,6 +107,7 @@ export function CommunitiesBillingPage() {
       <Table
         tableId="billing-communities"
         columns={communityColumns}
+        cardLayout={cardLayout}
         dataSource={communities}
         isLoading={isLoading}
         emptyText={tournamentId ? "No communities found." : "No active tournament selected."}
