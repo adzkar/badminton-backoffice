@@ -151,6 +151,7 @@ export const Sidebar = ({ items, collapsed = false, onNavItemClick }: SidebarPro
         >
           <button
             type="button"
+            disabled={logout.isPending}
             onClick={() => {
               logout.mutate(undefined, {
                 onSuccess: () => {
@@ -162,9 +163,13 @@ export const Sidebar = ({ items, collapsed = false, onNavItemClick }: SidebarPro
               "w-full flex items-center gap-2 px-3 py-2 text-sm cursor-pointer",
               "text-[var(--color-text-secondary)] hover:text-[var(--color-error)]",
               "hover:bg-[var(--color-error)]/5 rounded-md transition-colors",
+              "disabled:cursor-not-allowed disabled:opacity-60",
             )}
           >
-            <Icon icon="ri:logout-box-r-line" className="w-4 h-4 flex-shrink-0" />
+            <Icon
+              icon={logout.isPending ? "ri:loader-4-line" : "ri:logout-box-r-line"}
+              className={classNames("w-4 h-4 flex-shrink-0", logout.isPending && "animate-spin")}
+            />
             <span>{t.logout}</span>
           </button>
         </Popover>

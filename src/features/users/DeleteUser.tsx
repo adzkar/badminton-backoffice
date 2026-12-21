@@ -13,7 +13,7 @@ interface DeleteUserProps {
 export const DeleteUser = (props: DeleteUserProps) => {
   const { isOpen, onClose, id } = props;
 
-  const { mutateAsync: deleteUser } = useDeleteUser();
+  const { mutateAsync: deleteUser, isPending } = useDeleteUser();
   const alert = useAlert();
   const queryClient = useQueryClient();
 
@@ -36,10 +36,10 @@ export const DeleteUser = (props: DeleteUserProps) => {
       <p>Are you sure you want to delete this user?</p>
 
       <div className="flex justify-end gap-2 mt-4">
-        <Button onClick={onClose} variant="outlined">
+        <Button onClick={onClose} variant="outlined" disabled={isPending}>
           Cancel
         </Button>
-        <Button onClick={handleDelete} color="danger">
+        <Button onClick={handleDelete} color="danger" isLoading={isPending}>
           Delete
         </Button>
       </div>

@@ -14,7 +14,7 @@ interface DeleteGroupProps {
 export const DeleteGroup = (props: DeleteGroupProps) => {
   const { isOpen, onClose, id, tournamentId } = props;
 
-  const { mutateAsync: deleteGroup } = useDeleteGroup(tournamentId);
+  const { mutateAsync: deleteGroup, isPending } = useDeleteGroup(tournamentId);
   const alert = useAlert();
   const queryClient = useQueryClient();
 
@@ -42,10 +42,10 @@ export const DeleteGroup = (props: DeleteGroupProps) => {
       <p>Are you sure you want to delete this group?</p>
 
       <div className="flex justify-end gap-2 mt-4">
-        <Button onClick={onClose} variant="outlined">
+        <Button onClick={onClose} variant="outlined" disabled={isPending}>
           Cancel
         </Button>
-        <Button onClick={handleDelete} color="danger">
+        <Button onClick={handleDelete} color="danger" isLoading={isPending}>
           Delete
         </Button>
       </div>
