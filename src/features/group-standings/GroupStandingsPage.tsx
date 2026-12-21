@@ -16,7 +16,38 @@ interface MergedGroupStandings {
   hasStandings: boolean;
 }
 
-const STAT_LABELS = ["MP", "W", "L", "PF", "PA", "PD"] as const;
+const STAT_COLUMNS = [
+  {
+    key: "mp",
+    label: "MP",
+    render: (standing: GroupStanding) => <StatCell value={standing.matches_played} />,
+  },
+  {
+    key: "w",
+    label: "W",
+    render: (standing: GroupStanding) => <StatCell value={standing.wins} highlight="success" />,
+  },
+  {
+    key: "l",
+    label: "L",
+    render: (standing: GroupStanding) => <StatCell value={standing.losses} highlight="error" />,
+  },
+  {
+    key: "pf",
+    label: "PF",
+    render: (standing: GroupStanding) => <StatCell value={standing.pf} />,
+  },
+  {
+    key: "pa",
+    label: "PA",
+    render: (standing: GroupStanding) => <StatCell value={standing.pa} />,
+  },
+  {
+    key: "pd",
+    label: "PD",
+    render: (standing: GroupStanding) => <PDCell value={standing.pd} />,
+  },
+] as const;
 
 function StandingRow({
   rank,
@@ -39,33 +70,16 @@ function StandingRow({
   const rankColor =
     (rank === null ? undefined : rankColors[rank]) ?? "text-[var(--color-text-tertiary)]";
 
-  const stats = standing
-    ? [
-        <StatCell key="mp" value={standing.matches_played} />,
-        <StatCell key="w" value={standing.wins} highlight="success" />,
-        <StatCell key="l" value={standing.losses} highlight="error" />,
-        <StatCell key="pf" value={standing.pf} />,
-        <StatCell key="pa" value={standing.pa} />,
-        <PDCell key="pd" value={standing.pd} />,
-      ]
-    : STAT_LABELS.map((label) => (
-        <span key={label} className="text-center text-xs text-[var(--color-text-tertiary)]">
-          —
-        </span>
-      ));
-
   return (
     <div
-      className={`flex flex-col gap-2 py-2.5 px-4 md:grid md:grid-cols-[2rem_1fr_repeat(6,2.5rem)] md:items-center md:gap-x-3 ${
+      className={`py-2.5 px-4 md:grid md:grid-cols-[2rem_1fr_repeat(6,2.5rem)] md:items-center md:gap-x-3 ${
         !isLast ? "border-b border-[var(--color-border-subtle)]" : ""
       } hover:bg-[var(--color-bg-tertiary)] transition-colors duration-[var(--duration-instant)]`}
     >
-      <div className="flex items-start gap-3 min-w-0 md:contents">
-        <span className={`w-6 shrink-0 text-sm font-bold tabular-nums md:w-auto ${rankColor}`}>
-          {rank ?? "-"}
-        </span>
+      <div className="grid grid-cols-[1.5rem_1fr] gap-x-3 gap-y-2 md:contents">
+        <span className={`text-sm font-bold tabular-nums ${rankColor}`}>{rank ?? "-"}</span>
 
-        <div className="flex flex-col min-w-0 flex-1">
+        <div className="flex flex-col min-w-0">
           <span className="text-sm font-medium break-words capitalize md:truncate">
             {playerNames}
           </span>
@@ -75,17 +89,21 @@ function StandingRow({
             </span>
           )}
         </div>
-      </div>
 
-      <div className="grid grid-cols-6 gap-x-1 pl-9 md:contents">
-        {stats.map((cell, i) => (
-          <div key={STAT_LABELS[i]} className="flex flex-col items-center md:contents">
-            <span className="text-xs uppercase tracking-wider text-[var(--color-text-tertiary)] md:hidden">
-              {STAT_LABELS[i]}
-            </span>
-            {cell}
-          </div>
-        ))}
+        <div className="col-start-2 grid grid-cols-6 gap-x-1 md:contents">
+          {STAT_COLUMNS.map((column) => (
+            <div key={column.key} className="flex flex-col items-center md:contents">
+              <span className="text-xs uppercase tracking-wider text-[var(--color-text-tertiary)] md:hidden">
+                {column.label}
+              </span>
+              {standing ? (
+                column.render(standing)
+              ) : (
+                <span className="text-center text-xs text-[var(--color-text-tertiary)]">—</span>
+              )}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -129,12 +147,12 @@ function TableHeader() {
       <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-tertiary)]">
         Pair
       </span>
-      {STAT_LABELS.map((h) => (
+      {STAT_COLUMNS.map((column) => (
         <span
-          key={h}
+          key={column.key}
           className="text-center text-xs font-semibold uppercase tracking-wider text-[var(--color-text-tertiary)]"
         >
-          {h}
+          {column.label}
         </span>
       ))}
     </div>
