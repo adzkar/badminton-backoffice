@@ -7,7 +7,7 @@
 | Layer         | Library                                                |
 | ------------- | ------------------------------------------------------ |
 | Framework     | React 19 + Vite + TypeScript                           |
-| Router        | TanStack Router (file-based, `src/routes/`)            |
+| Router        | TanStack Router (file-based, `src/routes/`)   |
 | Data Fetching | TanStack Query                                         |
 | Forms         | TanStack Form                                          |
 | Styling       | TailwindCSS v4 + CSS custom properties (design tokens) |
