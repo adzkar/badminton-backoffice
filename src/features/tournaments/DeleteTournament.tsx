@@ -15,7 +15,7 @@ interface DeleteTournamentProps {
 export const DeleteTournament = (props: DeleteTournamentProps) => {
   const { isOpen, onClose, id } = props;
 
-  const { mutateAsync: deleteTournament } = useDeleteTournament();
+  const { mutateAsync: deleteTournament, isPending } = useDeleteTournament();
   const t = useMessages(tournaments);
   const alert = useAlert();
   const queryClient = useQueryClient();
@@ -35,14 +35,14 @@ export const DeleteTournament = (props: DeleteTournamentProps) => {
   };
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title={t.deleteTitle}>
+    <Dialog isOpen={isOpen} onClose={onClose} title={t.deleteTitle} disableClose={isPending}>
       <p>{t.deleteConfirm}</p>
 
       <div className="flex justify-end gap-2 mt-4">
-        <Button onClick={onClose} variant="outlined">
+        <Button onClick={onClose} variant="outlined" disabled={isPending}>
           {t.cancel}
         </Button>
-        <Button onClick={handleDelete} color="danger">
+        <Button onClick={handleDelete} color="danger" isLoading={isPending}>
           {t.delete}
         </Button>
       </div>

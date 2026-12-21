@@ -36,7 +36,7 @@ export const DeletePrizeRank = (props: DeletePrizeRankProps) => {
   };
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Delete Placement">
+    <Dialog isOpen={isOpen} onClose={onClose} title="Delete Placement" disableClose={isPending}>
       <p>Are you sure you want to delete this placement?</p>
 
       <div className="flex justify-end gap-2 mt-4">

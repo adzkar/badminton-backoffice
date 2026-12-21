@@ -14,7 +14,7 @@ interface DeleteCommunityProps {
 export const DeleteCommunity = (props: DeleteCommunityProps) => {
   const { isOpen, onClose, id, tournamentId } = props;
 
-  const { mutateAsync: deleteCommunity } = useDeleteCommunity(tournamentId);
+  const { mutateAsync: deleteCommunity, isPending } = useDeleteCommunity(tournamentId);
   const alert = useAlert();
   const queryClient = useQueryClient();
 
@@ -38,14 +38,14 @@ export const DeleteCommunity = (props: DeleteCommunityProps) => {
   };
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Delete Community">
+    <Dialog isOpen={isOpen} onClose={onClose} title="Delete Community" disableClose={isPending}>
       <p>Are you sure you want to delete this community?</p>
 
       <div className="flex justify-end gap-2 mt-4">
-        <Button onClick={onClose} variant="outlined">
+        <Button onClick={onClose} variant="outlined" disabled={isPending}>
           Cancel
         </Button>
-        <Button onClick={handleDelete} color="danger">
+        <Button onClick={handleDelete} color="danger" isLoading={isPending}>
           Delete
         </Button>
       </div>

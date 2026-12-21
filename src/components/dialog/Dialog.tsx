@@ -15,6 +15,7 @@ export type DialogProps = {
   containerClassName?: string;
   className?: string;
   disableClickOutside?: boolean;
+  disableClose?: boolean;
 };
 
 const DIALOG_DURATION = 150; // ms — should match --dialog-duration
@@ -23,7 +24,8 @@ const DIALOG_DURATION = 150; // ms — should match --dialog-duration
  * Modal dialog rendered in a portal, used for every create/update/delete/detail form
  * and confirmation. Closing plays a ~150 ms exit animation, then calls `onClose`.
  * Escape and outside clicks close it only with onClose and unless `disableClickOutside` is set (set it on forms
- * with unsaved input).
+ * with unsaved input). `disableClose` blocks every close path; use it while a mutation is pending
+ * when the dialog may close only on success.
  *
  * Focus starts on the dialog container so no action is armed, stays in the top dialog,
  * including its popovers, and returns to the opener.
@@ -43,6 +45,7 @@ export function Dialog({
   containerClassName = "",
   className = "",
   disableClickOutside = false,
+  disableClose = false,
 }: DialogProps) {
   const titleId = useId();
   const { locale } = useLocale();
@@ -51,13 +54,13 @@ export function Dialog({
   const [isExiting, setIsExiting] = useState(false);
 
   const handleClose = useCallback(() => {
-    if (!onClose || isExiting) return;
+    if (!onClose || isExiting || disableClose) return;
     setIsExiting(true);
     setTimeout(() => {
       setIsExiting(false);
       onClose?.();
     }, DIALOG_DURATION);
-  }, [onClose, isExiting]);
+  }, [onClose, isExiting, disableClose]);
 
   const visible = isOpen || isExiting;
   useLayoutEffect(() => {
@@ -159,6 +162,7 @@ export function Dialog({
             {!!onClose && (
               <button
                 onClick={handleClose}
+                disabled={disableClose}
                 className="btn btn-ghost btn-icon"
                 aria-label={common[locale].close}
               >
