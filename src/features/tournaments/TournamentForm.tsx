@@ -150,28 +150,33 @@ export const TournamentForm = (props: TournamentFormProps) => {
         validators={{
           onChange: (e) => validator(String(e.value), ["required"]),
         }}
-        children={(field) => (
-          <FormValidator
-            validationKey={field.state.meta.errors.join(",") as FormRules}
-            fieldAPI={field}
-          >
-            {(errorText) => (
-              <InputNumber
-                name={field.name}
-                value={field.state.value ?? 0}
-                onChange={(value) => field.handleChange(value)}
-                label={t.fields.shuttleDeposit}
-                placeholder="0"
-                direction="row"
-                error={errorText}
-                message={t.form.shuttleDepositHelp}
-                inputAttributes={{
-                  "aria-describedby": `${field.name}-message${errorText ? ` ${field.name}-error` : ""}`,
-                }}
-              />
-            )}
-          </FormValidator>
-        )}
+        children={(field) => {
+          const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+
+          return (
+            <FormValidator
+              validationKey={field.state.meta.errors.join(",") as FormRules}
+              fieldAPI={field}
+            >
+              {(errorText) => (
+                <InputNumber
+                  name={field.name}
+                  value={field.state.value ?? 0}
+                  onChange={(value) => field.handleChange(value)}
+                  label={t.fields.shuttleDeposit}
+                  placeholder="0"
+                  direction="row"
+                  error={errorText}
+                  message={t.form.shuttleDepositHelp}
+                  inputAttributes={{
+                    "aria-invalid": isInvalid,
+                    "aria-describedby": `${field.name}-message${isInvalid ? ` ${field.name}-error` : ""}`,
+                  }}
+                />
+              )}
+            </FormValidator>
+          );
+        }}
       />
 
       <form.Field
@@ -179,28 +184,33 @@ export const TournamentForm = (props: TournamentFormProps) => {
         validators={{
           onChange: (e) => validator(String(e.value), ["required"]),
         }}
-        children={(field) => (
-          <FormValidator
-            validationKey={field.state.meta.errors.join(",") as FormRules}
-            fieldAPI={field}
-          >
-            {(errorText) => (
-              <InputNumber
-                name={field.name}
-                value={field.state.value ?? 0}
-                onChange={(value) => field.handleChange(value)}
-                label={t.fields.shuttlePrice}
-                placeholder="0"
-                direction="row"
-                error={errorText}
-                message={t.form.shuttlePriceHelp}
-                inputAttributes={{
-                  "aria-describedby": `${field.name}-message${errorText ? ` ${field.name}-error` : ""}`,
-                }}
-              />
-            )}
-          </FormValidator>
-        )}
+        children={(field) => {
+          const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+
+          return (
+            <FormValidator
+              validationKey={field.state.meta.errors.join(",") as FormRules}
+              fieldAPI={field}
+            >
+              {(errorText) => (
+                <InputNumber
+                  name={field.name}
+                  value={field.state.value ?? 0}
+                  onChange={(value) => field.handleChange(value)}
+                  label={t.fields.shuttlePrice}
+                  placeholder="0"
+                  direction="row"
+                  error={errorText}
+                  message={t.form.shuttlePriceHelp}
+                  inputAttributes={{
+                    "aria-invalid": isInvalid,
+                    "aria-describedby": `${field.name}-message${isInvalid ? ` ${field.name}-error` : ""}`,
+                  }}
+                />
+              )}
+            </FormValidator>
+          );
+        }}
       />
 
       <form.Field name="status">
