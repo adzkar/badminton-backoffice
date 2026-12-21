@@ -9,7 +9,8 @@ import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
 import { ShowDeletedToggle } from "@/components/showDeletedToggle/ShowDeletedToggle";
 import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
-import type { TableColumn } from "@/components/table/type";
+import { Popover } from "@/components/popover/Popover";
+import type { TableColumn, TableCardLayout } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
 import type { User } from "@/types/users";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -29,6 +30,10 @@ import { RestoreUser } from "./RestoreUser";
  * key) and restore a soft-deleted user. Deleted rows show a `DeletedChip` and keep only Detail and
  * Restore. Other roles never see the toggle or Restore.
  *
+ * Below `lg` rows render as cards (Table `cardLayout`): name, role and deleted chips, email, tournament
+ * count and created date, with a Detail button (Restore beside it on deleted cards for superadmins).
+ * Edit and Delete sit in the card menu.
+ *
  * Route: `/users` (see `docs/map/routes.md`).
  * Services: `users`, `roles`, `tournaments`.
  */
@@ -41,6 +46,7 @@ export function UsersPage() {
   const [detailUserId, setDetailUserId] = useState<string | null>(null);
   const [deleteUserId, setDeleteUserId] = useState<string | null>(null);
   const [restoreUserId, setRestoreUserId] = useState<string | null>(null);
+  const [menuUserId, setMenuUserId] = useState<string | null>(null);
   const [includeDeleted, setIncludeDeleted] = useState(false);
 
   const { data: profileData } = useGetProfile();
@@ -154,6 +160,98 @@ export function UsersPage() {
     },
   ];
 
+  const openFromMenu = (open: () => void) => {
+    setMenuUserId(null);
+    open();
+  };
+
+  const cardLayout: TableCardLayout<User & { key: string }> = {
+    below: "lg",
+    title: (r) => <div className="wrap-anywhere">{r.name}</div>,
+    status: (r) => <DeletedChip deletedAt={r.deleted_at} />,
+    facts: [
+      { label: "Email", render: (r) => <span className="wrap-anywhere">{r.email}</span> },
+      {
+        label: "Roles",
+        render: (r) => (
+          <div className="flex gap-1 flex-wrap">
+            {r.roles.map((role, index) => (
+              <Chip key={index} color={getRoleColor(role)}>
+                {formatRole(role)}
+              </Chip>
+            ))}
+          </div>
+        ),
+      },
+      {
+        label: "Tournaments",
+        render: (r) =>
+          `${r.tournament_ids.length} tournament${r.tournament_ids.length !== 1 ? "s" : ""}`,
+      },
+      { label: "Created", render: (r) => formatDate(r.created_at) },
+    ],
+    primaryAction: (r) => (
+      <div className="flex flex-wrap gap-2 [&>*]:flex-auto">
+        <Button
+          variant="outlined"
+          color="primary"
+          icon={<Icon icon="lucide:info" className="w-4 h-4" />}
+          onClick={() => setDetailUserId(r.id)}
+        >
+          Detail
+        </Button>
+        {r.deleted_at && isSuperadmin && (
+          <Button
+            variant="outlined"
+            color="primary"
+            icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+            onClick={() => setRestoreUserId(r.id)}
+          >
+            Restore
+          </Button>
+        )}
+      </div>
+    ),
+    menu: (r) =>
+      r.deleted_at ? null : (
+        <Popover
+          id={`user-menu-${r.id}`}
+          position="bottom-left"
+          isOpen={menuUserId === r.id}
+          onOpenChange={(open) =>
+            setMenuUserId((current) => (open ? r.id : current === r.id ? null : current))
+          }
+          ariaLabel="More actions"
+          trigger={
+            <Button
+              variant="text"
+              color="primary"
+              size="small"
+              icon={<Icon icon="lucide:more-vertical" className="w-4 h-4" />}
+              aria-label="More actions"
+            />
+          }
+        >
+          <div className="flex flex-col p-1 min-w-36">
+            <Button
+              variant="text"
+              color="primary"
+              onClick={() => openFromMenu(() => setUpdateUserId(r.id))}
+            >
+              Edit
+            </Button>
+            <Button
+              variant="text"
+              color="danger"
+              onClick={() => openFromMenu(() => setDeleteUserId(r.id))}
+            >
+              Delete
+            </Button>
+          </div>
+        </Popover>
+      ),
+  };
+
   return (
     <>
       <CreateUser isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)} />
@@ -225,6 +323,7 @@ export function UsersPage() {
       {/* Table */}
       <Table
         tableId="users"
+        cardLayout={cardLayout}
         columns={userColumns}
         dataSource={users}
         isLoading={isLoading}
