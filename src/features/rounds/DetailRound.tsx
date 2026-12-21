@@ -5,6 +5,8 @@ import { useGetRound } from "@/services/rounds";
 import { formatDate } from "@/utils/date";
 import type { Round } from "@/types/rounds";
 import type { DataListItem } from "@/components/dataList/type";
+import { INTL_LOCALE, useLocale, useMessages } from "@/i18n/locale";
+import { rounds } from "@/i18n/messages/rounds";
 
 interface DetailRoundProps {
   isOpen: boolean;
@@ -13,62 +15,54 @@ interface DetailRoundProps {
   phaseId: string;
 }
 
-const roundDetailItems: DataListItem<Round>[] = [
-  {
-    label: "ID",
-    fnDataIndex: (record) => record.id,
-  },
-  {
-    label: "Name",
-    fnDataIndex: (record) => record.name,
-  },
-  {
-    label: "Sequence",
-    fnDataIndex: (record) => record.sequence,
-  },
-  {
-    label: "Phase",
-    fnDataIndex: (record) => record.phase.name,
-  },
-  {
-    label: "Status",
-    fnDataIndex: (record) => (record.deleted_at ? "Deleted" : "Active"),
-    render: (record) => (
-      <span className={record.deleted_at ? "text-error" : "text-success"}>
-        {record.deleted_at ? "Deleted" : "Active"}
-      </span>
-    ),
-  },
-  {
-    label: "Created At",
-    fnDataIndex: (record) => record.created_at,
-    render: (record) => formatDate(record.created_at),
-  },
-  {
-    label: "Updated At",
-    fnDataIndex: (record) => record.updated_at,
-    render: (record) => formatDate(record.updated_at),
-  },
-  {
-    label: "Deleted At",
-    fnDataIndex: (record) => record.deleted_at ?? "-",
-    render: (record) => (record.deleted_at ? formatDate(record.deleted_at) : "-"),
-  },
-];
+function roundDetailItems(t: typeof rounds.en, dateLocale: string): DataListItem<Round>[] {
+  const status = (record: Round) => (record.deleted_at ? t.deleted : t.active);
+
+  return [
+    { label: t.details.id, fnDataIndex: (record) => record.id },
+    { label: t.columns.name, fnDataIndex: (record) => record.name },
+    { label: t.columns.order, fnDataIndex: (record) => record.sequence },
+    { label: t.details.phase, fnDataIndex: (record) => record.phase.name },
+    {
+      label: t.columns.status,
+      fnDataIndex: status,
+      render: (record) => (
+        <span className={record.deleted_at ? "text-error" : "text-success"}>{status(record)}</span>
+      ),
+    },
+    {
+      label: t.details.createdAt,
+      fnDataIndex: (record) => record.created_at,
+      render: (record) => formatDate(record.created_at, dateLocale),
+    },
+    {
+      label: t.details.updatedAt,
+      fnDataIndex: (record) => record.updated_at,
+      render: (record) => formatDate(record.updated_at, dateLocale),
+    },
+    {
+      label: t.details.deletedAt,
+      fnDataIndex: (record) => record.deleted_at ?? "-",
+      render: (record) => (record.deleted_at ? formatDate(record.deleted_at, dateLocale) : "-"),
+    },
+  ];
+}
 
 export const DetailRound = (props: DetailRoundProps) => {
   const { isOpen, onClose, id, phaseId } = props;
 
+  const t = useMessages(rounds);
+  const { locale } = useLocale();
   const { data, isLoading } = useGetRound(phaseId, id);
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Round Details" className="min-w-120">
+    <Dialog isOpen={isOpen} onClose={onClose} title={t.detailTitle} className="min-w-120">
       {isLoading ? (
         <LoadingAnimation />
       ) : data?.data ? (
-        <DataList data={data.data} items={roundDetailItems} />
+        <DataList data={data.data} items={roundDetailItems(t, INTL_LOCALE[locale])} />
       ) : (
-        <p className="text-secondary">No data available.</p>
+        <p className="text-secondary">{t.details.noData}</p>
       )}
     </Dialog>
   );

@@ -6,6 +6,8 @@ import type { FormRules } from "@/types/form";
 import type { CreateRoundRequest, UpdateRoundRequest } from "@/types/rounds";
 import { validator } from "@/utils/form";
 import { useForm } from "@tanstack/react-form";
+import { useMessages } from "@/i18n/locale";
+import { rounds } from "@/i18n/messages/rounds";
 
 type RoundFormValues = CreateRoundRequest & Partial<UpdateRoundRequest>;
 
@@ -18,6 +20,8 @@ interface RoundFormProps {
 
 export const RoundForm = (props: RoundFormProps) => {
   const { initialValues, onSubmit, onCancel, isSubmitting = false } = props;
+
+  const t = useMessages(rounds);
 
   const form = useForm({
     defaultValues: {
@@ -50,8 +54,8 @@ export const RoundForm = (props: RoundFormProps) => {
                 name={field.name}
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
-                label="Name"
-                placeholder="Round name"
+                label={t.form.name}
+                placeholder={t.form.namePlaceholder}
                 direction="row"
                 error={errorText}
               />
@@ -67,16 +71,18 @@ export const RoundForm = (props: RoundFormProps) => {
             name={field.name}
             value={field.state.value}
             onChange={(value) => field.handleChange(value)}
-            label="Sequence"
-            placeholder="Sequence order"
+            label={t.form.order}
+            placeholder={t.form.orderPlaceholder}
             direction="row"
+            message={t.form.orderHelp}
+            inputAttributes={{ "aria-describedby": `${field.name}-message` }}
           />
         )}
       />
 
       <div className="flex gap-2 justify-end">
         <Button variant="outlined" onClick={onCancel} isLoading={isSubmitting}>
-          Cancel
+          {t.cancel}
         </Button>
         <form.Subscribe
           selector={(state) => [state.canSubmit, state.isSubmitting]}
@@ -86,7 +92,7 @@ export const RoundForm = (props: RoundFormProps) => {
               disabled={!canSubmit}
               isLoading={(isSubmittingState as boolean) || isSubmitting}
             >
-              Save
+              {t.save}
             </Button>
           )}
         />

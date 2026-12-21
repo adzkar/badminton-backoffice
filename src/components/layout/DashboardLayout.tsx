@@ -136,8 +136,13 @@ const navigationItems: NavItemConfig[] = [
   },
 ];
 
-// Screens whose content is translated. Every other page stays English and is marked as such.
-const localizedPaths = new Set<string>(["/phases"]);
+// Screens whose content is translated, matched as the path or its child paths (`/rounds/$phaseId`).
+// Every other page stays English and is marked as such.
+const localizedPaths = ["/phases", "/rounds"];
+
+function isLocalizedPath(pathname: string) {
+  return localizedPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+}
 
 const tournamentSwitchDetailParents: Array<
   [RegExp, "/phases" | "/billing/players" | "/billing/communities"]
@@ -171,7 +176,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const userRoles = profileData?.data?.roles ?? [];
   const { pathname } = useLocation();
   const t = useMessages(shell);
-  const contentLocale: Locale | undefined = localizedPaths.has(pathname) ? undefined : "en";
+  const contentLocale: Locale | undefined = isLocalizedPath(pathname) ? undefined : "en";
   const navigate = useNavigate();
   const activeTournamentId = useActiveTournament();
   // Remounting the page on a switch drops tournament-scoped local state (selected phase, dialogs).

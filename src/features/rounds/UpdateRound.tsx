@@ -5,6 +5,8 @@ import { useAlert } from "@/hooks/useAlert";
 import { useQueryClient } from "@tanstack/react-query";
 import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
 import type { UpdateRoundRequest } from "@/types/rounds";
+import { useMessages } from "@/i18n/locale";
+import { rounds } from "@/i18n/messages/rounds";
 
 interface UpdateRoundProps {
   isOpen: boolean;
@@ -16,10 +18,11 @@ interface UpdateRoundProps {
 export const UpdateRound = (props: UpdateRoundProps) => {
   const { isOpen, onClose, id, phaseId } = props;
 
+  const t = useMessages(rounds);
   const { data, isLoading } = useGetRound(phaseId, id);
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Update Round" className="min-w-120">
+    <Dialog isOpen={isOpen} onClose={onClose} title={t.updateTitle} className="min-w-120">
       {isLoading ? (
         <LoadingAnimation />
       ) : (
@@ -47,6 +50,7 @@ interface UpdateRoundContentProps {
 const UpdateRoundContent = (props: UpdateRoundContentProps) => {
   const { id, phaseId, onClose, initialValues } = props;
 
+  const t = useMessages(rounds);
   const alert = useAlert();
   const { mutateAsync: updateRound, isPending } = useUpdateRound(phaseId);
   const queryClient = useQueryClient();
@@ -58,7 +62,7 @@ const UpdateRoundContent = (props: UpdateRoundContentProps) => {
         {
           onSuccess: () => {
             alert({
-              message: "Round updated successfully",
+              message: t.updated,
               severity: "success",
             });
             queryClient.invalidateQueries({
