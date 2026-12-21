@@ -16,6 +16,39 @@ interface MergedGroupStandings {
   hasStandings: boolean;
 }
 
+const STAT_COLUMNS = [
+  {
+    key: "mp",
+    label: "MP",
+    render: (standing: GroupStanding) => <StatCell value={standing.matches_played} />,
+  },
+  {
+    key: "w",
+    label: "W",
+    render: (standing: GroupStanding) => <StatCell value={standing.wins} highlight="success" />,
+  },
+  {
+    key: "l",
+    label: "L",
+    render: (standing: GroupStanding) => <StatCell value={standing.losses} highlight="error" />,
+  },
+  {
+    key: "pf",
+    label: "PF",
+    render: (standing: GroupStanding) => <StatCell value={standing.pf} />,
+  },
+  {
+    key: "pa",
+    label: "PA",
+    render: (standing: GroupStanding) => <StatCell value={standing.pa} />,
+  },
+  {
+    key: "pd",
+    label: "PD",
+    render: (standing: GroupStanding) => <PDCell value={standing.pd} />,
+  },
+] as const;
+
 function StandingRow({
   rank,
   playerNames,
@@ -39,37 +72,39 @@ function StandingRow({
 
   return (
     <div
-      className={`grid grid-cols-[2rem_1fr_repeat(6,2.5rem)] items-center gap-x-3 py-2.5 px-4 ${
+      className={`py-2.5 px-4 md:grid md:grid-cols-[2rem_1fr_repeat(6,2.5rem)] md:items-center md:gap-x-3 ${
         !isLast ? "border-b border-[var(--color-border-subtle)]" : ""
       } hover:bg-[var(--color-bg-tertiary)] transition-colors duration-[var(--duration-instant)]`}
     >
-      <span className={`text-sm font-bold tabular-nums ${rankColor}`}>{rank ?? "-"}</span>
+      <div className="grid grid-cols-[1.5rem_1fr] gap-x-3 gap-y-2 md:contents">
+        <span className={`text-sm font-bold tabular-nums ${rankColor}`}>{rank ?? "-"}</span>
 
-      <div className="flex flex-col min-w-0">
-        <span className="text-sm font-medium truncate capitalize">{playerNames}</span>
-        {community && (
-          <span className="text-xs text-[var(--color-text-tertiary)] truncate">{community}</span>
-        )}
-      </div>
-
-      {standing ? (
-        <>
-          <StatCell value={standing.matches_played} />
-          <StatCell value={standing.wins} highlight="success" />
-          <StatCell value={standing.losses} highlight="error" />
-          <StatCell value={standing.pf} />
-          <StatCell value={standing.pa} />
-          <PDCell value={standing.pd} />
-        </>
-      ) : (
-        <>
-          {Array.from({ length: 6 }).map((_, i) => (
-            <span key={i} className="text-center text-xs text-[var(--color-text-tertiary)]">
-              —
+        <div className="flex flex-col min-w-0">
+          <span className="text-sm font-medium break-words capitalize md:truncate">
+            {playerNames}
+          </span>
+          {community && (
+            <span className="text-xs text-[var(--color-text-tertiary)] break-words md:truncate">
+              {community}
             </span>
+          )}
+        </div>
+
+        <div className="col-start-2 grid grid-cols-6 gap-x-1 md:contents">
+          {STAT_COLUMNS.map((column) => (
+            <div key={column.key} className="flex flex-col items-center md:contents">
+              <span className="text-xs uppercase tracking-wider text-[var(--color-text-tertiary)] md:hidden">
+                {column.label}
+              </span>
+              {standing ? (
+                column.render(standing)
+              ) : (
+                <span className="text-center text-xs text-[var(--color-text-tertiary)]">—</span>
+              )}
+            </div>
           ))}
-        </>
-      )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -104,27 +139,70 @@ function PDCell({ value }: { value: number }) {
   );
 }
 
+/** Column header from `md` up; below `md` each stat carries its own label. */
 function TableHeader() {
-  const headers = ["MP", "W", "L", "PF", "PA", "PD"];
   return (
-    <div className="grid grid-cols-[2rem_1fr_repeat(6,2.5rem)] items-center gap-x-3 py-2 px-4 bg-[var(--color-bg-tertiary)] border-b border-[var(--color-border)]">
+    <div className="hidden md:grid grid-cols-[2rem_1fr_repeat(6,2.5rem)] items-center gap-x-3 py-2 px-4 bg-[var(--color-bg-tertiary)] border-b border-[var(--color-border)]">
       <span />
       <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-tertiary)]">
         Pair
       </span>
-      {headers.map((h) => (
+      {STAT_COLUMNS.map((column) => (
         <span
-          key={h}
+          key={column.key}
           className="text-center text-xs font-semibold uppercase tracking-wider text-[var(--color-text-tertiary)]"
         >
-          {h}
+          {column.label}
         </span>
       ))}
     </div>
   );
 }
 
+type Member = Group["members"][number];
+
+interface StandingRowData {
+  key: string;
+  rank: number | null;
+  playerNames: string;
+  community?: string;
+  standing: GroupStanding | null;
+}
+
+function memberLabels(member: Member) {
+  const { player1, player2 } = member;
+  return {
+    playerNames: `${player1.name} / ${player2.name}`,
+    community:
+      player1.community === player2.community
+        ? player1.community
+        : `${player1.community} · ${player2.community}`,
+  };
+}
+
+/** Ranked pairs by `position`, then members that have no standings row yet. */
+function buildRows(group: MergedGroupStandings): StandingRowData[] {
+  const ranked = group.standings
+    .slice()
+    .sort((a, b) => (a.position ?? Infinity) - (b.position ?? Infinity))
+    .map((s): StandingRowData => {
+      const member = group.members.find((m) => m.pair_id === s.pair_id);
+      return {
+        key: s.id,
+        rank: s.position,
+        standing: s,
+        ...(member ? memberLabels(member) : { playerNames: s.pair_id }),
+      };
+    });
+  const rankedPairIds = new Set(group.standings.map((s) => s.pair_id));
+  const unranked = group.members
+    .filter((m) => !rankedPairIds.has(m.pair_id))
+    .map((m): StandingRowData => ({ key: m.id, rank: null, standing: null, ...memberLabels(m) }));
+  return [...ranked, ...unranked];
+}
+
 function GroupCard({ group }: { group: MergedGroupStandings }) {
+  const rows = useMemo(() => buildRows(group), [group]);
   return (
     <div className="bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-[var(--radius-lg)] overflow-hidden shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)] transition-shadow duration-[var(--duration-normal)]">
       <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[var(--color-border)] bg-gradient-to-r from-[rgba(37,99,235,0.04)] to-transparent">
@@ -157,45 +235,16 @@ function GroupCard({ group }: { group: MergedGroupStandings }) {
 
       <TableHeader />
 
-      {group.hasStandings
-        ? group.standings
-            .slice()
-            .sort((a, b) => (a.position ?? Infinity) - (b.position ?? Infinity))
-            .map((s, idx, arr) => {
-              const member = group.members.find((m) => m.pair_id === s.pair_id);
-              const playerNames = member
-                ? `${member.player1.name} / ${member.player2.name}`
-                : s.pair_id;
-              const community =
-                member?.player1.community === member?.player2.community
-                  ? member?.player1.community
-                  : `${member?.player1.community} · ${member?.player2.community}`;
-
-              return (
-                <StandingRow
-                  key={s.id}
-                  rank={s.position}
-                  playerNames={playerNames}
-                  community={community}
-                  standing={s}
-                  isLast={idx === arr.length - 1}
-                />
-              );
-            })
-        : group.members.map((member, idx) => (
-            <StandingRow
-              key={member.id}
-              rank={idx + 1}
-              playerNames={`${member.player1.name} / ${member.player2.name}`}
-              community={
-                member.player1.community === member.player2.community
-                  ? member.player1.community
-                  : `${member.player1.community} · ${member.player2.community}`
-              }
-              standing={null}
-              isLast={idx === group.members.length - 1}
-            />
-          ))}
+      {rows.map((row, idx) => (
+        <StandingRow
+          key={row.key}
+          rank={row.rank}
+          playerNames={row.playerNames}
+          community={row.community}
+          standing={row.standing}
+          isLast={idx === rows.length - 1}
+        />
+      ))}
     </div>
   );
 }
