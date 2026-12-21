@@ -9,7 +9,8 @@ import { useGetPhases } from "@/services/phases";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
-import type { TableColumn } from "@/components/table/type";
+import { Popover } from "@/components/popover/Popover";
+import type { TableColumn, TableCardLayout } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
 import { useDebounce } from "@/hooks/useDebounce";
 import { dataSourceFormatter } from "@/utils/table";
@@ -34,6 +35,9 @@ interface RoundsPageProps {
  * documented; write actions stay hidden until an active phase is found, so a failed or unresolved
  * lookup fails closed instead of leaving rounds editable.
  *
+ * Below `lg` rows render as cards (Table `cardLayout`): name, status, order and a Detail button. Restore
+ * (deleted cards) and the Edit/Delete card menu follow the same `canWriteRounds` gate as the table.
+ *
  * Route: `/rounds/$phaseId` (see `docs/map/routes.md`).
  * Services: `rounds`, `phases`.
  */
@@ -55,6 +59,7 @@ export function RoundsPage({ phaseId }: RoundsPageProps) {
   const [detailRoundId, setDetailRoundId] = useState<string | null>(null);
   const [deleteRoundId, setDeleteRoundId] = useState<string | null>(null);
   const [restoreRoundId, setRestoreRoundId] = useState<string | null>(null);
+  const [menuRoundId, setMenuRoundId] = useState<string | null>(null);
   const [includeDeleted, setIncludeDeleted] = useState(false);
 
   const debouncedSearch = useDebounce(search);
@@ -141,6 +146,83 @@ export function RoundsPage({ phaseId }: RoundsPageProps) {
     },
   ];
 
+  const openFromMenu = (open: () => void) => {
+    setMenuRoundId(null);
+    open();
+  };
+
+  const cardLayout: TableCardLayout<RoundDataSource> = {
+    below: "lg",
+    title: (r) => <div className="wrap-anywhere">{r.name}</div>,
+    status: (r) =>
+      r.deleted_at ? (
+        <DeletedChip deletedAt={r.deleted_at} />
+      ) : (
+        <span className="text-success">{t.active}</span>
+      ),
+    facts: [{ label: t.columns.order, render: (r) => r.sequence }],
+    primaryAction: (r) => (
+      <div className="flex flex-wrap gap-2 [&>*]:flex-auto">
+        <Button
+          variant="outlined"
+          color="primary"
+          icon={<Icon icon="lucide:info" className="w-4 h-4" />}
+          onClick={() => setDetailRoundId(r.id)}
+        >
+          {t.detail}
+        </Button>
+        {r.deleted_at && canWriteRounds && (
+          <Button
+            variant="outlined"
+            color="primary"
+            icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+            onClick={() => setRestoreRoundId(r.id)}
+          >
+            {t.restore}
+          </Button>
+        )}
+      </div>
+    ),
+    menu: (r) =>
+      r.deleted_at || !canWriteRounds ? null : (
+        <Popover
+          id={`round-menu-${r.id}`}
+          position="bottom-left"
+          isOpen={menuRoundId === r.id}
+          onOpenChange={(open) =>
+            setMenuRoundId((current) => (open ? r.id : current === r.id ? null : current))
+          }
+          ariaLabel={t.moreActions}
+          trigger={
+            <Button
+              variant="text"
+              color="primary"
+              size="small"
+              icon={<Icon icon="lucide:more-vertical" className="w-4 h-4" />}
+              aria-label={t.moreActions}
+            />
+          }
+        >
+          <div className="flex flex-col p-1 min-w-36">
+            <Button
+              variant="text"
+              color="primary"
+              onClick={() => openFromMenu(() => setUpdateRoundId(r.id))}
+            >
+              {t.edit}
+            </Button>
+            <Button
+              variant="text"
+              color="danger"
+              onClick={() => openFromMenu(() => setDeleteRoundId(r.id))}
+            >
+              {t.delete}
+            </Button>
+          </div>
+        </Popover>
+      ),
+  };
+
   return (
     <>
       <CreateRound isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)} phaseId={phaseId} />
@@ -222,6 +304,7 @@ export function RoundsPage({ phaseId }: RoundsPageProps) {
       {/* Table */}
       <Table
         tableId="rounds"
+        cardLayout={cardLayout}
         columns={roundColumns}
         dataSource={rounds}
         isLoading={isLoading}
