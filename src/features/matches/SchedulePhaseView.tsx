@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Icon } from "@iconify/react";
 import { useGenerateBracket } from "@/services/matches";
+import { useAlert } from "@/hooks/useAlert";
 import { useQueryClient } from "@tanstack/react-query";
 import { Tabs } from "@/components/tabs/Tabs";
 import type { TabItem } from "@/components/tabs/type";
@@ -33,6 +34,7 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
 
   const queryClient = useQueryClient();
   const generateBracket = useGenerateBracket(tournamentId);
+  const alert = useAlert();
 
   const handleGenerateBracket = async (
     rounds: GenerateBracketRound[],
@@ -51,6 +53,7 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
       });
       queryClient.invalidateQueries({ queryKey: ["phases", phase.id, "rounds", "list"] });
       setIsGenerateModalOpen(false);
+      alert({ message: "Bracket generated successfully", severity: "success" });
     } catch {
       // Shown by the global MutationCache handler.
     }

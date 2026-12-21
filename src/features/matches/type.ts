@@ -67,6 +67,6 @@ export type PhaseViewProps = {
     rounds: GenerateBracketRound[],
     secondPlaceSlots: number,
     includeThirdPlaceMatch: boolean,
-  ) => void;
+  ) => Promise<boolean>;
   isGenerating?: boolean;
 };

@@ -19,7 +19,7 @@ interface GenerateBracketModalProps {
     rounds: GenerateBracketRound[],
     secondPlaceSlots: number,
     includeThirdPlaceMatch: boolean,
-  ) => void;
+  ) => Promise<unknown> | void;
   isGenerating?: boolean;
 }
 
@@ -56,6 +56,7 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
   };
 
   const handleGenerate = () => {
+    if (isGenerating) return;
     const sortedRounds = [...rounds].sort((a, b) => a.sequence - b.sequence);
     onGenerate(sortedRounds, secondPlaceSlots, includeThirdPlaceMatch);
   };
@@ -71,8 +72,8 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
   });
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title={t.title}>
-      <div className="flex flex-col gap-6 py-4">
+    <Dialog isOpen={isOpen} onClose={isGenerating ? () => {} : onClose} title={t.title}>
+      <fieldset disabled={isGenerating} className="flex flex-col gap-6 py-4 min-w-0">
         {/* Rounds configuration */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
@@ -197,7 +198,7 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
             {t.submit}
           </Button>
         </div>
-      </div>
+      </fieldset>
     </Dialog>
   );
 };

@@ -6,6 +6,7 @@ import { Icon } from "@iconify/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useGetPhases } from "@/services/phases";
 import { useGenerateBracket } from "@/services/matches";
+import { useAlert } from "@/hooks/useAlert";
 import { useGetProfile } from "@/services/auth";
 import { ROLES } from "@/constants/auth";
 import { Button } from "@/components/button/Button";
@@ -44,6 +45,7 @@ export function MatchesPage() {
   });
 
   const generateBracket = useGenerateBracket(tournamentId);
+  const alert = useAlert();
 
   const phases = phasesData?.data.items ?? [];
 
@@ -107,9 +109,9 @@ export function MatchesPage() {
     }[],
     secondPlaceSlots: number,
     includeThirdPlaceMatch: boolean,
-  ) => {
+  ): Promise<boolean> => {
     try {
-      if (!activePhaseId) return;
+      if (!activePhaseId) return false;
 
       await generateBracket.mutateAsync({
         phase_id: activePhaseId,
@@ -121,8 +123,11 @@ export function MatchesPage() {
         queryKey: ["tournaments", tournamentId, "matches", "list"],
       });
       queryClient.invalidateQueries({ queryKey: ["phases", activePhaseId, "rounds", "list"] });
+      alert({ message: "Bracket generated successfully", severity: "success" });
+      return true;
     } catch {
       // Shown by the global MutationCache handler.
+      return false;
     }
   };
 
