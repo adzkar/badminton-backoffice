@@ -4,6 +4,8 @@ import { InputNumber } from "@/components/input/InputNumber";
 import { Select } from "@/components/input/Select";
 import type { UpdateMatchRequest } from "@/types/matches";
 import { useForm } from "@tanstack/react-form";
+import { useMessages } from "@/i18n/locale";
+import { matches } from "@/i18n/messages/matches";
 import type { SelectOption } from "@/components/input/types";
 import { DateTimePicker } from "@/components/input/DateTimePicker";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -30,6 +32,8 @@ export const UpdateMatchForm = (props: UpdateMatchFormProps) => {
     hasMore: hasMoreCourts,
     loadMore: loadMoreCourts,
   } = useCourtsInfinite({ tournamentId, search: debouncedCourtSearch });
+
+  const t = useMessages(matches);
 
   const form = useForm({
     defaultValues: {
@@ -90,9 +94,11 @@ export const UpdateMatchForm = (props: UpdateMatchFormProps) => {
             name={field.name}
             value={field.state.value}
             onChange={(value) => field.handleChange(value ?? 21)}
-            label="Points to Win"
-            placeholder="Points to win"
+            label={t.targetScore}
+            placeholder={t.targetScore}
             direction="row"
+            message={t.targetScoreHelp}
+            inputAttributes={{ "aria-describedby": `${field.name}-message` }}
           />
         )}
       />

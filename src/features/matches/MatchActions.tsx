@@ -6,6 +6,8 @@ import { Popover } from "@/components/popover/Popover";
 import { queryKeys } from "@/services/matches";
 import type { MatchStatus } from "@/types/matches";
 import type { MatchCardActions } from "./useMatchActions";
+import { useMessages } from "@/i18n/locale";
+import { matches } from "@/i18n/messages/matches";
 
 /** The match fields that decide which actions are valid (fits list items and bracket nodes). */
 export interface MatchActionTarget {
@@ -37,8 +39,8 @@ type ActionGroup = { label: string; items: ActionItem[] };
  * `ScheduleMatchCard`, `MatchesList` and `BracketTree` so every match view offers the
  * same actions; spread `cardActions` from `useMatchActions` into it.
  *
- * Primary action by status: `created` → Seed; `pending` with both pairs → Start;
- * `pending` missing a pair → Seed; `ongoing` → Enter score; `completed` → Correct score;
+ * Primary action by status: `created` → Assign pairs; `pending` with both pairs → Start;
+ * `pending` missing a pair → Assign pairs; `ongoing` → Enter score; `completed` → Correct score;
  * `walkover` → none. The menu groups the remaining valid actions (Result / Schedule /
  * Slots / View detail); danger actions live only in the menu. Reset is labelled "Undo
  * start" on `ongoing` matches and "Reset match" on completed/walkover ones (D-08 Option A);
@@ -69,6 +71,7 @@ export const MatchActions = (props: MatchActionsProps) => {
     onEditMatch,
     onViewDetail,
   } = props;
+  const t = useMessages(matches).assignPairs;
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const startingIds = useMutationState({
     filters: { mutationKey: queryKeys.startingMatches, status: "pending" },
@@ -92,7 +95,7 @@ export const MatchActions = (props: MatchActionsProps) => {
   ): ActionItem | null =>
     handler && when ? { key, label, run: () => handler(match.id), danger } : null;
 
-  const seed = action("seed", "Seed pair", onSeedMatch, canSeed);
+  const seed = action("seed", t.action, onSeedMatch, canSeed);
   const start = action("start", "Start", onStartMatch, status === "pending" && isSeeded);
   const enterScore = action("complete", "Enter score", onCompleteMatch, status === "ongoing");
   const correct = action("correct", "Correct score", onCorrectScore, status === "completed");

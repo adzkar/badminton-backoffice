@@ -43,6 +43,6 @@ One file per API resource (`players.ts`, `matches.ts`, `transactions.ts`, ...) m
 | --- | --- | --- |
 | `locale.ts` | `useLocale`, `useMessages(namespace)`, `Locale`, `INTL_LOCALE` | Default `id`. |
 | `LocaleProvider.tsx` | `LocaleProvider`, `LocaleScope` | Provider persists `bo.locale` in `localStorage`. `LocaleScope` pins untranslated screens to English. |
-| `messages/*.ts` | `common`, `shell`, `phases`, `rounds` | One file per namespace, `{ id, en }` with `id: typeof en`. |
+| `messages/*.ts` | `common`, `shell`, `phases`, `rounds`, `matches` | One file per namespace, `{ id, en }` with `id: typeof en`. `matches` holds only the match setup terminology (Generate Bracket, target score, Assign pairs); the Matches and Schedule pages are not localized yet, so it renders in English there. |
 
 A translated page must be added to `localizedPaths` in `DashboardLayout.tsx` (an entry also covers its child paths, e.g. `/rounds` covers `/rounds/$phaseId`); all other pages render as English with `lang="en"`.

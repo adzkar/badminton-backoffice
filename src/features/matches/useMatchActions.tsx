@@ -21,6 +21,8 @@ import { CompleteMatchModal } from "./CompleteMatchModal";
 import { WalkoverModal } from "./WalkoverModal";
 import { CorrectScoreModal } from "./CorrectScoreModal";
 import { SeedMatchModal } from "./SeedMatchModal";
+import { useMessages } from "@/i18n/locale";
+import { matches as matchMessages } from "@/i18n/messages/matches";
 import type {
   CompleteMatchRequest,
   CorrectedMatch,
@@ -95,7 +97,7 @@ const confirmCopy = (kind: ConfirmKind, match: MatchListItem | undefined): Confi
       const pair = kind === "unseedA" ? match?.pair_a : match?.pair_b;
       return {
         title: `Unseed pair ${slot}`,
-        body: `This removes ${pair ? formatPairLabel(pair) : "the pair"} from slot ${slot}. The slot can be seeded again.`,
+        body: `This removes ${pair ? formatPairLabel(pair) : "the pair"} from slot ${slot}. A pair can be assigned to it again.`,
         confirmLabel: `Unseed pair ${slot}`,
         successMessage: `Pair ${slot} unseeded`,
       };
@@ -172,6 +174,7 @@ export const useMatchActions = ({
   const queryClient = useQueryClient();
   const alert = useAlert();
   const navigate = useNavigate();
+  const t = useMessages(matchMessages);
 
   const { data: playerPairsData } = useGetPlayerPairs(tournamentId, { all: true });
 
@@ -321,7 +324,7 @@ export const useMatchActions = ({
           isOpen
           onClose={close}
           onSubmit={(data: SeedMatchRequest) =>
-            submitModal((id) => seedMutation.mutateAsync({ id, data }), "Pair seeded")
+            submitModal((id) => seedMutation.mutateAsync({ id, data }), t.assignPairs.success)
           }
           isLoading={seedMutation.isPending}
           playerPairs={playerPairsData?.data.items ?? []}
