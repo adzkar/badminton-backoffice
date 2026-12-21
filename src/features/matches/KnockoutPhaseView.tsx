@@ -14,7 +14,7 @@ export const KnockoutPhaseView = (
       rounds: GenerateBracketRound[],
       secondPlaceSlots: number,
       includeThirdPlaceMatch: boolean,
-    ) => void;
+    ) => Promise<boolean>;
     isGenerating?: boolean;
   },
 ) => {
@@ -38,13 +38,13 @@ export const KnockoutPhaseView = (
 
   const hasMatches = (matchesData?.data.total ?? 0) > 0;
 
-  const handleGenerate = (
+  const handleGenerate = async (
     rounds: GenerateBracketRound[],
     secondPlaceSlots: number,
     includeThirdPlaceMatch: boolean,
   ) => {
-    onGenerateBracket(rounds, secondPlaceSlots, includeThirdPlaceMatch);
-    setIsGenerateModalOpen(false);
+    const ok = await onGenerateBracket(rounds, secondPlaceSlots, includeThirdPlaceMatch);
+    if (ok) setIsGenerateModalOpen(false);
   };
 
   return (
@@ -84,6 +84,7 @@ export const KnockoutPhaseView = (
             variant="filled"
             color="primary"
             onClick={() => setIsGenerateModalOpen(true)}
+            disabled={isGenerating}
             icon={<Icon icon="lucide:wand-2" className="w-4 h-4" />}
           >
             Generate Bracket
@@ -98,7 +99,7 @@ export const KnockoutPhaseView = (
             tournamentId={tournamentId}
             onMatchClick={onMatchClick}
             onEditMatch={onEditMatch}
-            onRequestGenerate={() => setIsGenerateModalOpen(true)}
+            onRequestGenerate={() => !isGenerating && setIsGenerateModalOpen(true)}
           />
         ) : (
           <KnockoutListView
