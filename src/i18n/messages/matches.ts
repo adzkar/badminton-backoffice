@@ -34,7 +34,10 @@ const en = {
     submit: "Assign pairs",
     success: "Pairs assigned",
     remove: (slot: string) => `Remove pair ${slot}`,
+    removeBody: (slot: string, pairLabel: string) =>
+      `This removes ${pairLabel} from slot ${slot}. A pair can be assigned to it again.`,
     removeSuccess: (slot: string) => `Pair ${slot} removed`,
+    pairFallback: "the pair",
   },
 };
 
@@ -69,7 +72,10 @@ const id: typeof en = {
     submit: "Tentukan pasangan",
     success: "Pasangan ditentukan",
     remove: (slot) => `Lepas pasangan ${slot}`,
+    removeBody: (slot, pairLabel) =>
+      `Tindakan ini melepas ${pairLabel} dari posisi ${slot}. Pasangan dapat ditentukan lagi untuk posisi itu.`,
     removeSuccess: (slot) => `Pasangan ${slot} dilepas`,
+    pairFallback: "pasangan",
   },
 };
 

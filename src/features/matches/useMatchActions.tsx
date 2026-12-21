@@ -99,9 +99,10 @@ const confirmCopy = (
     case "unseedB": {
       const slot = kind === "unseedA" ? "A" : "B";
       const pair = kind === "unseedA" ? match?.pair_a : match?.pair_b;
+      const pairLabel = pair ? formatPairLabel(pair) : assignPairs.pairFallback;
       return {
         title: assignPairs.remove(slot),
-        body: `This removes ${pair ? formatPairLabel(pair) : "the pair"} from slot ${slot}. A pair can be assigned to it again.`,
+        body: assignPairs.removeBody(slot, pairLabel),
         confirmLabel: assignPairs.remove(slot),
         successMessage: assignPairs.removeSuccess(slot),
       };
