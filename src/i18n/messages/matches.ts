@@ -1,0 +1,76 @@
+/**
+ * Match setup terminology: Generate Bracket, target score and assigning pairs. The Matches and
+ * Schedule pages are not in `localizedPaths` yet, so this copy renders in English there until
+ * those screens are translated.
+ */
+const en = {
+  cancel: "Cancel",
+  targetScore: "Target score",
+  targetScoreHelp: "The score a pair must reach to win, for example 21.",
+  bracket: {
+    title: "Generate Bracket",
+    submit: "Generate Bracket",
+    rounds: "Rounds",
+    addRound: "Add Round",
+    removeRound: (row: number) => `Remove round ${row}`,
+    roundName: "Round name",
+    roundOrder: "Round order",
+    matchCount: "Match count",
+    targetScore: "Target score",
+    rowField: (field: string, row: number) => `${field}, round ${row}`,
+    help: "Round order and match count decide how matches are linked: winners of each round move to the round with the next higher order, two matches feeding one, so two semifinals feed one final. The target score, for example 21, applies to every match generated in that round. Editing a round's order later on the Rounds page only changes the display order; it does not relink these matches.",
+    runnerUpSlots: "Direct knockout spots for group runners-up",
+    runnerUpSlotsHelp:
+      "Entering 2 sends the two highest-ranked runners-up across all groups directly to knockout. Entering 0 sends none directly. The remaining runners-up enter the playoff if one is configured, or are eliminated otherwise.",
+    thirdPlace: "Include 3rd place match",
+  },
+  assignPairs: {
+    action: "Assign pairs",
+    title: "Assign pairs",
+    description: "Choose the pairs that will play in positions A and B.",
+    pairA: "Pair A",
+    pairB: "Pair B",
+    mustDiffer: "Pair A and Pair B must be different",
+    submit: "Assign pairs",
+    success: "Pairs assigned",
+    remove: (slot: string) => `Remove pair ${slot}`,
+    removeSuccess: (slot: string) => `Pair ${slot} removed`,
+  },
+};
+
+const id: typeof en = {
+  cancel: "Batal",
+  targetScore: "Target poin",
+  targetScoreHelp: "Skor yang harus dicapai pasangan untuk menang, misalnya 21.",
+  bracket: {
+    title: "Buat Bagan",
+    submit: "Buat Bagan",
+    rounds: "Babak",
+    addRound: "Tambah Babak",
+    removeRound: (row) => `Hapus babak ${row}`,
+    roundName: "Nama babak",
+    roundOrder: "Urutan babak",
+    matchCount: "Jumlah pertandingan",
+    targetScore: "Target poin",
+    rowField: (field, row) => `${field}, babak ${row}`,
+    help: "Urutan babak dan jumlah pertandingan menentukan cara pertandingan dihubungkan: pemenang setiap babak maju ke babak dengan urutan berikutnya yang lebih besar, dua pertandingan menuju satu pertandingan, jadi dua semifinal menuju satu final. Target poin, misalnya 21, berlaku untuk setiap pertandingan yang dibuat di babak itu. Mengubah urutan babak nanti di halaman Babak hanya mengubah urutan tampilan; pertandingan ini tidak dihubungkan ulang.",
+    runnerUpSlots: "Kuota runner-up yang langsung lolos",
+    runnerUpSlotsHelp:
+      "Isi 2 untuk meloloskan dua runner-up dengan peringkat tertinggi dari semua grup langsung ke babak gugur. Isi 0 jika tidak ada yang langsung lolos. Runner-up lainnya masuk play-off jika ada, atau tersingkir jika tidak ada.",
+    thirdPlace: "Sertakan perebutan juara 3",
+  },
+  assignPairs: {
+    action: "Tentukan pasangan",
+    title: "Tentukan pasangan",
+    description: "Pilih pasangan yang akan bermain di posisi A dan B.",
+    pairA: "Pasangan A",
+    pairB: "Pasangan B",
+    mustDiffer: "Pasangan A dan Pasangan B harus berbeda",
+    submit: "Tentukan pasangan",
+    success: "Pasangan ditentukan",
+    remove: (slot) => `Lepas pasangan ${slot}`,
+    removeSuccess: (slot) => `Pasangan ${slot} dilepas`,
+  },
+};
+
+export const matches = { id, en };

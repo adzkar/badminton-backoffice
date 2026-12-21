@@ -5,6 +5,8 @@ import { Select } from "@/components/input/Select";
 import type { SelectOption } from "@/components/input/types";
 import type { MatchListItem, SeedMatchRequest } from "@/types/matches";
 import type { PlayerPair } from "@/types/player-pairs";
+import { useMessages } from "@/i18n/locale";
+import { matches } from "@/i18n/messages/matches";
 
 export interface SeedMatchModalProps {
   match: MatchListItem;
@@ -18,6 +20,9 @@ export interface SeedMatchModalProps {
 
 export const SeedMatchModal = (props: SeedMatchModalProps) => {
   const { match, isOpen, onClose, onSubmit, isLoading = false, playerPairs } = props;
+
+  const t = useMessages(matches).assignPairs;
+  const cancel = useMessages(matches).cancel;
 
   const form = useForm({
     defaultValues: {
@@ -38,9 +43,9 @@ export const SeedMatchModal = (props: SeedMatchModalProps) => {
   }));
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Seed Match">
+    <Dialog isOpen={isOpen} onClose={onClose} title={t.title}>
       <div className="mb-4">
-        <div className="text-sm text-secondary mb-2">Select pairs for this match</div>
+        <div className="text-sm text-secondary mb-2">{t.description}</div>
       </div>
 
       <form
@@ -56,7 +61,7 @@ export const SeedMatchModal = (props: SeedMatchModalProps) => {
             onChangeAsync: async ({ value, fieldApi }) => {
               const pairBId = fieldApi.form.getFieldValue("pair_b_id");
               if (value && value === pairBId) {
-                return "Pair A and Pair B must be different";
+                return t.mustDiffer;
               }
               return undefined;
             },
@@ -64,7 +69,7 @@ export const SeedMatchModal = (props: SeedMatchModalProps) => {
         >
           {(field) => (
             <Select
-              label="Pair A"
+              label={t.pairA}
               name="pair_a"
               value={field.state.value}
               options={pairOptions}
@@ -81,7 +86,7 @@ export const SeedMatchModal = (props: SeedMatchModalProps) => {
             onChangeAsync: async ({ value, fieldApi }) => {
               const pairAId = fieldApi.form.getFieldValue("pair_a_id");
               if (value && value === pairAId) {
-                return "Pair A and Pair B must be different";
+                return t.mustDiffer;
               }
               return undefined;
             },
@@ -89,7 +94,7 @@ export const SeedMatchModal = (props: SeedMatchModalProps) => {
         >
           {(field) => (
             <Select
-              label="Pair B"
+              label={t.pairB}
               name="pair_b"
               value={field.state.value}
               options={pairOptions}
@@ -109,10 +114,10 @@ export const SeedMatchModal = (props: SeedMatchModalProps) => {
             disabled={isLoading}
             className="flex-1"
           >
-            Cancel
+            {cancel}
           </Button>
           <Button type="submit" color="primary" isLoading={isLoading} className="flex-1">
-            Seed Match
+            {t.submit}
           </Button>
         </div>
       </form>

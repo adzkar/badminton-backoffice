@@ -4,7 +4,12 @@ import { Button } from "@/components/button/Button";
 import { Dialog } from "@/components/dialog/Dialog";
 import { Input } from "@/components/input/Input";
 import { InputNumber } from "@/components/input/InputNumber";
+import { Caption } from "@/components/text/Caption";
 import type { GenerateBracketRound } from "@/types/matches";
+import { useMessages } from "@/i18n/locale";
+import { matches } from "@/i18n/messages/matches";
+
+const HELP_ID = "generate-bracket-help";
 
 interface GenerateBracketModalProps {
   isOpen: boolean;
@@ -58,13 +63,20 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
   const isValid =
     rounds.length > 0 && rounds.every((r) => r.name && r.match_count > 0 && r.points_to_win > 0);
 
+  const messages = useMessages(matches);
+  const t = messages.bracket;
+  const rowField = (field: string, row: number) => ({
+    "aria-label": t.rowField(field, row),
+    "aria-describedby": HELP_ID,
+  });
+
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Generate Bracket">
+    <Dialog isOpen={isOpen} onClose={onClose} title={t.title}>
       <div className="flex flex-col gap-6 py-4">
         {/* Rounds configuration */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h4 className="font-medium">Rounds</h4>
+            <h4 className="font-medium">{t.rounds}</h4>
             <Button
               variant="outlined"
               color="primary"
@@ -72,85 +84,89 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
               onClick={addRound}
               icon={<Icon icon="lucide:plus" className="w-4 h-4" />}
             >
-              Add Round
+              {t.addRound}
             </Button>
           </div>
 
-          {/* Column headers */}
-          <div className="flex items-center gap-2 px-3">
+          <Caption id={HELP_ID} className="text-secondary">
+            {t.help}
+          </Caption>
+
+          {/* Column headers (each field also has its own accessible name) */}
+          <div aria-hidden className="flex items-center gap-2 px-3 max-sm:hidden">
             <div className="flex-1">
-              <span className="text-xs text-secondary">Round Name</span>
+              <span className="text-xs text-secondary">{t.roundName}</span>
             </div>
-            <div className="w-24">
-              <span className="text-xs text-secondary">Sequence</span>
-            </div>
-            <div className="w-24">
-              <span className="text-xs text-secondary">Matches</span>
-            </div>
-            <div className="w-24">
-              <span className="text-xs text-secondary">Points</span>
-            </div>
+            {[t.roundOrder, t.matchCount, t.targetScore].map((label) => (
+              <div key={label} className="w-24">
+                <span className="text-xs text-secondary">{label}</span>
+              </div>
+            ))}
             <div className="w-8"></div>
           </div>
 
           <div className="space-y-2 max-h-64 overflow-y-auto">
-            {rounds.map((round, index) => (
-              <div key={index} className="flex items-center gap-2 p-3 bg-tertiary rounded-lg">
-                <div className="flex-1">
-                  <Input
-                    name={`round-${index}-name`}
-                    value={round.name}
-                    onChange={(e) => updateRound(index, "name", e.target.value)}
-                    placeholder="Round name"
+            {rounds.map((round, index) => {
+              const row = index + 1;
+              const numberFields = [
+                { key: "sequence", label: t.roundOrder, fallback: 1 },
+                { key: "match_count", label: t.matchCount, fallback: 1 },
+                { key: "points_to_win", label: t.targetScore, fallback: 21 },
+              ] as const;
+
+              return (
+                <div
+                  key={index}
+                  className="flex flex-wrap items-end gap-2 p-3 bg-tertiary rounded-lg sm:flex-nowrap sm:items-center"
+                >
+                  <div className="basis-full sm:basis-0 sm:flex-1">
+                    <Input
+                      name={`round-${index}-name`}
+                      value={round.name}
+                      onChange={(e) => updateRound(index, "name", e.target.value)}
+                      placeholder={t.roundName}
+                      inputAttributes={{ "aria-label": t.rowField(t.roundName, row) }}
+                    />
+                  </div>
+                  {numberFields.map(({ key, label, fallback }) => (
+                    <div key={key} className="min-w-0 flex-1 sm:w-24 sm:flex-none">
+                      <span aria-hidden className="block text-xs text-secondary mb-1 sm:hidden">
+                        {label}
+                      </span>
+                      <InputNumber
+                        name={`round-${index}-${key}`}
+                        value={round[key]}
+                        onChange={(value) => updateRound(index, key, value ?? fallback)}
+                        placeholder={label}
+                        inputAttributes={rowField(label, row)}
+                      />
+                    </div>
+                  ))}
+                  <Button
+                    variant="text"
+                    color="danger"
+                    size="small"
+                    icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
+                    aria-label={t.removeRound(row)}
+                    onClick={() => removeRound(index)}
+                    disabled={rounds.length <= 1}
                   />
                 </div>
-                <div className="w-24">
-                  <InputNumber
-                    name={`round-${index}-sequence`}
-                    value={round.sequence}
-                    onChange={(value) => updateRound(index, "sequence", value ?? 1)}
-                    placeholder="Seq"
-                  />
-                </div>
-                <div className="w-24">
-                  <InputNumber
-                    name={`round-${index}-matches`}
-                    value={round.match_count}
-                    onChange={(value) => updateRound(index, "match_count", value ?? 1)}
-                    placeholder="Matches"
-                  />
-                </div>
-                <div className="w-24">
-                  <InputNumber
-                    name={`round-${index}-points`}
-                    value={round.points_to_win}
-                    onChange={(value) => updateRound(index, "points_to_win", value ?? 21)}
-                    placeholder="Points"
-                  />
-                </div>
-                <Button
-                  variant="text"
-                  color="danger"
-                  size="small"
-                  icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
-                  onClick={() => removeRound(index)}
-                  disabled={rounds.length <= 1}
-                />
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
         {/* Advanced options */}
-        <div className="grid grid-cols-2 gap-4 pt-4 border-t border-default">
-          <div>
-            <label className="text-sm text-secondary mb-1 block">Second Place Slots</label>
-            <InputNumber
-              name="second-place-slots"
-              value={secondPlaceSlots}
-              onChange={(value) => setSecondPlaceSlots(value ?? 0)}
-            />
-          </div>
+        <div className="grid gap-4 pt-4 border-t border-default sm:grid-cols-2">
+          <InputNumber
+            name="second-place-slots"
+            label={t.runnerUpSlots}
+            value={secondPlaceSlots}
+            onChange={(value) => setSecondPlaceSlots(value ?? 0)}
+            message={t.runnerUpSlotsHelp}
+            inputAttributes={{ "aria-describedby": "second-place-slots-message" }}
+          />
           <div className="flex items-center gap-2">
             <input
               type="checkbox"
@@ -160,7 +176,7 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
               className="rounded border-default"
             />
             <label htmlFor="third-place" className="text-sm cursor-pointer">
-              Include 3rd place match
+              {t.thirdPlace}
             </label>
           </div>
         </div>
@@ -168,7 +184,7 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
         {/* Actions */}
         <div className="flex justify-end gap-2 pt-4 border-t border-default">
           <Button variant="outlined" onClick={onClose} disabled={isGenerating}>
-            Cancel
+            {messages.cancel}
           </Button>
           <Button
             variant="filled"
@@ -178,7 +194,7 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
             isLoading={isGenerating}
             icon={<Icon icon="lucide:wand-2" className="w-4 h-4" />}
           >
-            Generate Bracket
+            {t.submit}
           </Button>
         </div>
       </div>
