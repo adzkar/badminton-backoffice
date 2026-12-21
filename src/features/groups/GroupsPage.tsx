@@ -7,7 +7,8 @@ import { useGetGroups } from "@/services/groups";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
-import type { TableColumn } from "@/components/table/type";
+import { Popover } from "@/components/popover/Popover";
+import type { TableColumn, TableCardLayout } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
 import { useDebounce } from "@/hooks/useDebounce";
 import { dataSourceFormatter } from "@/utils/table";
@@ -25,6 +26,10 @@ import { memberColumns } from "./columns";
  * "Show deleted" (off by default) sets `include_deleted` and the query key; deleted rows show a
  * `DeletedChip` and only Restore.
  *
+ * Below `lg` rows render as cards (Table `cardLayout`): name, status, member count, created date and a
+ * Detail button (the dialog lists the member pairs, since expandable rows are not rendered in card
+ * mode). Edit and Delete sit in the card menu; deleted cards have no menu and show Restore next to Detail.
+ *
  * Route: `/groups` (see `docs/map/routes.md`).
  * Services: `groups`.
  */
@@ -39,6 +44,7 @@ export function GroupsPage() {
   const [detailGroupId, setDetailGroupId] = useState<string | null>(null);
   const [deleteGroupId, setDeleteGroupId] = useState<string | null>(null);
   const [restoreGroupId, setRestoreGroupId] = useState<string | null>(null);
+  const [menuGroupId, setMenuGroupId] = useState<string | null>(null);
   const [includeDeleted, setIncludeDeleted] = useState(false);
 
   const debouncedSearch = useDebounce(search);
@@ -131,6 +137,86 @@ export function GroupsPage() {
     },
   ];
 
+  const openFromMenu = (open: () => void) => {
+    setMenuGroupId(null);
+    open();
+  };
+
+  const cardLayout: TableCardLayout<GroupDataSource> = {
+    below: "lg",
+    title: (r) => <div className="wrap-anywhere">{r.name}</div>,
+    status: (r) =>
+      r.deleted_at ? (
+        <DeletedChip deletedAt={r.deleted_at} />
+      ) : (
+        <span className="text-success">Active</span>
+      ),
+    facts: [
+      { label: "Members", render: (r) => `${r.members.length} pairs` },
+      { label: "Created", render: (r) => formatDate(r.created_at) },
+    ],
+    primaryAction: (r) => (
+      <div className="flex flex-wrap gap-2 [&>*]:flex-auto">
+        <Button
+          variant="outlined"
+          color="primary"
+          icon={<Icon icon="lucide:info" className="w-4 h-4" />}
+          onClick={() => setDetailGroupId(r.id)}
+        >
+          Detail
+        </Button>
+        {r.deleted_at && (
+          <Button
+            variant="outlined"
+            color="primary"
+            icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+            onClick={() => setRestoreGroupId(r.id)}
+          >
+            Restore
+          </Button>
+        )}
+      </div>
+    ),
+    menu: (r) =>
+      r.deleted_at ? null : (
+        <Popover
+          id={`group-menu-${r.id}`}
+          position="bottom-left"
+          isOpen={menuGroupId === r.id}
+          onOpenChange={(open) =>
+            setMenuGroupId((current) => (open ? r.id : current === r.id ? null : current))
+          }
+          ariaLabel="More actions"
+          trigger={
+            <Button
+              variant="text"
+              color="primary"
+              size="small"
+              icon={<Icon icon="lucide:more-vertical" className="w-4 h-4" />}
+              aria-label="More actions"
+            />
+          }
+        >
+          <div className="flex flex-col p-1 min-w-36">
+            <Button
+              variant="text"
+              color="primary"
+              onClick={() => openFromMenu(() => setUpdateGroupId(r.id))}
+            >
+              Edit
+            </Button>
+            <Button
+              variant="text"
+              color="danger"
+              onClick={() => openFromMenu(() => setDeleteGroupId(r.id))}
+            >
+              Delete
+            </Button>
+          </div>
+        </Popover>
+      ),
+  };
+
   return (
     <>
       <CreateGroup
@@ -208,6 +294,7 @@ export function GroupsPage() {
       {/* Table */}
       <Table
         tableId="groups"
+        cardLayout={cardLayout}
         columns={groupColumns}
         dataSource={groups}
         isLoading={isLoading}
