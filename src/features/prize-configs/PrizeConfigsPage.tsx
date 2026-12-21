@@ -14,6 +14,8 @@ import { CreatePrizeConfig } from "./CreatePrizeConfig";
 import { UpdatePrizeConfig } from "./UpdatePrizeConfig";
 import { DeletePrizeConfig } from "./DeletePrizeConfig";
 import { RestorePrizeConfig } from "./RestorePrizeConfig";
+import { useMessages } from "@/i18n/locale";
+import { prizeConfigs } from "@/i18n/messages/prizeConfigs";
 
 /**
  * Prize configuration (gross amount and `max_pairs` per rank) for the active tournament.
@@ -26,6 +28,7 @@ import { RestorePrizeConfig } from "./RestorePrizeConfig";
  * Services: `prize`.
  */
 export function PrizeConfigsPage() {
+  const t = useMessages(prizeConfigs);
   const tournamentId = useActiveTournament();
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -46,7 +49,7 @@ export function PrizeConfigsPage() {
 
   const columns: TableColumn<PrizeConfigDataSource>[] = [
     {
-      label: "Rank",
+      label: t.columns.rank,
       fnDataIndex: (r) => r.rank,
       render: (r) => (
         <div className="flex items-center gap-2">
@@ -56,12 +59,12 @@ export function PrizeConfigsPage() {
       ),
     },
     {
-      label: "Amount",
+      label: t.columns.amount,
       fnDataIndex: (r) => r.amount,
       render: (r) => <span className="text-secondary">{formatCurrency(r.amount)}</span>,
     },
     {
-      label: "Max pairs",
+      label: t.columns.maxPairs,
       fnDataIndex: (r) => r.max_pairs,
     },
     {
@@ -75,10 +78,10 @@ export function PrizeConfigsPage() {
               color="primary"
               size="small"
               icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
-              aria-label="Restore"
+              aria-label={t.restore}
               onClick={() => setRestoreId(r.id)}
             >
-              Restore
+              {t.restore}
             </Button>
           ) : (
             <>
@@ -87,7 +90,7 @@ export function PrizeConfigsPage() {
                 color="primary"
                 size="small"
                 icon={<Icon icon="lucide:pencil" className="w-4 h-4" />}
-                aria-label="Edit"
+                aria-label={t.edit}
                 onClick={() => setUpdateId(r.id)}
               />
               <Button
@@ -95,7 +98,7 @@ export function PrizeConfigsPage() {
                 color="danger"
                 size="small"
                 icon={<Icon icon="lucide:trash-2" className="w-4 h-4" />}
-                aria-label="Delete"
+                aria-label={t.delete}
                 onClick={() => setDeleteId(r.id)}
               />
             </>
@@ -134,10 +137,8 @@ export function PrizeConfigsPage() {
       <div className="mb-8 animate-shuttle-up">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="font-display text-4xl">Prize Config</h1>
-            <p className="text-secondary mt-2">
-              Gross prize amount per rank for the active tournament.
-            </p>
+            <h1 className="font-display text-4xl">{t.title}</h1>
+            <p className="text-secondary mt-2">{t.subtitle}</p>
           </div>
           <Button
             variant="filled"
@@ -146,7 +147,7 @@ export function PrizeConfigsPage() {
             onClick={() => setIsCreateOpen(true)}
             disabled={!tournamentId}
           >
-            New Prize Config
+            {t.newConfig}
           </Button>
         </div>
       </div>
@@ -160,7 +161,7 @@ export function PrizeConfigsPage() {
         columns={columns}
         dataSource={configs}
         isLoading={isLoading}
-        emptyText={tournamentId ? "No prize configs found." : "No active tournament selected."}
+        emptyText={tournamentId ? t.empty : t.noTournament}
       />
     </>
   );

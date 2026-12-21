@@ -5,6 +5,8 @@ import type { FormRules } from "@/types/form";
 import type { CreatePrizeConfigRequest } from "@/types/prize";
 import { validator } from "@/utils/form";
 import { useForm } from "@tanstack/react-form";
+import { useMessages } from "@/i18n/locale";
+import { prizeConfigs } from "@/i18n/messages/prizeConfigs";
 
 interface PrizeConfigFormProps {
   initialValues?: Partial<CreatePrizeConfigRequest>;
@@ -21,6 +23,8 @@ interface PrizeConfigFormProps {
  */
 export const PrizeConfigForm = (props: PrizeConfigFormProps) => {
   const { initialValues, isEdit = false, onSubmit, onCancel, isSubmitting = false } = props;
+
+  const t = useMessages(prizeConfigs);
 
   const form = useForm({
     defaultValues: {
@@ -42,69 +46,94 @@ export const PrizeConfigForm = (props: PrizeConfigFormProps) => {
       <form.Field
         name="rank"
         validators={{
-          onChange: ({ value }) => (value < 1 ? "Rank must be at least 1" : undefined),
+          onChange: ({ value }) => (value < 1 ? t.form.rankInvalid : undefined),
         }}
-        children={(field) => (
-          <InputNumber
-            name={field.name}
-            label="Rank"
-            direction="row"
-            value={field.state.value}
-            onChange={field.handleChange}
-            disabled={isEdit}
-            error={field.state.meta.errors[0]}
-          />
-        )}
+        children={(field) => {
+          const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+
+          return (
+            <InputNumber
+              name={field.name}
+              label={t.form.rank}
+              direction="row"
+              value={field.state.value}
+              onChange={field.handleChange}
+              disabled={isEdit}
+              error={field.state.meta.errors[0]}
+              inputAttributes={{
+                "aria-invalid": isInvalid,
+                "aria-describedby": isInvalid ? `${field.name}-error` : undefined,
+              }}
+            />
+          );
+        }}
       />
 
       <form.Field
         name="amount"
         validators={{ onChange: (e) => validator(e.value.toString(), ["required"]) }}
-        children={(field) => (
-          <FormValidator
-            validationKey={field.state.meta.errors.join(",") as FormRules}
-            fieldAPI={field}
-          >
-            {(errorText) => (
-              <InputNumber
-                name={field.name}
-                label="Amount (IDR)"
-                direction="row"
-                value={field.state.value}
-                onChange={field.handleChange}
-                error={errorText}
-              />
-            )}
-          </FormValidator>
-        )}
+        children={(field) => {
+          const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+
+          return (
+            <FormValidator
+              validationKey={field.state.meta.errors.join(",") as FormRules}
+              fieldAPI={field}
+            >
+              {(errorText) => (
+                <InputNumber
+                  name={field.name}
+                  label={t.form.amount}
+                  direction="row"
+                  value={field.state.value}
+                  onChange={field.handleChange}
+                  error={errorText}
+                  message={t.form.help}
+                  inputAttributes={{
+                    "aria-invalid": isInvalid,
+                    "aria-describedby": `${field.name}-message${isInvalid ? ` ${field.name}-error` : ""}`,
+                  }}
+                />
+              )}
+            </FormValidator>
+          );
+        }}
       />
 
       <form.Field
         name="max_pairs"
         validators={{
-          onChange: ({ value }) => (value < 1 ? "Max pairs must be at least 1" : undefined),
+          onChange: ({ value }) => (value < 1 ? t.form.maxPairsInvalid : undefined),
         }}
-        children={(field) => (
-          <InputNumber
-            name={field.name}
-            label="Max pairs"
-            direction="row"
-            value={field.state.value}
-            onChange={field.handleChange}
-            error={field.state.meta.errors[0]}
-          />
-        )}
+        children={(field) => {
+          const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+
+          return (
+            <InputNumber
+              name={field.name}
+              label={t.form.maxPairs}
+              direction="row"
+              value={field.state.value}
+              onChange={field.handleChange}
+              error={field.state.meta.errors[0]}
+              inputAttributes={{
+                "aria-invalid": isInvalid,
+                "aria-describedby": `amount-message${isInvalid ? ` ${field.name}-error` : ""}`,
+              }}
+            />
+          );
+        }}
       />
 
       <div className="flex gap-2 justify-end">
         <Button variant="outlined" onClick={onCancel} disabled={isSubmitting}>
-          Cancel
+          {t.cancel}
         </Button>
         <form.Subscribe
           selector={(state) => state.canSubmit}
           children={(canSubmit) => (
             <Button type="submit" disabled={!canSubmit} isLoading={isSubmitting}>
-              Save
+              {t.save}
             </Button>
           )}
         />

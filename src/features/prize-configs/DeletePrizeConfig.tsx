@@ -3,6 +3,8 @@ import { Dialog } from "@/components/dialog/Dialog";
 import { useAlert } from "@/hooks/useAlert";
 import { useDeletePrizeConfig } from "@/services/prize";
 import { useQueryClient } from "@tanstack/react-query";
+import { useMessages } from "@/i18n/locale";
+import { prizeConfigs } from "@/i18n/messages/prizeConfigs";
 
 interface DeletePrizeConfigProps {
   isOpen: boolean;
@@ -16,6 +18,7 @@ export const DeletePrizeConfig = (props: DeletePrizeConfigProps) => {
   const { isOpen, onClose, id, tournamentId } = props;
 
   const { mutateAsync: deletePrizeConfig, isPending } = useDeletePrizeConfig(tournamentId);
+  const t = useMessages(prizeConfigs);
   const alert = useAlert();
   const queryClient = useQueryClient();
 
@@ -23,7 +26,7 @@ export const DeletePrizeConfig = (props: DeletePrizeConfigProps) => {
     try {
       await deletePrizeConfig(id, {
         onSuccess: () => {
-          alert({ message: "Prize config deleted successfully", severity: "success" });
+          alert({ message: t.removed, severity: "success" });
           queryClient.invalidateQueries({
             queryKey: ["tournaments", tournamentId, "prize-configs", "list"],
           });
@@ -36,15 +39,15 @@ export const DeletePrizeConfig = (props: DeletePrizeConfigProps) => {
   };
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Delete Prize Config">
-      <p>Are you sure you want to delete this prize config?</p>
+    <Dialog isOpen={isOpen} onClose={onClose} title={t.deleteTitle}>
+      <p>{t.deleteConfirm}</p>
 
       <div className="flex justify-end gap-2 mt-4">
         <Button onClick={onClose} variant="outlined" disabled={isPending}>
-          Cancel
+          {t.cancel}
         </Button>
         <Button onClick={handleDelete} color="danger" isLoading={isPending}>
-          Delete
+          {t.delete}
         </Button>
       </div>
     </Dialog>

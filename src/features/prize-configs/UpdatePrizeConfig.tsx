@@ -3,6 +3,8 @@ import { PrizeConfigForm } from "./PrizeConfigForm";
 import { useUpdatePrizeConfig } from "@/services/prize";
 import { useAlert } from "@/hooks/useAlert";
 import { useQueryClient } from "@tanstack/react-query";
+import { useMessages } from "@/i18n/locale";
+import { prizeConfigs } from "@/i18n/messages/prizeConfigs";
 import type { PrizeConfig } from "@/types/prize";
 
 interface UpdatePrizeConfigProps {
@@ -17,12 +19,13 @@ interface UpdatePrizeConfigProps {
 export const UpdatePrizeConfig = (props: UpdatePrizeConfigProps) => {
   const { isOpen, onClose, tournamentId, config } = props;
 
+  const t = useMessages(prizeConfigs);
   const alert = useAlert();
   const { mutateAsync: updatePrizeConfig, isPending } = useUpdatePrizeConfig(tournamentId);
   const queryClient = useQueryClient();
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Update Prize Config" className="min-w-120">
+    <Dialog isOpen={isOpen} onClose={onClose} title={t.updateTitle} className="min-w-120">
       {config && (
         <PrizeConfigForm
           key={config.id}
@@ -36,7 +39,7 @@ export const UpdatePrizeConfig = (props: UpdatePrizeConfigProps) => {
                 { id: config.id, data: { amount, max_pairs } },
                 {
                   onSuccess: () => {
-                    alert({ message: "Prize config updated successfully", severity: "success" });
+                    alert({ message: t.updated, severity: "success" });
                     queryClient.invalidateQueries({
                       queryKey: ["tournaments", tournamentId, "prize-configs", "list"],
                     });
