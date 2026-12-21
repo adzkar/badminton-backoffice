@@ -1,4 +1,4 @@
-import { Fragment, useState, type MouseEvent } from "react";
+import { Fragment, useId, useState, type MouseEvent } from "react";
 import { Icon } from "@iconify/react";
 import { useMutationState } from "@tanstack/react-query";
 import { Button } from "@/components/button/Button";
@@ -52,6 +52,8 @@ type ActionGroup = { label: string; items: ActionItem[] };
  * - Actions whose handler is not passed are hidden, so omit a handler to hide an action.
  * - Walkover needs both pairs seeded (`WalkoverModal` cannot pick a winner otherwise).
  * - Clicks do not propagate, so it is safe inside a clickable card.
+ * - The menu id carries a per-instance suffix because `Table` card layouts can mount the
+ *   same row's actions in both the hidden table and the visible card tree.
  *
  * @example
  * <MatchActions match={match} {...cardActions} onViewDetail={openDetail} />
@@ -72,6 +74,7 @@ export const MatchActions = (props: MatchActionsProps) => {
     onViewDetail,
   } = props;
   const t = useMessages(matches).assignPairs;
+  const instanceId = useId();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const startingIds = useMutationState({
     filters: { mutationKey: queryKeys.startingMatches, status: "pending" },
@@ -170,7 +173,7 @@ export const MatchActions = (props: MatchActionsProps) => {
       )}
       {groups.length > 0 && (
         <Popover
-          id={`match-actions-${match.id}`}
+          id={`match-actions-${match.id}-${instanceId}`}
           position="bottom-left"
           isOpen={isMenuOpen}
           onOpenChange={setIsMenuOpen}
