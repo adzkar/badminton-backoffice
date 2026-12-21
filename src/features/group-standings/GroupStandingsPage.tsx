@@ -124,7 +124,50 @@ function TableHeader() {
   );
 }
 
+type Member = Group["members"][number];
+
+interface StandingRowData {
+  key: string;
+  rank: number | null;
+  playerNames: string;
+  community?: string;
+  standing: GroupStanding | null;
+}
+
+function memberLabels(member: Member) {
+  const { player1, player2 } = member;
+  return {
+    playerNames: `${player1.name} / ${player2.name}`,
+    community:
+      player1.community === player2.community
+        ? player1.community
+        : `${player1.community} · ${player2.community}`,
+  };
+}
+
+/** Ranked pairs by `position`, then members that have no standings row yet. */
+function buildRows(group: MergedGroupStandings): StandingRowData[] {
+  const ranked = group.standings
+    .slice()
+    .sort((a, b) => (a.position ?? Infinity) - (b.position ?? Infinity))
+    .map((s): StandingRowData => {
+      const member = group.members.find((m) => m.pair_id === s.pair_id);
+      return {
+        key: s.id,
+        rank: s.position,
+        standing: s,
+        ...(member ? memberLabels(member) : { playerNames: s.pair_id }),
+      };
+    });
+  const rankedPairIds = new Set(group.standings.map((s) => s.pair_id));
+  const unranked = group.members
+    .filter((m) => !rankedPairIds.has(m.pair_id))
+    .map((m): StandingRowData => ({ key: m.id, rank: null, standing: null, ...memberLabels(m) }));
+  return [...ranked, ...unranked];
+}
+
 function GroupCard({ group }: { group: MergedGroupStandings }) {
+  const rows = useMemo(() => buildRows(group), [group]);
   return (
     <div className="bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-[var(--radius-lg)] overflow-hidden shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)] transition-shadow duration-[var(--duration-normal)]">
       <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[var(--color-border)] bg-gradient-to-r from-[rgba(37,99,235,0.04)] to-transparent">
@@ -157,45 +200,16 @@ function GroupCard({ group }: { group: MergedGroupStandings }) {
 
       <TableHeader />
 
-      {group.hasStandings
-        ? group.standings
-            .slice()
-            .sort((a, b) => (a.position ?? Infinity) - (b.position ?? Infinity))
-            .map((s, idx, arr) => {
-              const member = group.members.find((m) => m.pair_id === s.pair_id);
-              const playerNames = member
-                ? `${member.player1.name} / ${member.player2.name}`
-                : s.pair_id;
-              const community =
-                member?.player1.community === member?.player2.community
-                  ? member?.player1.community
-                  : `${member?.player1.community} · ${member?.player2.community}`;
-
-              return (
-                <StandingRow
-                  key={s.id}
-                  rank={s.position}
-                  playerNames={playerNames}
-                  community={community}
-                  standing={s}
-                  isLast={idx === arr.length - 1}
-                />
-              );
-            })
-        : group.members.map((member, idx) => (
-            <StandingRow
-              key={member.id}
-              rank={idx + 1}
-              playerNames={`${member.player1.name} / ${member.player2.name}`}
-              community={
-                member.player1.community === member.player2.community
-                  ? member.player1.community
-                  : `${member.player1.community} · ${member.player2.community}`
-              }
-              standing={null}
-              isLast={idx === group.members.length - 1}
-            />
-          ))}
+      {rows.map((row, idx) => (
+        <StandingRow
+          key={row.key}
+          rank={row.rank}
+          playerNames={row.playerNames}
+          community={row.community}
+          standing={row.standing}
+          isLast={idx === rows.length - 1}
+        />
+      ))}
     </div>
   );
 }
