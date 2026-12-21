@@ -7,7 +7,8 @@ import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
 import { ShowDeletedToggle } from "@/components/showDeletedToggle/ShowDeletedToggle";
 import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
-import type { TableColumn } from "@/components/table/type";
+import { Popover } from "@/components/popover/Popover";
+import type { TableColumn, TableCardLayout } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
 import { useGetProfile } from "@/services/auth";
 import { ROLES } from "@/constants/auth";
@@ -28,6 +29,10 @@ import { RestoreCommunity } from "./RestoreCommunity";
  * query key) and restore a soft-deleted community. Deleted rows show a `DeletedChip` and keep only
  * Detail and Restore. Other roles never see deleted rows or Restore.
  *
+ * Below `lg` rows render as cards (Table `cardLayout`): name, deleted chip, created/updated dates, and a
+ * Detail button. Edit and Delete sit in the card menu; deleted cards have no menu and show Restore next
+ * to Detail.
+ *
  * Route: `/communities` (see `docs/map/routes.md`).
  * Services: `communities`.
  */
@@ -42,6 +47,7 @@ export function CommunitiesPage() {
   const [detailCommunityId, setDetailCommunityId] = useState<string | null>(null);
   const [deleteCommunityId, setDeleteCommunityId] = useState<string | null>(null);
   const [restoreCommunityId, setRestoreCommunityId] = useState<string | null>(null);
+  const [menuCommunityId, setMenuCommunityId] = useState<string | null>(null);
   const [includeDeleted, setIncludeDeleted] = useState(false);
 
   const { data: profileData } = useGetProfile();
@@ -137,6 +143,81 @@ export function CommunitiesPage() {
     },
   ];
 
+  const openFromMenu = (open: () => void) => {
+    setMenuCommunityId(null);
+    open();
+  };
+
+  const cardLayout: TableCardLayout<CommunityDataSource> = {
+    below: "lg",
+    title: (r) => <div className="wrap-anywhere">{r.name}</div>,
+    status: (r) => (r.deleted_at ? <DeletedChip deletedAt={r.deleted_at} /> : null),
+    facts: [
+      { label: "Created", render: (r) => formatDate(r.created_at) },
+      { label: "Updated", render: (r) => formatDate(r.updated_at) },
+    ],
+    primaryAction: (r) => (
+      <div className="flex flex-wrap gap-2 [&>*]:flex-auto">
+        <Button
+          variant="outlined"
+          color="primary"
+          icon={<Icon icon="lucide:info" className="w-4 h-4" />}
+          onClick={() => setDetailCommunityId(r.id)}
+        >
+          Detail
+        </Button>
+        {r.deleted_at && canRestore && (
+          <Button
+            variant="outlined"
+            color="primary"
+            icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+            onClick={() => setRestoreCommunityId(r.id)}
+          >
+            Restore
+          </Button>
+        )}
+      </div>
+    ),
+    menu: (r) =>
+      r.deleted_at ? null : (
+        <Popover
+          id={`community-menu-${r.id}`}
+          position="bottom-left"
+          isOpen={menuCommunityId === r.id}
+          onOpenChange={(open) =>
+            setMenuCommunityId((current) => (open ? r.id : current === r.id ? null : current))
+          }
+          ariaLabel="More actions"
+          trigger={
+            <Button
+              variant="text"
+              color="primary"
+              size="small"
+              icon={<Icon icon="lucide:more-vertical" className="w-4 h-4" />}
+              aria-label="More actions"
+            />
+          }
+        >
+          <div className="flex flex-col p-1 min-w-36">
+            <Button
+              variant="text"
+              color="primary"
+              onClick={() => openFromMenu(() => setUpdateCommunityId(r.id))}
+            >
+              Edit
+            </Button>
+            <Button
+              variant="text"
+              color="danger"
+              onClick={() => openFromMenu(() => setDeleteCommunityId(r.id))}
+            >
+              Delete
+            </Button>
+          </div>
+        </Popover>
+      ),
+  };
+
   return (
     <>
       <CreateCommunity
@@ -216,6 +297,7 @@ export function CommunitiesPage() {
       {/* Table */}
       <Table
         tableId="communities"
+        cardLayout={cardLayout}
         columns={communityColumns}
         dataSource={communities}
         isLoading={isLoading}
