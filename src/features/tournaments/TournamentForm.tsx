@@ -8,6 +8,8 @@ import type { FormRules } from "@/types/form";
 import type { TournamentRequest, TournamentStatus } from "@/types/tournaments";
 import { validator } from "@/utils/form";
 import { useForm } from "@tanstack/react-form";
+import { useMessages } from "@/i18n/locale";
+import { tournaments } from "@/i18n/messages/tournaments";
 
 interface TournamentFormProps {
   initialValues?: Partial<TournamentRequest>;
@@ -16,16 +18,13 @@ interface TournamentFormProps {
   isSubmitting?: boolean;
 }
 
-const STATUS_OPTIONS: { label: string; value: TournamentStatus }[] = [
-  { label: "Draft", value: "draft" },
-  { label: "Upcoming", value: "upcoming" },
-  { label: "Active", value: "active" },
-  { label: "Completed", value: "completed" },
-  { label: "Cancelled", value: "cancelled" },
-];
+const STATUSES: TournamentStatus[] = ["draft", "upcoming", "active", "completed", "cancelled"];
 
 export const TournamentForm = (props: TournamentFormProps) => {
   const { initialValues, onSubmit, onCancel, isSubmitting = false } = props;
+
+  const t = useMessages(tournaments);
+  const statusOptions = STATUSES.map((value) => ({ value, label: t.statuses[value] }));
 
   const form = useForm({
     defaultValues: {
@@ -63,8 +62,8 @@ export const TournamentForm = (props: TournamentFormProps) => {
                 name={field.name}
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
-                label="Name"
-                placeholder="Tournament name"
+                label={t.fields.name}
+                placeholder={t.form.namePlaceholder}
                 direction="row"
                 error={errorText}
               />
@@ -86,8 +85,8 @@ export const TournamentForm = (props: TournamentFormProps) => {
                 name={field.name}
                 value={field.state.value ? new Date(field.state.value) : null}
                 onChange={(date) => field.handleChange(date ? date.toISOString() : "")}
-                label="Start Date"
-                placeholder="Choose start date"
+                label={t.fields.startDate}
+                placeholder={t.form.startPlaceholder}
                 direction="row"
                 isClearable
                 error={errorText}
@@ -110,8 +109,8 @@ export const TournamentForm = (props: TournamentFormProps) => {
                 name={field.name}
                 value={field.state.value ? new Date(field.state.value) : null}
                 onChange={(date) => field.handleChange(date ? date.toISOString() : "")}
-                label="End Date"
-                placeholder="Choose end date"
+                label={t.fields.endDate}
+                placeholder={t.form.endPlaceholder}
                 direction="row"
                 isClearable
                 error={errorText}
@@ -136,7 +135,7 @@ export const TournamentForm = (props: TournamentFormProps) => {
                 name={field.name}
                 value={field.state.value ?? 0}
                 onChange={(value) => field.handleChange(value)}
-                label="Registration Fee"
+                label={t.fields.registrationFee}
                 placeholder="0"
                 direction="row"
                 error={errorText}
@@ -161,10 +160,14 @@ export const TournamentForm = (props: TournamentFormProps) => {
                 name={field.name}
                 value={field.state.value ?? 0}
                 onChange={(value) => field.handleChange(value)}
-                label="Shuttle Deposit"
+                label={t.fields.shuttleDeposit}
                 placeholder="0"
                 direction="row"
                 error={errorText}
+                message={t.form.shuttleDepositHelp}
+                inputAttributes={{
+                  "aria-describedby": `${field.name}-message${errorText ? ` ${field.name}-error` : ""}`,
+                }}
               />
             )}
           </FormValidator>
@@ -186,10 +189,14 @@ export const TournamentForm = (props: TournamentFormProps) => {
                 name={field.name}
                 value={field.state.value ?? 0}
                 onChange={(value) => field.handleChange(value)}
-                label="Shuttle Price"
+                label={t.fields.shuttlePrice}
                 placeholder="0"
                 direction="row"
                 error={errorText}
+                message={t.form.shuttlePriceHelp}
+                inputAttributes={{
+                  "aria-describedby": `${field.name}-message${errorText ? ` ${field.name}-error` : ""}`,
+                }}
               />
             )}
           </FormValidator>
@@ -201,9 +208,9 @@ export const TournamentForm = (props: TournamentFormProps) => {
           <Select
             name={field.name}
             value={field.state.value}
-            options={STATUS_OPTIONS}
+            options={statusOptions}
             onChange={(value) => field.handleChange(value)}
-            label="Status"
+            label={t.fields.status}
             direction="row"
           />
         )}
@@ -211,7 +218,7 @@ export const TournamentForm = (props: TournamentFormProps) => {
 
       <div className="flex gap-2 justify-end">
         <Button variant="outlined" onClick={onCancel} isLoading={isSubmitting}>
-          Cancel
+          {t.cancel}
         </Button>
         <form.Subscribe
           selector={(state) => [state.canSubmit, state.isSubmitting]}
@@ -221,7 +228,7 @@ export const TournamentForm = (props: TournamentFormProps) => {
               disabled={!canSubmit}
               isLoading={(isSubmittingState as boolean) || isSubmitting}
             >
-              Save
+              {t.save}
             </Button>
           )}
         />

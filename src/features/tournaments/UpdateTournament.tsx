@@ -3,6 +3,8 @@ import { TournamentForm } from "./TournamentForm";
 import { useUpdateTournament } from "@/services/tournaments";
 import { useAlert } from "@/hooks/useAlert";
 import { useQueryClient } from "@tanstack/react-query";
+import { useMessages } from "@/i18n/locale";
+import { tournaments } from "@/i18n/messages/tournaments";
 import { getFormattedDateString } from "@/utils/date";
 import { TournamentRequest } from "@/types/tournaments";
 import { useGetTournament } from "@/services/tournaments";
@@ -17,10 +19,11 @@ interface UpdateTournamentProps {
 export const UpdateTournament = (props: UpdateTournamentProps) => {
   const { isOpen, onClose, id } = props;
 
+  const t = useMessages(tournaments);
   const { data, isLoading } = useGetTournament(id);
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Update Tournament" className="min-w-180">
+    <Dialog isOpen={isOpen} onClose={onClose} title={t.updateTitle} className="min-w-180">
       {isLoading ? (
         <LoadingAnimation />
       ) : (
@@ -51,6 +54,7 @@ interface UpdateTournamentContentProps {
 const UpdateTournamentContent = (props: UpdateTournamentContentProps) => {
   const { id, onClose, initialValues } = props;
 
+  const t = useMessages(tournaments);
   const alert = useAlert();
   const { mutateAsync: updateTournament } = useUpdateTournament();
   const queryClient = useQueryClient();
@@ -71,7 +75,7 @@ const UpdateTournamentContent = (props: UpdateTournamentContentProps) => {
         {
           onSuccess: () => {
             alert({
-              message: "Tournament updated successfully",
+              message: t.updated,
               severity: "success",
             });
             queryClient.invalidateQueries({ queryKey: ["tournaments", "list"] });

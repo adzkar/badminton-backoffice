@@ -138,7 +138,7 @@ const navigationItems: NavItemConfig[] = [
 
 // Screens whose content is translated, matched as the path or its child paths (`/rounds/$phaseId`).
 // Every other page stays English and is marked as such.
-const localizedPaths = ["/phases", "/rounds", "/prize-configs"];
+const localizedPaths = ["/phases", "/rounds", "/prize-configs", "/tournaments"];
 
 function isLocalizedPath(pathname: string) {
   return localizedPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`));

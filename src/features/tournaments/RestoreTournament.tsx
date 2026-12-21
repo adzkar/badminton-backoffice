@@ -3,6 +3,8 @@ import { Dialog } from "@/components/dialog/Dialog";
 import { useAlert } from "@/hooks/useAlert";
 import { useRestoreTournament } from "@/services/tournaments";
 import { useQueryClient } from "@tanstack/react-query";
+import { useMessages } from "@/i18n/locale";
+import { tournaments } from "@/i18n/messages/tournaments";
 
 interface RestoreTournamentProps {
   isOpen: boolean;
@@ -20,6 +22,7 @@ export const RestoreTournament = (props: RestoreTournamentProps) => {
   const { isOpen, onClose, id } = props;
 
   const { mutateAsync: restoreTournament, isPending } = useRestoreTournament();
+  const t = useMessages(tournaments);
   const alert = useAlert();
   const queryClient = useQueryClient();
 
@@ -27,7 +30,7 @@ export const RestoreTournament = (props: RestoreTournamentProps) => {
     try {
       await restoreTournament(id);
       alert({
-        message: "Tournament restored successfully",
+        message: t.restored,
         severity: "success",
       });
       queryClient.invalidateQueries({ queryKey: ["tournaments", "list"] });
@@ -38,15 +41,15 @@ export const RestoreTournament = (props: RestoreTournamentProps) => {
   };
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Restore Tournament">
-      <p>Are you sure you want to restore this tournament?</p>
+    <Dialog isOpen={isOpen} onClose={onClose} title={t.restoreTitle}>
+      <p>{t.restoreConfirm}</p>
 
       <div className="flex justify-end gap-2 mt-4">
         <Button onClick={onClose} variant="outlined">
-          Cancel
+          {t.cancel}
         </Button>
         <Button onClick={handleRestore} disabled={isPending}>
-          Restore
+          {t.restore}
         </Button>
       </div>
     </Dialog>
