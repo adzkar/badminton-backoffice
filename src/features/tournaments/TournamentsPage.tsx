@@ -12,7 +12,8 @@ import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
 import { ShowDeletedToggle } from "@/components/showDeletedToggle/ShowDeletedToggle";
 import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
-import type { TableColumn } from "@/components/table/type";
+import { Popover } from "@/components/popover/Popover";
+import type { TableColumn, TableCardLayout } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
 import type { Tournament } from "@/types/tournaments";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -36,6 +37,10 @@ import { tournaments as tournamentMessages } from "@/i18n/messages/tournaments";
  * and Restore, and have no Enter, so a deleted tournament cannot become the active one. Other
  * roles never see deleted rows or Restore.
  *
+ * Below `lg` rows render as cards (Table `cardLayout`): name, status chip, dates and fee, with Enter and
+ * Detail buttons (Restore instead of Enter on deleted cards for superadmins). Edit and Delete sit in
+ * the card menu.
+ *
  * Route: `/tournaments` (see `docs/map/routes.md`).
  * Services: `tournaments`.
  */
@@ -52,6 +57,7 @@ export function TournamentsPage() {
   const [detailTournamentId, setDetailTournamentId] = useState<string | null>(null);
   const [deleteTournamentId, setDeleteTournamentId] = useState<string | null>(null);
   const [restoreTournamentId, setRestoreTournamentId] = useState<string | null>(null);
+  const [menuTournamentId, setMenuTournamentId] = useState<string | null>(null);
   const [includeDeleted, setIncludeDeleted] = useState(false);
 
   const { data: profileData } = useGetProfile();
@@ -180,6 +186,97 @@ export function TournamentsPage() {
     },
   ];
 
+  const openFromMenu = (open: () => void) => {
+    setMenuTournamentId(null);
+    open();
+  };
+
+  const cardLayout: TableCardLayout<TournamentDataSource> = {
+    below: "lg",
+    title: (r) => <div className="wrap-anywhere">{r.name}</div>,
+    status: (r) => (
+      <div className="flex items-center gap-2">
+        <Chip color={STATUS_CONFIG[r.status].color}>{t.statuses[r.status]}</Chip>
+        <DeletedChip deletedAt={r.deleted_at} />
+      </div>
+    ),
+    facts: [
+      { label: t.fields.startDate, render: (r) => formatDate(r.started_at, dateLocale) },
+      { label: t.fields.endDate, render: (r) => formatDate(r.ended_at, dateLocale) },
+      { label: t.fields.registrationFeeShort, render: (r) => formatCurrency(r.registration_fee) },
+    ],
+    primaryAction: (r) => (
+      <div className="flex flex-wrap gap-2 [&>*]:flex-auto">
+        {!r.deleted_at && (
+          <Button
+            variant="outlined"
+            color="primary"
+            icon={<Icon icon="lucide:log-in" className="w-4 h-4" />}
+            onClick={() => handleEnter(r)}
+          >
+            {t.enter}
+          </Button>
+        )}
+        <Button
+          variant="outlined"
+          color="primary"
+          icon={<Icon icon="lucide:info" className="w-4 h-4" />}
+          onClick={() => setDetailTournamentId(r.id)}
+        >
+          {t.detail}
+        </Button>
+        {r.deleted_at && isSuperadmin && (
+          <Button
+            variant="outlined"
+            color="primary"
+            icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+            onClick={() => setRestoreTournamentId(r.id)}
+          >
+            {t.restore}
+          </Button>
+        )}
+      </div>
+    ),
+    menu: (r) =>
+      r.deleted_at ? null : (
+        <Popover
+          id={`tournament-menu-${r.id}`}
+          position="bottom-left"
+          isOpen={menuTournamentId === r.id}
+          onOpenChange={(open) =>
+            setMenuTournamentId((current) => (open ? r.id : current === r.id ? null : current))
+          }
+          ariaLabel={t.moreActions}
+          trigger={
+            <Button
+              variant="text"
+              color="primary"
+              size="small"
+              icon={<Icon icon="lucide:more-vertical" className="w-4 h-4" />}
+              aria-label={t.moreActions}
+            />
+          }
+        >
+          <div className="flex flex-col p-1 min-w-36">
+            <Button
+              variant="text"
+              color="primary"
+              onClick={() => openFromMenu(() => setUpdateTournamentId(r.id))}
+            >
+              {t.edit}
+            </Button>
+            <Button
+              variant="text"
+              color="danger"
+              onClick={() => openFromMenu(() => setDeleteTournamentId(r.id))}
+            >
+              {t.delete}
+            </Button>
+          </div>
+        </Popover>
+      ),
+  };
+
   return (
     <>
       <CreateTournament isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)} />
@@ -251,6 +348,7 @@ export function TournamentsPage() {
       {/* Table */}
       <Table
         tableId="tournaments"
+        cardLayout={cardLayout}
         columns={tournamentColumns}
         dataSource={tournaments}
         isLoading={isLoading}
