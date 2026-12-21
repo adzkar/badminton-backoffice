@@ -55,7 +55,11 @@ interface ConfirmCopy {
  * Confirmation text per action (D-04, D-08 Option A). An unknown match gets the
  * completed/walkover reset copy, the one that warns about downstream state.
  */
-const confirmCopy = (kind: ConfirmKind, match: MatchListItem | undefined): ConfirmCopy => {
+const confirmCopy = (
+  kind: ConfirmKind,
+  match: MatchListItem | undefined,
+  assignPairs: typeof matchMessages.en.assignPairs,
+): ConfirmCopy => {
   switch (kind) {
     case "reset":
       if (match?.status === "ongoing") {
@@ -96,10 +100,10 @@ const confirmCopy = (kind: ConfirmKind, match: MatchListItem | undefined): Confi
       const slot = kind === "unseedA" ? "A" : "B";
       const pair = kind === "unseedA" ? match?.pair_a : match?.pair_b;
       return {
-        title: `Unseed pair ${slot}`,
+        title: assignPairs.remove(slot),
         body: `This removes ${pair ? formatPairLabel(pair) : "the pair"} from slot ${slot}. A pair can be assigned to it again.`,
-        confirmLabel: `Unseed pair ${slot}`,
-        successMessage: `Pair ${slot} unseeded`,
+        confirmLabel: assignPairs.remove(slot),
+        successMessage: assignPairs.removeSuccess(slot),
       };
     }
   }
@@ -221,7 +225,7 @@ export const useMatchActions = ({
   const ask = (kind: ConfirmKind) => (matchId: string) => setConfirm({ kind, matchId });
 
   const confirmMatch = confirm ? matches.find((m) => m.id === confirm.matchId) : undefined;
-  const copy = confirm ? confirmCopy(confirm.kind, confirmMatch) : undefined;
+  const copy = confirm ? confirmCopy(confirm.kind, confirmMatch, t.assignPairs) : undefined;
   const confirmMutation = confirm ? confirmMutations[confirm.kind] : undefined;
 
   /** Sends the confirmed request; closes the confirmation only on success. */

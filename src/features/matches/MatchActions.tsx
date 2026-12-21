@@ -133,8 +133,8 @@ export const MatchActions = (props: MatchActionsProps) => {
       label: "Slots",
       items: [
         primary === seed ? null : seed,
-        action("unseed-a", "Unseed pair A", onUnseedMatchA, hasPairA, true),
-        action("unseed-b", "Unseed pair B", onUnseedMatchB, hasPairB, true),
+        action("unseed-a", t.remove("A"), onUnseedMatchA, hasPairA, true),
+        action("unseed-b", t.remove("B"), onUnseedMatchB, hasPairB, true),
       ].filter((item): item is ActionItem => !!item),
     },
     {

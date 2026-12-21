@@ -33,6 +33,8 @@ const en = {
     mustDiffer: "Pair A and Pair B must be different",
     submit: "Assign pairs",
     success: "Pairs assigned",
+    remove: (slot: string) => `Remove pair ${slot}`,
+    removeSuccess: (slot: string) => `Pair ${slot} removed`,
   },
 };
 
@@ -66,6 +68,8 @@ const id: typeof en = {
     mustDiffer: "Pasangan A dan Pasangan B harus berbeda",
     submit: "Tentukan pasangan",
     success: "Pasangan ditentukan",
+    remove: (slot) => `Lepas pasangan ${slot}`,
+    removeSuccess: (slot) => `Pasangan ${slot} dilepas`,
   },
 };
 
