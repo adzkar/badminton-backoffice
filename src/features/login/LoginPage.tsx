@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/button/Button";
 import { Checkbox } from "@/components/input/Checkbox";
 import { Input } from "@/components/input/Input";
+import { PasswordInput } from "@/components/input/PasswordInput";
 import { useAuth } from "@/services/auth";
 import { ApiError } from "@/services/errorHandler";
 import FormValidator from "@/components/form/FormValidator";
@@ -137,10 +138,9 @@ export function LoginPage() {
                   >
                     {(errorText) => {
                       return (
-                        <Input
+                        <PasswordInput
                           name={field.name}
                           label="Password"
-                          type="password"
                           placeholder="••••••••"
                           required
                           prefixIcon={<Icon icon="lucide:lock" className="w-5 h-5" />}

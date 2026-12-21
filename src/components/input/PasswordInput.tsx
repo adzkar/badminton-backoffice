@@ -3,21 +3,44 @@ import type { InputProps } from "./types";
 import { useState } from "react";
 import { Icon } from "@iconify/react";
 
-/** Password `Input` with a show/hide toggle. Takes the same props as `Input`. */
-export function PasswordInput(props: InputProps) {
+type PasswordInputProps = Omit<InputProps, "type" | "suffixIcon" | "onSuffixIconClick">;
+
+/**
+ * Password `Input` with a show/hide toggle. Takes the same props as `Input` except `type` and the
+ * suffix icon props, which it owns. `autoComplete` defaults to `current-password`; pass
+ * `new-password` on create/reset forms. The visibility state is local, so it resets to hidden when
+ * the field unmounts (for example when its dialog closes).
+ *
+ * The toggle is a real `<button>` (keyboard reachable, `aria-label`, `aria-pressed`). Its click
+ * bubbles to the suffix wrapper in `Input`, which owns the handler and the touch hit area.
+ *
+ * @example
+ * <PasswordInput name="password" label="Password" value={value} onChange={(e) => setValue(e.target.value)} autoComplete="new-password" />
+ */
+export function PasswordInput({
+  autoComplete = "current-password",
+  disabled,
+  ...props
+}: PasswordInputProps) {
   const [showPassword, setShowPassword] = useState(false);
   return (
     <Input
       {...props}
+      disabled={disabled}
       type={showPassword ? "text" : "password"}
-      autoComplete="current-password"
+      autoComplete={autoComplete}
       suffixIcon={
-        <Icon
-          icon={showPassword ? "ri:eye-line" : "ri:eye-close-line"}
-          className="text-gray-500 cursor-pointer"
-        />
+        <button
+          type="button"
+          disabled={disabled}
+          aria-label={showPassword ? "Hide password" : "Show password"}
+          aria-pressed={showPassword}
+          className="inline-flex items-center justify-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          <Icon icon={showPassword ? "ri:eye-line" : "ri:eye-close-line"} aria-hidden="true" />
+        </button>
       }
-      onSuffixIconClick={() => setShowPassword(!showPassword)}
+      onSuffixIconClick={() => setShowPassword((shown) => !shown)}
     />
   );
 }
