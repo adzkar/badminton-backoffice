@@ -118,7 +118,7 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
   return (
     <>
       <div className="mb-8 animate-shuttle-up">
-        <div className="flex items-center gap-2 mb-1 text-sm text-secondary">
+        <div className="flex flex-wrap items-center gap-2 mb-1 text-sm text-secondary">
           <Link
             to="/billing/communities"
             className="hover:text-[var(--color-accent)] transition-colors"
@@ -136,13 +136,13 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
           {isLoadingSummary ? (
             <Skeleton className="h-4 w-24" />
           ) : (
-            <span className="capitalize">{communityName}</span>
+            <span className="capitalize wrap-anywhere">{communityName}</span>
           )}
         </div>
         {isLoadingSummary ? (
           <Skeleton className="h-10 w-48 mt-1" />
         ) : (
-          <h1 className="font-display text-4xl capitalize">{communityName}</h1>
+          <h1 className="font-display text-4xl capitalize wrap-anywhere">{communityName}</h1>
         )}
         <p className="text-secondary mt-2">Billing overview for this community.</p>
       </div>
@@ -214,9 +214,11 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
             <div className="space-y-4">
               {outstanding.players.map((player) => (
                 <div key={player.player_id} className="card">
-                  <div className="flex items-center justify-between px-4 pt-3 pb-2">
-                    <p className="font-medium capitalize">{player.player_name}</p>
-                    <div className="text-right">
+                  <div className="flex items-center justify-between gap-3 px-4 pt-3 pb-2">
+                    <p className="min-w-0 font-medium capitalize wrap-anywhere">
+                      {player.player_name}
+                    </p>
+                    <div className="shrink-0 text-right">
                       <span className="font-mono text-sm font-semibold text-[var(--color-error)]">
                         {formatCurrency(player.total_outstanding)}
                       </span>
@@ -227,10 +229,10 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
                     {player.items.map((item) => (
                       <div
                         key={`${item.type}-${item.description}`}
-                        className="flex items-center justify-between py-2.5 px-4"
+                        className="flex items-center justify-between gap-4 py-2.5 px-4"
                       >
-                        <div>
-                          <p className="text-sm capitalize">{item.description}</p>
+                        <div className="min-w-0">
+                          <p className="text-sm capitalize wrap-anywhere">{item.description}</p>
                           <p className="text-xs text-secondary capitalize">
                             {item.type}
                             {item.due_date && (
@@ -240,7 +242,7 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
                             )}
                           </p>
                         </div>
-                        <span className="font-mono text-sm text-[var(--color-error)]">
+                        <span className="shrink-0 font-mono text-sm text-[var(--color-error)]">
                           {formatCurrency(item.amount)}
                         </span>
                       </div>
@@ -288,9 +290,11 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
             <div className="space-y-4">
               {receipts.players.map((player) => (
                 <div key={player.player_id} className="card">
-                  <div className="flex items-center justify-between px-4 pt-3 pb-2">
-                    <p className="font-medium capitalize">{player.player_name}</p>
-                    <div className="text-right">
+                  <div className="flex items-center justify-between gap-3 px-4 pt-3 pb-2">
+                    <p className="min-w-0 font-medium capitalize wrap-anywhere">
+                      {player.player_name}
+                    </p>
+                    <div className="shrink-0 text-right">
                       <span className="font-mono text-sm font-semibold text-[var(--color-success)]">
                         {formatCurrency(player.total_paid)}
                       </span>
@@ -301,16 +305,18 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
                     {player.receipts.map((receipt) => (
                       <div
                         key={receipt.transaction_id}
-                        className="flex items-center justify-between py-2.5 px-4"
+                        className="flex items-center justify-between gap-4 py-2.5 px-4"
                       >
-                        <div>
+                        <div className="min-w-0">
                           <p className="text-sm capitalize">{receipt.type}</p>
                           <p className="text-xs text-secondary">
                             <span className="capitalize">{receipt.payment_method}</span>
-                            {receipt.notes && <span> · {receipt.notes}</span>}
+                            {receipt.notes && (
+                              <span className="wrap-anywhere"> · {receipt.notes}</span>
+                            )}
                           </p>
                         </div>
-                        <div className="text-right">
+                        <div className="shrink-0 text-right">
                           <p className="font-mono text-sm font-medium text-[var(--color-success)]">
                             {formatCurrency(receipt.amount)}
                           </p>
@@ -376,8 +382,8 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
           <div className="space-y-4">
             {Object.entries(matchesByPlayer).map(([playerId, { name, matches }]) => (
               <div key={playerId} className="card">
-                <div className="flex items-center justify-between px-4 pt-3 pb-2">
-                  <p className="font-medium capitalize">{name}</p>
+                <div className="flex items-center justify-between gap-3 px-4 pt-3 pb-2">
+                  <p className="min-w-0 font-medium capitalize wrap-anywhere">{name}</p>
                   <span className="text-xs text-secondary">
                     {matches.length} match{matches.length !== 1 ? "es" : ""}
                   </span>
@@ -413,15 +419,15 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
                     return (
                       <div
                         key={match.id}
-                        className="flex items-center justify-between py-2.5 px-4 gap-4"
+                        className="flex flex-col gap-2 py-2.5 px-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                       >
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap text-sm">
-                            <span className="font-medium capitalize truncate">
+                            <span className="font-medium capitalize wrap-anywhere">
                               {pairLabel(myPair)}
                             </span>
                             <span className="text-xs text-secondary">vs</span>
-                            <span className="text-secondary capitalize truncate">
+                            <span className="text-secondary capitalize wrap-anywhere">
                               {pairLabel(opponentPair)}
                             </span>
                           </div>
@@ -436,7 +442,7 @@ export function CommunityBillingPage({ communityId }: CommunityBillingPageProps)
                             )}
                           </div>
                         </div>
-                        <div className="flex items-center gap-3 shrink-0">
+                        <div className="flex items-center gap-3 sm:shrink-0">
                           {isCompleted && myScore != null && opponentScore != null ? (
                             <span className="font-mono text-sm font-semibold">
                               {myScore} – {opponentScore}
