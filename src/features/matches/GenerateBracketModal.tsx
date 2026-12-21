@@ -15,6 +15,7 @@ interface GenerateBracketModalProps {
   isOpen: boolean;
   onClose: () => void;
   phaseId: string;
+  /** Resolves when the request settles; the caller closes the modal on success. */
   onGenerate: (
     rounds: GenerateBracketRound[],
     secondPlaceSlots: number,
@@ -72,7 +73,7 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
   });
 
   return (
-    <Dialog isOpen={isOpen} onClose={isGenerating ? () => {} : onClose} title={t.title}>
+    <Dialog isOpen={isOpen} onClose={isGenerating ? undefined : onClose} title={t.title}>
       <fieldset disabled={isGenerating} className="flex flex-col gap-6 py-4 min-w-0">
         {/* Rounds configuration */}
         <div className="space-y-3">
