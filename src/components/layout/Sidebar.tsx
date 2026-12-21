@@ -161,8 +161,8 @@ export const Sidebar = ({ items, collapsed = false, onNavItemClick }: SidebarPro
             }}
             className={classNames(
               "w-full flex items-center gap-2 px-3 py-2 text-sm cursor-pointer",
-              "text-[var(--color-text-secondary)] hover:text-[var(--color-error)]",
-              "hover:bg-[var(--color-error)]/5 rounded-md transition-colors",
+              "text-[var(--color-text-secondary)] enabled:hover:text-[var(--color-error)]",
+              "enabled:hover:bg-[var(--color-error)]/5 rounded-md transition-colors",
               "disabled:cursor-not-allowed disabled:opacity-60",
             )}
           >
