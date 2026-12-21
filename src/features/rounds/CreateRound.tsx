@@ -3,6 +3,8 @@ import { RoundForm } from "./RoundForm";
 import { useCreateRound } from "@/services/rounds";
 import { useAlert } from "@/hooks/useAlert";
 import { useQueryClient } from "@tanstack/react-query";
+import { useMessages } from "@/i18n/locale";
+import { rounds } from "@/i18n/messages/rounds";
 import type { CreateRoundRequest } from "@/types/rounds";
 
 interface CreateRoundProps {
@@ -14,6 +16,7 @@ interface CreateRoundProps {
 export const CreateRound = (props: CreateRoundProps) => {
   const { isOpen, onClose, phaseId } = props;
 
+  const t = useMessages(rounds);
   const alert = useAlert();
   const { mutateAsync: createRound, isPending } = useCreateRound(phaseId);
   const queryClient = useQueryClient();
@@ -23,7 +26,7 @@ export const CreateRound = (props: CreateRoundProps) => {
       await createRound(value, {
         onSuccess: () => {
           alert({
-            message: "Round created successfully",
+            message: t.created,
             severity: "success",
           });
           queryClient.invalidateQueries({
@@ -38,7 +41,7 @@ export const CreateRound = (props: CreateRoundProps) => {
   };
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Create Round" className="min-w-120">
+    <Dialog isOpen={isOpen} onClose={onClose} title={t.createTitle} className="min-w-120">
       <RoundForm onCancel={onClose} onSubmit={handleSubmit} isSubmitting={isPending} />
     </Dialog>
   );

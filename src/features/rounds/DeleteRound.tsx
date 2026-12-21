@@ -3,6 +3,8 @@ import { Dialog } from "@/components/dialog/Dialog";
 import { useAlert } from "@/hooks/useAlert";
 import { useDeleteRound } from "@/services/rounds";
 import { useQueryClient } from "@tanstack/react-query";
+import { useMessages } from "@/i18n/locale";
+import { rounds } from "@/i18n/messages/rounds";
 
 interface DeleteRoundProps {
   isOpen: boolean;
@@ -15,6 +17,7 @@ export const DeleteRound = (props: DeleteRoundProps) => {
   const { isOpen, onClose, id, phaseId } = props;
 
   const { mutateAsync: deleteRound, isPending } = useDeleteRound(phaseId);
+  const t = useMessages(rounds);
   const alert = useAlert();
   const queryClient = useQueryClient();
 
@@ -23,7 +26,7 @@ export const DeleteRound = (props: DeleteRoundProps) => {
       await deleteRound(id, {
         onSuccess: () => {
           alert({
-            message: "Round deleted successfully",
+            message: t.removed,
             severity: "success",
           });
           queryClient.invalidateQueries({
@@ -38,15 +41,15 @@ export const DeleteRound = (props: DeleteRoundProps) => {
   };
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Delete Round">
-      <p>Are you sure you want to delete this round?</p>
+    <Dialog isOpen={isOpen} onClose={onClose} title={t.deleteTitle}>
+      <p>{t.deleteConfirm}</p>
 
       <div className="flex justify-end gap-2 mt-4">
         <Button onClick={onClose} variant="outlined" disabled={isPending}>
-          Cancel
+          {t.cancel}
         </Button>
         <Button onClick={handleDelete} color="danger" isLoading={isPending}>
-          Delete
+          {t.delete}
         </Button>
       </div>
     </Dialog>
