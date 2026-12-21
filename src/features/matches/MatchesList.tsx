@@ -1,6 +1,6 @@
 import { Table } from "@/components/table/Table";
 import { Chip } from "@/components/chip/Chip";
-import type { TableColumn } from "@/components/table/type";
+import type { TableColumn, TableCardLayout } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
 import { dataSourceFormatter } from "@/utils/table";
 import { intlFormatDateWithTime } from "@/utils/date";
@@ -31,6 +31,11 @@ interface MatchesListProps {
   onEditMatch?: (id: string) => void;
 }
 
+/**
+ * Paginated match table. Below `lg` rows render as cards (Table `cardLayout`): players, status chip,
+ * score/scheduled/court/shuttles facts, and `MatchActions` (labelled primary action + Actions menu).
+ * Pass `cardActions` from `useMatchActions` unchanged so handler identities stay stable.
+ */
 export const MatchesList = (props: MatchesListProps) => {
   const {
     matches,
@@ -55,6 +60,23 @@ export const MatchesList = (props: MatchesListProps) => {
   } = props;
 
   const dataSource = dataSourceFormatter(matches, (item) => item.id);
+
+  const actionsOf = (r: (typeof dataSource)[number]) => (
+    <MatchActions
+      match={r}
+      onStartMatch={onStartMatch}
+      onCompleteMatch={onCompleteMatch}
+      onWalkoverMatch={onWalkoverMatch}
+      onCorrectScore={onCorrectScore}
+      onSeedMatch={onSeedMatch}
+      onUnseedMatchA={onUnseedMatchA}
+      onUnseedMatchB={onUnseedMatchB}
+      onResetMatch={onResetMatch}
+      onClearScheduleMatch={onClearScheduleMatch}
+      onEditMatch={onEditMatch}
+      onViewDetail={onViewDetail}
+    />
+  );
 
   const columns: TableColumn<(typeof dataSource)[number]>[] = [
     {
@@ -152,28 +174,33 @@ export const MatchesList = (props: MatchesListProps) => {
     {
       label: "",
       fnDataIndex: (r) => r.id,
-      render: (r) => (
-        <MatchActions
-          match={r}
-          onStartMatch={onStartMatch}
-          onCompleteMatch={onCompleteMatch}
-          onWalkoverMatch={onWalkoverMatch}
-          onCorrectScore={onCorrectScore}
-          onSeedMatch={onSeedMatch}
-          onUnseedMatchA={onUnseedMatchA}
-          onUnseedMatchB={onUnseedMatchB}
-          onResetMatch={onResetMatch}
-          onClearScheduleMatch={onClearScheduleMatch}
-          onEditMatch={onEditMatch}
-          onViewDetail={onViewDetail}
-        />
-      ),
+      render: actionsOf,
     },
   ];
+
+  const [playersColumn, scoreColumn, scheduledColumn, courtColumn, shuttlesColumn] = columns.slice(
+    1,
+    6,
+  );
+
+  // Reuses the column renderers so the card and the table never drift apart.
+  const cardLayout: TableCardLayout<(typeof dataSource)[number]> = {
+    below: "lg",
+    title: (r) => <div className="wrap-anywhere">{playersColumn.render?.(r)}</div>,
+    status: (r) => columns[0].render?.(r),
+    facts: [
+      { label: "Score", render: (r) => scoreColumn.render?.(r) },
+      { label: "Scheduled", render: (r) => scheduledColumn.render?.(r) },
+      { label: "Court", render: (r) => courtColumn.render?.(r) },
+      { label: "Shuttles", render: (r) => shuttlesColumn.render?.(r) },
+    ],
+    primaryAction: actionsOf,
+  };
 
   return (
     <Table
       tableId="matches-list"
+      cardLayout={cardLayout}
       columns={columns}
       dataSource={dataSource}
       isLoading={isLoading}

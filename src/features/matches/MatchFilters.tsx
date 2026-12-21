@@ -37,7 +37,7 @@ export const MatchFilters = (props: MatchFiltersProps) => {
   ];
 
   return (
-    <div className="flex gap-4 mb-6 max-md:flex-wrap">
+    <div className="flex gap-4 mb-6 flex-wrap">
       <Select
         label="Status"
         name="status-filter"
@@ -45,7 +45,7 @@ export const MatchFilters = (props: MatchFiltersProps) => {
         options={statusOptions}
         onChange={onStatusChange}
         size="sm"
-        className="min-w-48"
+        className="min-w-48 max-sm:w-full max-sm:min-w-0"
       />
 
       <Select
@@ -55,7 +55,7 @@ export const MatchFilters = (props: MatchFiltersProps) => {
         options={courtOptions}
         onChange={onCourtChange}
         size="sm"
-        className="min-w-48"
+        className="min-w-48 max-sm:w-full max-sm:min-w-0"
       />
 
       <Select
@@ -65,7 +65,7 @@ export const MatchFilters = (props: MatchFiltersProps) => {
         options={communityOptions}
         onChange={onCommunityChange}
         size="sm"
-        className="min-w-48"
+        className="min-w-48 max-sm:w-full max-sm:min-w-0"
       />
     </div>
   );

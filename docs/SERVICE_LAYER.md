@@ -55,7 +55,7 @@ src/services/
 | Update   | `useUpdate{Resource}`   | `useUpdateTournament`             |
 | Delete   | `useDelete{Resource}`   | `useDeleteUser`                   |
 | Restore  | `useRestore{Resource}`  | `useRestoreTournament`            |
-| Other    | `use{Action}{Resource}` | `useLogin`, `useLogout`          |
+| Other    | `use{Action}{Resource}` | `useLogin`, `useLogout`           |
 
 ### Files
 
@@ -276,8 +276,7 @@ export const userEndpoints = toUrls({
 export const playerEndpoints = toUrls({
   list: (tournamentId: string) => `/tournaments/${tournamentId}/players`,
   create: (tournamentId: string) => `/tournaments/${tournamentId}/players`,
-  getById: (tournamentId: string, id: string) =>
-    `/tournaments/${tournamentId}/players/${id}`,
+  getById: (tournamentId: string, id: string) => `/tournaments/${tournamentId}/players/${id}`,
   // ...
 });
 ```

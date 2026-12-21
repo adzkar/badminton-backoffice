@@ -214,8 +214,8 @@ Do not reimplement page state, accumulation arrays or reset effects in domain ho
 Use the states returned by the domain hook:
 
 ```typescript
-isLoading={isLoading}         // Initial page
-isLoadingMore={isLoadingMore} // Subsequent pages
+isLoading = { isLoading }; // Initial page
+isLoadingMore = { isLoadingMore }; // Subsequent pages
 ```
 
 ## Backend API Contract
@@ -250,9 +250,7 @@ Response format:
 
 ```typescript
 // Wrong - filters already-fetched data
-const filtered = options.filter((o) =>
-  o.label.toLowerCase().includes(searchQuery.toLowerCase()),
-);
+const filtered = options.filter((o) => o.label.toLowerCase().includes(searchQuery.toLowerCase()));
 ```
 
 ### ✅ Do: Server-side search

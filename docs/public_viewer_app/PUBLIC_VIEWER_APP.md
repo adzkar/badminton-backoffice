@@ -499,10 +499,7 @@ Use the `QRCodeSVG` named export (SVG-based, no canvas, no file import):
 ```tsx
 import { QRCodeSVG } from "qrcode.react";
 
-<QRCodeSVG
-  value={`${import.meta.env.VITE_PUBLIC_APP_BASE_URL}/register/${playerId}`}
-  size={200}
-/>;
+<QRCodeSVG value={`${import.meta.env.VITE_PUBLIC_APP_BASE_URL}/register/${playerId}`} size={200} />;
 ```
 
 ### Where It Lives in the Backoffice

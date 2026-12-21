@@ -447,8 +447,7 @@ import type { DisbursementListParams } from "@/types/disbursement/type";
 export const disbursementKeys = {
   all: ["disbursements"] as const,
   lists: () => [...disbursementKeys.all, "list"] as const,
-  list: (params: DisbursementListParams) =>
-    [...disbursementKeys.lists(), params] as const,
+  list: (params: DisbursementListParams) => [...disbursementKeys.lists(), params] as const,
   details: () => [...disbursementKeys.all, "detail"] as const,
   detail: (id: string) => [...disbursementKeys.details(), id] as const,
 };
@@ -483,14 +482,9 @@ export const useDisbursements = () => {
 ```typescript
 // src/services/disbursement/useCreateDisbursement.ts
 import { useMutation } from "@tanstack/react-query";
-import type {
-  CreateDisbursementPayload,
-  Disbursement,
-} from "@/types/disbursement";
+import type { CreateDisbursementPayload, Disbursement } from "@/types/disbursement";
 
-const createDisbursement = async (
-  payload: CreateDisbursementPayload,
-): Promise<Disbursement> => {
+const createDisbursement = async (payload: CreateDisbursementPayload): Promise<Disbursement> => {
   const res = await fetch("/api/disbursements", {
     method: "POST",
     body: JSON.stringify(payload),
@@ -607,16 +601,12 @@ The service's `index.ts` in `src/services/{service_name}/` imports and re-uses t
 
 ```typescript
 // src/services/disbursement/index.ts
-export type {
-  Disbursement,
-  DisbursementListParams,
-} from "@/types/disbursement/type";
+export type { Disbursement, DisbursementListParams } from "@/types/disbursement/type";
 
 export const disbursementKeys = {
   all: ["disbursements"] as const,
   lists: () => [...disbursementKeys.all, "list"] as const,
-  list: (params: DisbursementListParams) =>
-    [...disbursementKeys.lists(), params] as const,
+  list: (params: DisbursementListParams) => [...disbursementKeys.lists(), params] as const,
   details: () => [...disbursementKeys.all, "detail"] as const,
   detail: (id: string) => [...disbursementKeys.details(), id] as const,
 };
