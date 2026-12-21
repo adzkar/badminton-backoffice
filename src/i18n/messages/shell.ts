@@ -22,10 +22,8 @@ const en = {
   },
   // Keyed by the stable group key in the navigation config.
   groups: {
-    Overview: "Overview",
-    Tournament: "Tournament",
-    Players: "Players",
-    Competition: "Competition",
+    Setup: "Setup",
+    EventDay: "Event day",
     Money: "Money",
     Admin: "Admin",
   },
@@ -82,10 +80,8 @@ const id: typeof en = {
     "/billing": "Tagihan",
   },
   groups: {
-    Overview: "Ringkasan",
-    Tournament: "Turnamen",
-    Players: "Pemain",
-    Competition: "Kompetisi",
+    Setup: "Persiapan",
+    EventDay: "Hari pertandingan",
     Money: "Keuangan",
     Admin: "Admin",
   },
