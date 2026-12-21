@@ -6,6 +6,7 @@ import { Button } from "@/components/button/Button";
 import { Skeleton } from "@/components/loadingAnimation/Skeleton";
 import { EmptyData } from "@/components/emptyData/EmptyData";
 import { BracketTree } from "./BracketTree";
+import { orderBracketMatches } from "./orderBracketMatches";
 import { useMatchActions } from "./useMatchActions";
 import type { PhaseViewProps } from "./type";
 
@@ -59,26 +60,28 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
     return <Skeleton className="h-32 w-full" />;
   }
 
-  const bracketRounds = rounds.map((round) => ({
-    id: round.id,
-    name: round.name,
-    sequence: round.sequence,
-    matches: matches
-      .filter((m) => m.round_id?.id === round.id)
-      .map((m) => ({
-        id: m.id,
-        next_match_id: m.next_match_id,
-        next_match_slot: m.next_match_slot,
-        status: m.status,
-        scheduled_at: m.scheduled_at,
-        court: m.court,
-        pair_a: m.pair_a,
-        pair_b: m.pair_b,
-        winner_id: m.winner_id,
-        winner_score: m.winner_score,
-        loser_score: m.loser_score,
-      })),
-  }));
+  const bracketRounds = orderBracketMatches(
+    rounds.map((round) => ({
+      id: round.id,
+      name: round.name,
+      sequence: round.sequence,
+      matches: matches
+        .filter((m) => m.round_id?.id === round.id)
+        .map((m) => ({
+          id: m.id,
+          next_match_id: m.next_match_id,
+          next_match_slot: m.next_match_slot,
+          status: m.status,
+          scheduled_at: m.scheduled_at,
+          court: m.court,
+          pair_a: m.pair_a,
+          pair_b: m.pair_b,
+          winner_id: m.winner_id,
+          winner_score: m.winner_score,
+          loser_score: m.loser_score,
+        })),
+    })),
+  );
 
   if (matches.length === 0) {
     return (
