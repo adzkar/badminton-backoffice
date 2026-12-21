@@ -32,7 +32,7 @@ export const DeleteUser = (props: DeleteUserProps) => {
   };
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Delete User">
+    <Dialog isOpen={isOpen} onClose={onClose} title="Delete User" disableClose={isPending}>
       <p>Are you sure you want to delete this user?</p>
 
       <div className="flex justify-end gap-2 mt-4">

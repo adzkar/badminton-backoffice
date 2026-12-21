@@ -559,6 +559,7 @@ export function TransactionsPage() {
         onClose={() => setConfirmingDeleteId(null)}
         title="Delete Transaction"
         className="w-full max-w-sm"
+        disableClose={isDeleting}
       >
         <p className="text-secondary text-sm">Are you sure you want to delete this transaction?</p>
         <div className="flex justify-end gap-2 mt-6">
@@ -566,6 +567,7 @@ export function TransactionsPage() {
             variant="outlined"
             color="other"
             size="small"
+            disabled={isDeleting}
             onClick={() => setConfirmingDeleteId(null)}
           >
             Cancel

@@ -38,7 +38,7 @@ export const DeletePlayer = (props: DeletePlayerProps) => {
   };
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Delete Player">
+    <Dialog isOpen={isOpen} onClose={onClose} title="Delete Player" disableClose={isPending}>
       <p>Are you sure you want to delete this player?</p>
 
       <div className="flex justify-end gap-2 mt-4">

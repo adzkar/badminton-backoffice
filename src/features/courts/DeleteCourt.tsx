@@ -38,7 +38,7 @@ export const DeleteCourt = (props: DeleteCourtProps) => {
   };
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Delete Court">
+    <Dialog isOpen={isOpen} onClose={onClose} title="Delete Court" disableClose={isPending}>
       <p>Are you sure you want to delete this court?</p>
 
       <div className="flex justify-end gap-2 mt-4">

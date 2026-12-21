@@ -39,7 +39,7 @@ export const DeletePrizeConfig = (props: DeletePrizeConfigProps) => {
   };
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title={t.deleteTitle}>
+    <Dialog isOpen={isOpen} onClose={onClose} title={t.deleteTitle} disableClose={isPending}>
       <p>{t.deleteConfirm}</p>
 
       <div className="flex justify-end gap-2 mt-4">

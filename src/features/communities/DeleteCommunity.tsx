@@ -38,7 +38,7 @@ export const DeleteCommunity = (props: DeleteCommunityProps) => {
   };
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Delete Community">
+    <Dialog isOpen={isOpen} onClose={onClose} title="Delete Community" disableClose={isPending}>
       <p>Are you sure you want to delete this community?</p>
 
       <div className="flex justify-end gap-2 mt-4">

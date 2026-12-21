@@ -38,7 +38,7 @@ export const DeleteGroup = (props: DeleteGroupProps) => {
   };
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Delete Group">
+    <Dialog isOpen={isOpen} onClose={onClose} title="Delete Group" disableClose={isPending}>
       <p>Are you sure you want to delete this group?</p>
 
       <div className="flex justify-end gap-2 mt-4">
