@@ -1,6 +1,8 @@
+import { useId } from "react";
 import { Button } from "@/components/button/Button";
 import FormValidator from "@/components/form/FormValidator";
 import { InputNumber } from "@/components/input/InputNumber";
+import { Caption } from "@/components/text/Caption";
 import type { FormRules } from "@/types/form";
 import type { CreatePrizeConfigRequest } from "@/types/prize";
 import { validator } from "@/utils/form";
@@ -25,6 +27,7 @@ export const PrizeConfigForm = (props: PrizeConfigFormProps) => {
   const { initialValues, isEdit = false, onSubmit, onCancel, isSubmitting = false } = props;
 
   const t = useMessages(prizeConfigs);
+  const helpId = useId();
 
   const form = useForm({
     defaultValues: {
@@ -69,6 +72,10 @@ export const PrizeConfigForm = (props: PrizeConfigFormProps) => {
         }}
       />
 
+      <Caption id={helpId} className="text-secondary">
+        {t.form.help}
+      </Caption>
+
       <form.Field
         name="amount"
         validators={{ onChange: (e) => validator(e.value.toString(), ["required"]) }}
@@ -88,10 +95,9 @@ export const PrizeConfigForm = (props: PrizeConfigFormProps) => {
                   value={field.state.value}
                   onChange={field.handleChange}
                   error={errorText}
-                  message={t.form.help}
                   inputAttributes={{
                     "aria-invalid": isInvalid,
-                    "aria-describedby": `${field.name}-message${isInvalid ? ` ${field.name}-error` : ""}`,
+                    "aria-describedby": `${helpId}${isInvalid ? ` ${field.name}-error` : ""}`,
                   }}
                 />
               )}
@@ -118,7 +124,7 @@ export const PrizeConfigForm = (props: PrizeConfigFormProps) => {
               error={field.state.meta.errors[0]}
               inputAttributes={{
                 "aria-invalid": isInvalid,
-                "aria-describedby": `amount-message${isInvalid ? ` ${field.name}-error` : ""}`,
+                "aria-describedby": `${helpId}${isInvalid ? ` ${field.name}-error` : ""}`,
               }}
             />
           );
