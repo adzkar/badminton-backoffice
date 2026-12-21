@@ -15,7 +15,7 @@ export const CreateGroup = (props: CreateGroupProps) => {
   const { isOpen, onClose, tournamentId } = props;
 
   const alert = useAlert();
-  const { mutateAsync: createGroup } = useCreateGroup(tournamentId);
+  const { mutateAsync: createGroup, isPending } = useCreateGroup(tournamentId);
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: CreateGroupRequest) => {
@@ -39,7 +39,12 @@ export const CreateGroup = (props: CreateGroupProps) => {
 
   return (
     <Dialog isOpen={isOpen} onClose={onClose} title="Create Group" className="min-w-120">
-      <GroupForm onCancel={onClose} onSubmit={handleSubmit} tournamentId={tournamentId} />
+      <GroupForm
+        isSubmitting={isPending}
+        onCancel={onClose}
+        onSubmit={handleSubmit}
+        tournamentId={tournamentId}
+      />
     </Dialog>
   );
 };

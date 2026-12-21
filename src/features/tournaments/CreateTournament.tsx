@@ -18,7 +18,7 @@ export const CreateTournament = (props: CreateTournamentProps) => {
 
   const t = useMessages(tournaments);
   const alert = useAlert();
-  const { mutateAsync: createTournament } = useCreateTournament();
+  const { mutateAsync: createTournament, isPending } = useCreateTournament();
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: TournamentRequest) => {
@@ -49,7 +49,7 @@ export const CreateTournament = (props: CreateTournamentProps) => {
 
   return (
     <Dialog isOpen={isOpen} onClose={onClose} title={t.createTitle} className="min-w-180">
-      <TournamentForm onCancel={onClose} onSubmit={handleSubmit} />
+      <TournamentForm isSubmitting={isPending} onCancel={onClose} onSubmit={handleSubmit} />
     </Dialog>
   );
 };

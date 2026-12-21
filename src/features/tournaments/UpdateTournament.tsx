@@ -56,7 +56,7 @@ const UpdateTournamentContent = (props: UpdateTournamentContentProps) => {
 
   const t = useMessages(tournaments);
   const alert = useAlert();
-  const { mutateAsync: updateTournament } = useUpdateTournament();
+  const { mutateAsync: updateTournament, isPending } = useUpdateTournament();
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: TournamentRequest) => {
@@ -89,6 +89,11 @@ const UpdateTournamentContent = (props: UpdateTournamentContentProps) => {
   };
 
   return (
-    <TournamentForm onCancel={onClose} onSubmit={handleSubmit} initialValues={initialValues} />
+    <TournamentForm
+      isSubmitting={isPending}
+      onCancel={onClose}
+      onSubmit={handleSubmit}
+      initialValues={initialValues}
+    />
   );
 };

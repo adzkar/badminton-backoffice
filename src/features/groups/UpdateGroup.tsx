@@ -48,7 +48,7 @@ const UpdateGroupContent = (props: UpdateGroupContentProps) => {
   const { id, tournamentId, onClose, initialValues } = props;
 
   const alert = useAlert();
-  const { mutateAsync: updateGroup } = useUpdateGroup(tournamentId);
+  const { mutateAsync: updateGroup, isPending } = useUpdateGroup(tournamentId);
   const queryClient = useQueryClient();
 
   const handleSubmit = async (value: UpdateGroupRequest) => {
@@ -78,6 +78,7 @@ const UpdateGroupContent = (props: UpdateGroupContentProps) => {
 
   return (
     <GroupForm
+      isSubmitting={isPending}
       onCancel={onClose}
       onSubmit={handleSubmit}
       initialValues={initialValues}

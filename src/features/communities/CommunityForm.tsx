@@ -33,46 +33,48 @@ export const CommunityForm = (props: CommunityFormProps) => {
       }}
       className="flex flex-col gap-4"
     >
-      <form.Field
-        name="name"
-        validators={{ onChange: (e) => validator(e.value, ["required"]) }}
-        children={(field) => (
-          <FormValidator
-            validationKey={field.state.meta.errors.join(",") as FormRules}
-            fieldAPI={field}
-          >
-            {(errorText) => (
-              <Input
-                name={field.name}
-                value={field.state.value}
-                onChange={(e) => field.handleChange(e.target.value)}
-                label="Name"
-                placeholder="Community name"
-                direction="row"
-                error={errorText}
-              />
-            )}
-          </FormValidator>
-        )}
-      />
-
-      <div className="flex gap-2 justify-end">
-        <Button variant="outlined" onClick={onCancel} isLoading={isSubmitting}>
-          Cancel
-        </Button>
-        <form.Subscribe
-          selector={(state) => [state.canSubmit, state.isSubmitting]}
-          children={([canSubmit, isSubmittingState]) => (
-            <Button
-              type="submit"
-              disabled={!canSubmit}
-              isLoading={(isSubmittingState as boolean) || isSubmitting}
+      <fieldset disabled={isSubmitting} className="contents">
+        <form.Field
+          name="name"
+          validators={{ onChange: (e) => validator(e.value, ["required"]) }}
+          children={(field) => (
+            <FormValidator
+              validationKey={field.state.meta.errors.join(",") as FormRules}
+              fieldAPI={field}
             >
-              Save
-            </Button>
+              {(errorText) => (
+                <Input
+                  name={field.name}
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  label="Name"
+                  placeholder="Community name"
+                  direction="row"
+                  error={errorText}
+                />
+              )}
+            </FormValidator>
           )}
         />
-      </div>
+
+        <div className="flex gap-2 justify-end">
+          <Button variant="outlined" onClick={onCancel} disabled={isSubmitting}>
+            Cancel
+          </Button>
+          <form.Subscribe
+            selector={(state) => [state.canSubmit, state.isSubmitting]}
+            children={([canSubmit, isSubmittingState]) => (
+              <Button
+                type="submit"
+                disabled={!canSubmit}
+                isLoading={(isSubmittingState as boolean) || isSubmitting}
+              >
+                Save
+              </Button>
+            )}
+          />
+        </div>
+      </fieldset>
     </form>
   );
 };

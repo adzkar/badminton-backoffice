@@ -75,75 +75,22 @@ export const UsersForm = (props: UsersFormProps) => {
       }}
       className="flex flex-col gap-4"
     >
-      <form.Field
-        name="name"
-        validators={{ onChange: (e) => validator(e.value, ["required"]) }}
-        children={(field) => (
-          <FormValidator
-            validationKey={field.state.meta.errors.join(",") as FormRules}
-            fieldAPI={field}
-          >
-            {(errorText) => (
-              <Input
-                name={field.name}
-                value={field.state.value}
-                onChange={(e) => field.handleChange(e.target.value)}
-                label="Name"
-                placeholder="User name"
-                direction="row"
-                error={errorText}
-              />
-            )}
-          </FormValidator>
-        )}
-      />
-
-      <form.Field
-        name="email"
-        validators={{
-          onChange: (e) => validator(e.value, ["required", "invalidEmail"]),
-        }}
-        children={(field) => (
-          <FormValidator
-            validationKey={field.state.meta.errors.join(",") as FormRules}
-            fieldAPI={field}
-          >
-            {(errorText) => (
-              <Input
-                name={field.name}
-                value={field.state.value}
-                onChange={(e) => field.handleChange(e.target.value)}
-                label="Email"
-                placeholder="user@example.com"
-                direction="row"
-                error={errorText}
-              />
-            )}
-          </FormValidator>
-        )}
-      />
-
-      {!isUpdate && (
+      <fieldset disabled={isSubmitting} className="contents">
         <form.Field
-          name="password"
-          validators={{
-            onChange: (e) =>
-              validator(e.value, ["required", "minLength"], { minLength: PASSWORD_LEN_MIN }),
-          }}
+          name="name"
+          validators={{ onChange: (e) => validator(e.value, ["required"]) }}
           children={(field) => (
             <FormValidator
               validationKey={field.state.meta.errors.join(",") as FormRules}
               fieldAPI={field}
-              options={{ minLength: PASSWORD_LEN_MIN }}
             >
               {(errorText) => (
-                <PasswordInput
+                <Input
                   name={field.name}
-                  autoComplete="new-password"
                   value={field.state.value}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  label="Password"
-                  placeholder="Enter password"
+                  label="Name"
+                  placeholder="User name"
                   direction="row"
                   error={errorText}
                 />
@@ -151,70 +98,125 @@ export const UsersForm = (props: UsersFormProps) => {
             </FormValidator>
           )}
         />
-      )}
 
-      <form.Field
-        name="role_id"
-        validators={{
-          onChange: (e) => validator(String(e.value), ["required"]),
-        }}
-        children={(field) => (
-          <FormValidator
-            validationKey={field.state.meta.errors.join(",") as FormRules}
-            fieldAPI={field}
-          >
-            {(errorText) => (
-              <Select
-                name={field.name}
-                value={field.state.value}
-                options={roleOptions}
-                onChange={(value) => field.handleChange(value)}
-                label="Role"
-                direction="row"
-                error={errorText}
-              />
-            )}
-          </FormValidator>
-        )}
-      />
-
-      <form.Field name="tournament_ids">
-        {(field) => (
-          <MultipleSelect
-            name="tournament_ids"
-            value={field.state.value}
-            options={tournamentOptions}
-            onChange={(value) => field.handleChange(value)}
-            label="Tournaments"
-            placeholder="Select tournaments..."
-            direction="row"
-            isSearchable
-            onSearch={setTournamentSearch}
-            isLoading={isLoadingTournaments}
-            onLoadMore={loadMoreTournaments}
-            hasMore={hasMoreTournaments}
-            isLoadingMore={isLoadingMoreTournaments}
-          />
-        )}
-      </form.Field>
-
-      <div className="flex gap-2 justify-end">
-        <Button variant="outlined" onClick={onCancel} isLoading={isSubmitting}>
-          Cancel
-        </Button>
-        <form.Subscribe
-          selector={(state) => [state.canSubmit, state.isSubmitting]}
-          children={([canSubmit, isSubmittingState]) => (
-            <Button
-              type="submit"
-              disabled={!canSubmit}
-              isLoading={(isSubmittingState as boolean) || isSubmitting}
+        <form.Field
+          name="email"
+          validators={{
+            onChange: (e) => validator(e.value, ["required", "invalidEmail"]),
+          }}
+          children={(field) => (
+            <FormValidator
+              validationKey={field.state.meta.errors.join(",") as FormRules}
+              fieldAPI={field}
             >
-              {isUpdate ? "Update" : "Create"}
-            </Button>
+              {(errorText) => (
+                <Input
+                  name={field.name}
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  label="Email"
+                  placeholder="user@example.com"
+                  direction="row"
+                  error={errorText}
+                />
+              )}
+            </FormValidator>
           )}
         />
-      </div>
+
+        {!isUpdate && (
+          <form.Field
+            name="password"
+            validators={{
+              onChange: (e) =>
+                validator(e.value, ["required", "minLength"], { minLength: PASSWORD_LEN_MIN }),
+            }}
+            children={(field) => (
+              <FormValidator
+                validationKey={field.state.meta.errors.join(",") as FormRules}
+                fieldAPI={field}
+                options={{ minLength: PASSWORD_LEN_MIN }}
+              >
+                {(errorText) => (
+                  <PasswordInput
+                    name={field.name}
+                    autoComplete="new-password"
+                    value={field.state.value}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    label="Password"
+                    placeholder="Enter password"
+                    direction="row"
+                    error={errorText}
+                  />
+                )}
+              </FormValidator>
+            )}
+          />
+        )}
+
+        <form.Field
+          name="role_id"
+          validators={{
+            onChange: (e) => validator(String(e.value), ["required"]),
+          }}
+          children={(field) => (
+            <FormValidator
+              validationKey={field.state.meta.errors.join(",") as FormRules}
+              fieldAPI={field}
+            >
+              {(errorText) => (
+                <Select
+                  name={field.name}
+                  value={field.state.value}
+                  options={roleOptions}
+                  onChange={(value) => field.handleChange(value)}
+                  label="Role"
+                  direction="row"
+                  error={errorText}
+                />
+              )}
+            </FormValidator>
+          )}
+        />
+
+        <form.Field name="tournament_ids">
+          {(field) => (
+            <MultipleSelect
+              name="tournament_ids"
+              value={field.state.value}
+              options={tournamentOptions}
+              onChange={(value) => field.handleChange(value)}
+              label="Tournaments"
+              placeholder="Select tournaments..."
+              direction="row"
+              isSearchable
+              onSearch={setTournamentSearch}
+              isLoading={isLoadingTournaments}
+              onLoadMore={loadMoreTournaments}
+              hasMore={hasMoreTournaments}
+              isLoadingMore={isLoadingMoreTournaments}
+            />
+          )}
+        </form.Field>
+
+        <div className="flex gap-2 justify-end">
+          <Button variant="outlined" onClick={onCancel} disabled={isSubmitting}>
+            Cancel
+          </Button>
+          <form.Subscribe
+            selector={(state) => [state.canSubmit, state.isSubmitting]}
+            children={([canSubmit, isSubmittingState]) => (
+              <Button
+                type="submit"
+                disabled={!canSubmit}
+                isLoading={(isSubmittingState as boolean) || isSubmitting}
+              >
+                {isUpdate ? "Update" : "Create"}
+              </Button>
+            )}
+          />
+        </div>
+      </fieldset>
     </form>
   );
 };
