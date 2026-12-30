@@ -7,6 +7,7 @@ import { intlFormatDateWithTime } from "@/utils/date";
 import { formatPairLabel } from "@/utils/pair";
 import { MatchActions } from "./MatchActions";
 import type { MatchCardActions } from "./useMatchActions";
+import { useIsSmallerThanDesktop } from "@/hooks/useScreenSize";
 
 interface BracketTreeProps {
   rounds: BracketRoundData[];
@@ -27,6 +28,18 @@ interface BracketTreeProps {
 // Must be even so the connector mid-point lands on a row boundary.
 const UNIT_ROWS = 2;
 
+const matchCountLabel = (count: number) => `${count} match${count !== 1 ? "es" : ""}`;
+
+/**
+ * Knockout bracket of a phase. At `lg` and up it is a tree (one column per round with connectors);
+ * below `lg` the rounds are stacked in sequence order with full-width match cards, so nothing
+ * scrolls sideways. Only one of the two layouts is mounted.
+ *
+ * Pitfall: the tree places matches by array index, so pass rounds through `orderBracketMatches`.
+ *
+ * @example
+ * <BracketTree rounds={orderBracketMatches(rounds)} {...cardActions} />
+ */
 export const BracketTree = (props: BracketTreeProps) => {
   const {
     rounds,
@@ -42,6 +55,7 @@ export const BracketTree = (props: BracketTreeProps) => {
     onCorrectScore,
     onEditMatch,
   } = props;
+  const isStacked = useIsSmallerThanDesktop();
 
   if (rounds.length === 0) {
     return <div className="text-center py-8 text-secondary">No bracket data available.</div>;
@@ -51,6 +65,47 @@ export const BracketTree = (props: BracketTreeProps) => {
   const firstRoundMatchCount = sortedRounds[0].matches.length;
   // Total atomic rows = matches in first round × UNIT_ROWS
   const totalRows = firstRoundMatchCount * UNIT_ROWS;
+
+  const renderCard = (match: BracketMatchData) => (
+    <BracketMatchCard
+      match={match}
+      onMatchClick={onMatchClick}
+      onSeedMatch={onSeedMatch}
+      onUnseedMatchA={onUnseedMatchA}
+      onUnseedMatchB={onUnseedMatchB}
+      onResetMatch={onResetMatch}
+      onClearScheduleMatch={onClearScheduleMatch}
+      onStartMatch={onStartMatch}
+      onCompleteMatch={onCompleteMatch}
+      onWalkoverMatch={onWalkoverMatch}
+      onCorrectScore={onCorrectScore}
+      onEditMatch={onEditMatch}
+    />
+  );
+
+  if (isStacked) {
+    return (
+      <div className="space-y-8 py-2">
+        {sortedRounds.map((round) => (
+          <section key={round.id}>
+            <div className="mb-3 text-center">
+              <h3>
+                <span className="block font-semibold text-sm text-secondary uppercase tracking-wider">
+                  {round.name}
+                </span>
+              </h3>
+              <div className="mt-1 text-xs text-muted">{matchCountLabel(round.matches.length)}</div>
+            </div>
+            <ul className="space-y-3">
+              {round.matches.map((match) => (
+                <li key={match.id}>{renderCard(match)}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="overflow-x-auto pb-4 px-4 py-8">
@@ -66,8 +121,7 @@ export const BracketTree = (props: BracketTreeProps) => {
                 >
                   {round.name}
                   <div className="mt-1 text-xs text-muted font-normal normal-case tracking-normal">
-                    {round.matches.length} match
-                    {round.matches.length !== 1 ? "es" : ""}
+                    {matchCountLabel(round.matches.length)}
                   </div>
                 </th>
                 {/* Connector column header — empty */}
@@ -110,20 +164,7 @@ export const BracketTree = (props: BracketTreeProps) => {
                         rowSpan={rowsPerMatch}
                         style={{ padding: "4px", verticalAlign: "middle" }}
                       >
-                        <BracketMatchCard
-                          match={match!}
-                          onMatchClick={onMatchClick}
-                          onSeedMatch={onSeedMatch}
-                          onUnseedMatchA={onUnseedMatchA}
-                          onUnseedMatchB={onUnseedMatchB}
-                          onResetMatch={onResetMatch}
-                          onClearScheduleMatch={onClearScheduleMatch}
-                          onStartMatch={onStartMatch}
-                          onCompleteMatch={onCompleteMatch}
-                          onWalkoverMatch={onWalkoverMatch}
-                          onCorrectScore={onCorrectScore}
-                          onEditMatch={onEditMatch}
-                        />
+                        {renderCard(match!)}
                       </td>
                     ) : // Non-start rows of a match span are consumed — skip rendering
                     !isMatchStart && rowIdx % rowsPerMatch !== 0 ? null : (
@@ -222,7 +263,7 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
       {/* Match Card - UEFA Style */}
       <div
         className={`
-          w-56 bg-secondary rounded-xl border overflow-hidden
+          w-full lg:w-56 bg-secondary rounded-xl border overflow-hidden
           transition-all duration-200
           ${isEmpty ? "border-dashed border-muted" : "border-default hover:border-accent hover:shadow-lg"}
         `}
@@ -259,10 +300,10 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium truncate">
+                  <div className="text-sm font-medium wrap-anywhere lg:truncate">
                     {formatPairLabel(match.pair_a)}
                   </div>
-                  <div className="text-xs text-muted truncate">
+                  <div className="text-xs text-muted wrap-anywhere lg:truncate">
                     {match.pair_a?.player_1?.community?.name}
                   </div>
                 </div>
@@ -311,10 +352,10 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium truncate">
+                  <div className="text-sm font-medium wrap-anywhere lg:truncate">
                     {formatPairLabel(match.pair_b)}
                   </div>
-                  <div className="text-xs text-muted truncate">
+                  <div className="text-xs text-muted wrap-anywhere lg:truncate">
                     {match.pair_b?.player_1?.community?.name}
                   </div>
                 </div>
@@ -344,7 +385,7 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
             {match.court && (
               <div className="flex items-center gap-1">
                 <Icon icon="lucide:map-pin" className="w-3 h-3" />
-                <span className="truncate max-w-full">{match.court.name}</span>
+                <span className="min-w-0 wrap-anywhere lg:truncate">{match.court.name}</span>
               </div>
             )}
             {match.scheduled_at && (
