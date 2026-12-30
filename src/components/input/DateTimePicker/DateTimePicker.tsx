@@ -82,7 +82,7 @@ export const DateTimePicker = (props: DateTimePickerProps) => {
           {label}
         </label>
       )}
-      <div className={classNames("relative", direction === "row" ? "flex-1" : "")}>
+      <div className={classNames("relative", direction === "row" ? "min-w-0 flex-1" : "")}>
         <div className="relative flex items-center">
           {prefixIcon && (
             <div className="absolute left-3 flex items-center pointer-events-none">
@@ -101,7 +101,7 @@ export const DateTimePicker = (props: DateTimePickerProps) => {
             max={maxValue}
             placeholder={placeholder}
             className={classNames(
-              "input w-full",
+              "input w-full min-w-0",
               error ? "border-error" : undefined,
               success ? "border-success" : undefined,
               prefixIcon ? "pl-10" : undefined,

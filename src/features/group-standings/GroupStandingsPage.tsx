@@ -206,11 +206,11 @@ function GroupCard({ group }: { group: MergedGroupStandings }) {
   return (
     <div className="bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-[var(--radius-lg)] overflow-hidden shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)] transition-shadow duration-[var(--duration-normal)]">
       <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[var(--color-border)] bg-gradient-to-r from-[rgba(37,99,235,0.04)] to-transparent">
-        <div className="flex items-center gap-2.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
           <div className="w-8 h-8 rounded-[var(--radius-md)] bg-[var(--color-accent)]/10 flex items-center justify-center flex-shrink-0">
             <Icon icon="lucide:layout-grid" className="w-4 h-4 text-[var(--color-accent)]" />
           </div>
-          <span className="font-semibold text-base">{group.group_name}</span>
+          <span className="min-w-0 font-semibold text-base wrap-anywhere">{group.group_name}</span>
           <Chip color="neutral" size="sm">
             {group.members.length} pairs
           </Chip>
