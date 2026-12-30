@@ -80,7 +80,7 @@ export const ScheduleMatchCard = memo(function ScheduleMatchCard(props: Schedule
       {/* Players */}
       <div className="text-sm">
         <div className="flex items-center justify-between gap-1">
-          <div>
+          <div className="min-w-0 wrap-anywhere">
             <span
               className={
                 match.winner_id === match.pair_a?.id
@@ -101,7 +101,7 @@ export const ScheduleMatchCard = memo(function ScheduleMatchCard(props: Schedule
           )}
         </div>
         <div className="flex items-center justify-between gap-1 mt-0.5">
-          <div>
+          <div className="min-w-0 wrap-anywhere">
             <span
               className={
                 match.winner_id === match.pair_b?.id
