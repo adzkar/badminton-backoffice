@@ -8,6 +8,7 @@ const en = {
   edit: "Edit",
   delete: "Delete",
   restore: "Restore",
+  moreActions: "More actions",
   cancel: "Cancel",
   save: "Save",
   columns: {
@@ -44,6 +45,7 @@ const id: typeof en = {
   edit: "Ubah",
   delete: "Hapus",
   restore: "Pulihkan",
+  moreActions: "Aksi lainnya",
   cancel: "Batal",
   save: "Simpan",
   columns: {

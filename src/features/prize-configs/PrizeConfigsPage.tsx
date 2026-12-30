@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useGetPrizeConfigs } from "@/services/prize";
@@ -6,7 +6,8 @@ import { Button } from "@/components/button/Button";
 import { Table } from "@/components/table/Table";
 import { ShowDeletedToggle } from "@/components/showDeletedToggle/ShowDeletedToggle";
 import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
-import type { TableColumn } from "@/components/table/type";
+import { Popover } from "@/components/popover/Popover";
+import type { TableColumn, TableCardLayout } from "@/components/table/type";
 import { dataSourceFormatter } from "@/utils/table";
 import { formatCurrency } from "@/utils/string";
 import type { PrizeConfigDataSource } from "./type";
@@ -24,6 +25,9 @@ import { prizeConfigs } from "@/i18n/messages/prizeConfigs";
  * "Show deleted" is off by default (`include_deleted`, part of the query key); deleted rows get a
  * `DeletedChip` and only Restore. `rank` cannot be edited: delete and recreate to move it.
  *
+ * Below `lg` rows render as cards (Table `cardLayout`): rank, deleted chip, prize per pair and max
+ * pairs. Edit and Delete sit in the card menu; deleted cards show Restore instead.
+ *
  * Route: `/prize-configs` (admin/superadmin, guarded by `requireRoles`; see `docs/map/routes.md`).
  * Services: `prize`.
  */
@@ -36,6 +40,8 @@ export function PrizeConfigsPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [restoreId, setRestoreId] = useState<string | null>(null);
   const [includeDeleted, setIncludeDeleted] = useState(false);
+  const [menuId, setMenuId] = useState<string | null>(null);
+  const menuIdPrefix = useId();
 
   const { data, isLoading } = useGetPrizeConfigs(tournamentId, {
     include_deleted: includeDeleted || undefined,
@@ -108,6 +114,70 @@ export function PrizeConfigsPage() {
     },
   ];
 
+  const openFromMenu = (open: () => void) => {
+    setMenuId(null);
+    open();
+  };
+
+  const cardLayout: TableCardLayout<PrizeConfigDataSource> = {
+    below: "lg",
+    title: (r) => `${t.columns.rank} ${r.rank}`,
+    status: (r) => <DeletedChip deletedAt={r.deleted_at} />,
+    facts: [
+      { label: t.columns.amount, render: (r) => formatCurrency(r.amount) },
+      { label: t.columns.maxPairs, render: (r) => r.max_pairs },
+    ],
+    primaryAction: (r) =>
+      r.deleted_at ? (
+        <Button
+          variant="outlined"
+          color="primary"
+          icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+          onClick={() => setRestoreId(r.id)}
+        >
+          {t.restore}
+        </Button>
+      ) : null,
+    menu: (r) =>
+      r.deleted_at ? null : (
+        <Popover
+          id={`prize-config-menu-${menuIdPrefix}-${r.id}`}
+          position="bottom-left"
+          isOpen={menuId === r.id}
+          onOpenChange={(open) =>
+            setMenuId((current) => (open ? r.id : current === r.id ? null : current))
+          }
+          ariaLabel={t.moreActions}
+          trigger={
+            <Button
+              variant="text"
+              color="primary"
+              size="small"
+              icon={<Icon icon="lucide:more-vertical" className="w-4 h-4" />}
+              aria-label={t.moreActions}
+            />
+          }
+        >
+          <div className="flex flex-col p-1 min-w-36">
+            <Button
+              variant="text"
+              color="primary"
+              onClick={() => openFromMenu(() => setUpdateId(r.id))}
+            >
+              {t.edit}
+            </Button>
+            <Button
+              variant="text"
+              color="danger"
+              onClick={() => openFromMenu(() => setDeleteId(r.id))}
+            >
+              {t.delete}
+            </Button>
+          </div>
+        </Popover>
+      ),
+  };
+
   return (
     <>
       <CreatePrizeConfig
@@ -158,6 +228,7 @@ export function PrizeConfigsPage() {
 
       <Table
         tableId="prize-configs"
+        cardLayout={cardLayout}
         columns={columns}
         dataSource={configs}
         isLoading={isLoading}

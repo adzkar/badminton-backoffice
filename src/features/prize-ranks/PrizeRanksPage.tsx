@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { getRouteApi } from "@tanstack/react-router";
 import { useActiveTournament } from "@/hooks/useActiveTournament";
@@ -8,7 +8,8 @@ import { Chip } from "@/components/chip/Chip";
 import { Table } from "@/components/table/Table";
 import { ShowDeletedToggle } from "@/components/showDeletedToggle/ShowDeletedToggle";
 import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
-import type { TableColumn } from "@/components/table/type";
+import { Popover } from "@/components/popover/Popover";
+import type { TableColumn, TableCardLayout } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
 import { dataSourceFormatter } from "@/utils/table";
 import { formatCurrency } from "@/utils/string";
@@ -28,6 +29,15 @@ const route = getRouteApi("/_authenticated/_prize/prize-ranks");
 
 const formatDateTime = (value: string) => intlFormatDateWithTime(new Date(value), "en");
 
+const pairLabel = (r: PrizeRank) =>
+  formatPairLabel({ player_1: r.player1, player_2: r.player2 }, "Unknown");
+
+const deductionLabel = (r: PrizeRank) =>
+  r.shuttle_deduction > 0 ? `− ${formatCurrency(r.shuttle_deduction)}` : "—";
+
+const valuesChip = (r: PrizeRank) =>
+  r.paid_at ? <Chip color="neutral">Frozen</Chip> : <Chip color="info">Live</Chip>;
+
 /**
  * Prize placements of the active tournament with their money breakdown (gross, shuttle deduction,
  * net) and payout state.
@@ -43,6 +53,10 @@ const formatDateTime = (value: string) => intlFormatDateWithTime(new Date(value)
  *
  * "Show deleted" is off by default (`include_deleted`, part of the query key). Restore is offered
  * only on deleted unpaid rows; the API rejects restoring a paid row with `409`.
+ *
+ * Below `lg` rows render as cards (Table `cardLayout`) with the same values and action rules: the
+ * primary action is Mark as Paid, Void Payout (with the locked note) or Restore, and unpaid rows
+ * keep Edit and Delete in the card menu.
  *
  * `?rank=<id>` (linked from payout transactions) opens `PrizeRankDetail`; closing it drops the
  * param.
@@ -64,6 +78,8 @@ export function PrizeRanksPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [markPaidId, setMarkPaidId] = useState<string | null>(null);
   const [voidId, setVoidId] = useState<string | null>(null);
+  const [menuId, setMenuId] = useState<string | null>(null);
+  const menuIdPrefix = useId();
 
   const { data, isLoading } = useGetPrizeRanks(tournamentId, {
     page,
@@ -90,7 +106,7 @@ export function PrizeRanksPage() {
     {
       label: "Pair",
       fnDataIndex: (r) => r.pair_id,
-      render: (r) => formatPairLabel({ player_1: r.player1, player_2: r.player2 }, "Unknown"),
+      render: pairLabel,
     },
     {
       label: "Gross",
@@ -100,11 +116,7 @@ export function PrizeRanksPage() {
     {
       label: "Shuttle deduction",
       fnDataIndex: (r) => r.shuttle_deduction,
-      render: (r) => (
-        <span className="text-secondary">
-          {r.shuttle_deduction > 0 ? `− ${formatCurrency(r.shuttle_deduction)}` : "—"}
-        </span>
-      ),
+      render: (r) => <span className="text-secondary">{deductionLabel(r)}</span>,
     },
     {
       label: "Net",
@@ -114,8 +126,7 @@ export function PrizeRanksPage() {
     {
       label: "Values",
       fnDataIndex: (r) => (r.paid_at ? "frozen" : "live"),
-      render: (r) =>
-        r.paid_at ? <Chip color="neutral">Frozen</Chip> : <Chip color="info">Live</Chip>,
+      render: valuesChip,
     },
     {
       label: "Payout",
@@ -205,6 +216,108 @@ export function PrizeRanksPage() {
     },
   ];
 
+  const openFromMenu = (open: () => void) => {
+    setMenuId(null);
+    open();
+  };
+
+  const cardLayout: TableCardLayout<PrizeRankDataSource> = {
+    below: "lg",
+    title: (r) => (
+      <div className="wrap-anywhere">
+        Rank {r.rank} · {pairLabel(r)}
+      </div>
+    ),
+    status: (r) => (
+      <div className="flex flex-col items-end gap-1">
+        {r.paid_at ? <Chip color="success">Paid</Chip> : <Chip color="warning">Unpaid</Chip>}
+        <DeletedChip deletedAt={r.deleted_at} />
+      </div>
+    ),
+    facts: [
+      { label: "Gross", render: (r) => formatCurrency(r.gross_amount) },
+      { label: "Shuttle deduction", render: deductionLabel },
+      { label: "Net", render: (r) => <strong>{formatCurrency(r.net_amount)}</strong> },
+      { label: "Values", render: valuesChip },
+      { label: "Paid on", render: (r) => (r.paid_at ? formatDateTime(r.paid_at) : "—") },
+      { label: "Last voided", render: (r) => (r.voided_at ? formatDateTime(r.voided_at) : "—") },
+    ],
+    primaryAction: (r) => {
+      if (r.deleted_at) {
+        return r.paid_at ? null : (
+          <Button
+            variant="outlined"
+            color="primary"
+            icon={<Icon icon="lucide:undo-2" className="w-4 h-4" />}
+            onClick={() => setRestoreId(r.id)}
+          >
+            Restore
+          </Button>
+        );
+      }
+      return r.paid_at ? (
+        <div className="flex flex-col gap-2">
+          <span className="text-secondary text-center">Locked: void to edit</span>
+          <Button
+            variant="outlined"
+            color="danger"
+            icon={<Icon icon="lucide:rotate-ccw" className="w-4 h-4" />}
+            onClick={() => setVoidId(r.id)}
+          >
+            Void Payout
+          </Button>
+        </div>
+      ) : (
+        <Button
+          variant="outlined"
+          color="primary"
+          icon={<Icon icon="lucide:banknote" className="w-4 h-4" />}
+          onClick={() => setMarkPaidId(r.id)}
+        >
+          Mark as Paid
+        </Button>
+      );
+    },
+    menu: (r) =>
+      r.deleted_at || r.paid_at ? null : (
+        <Popover
+          id={`prize-rank-menu-${menuIdPrefix}-${r.id}`}
+          position="bottom-left"
+          isOpen={menuId === r.id}
+          onOpenChange={(open) =>
+            setMenuId((current) => (open ? r.id : current === r.id ? null : current))
+          }
+          ariaLabel="More actions"
+          trigger={
+            <Button
+              variant="text"
+              color="primary"
+              size="small"
+              icon={<Icon icon="lucide:more-vertical" className="w-4 h-4" />}
+              aria-label="More actions"
+            />
+          }
+        >
+          <div className="flex flex-col p-1 min-w-36">
+            <Button
+              variant="text"
+              color="primary"
+              onClick={() => openFromMenu(() => setUpdateRank(r))}
+            >
+              Edit
+            </Button>
+            <Button
+              variant="text"
+              color="danger"
+              onClick={() => openFromMenu(() => setDeleteId(r.id))}
+            >
+              Delete
+            </Button>
+          </div>
+        </Popover>
+      ),
+  };
+
   return (
     <>
       {linkedRankId && (
@@ -283,6 +396,7 @@ export function PrizeRanksPage() {
 
       <Table
         tableId="prize-ranks"
+        cardLayout={cardLayout}
         columns={columns}
         dataSource={ranks}
         isLoading={isLoading}
