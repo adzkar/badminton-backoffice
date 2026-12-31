@@ -8,8 +8,10 @@ import { formatPairLabel } from "@/utils/pair";
 import type { MatchListItem } from "@/types/matches";
 import { MATCH_STATUS_CONFIG } from "./type";
 import { MatchActions } from "./MatchActions";
-import { useMessages } from "@/i18n/locale";
+import { INTL_LOCALE, useLocale, useMessages } from "@/i18n/locale";
 import { matchActions } from "@/i18n/messages/matchActions";
+import { matchesPage } from "@/i18n/messages/matchesPage";
+import { matches as matchMessages } from "@/i18n/messages/matches";
 
 type MatchTableRow = MatchListItem & InitRecordType;
 type MatchTableColumn = TableColumn<MatchTableRow> & { label: string };
@@ -61,10 +63,14 @@ export const MatchesList = (props: MatchesListProps) => {
     onResetMatch,
     onClearScheduleMatch,
     onEditMatch,
-    emptyText = "No matches found.",
+    emptyText,
   } = props;
 
   const statusLabels = useMessages(matchActions).status;
+  const { locale } = useLocale();
+  const t = useMessages(matchesPage);
+  const { tbd } = useMessages(matchMessages);
+  const pairLabel = (pair: MatchTableRow["pair_a"]) => formatPairLabel(pair, tbd, tbd);
   const dataSource = dataSourceFormatter(matches, (item) => item.id);
 
   const actionsOf = (r: MatchTableRow) => (
@@ -85,7 +91,7 @@ export const MatchesList = (props: MatchesListProps) => {
   );
 
   const statusColumn: MatchTableColumn = {
-    label: "Status",
+    label: t.columns.status,
     fnDataIndex: (r) => r.status,
     render: (r) => {
       const cfg = MATCH_STATUS_CONFIG[r.status];
@@ -95,19 +101,19 @@ export const MatchesList = (props: MatchesListProps) => {
   };
 
   const playersColumn: MatchTableColumn = {
-    label: "Players",
+    label: t.columns.players,
     fnDataIndex: (r) => {
-      if (!r.pair_a || !r.pair_b) return "TBD";
-      return `${formatPairLabel(r.pair_a)} vs ${formatPairLabel(r.pair_b)}`;
+      if (!r.pair_a || !r.pair_b) return tbd;
+      return `${pairLabel(r.pair_a)} vs ${pairLabel(r.pair_b)}`;
     },
     render: (r) => {
       const pairA = r.pair_a;
       const pairB = r.pair_b;
       if (!pairA || !pairB) {
-        return <span className="text-muted text-sm">TBD</span>;
+        return <span className="text-muted text-sm">{tbd}</span>;
       }
-      const pairALabel = formatPairLabel(pairA);
-      const pairBLabel = formatPairLabel(pairB);
+      const pairALabel = pairLabel(pairA);
+      const pairBLabel = pairLabel(pairB);
       const communityA = pairA.player_1?.community?.name ?? "-";
       const communityB = pairB.player_1?.community?.name ?? "-";
       const groupName = pairA.group?.name ?? "-";
@@ -128,7 +134,7 @@ export const MatchesList = (props: MatchesListProps) => {
   };
 
   const scoreColumn: MatchTableColumn = {
-    label: "Score",
+    label: t.columns.score,
     fnDataIndex: (r) => {
       if (r.winner_score === null || r.loser_score === null) {
         return "-";
@@ -154,18 +160,18 @@ export const MatchesList = (props: MatchesListProps) => {
   };
 
   const scheduledColumn: MatchTableColumn = {
-    label: "Scheduled",
-    fnDataIndex: (r) => r.scheduled_at ?? "Not scheduled",
+    label: t.columns.scheduled,
+    fnDataIndex: (r) => r.scheduled_at ?? t.notScheduled,
     render: (r) =>
       r.scheduled_at ? (
-        intlFormatDateWithTime(new Date(r.scheduled_at), "en")
+        intlFormatDateWithTime(new Date(r.scheduled_at), INTL_LOCALE[locale])
       ) : (
-        <span className="text-muted">Not scheduled</span>
+        <span className="text-muted">{t.notScheduled}</span>
       ),
   };
 
   const courtColumn: MatchTableColumn = {
-    label: "Court",
+    label: t.columns.court,
     fnDataIndex: (r) => r.court?.name ?? "-",
     render: (r) =>
       r.court ? (
@@ -176,7 +182,7 @@ export const MatchesList = (props: MatchesListProps) => {
   };
 
   const shuttlesColumn: MatchTableColumn = {
-    label: "Shuttles",
+    label: t.columns.shuttles,
     fnDataIndex: (r) => r.shuttles_used ?? 0,
     className: "text-center",
     render: (r) => <span className="text-sm">{r.shuttles_used || 0}</span>,
@@ -219,7 +225,7 @@ export const MatchesList = (props: MatchesListProps) => {
       columns={columns}
       dataSource={dataSource}
       isLoading={isLoading}
-      emptyText={emptyText}
+      emptyText={emptyText ?? t.empty}
       pagination={{
         total,
         currentPage: page,

@@ -19,7 +19,11 @@ const en = {
     matchCount: "Match count",
     targetScore: "Target score",
     rowField: (field: string, row: number) => `${field}, round ${row}`,
-    help: "Round order and match count decide how matches are linked: winners of each round move to the round with the next higher order, two matches feeding one, so two semifinals feed one final. The target score, for example 21, applies to every match generated in that round. Editing a round's order later on the Rounds page only changes the display order; it does not relink these matches.",
+    help: [
+      "Round order and match count decide how matches are linked: winners of each round move to the round with the next higher order, two matches feeding one, so two semifinals feed one final.",
+      "The target score, for example 21, applies to every match generated in that round.",
+      "Editing a round's order later on the Rounds page only changes the display order; it does not relink these matches.",
+    ],
     runnerUpSlots: "Direct knockout spots for group runners-up",
     runnerUpSlotsHelp:
       "Entering 2 sends the two highest-ranked runners-up across all groups directly to knockout. Entering 0 sends none directly. The remaining runners-up enter the playoff if one is configured, or are eliminated otherwise.",
@@ -58,7 +62,11 @@ const id: typeof en = {
     matchCount: "Jumlah pertandingan",
     targetScore: "Target poin",
     rowField: (field, row) => `${field}, babak ${row}`,
-    help: "Tahap ke- adalah nomor tiap babak. Angka lebih kecil berarti lebih awal. Pemenang maju ke babak dengan angka berikutnya yang lebih besar. Pemenang dari dua pertandingan bertemu di satu pertandingan, jadi dua semifinal menuju satu final. Target poin, misalnya 21, berlaku untuk setiap pertandingan di babak itu. Mengubah Tahap ke- nanti di halaman Babak hanya mengubah urutan tampilan. Pertandingan tidak dihubungkan ulang.",
+    help: [
+      "Tahap ke- adalah nomor tiap babak. Angka lebih kecil berarti lebih awal. Pemenang maju ke babak dengan angka berikutnya yang lebih besar. Pemenang dari dua pertandingan bertemu di satu pertandingan, jadi dua semifinal menuju satu final.",
+      "Target poin, misalnya 21, berlaku untuk setiap pertandingan di babak itu.",
+      "Mengubah Tahap ke- nanti di halaman Babak hanya mengubah urutan tampilan. Pertandingan tidak dihubungkan ulang.",
+    ],
     runnerUpSlots: "Kuota runner-up yang langsung lolos",
     runnerUpSlotsHelp:
       "Isi 2 untuk meloloskan dua runner-up dengan peringkat tertinggi dari semua grup langsung ke babak gugur. Isi 0 jika tidak ada yang langsung lolos. Runner-up lainnya masuk play-off jika ada, atau tersingkir jika tidak ada.",
