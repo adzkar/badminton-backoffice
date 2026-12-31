@@ -64,7 +64,7 @@ export function RoundsPage({ phaseId }: RoundsPageProps) {
 
   const debouncedSearch = useDebounce(search);
 
-  const { data, isLoading } = useGetRounds(phaseId, {
+  const { data, isLoading, isError } = useGetRounds(phaseId, {
     page,
     page_size: pageSize,
     search: debouncedSearch || undefined,
@@ -75,6 +75,14 @@ export function RoundsPage({ phaseId }: RoundsPageProps) {
     return dataSourceFormatter(data?.data.items ?? [], (item) => item.id);
   }, [data]);
   const total = data?.data.total ?? 0;
+  // Guide to the next step only for a truly empty list, not an empty search or filter.
+  const isFirstRun =
+    !isError &&
+    data?.data.total === 0 &&
+    !search &&
+    !debouncedSearch &&
+    !includeDeleted &&
+    canWriteRounds;
 
   const roundColumns: TableColumn<RoundDataSource>[] = [
     {
@@ -308,7 +316,10 @@ export function RoundsPage({ phaseId }: RoundsPageProps) {
         columns={roundColumns}
         dataSource={rounds}
         isLoading={isLoading}
-        emptyText={phaseId ? t.empty : t.noPhase}
+        emptyText={isFirstRun ? t.firstRun : phaseId ? t.empty : t.noPhase}
+        emptyAction={
+          isFirstRun && <Button onClick={() => setIsCreateOpen(true)}>{t.newRound}</Button>
+        }
         pagination={{
           total,
           currentPage: page,

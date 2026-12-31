@@ -9,6 +9,7 @@ interface TableCardListProps<RecordType extends InitRecordType> {
   dataSource: RecordType[];
   isLoading: boolean;
   emptyText?: string;
+  emptyAction?: ReactNode;
   onRowClick?: (record: RecordType) => void;
   cardLayout: TableCardLayout<RecordType>;
 }
@@ -25,7 +26,7 @@ const hasRenderableNode = (node: ReactNode) =>
 export const TableCardList = <RecordType extends InitRecordType>(
   props: TableCardListProps<RecordType>,
 ) => {
-  const { tableId, dataSource, isLoading, emptyText, onRowClick, cardLayout } = props;
+  const { tableId, dataSource, isLoading, emptyText, emptyAction, onRowClick, cardLayout } = props;
 
   const hiddenFrom = cardLayout.below === "lg" ? "lg:hidden" : "md:hidden";
 
@@ -40,7 +41,7 @@ export const TableCardList = <RecordType extends InitRecordType>(
   if (dataSource.length === 0) {
     return (
       <div className={hiddenFrom}>
-        <EmptyData className="py-10" text={emptyText} />
+        <EmptyData className="py-10" text={emptyText} action={emptyAction} />
       </div>
     );
   }

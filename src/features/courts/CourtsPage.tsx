@@ -55,7 +55,7 @@ export function CourtsPage() {
 
   const tournamentId = useActiveTournament();
 
-  const { data, isLoading } = useGetCourts(tournamentId, {
+  const { data, isLoading, isError } = useGetCourts(tournamentId, {
     page,
     page_size: pageSize,
     search: debouncedSearch || undefined,
@@ -66,6 +66,9 @@ export function CourtsPage() {
     return dataSourceFormatter(data?.data.items ?? [], (item) => item.id);
   }, [data]);
   const total = data?.data.total ?? 0;
+  // Guide to the next step only for a truly empty list, not an empty search or filter.
+  const isFirstRun =
+    !isError && data?.data.total === 0 && !search && !debouncedSearch && !showDeleted;
 
   const courtColumns: TableColumn<CourtDataSource>[] = [
     {
@@ -295,7 +298,14 @@ export function CourtsPage() {
         columns={courtColumns}
         dataSource={courts}
         isLoading={isLoading}
-        emptyText={tournamentId ? "No courts found." : "No active tournament selected."}
+        emptyText={
+          isFirstRun
+            ? "No courts yet. Add your first court so matches can be scheduled."
+            : tournamentId
+              ? "No courts found."
+              : "No active tournament selected."
+        }
+        emptyAction={isFirstRun && <Button onClick={() => setIsCreateOpen(true)}>New Court</Button>}
         pagination={{
           total,
           currentPage: page,

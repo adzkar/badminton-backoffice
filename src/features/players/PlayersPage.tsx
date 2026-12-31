@@ -1,7 +1,7 @@
 import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
-import { useGetPlayers } from "@/services/players";
+import { Link } from "@tanstack/react-router";
 import { useCommunitiesInfinite } from "@/services/communities/useCommunitiesInfinite";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
@@ -12,6 +12,8 @@ import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
 import type { TableColumn, TableCardLayout } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
 import { useGetProfile } from "@/services/auth";
+import { useGetCommunities } from "@/services/communities";
+import { useGetPlayers } from "@/services/players";
 import { ROLES } from "@/constants/auth";
 import { useDebounce } from "@/hooks/useDebounce";
 import { dataSourceFormatter } from "@/utils/table";
@@ -88,7 +90,7 @@ export function PlayersPage() {
     ];
   }, [communities]);
 
-  const { data, isLoading } = useGetPlayers(tournamentId, {
+  const { data, isLoading, isError } = useGetPlayers(tournamentId, {
     page,
     page_size: pageSize,
     search: debouncedSearch || undefined,
@@ -100,6 +102,16 @@ export function PlayersPage() {
     return dataSourceFormatter(data?.data.items ?? [], (item) => item.id);
   }, [data]);
   const total = data?.data.total ?? 0;
+  const { data: communityCount } = useGetCommunities(tournamentId, { page: 1, page_size: 1 });
+  // Guide to the next step only for a truly empty list, not an empty search or filter.
+  const isFirstRun =
+    !isError &&
+    data?.data.total === 0 &&
+    !search &&
+    !debouncedSearch &&
+    !showDeleted &&
+    !communityId;
+  const needsCommunity = isFirstRun && communityCount?.data.total === 0;
 
   const playerColumns: TableColumn<PlayerDataSource>[] = [
     {
@@ -456,7 +468,22 @@ export function PlayersPage() {
         cardLayout={cardLayout}
         dataSource={players}
         isLoading={isLoading}
-        emptyText="No players found."
+        emptyText={
+          needsCommunity
+            ? "No players yet. Players belong to a community, so add a community first."
+            : isFirstRun
+              ? "No players yet. Add your first player."
+              : "No players found."
+        }
+        emptyAction={
+          needsCommunity ? (
+            <Link to="/communities" className="btn btn-primary">
+              Add a community
+            </Link>
+          ) : (
+            isFirstRun && <Button onClick={() => setIsCreateOpen(true)}>New Player</Button>
+          )
+        }
         pagination={{
           total,
           currentPage: page,

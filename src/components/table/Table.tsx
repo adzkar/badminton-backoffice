@@ -49,6 +49,7 @@ export const Table = <RecordType extends InitRecordType>(props: TableProps<Recor
     onRowClick,
     size = "middle",
     emptyText,
+    emptyAction,
     expandable,
     editableRow,
     tableRef,
@@ -63,6 +64,7 @@ export const Table = <RecordType extends InitRecordType>(props: TableProps<Recor
           dataSource={dataSource}
           isLoading={isLoading}
           emptyText={emptyText}
+          emptyAction={emptyAction}
           onRowClick={onRowClick}
           cardLayout={cardLayout}
         />
@@ -90,6 +92,7 @@ export const Table = <RecordType extends InitRecordType>(props: TableProps<Recor
             isLoading={isLoading}
             onRowClick={onRowClick}
             emptyText={emptyText}
+            emptyAction={emptyAction}
             size={size}
             expandable={expandable}
             editableRow={editableRow}

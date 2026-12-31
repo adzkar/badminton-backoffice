@@ -19,6 +19,7 @@ export const TableBody = <RecordType extends InitRecordType>(props: TableBodyPro
     isLoading,
     onRowClick,
     emptyText,
+    emptyAction,
     size = "middle",
     expandable,
     editableRow,
@@ -59,7 +60,7 @@ export const TableBody = <RecordType extends InitRecordType>(props: TableBodyPro
       {!isLoading && dataSource.length === 0 && !editableRow?.newRow && (
         <tr className="text-center">
           <td colSpan={totalColSpan}>
-            <EmptyData className="py-10" text={emptyText} />
+            <EmptyData className="py-10" text={emptyText} action={emptyAction} />
           </td>
         </tr>
       )}

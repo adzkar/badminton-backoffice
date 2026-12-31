@@ -66,7 +66,7 @@ export function TournamentsPage() {
 
   const debouncedSearch = useDebounce(search);
 
-  const { data, isLoading } = useGetTournaments({
+  const { data, isLoading, isError } = useGetTournaments({
     page,
     page_size: pageSize,
     search: debouncedSearch || undefined,
@@ -77,6 +77,9 @@ export function TournamentsPage() {
     return dataSourceFormatter(data?.data.items ?? [], (item) => item.id);
   }, [data]);
   const total = data?.data.total ?? 0;
+  // Guide to the next step only for a truly empty list, not an empty search or filter.
+  const isFirstRun =
+    !isError && data?.data.total === 0 && !search && !debouncedSearch && !showDeleted;
 
   function handleEnter(tournament: Tournament) {
     storage.set(StorageKey.ActiveTournamentId, tournament.id);
@@ -352,7 +355,10 @@ export function TournamentsPage() {
         columns={tournamentColumns}
         dataSource={tournaments}
         isLoading={isLoading}
-        emptyText={t.empty}
+        emptyText={isFirstRun ? t.firstRun : t.empty}
+        emptyAction={
+          isFirstRun && <Button onClick={() => setIsCreateOpen(true)}>{t.newTournament}</Button>
+        }
         pagination={{
           total,
           currentPage: page,
