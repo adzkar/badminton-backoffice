@@ -17,6 +17,8 @@ interface ScheduleCourtViewProps {
   tournamentId: string;
   onMatchClick?: (matchId: string) => void;
   onEditMatch?: (matchId: string) => void;
+  /** Short rest text by match id, from `getShortRestLabels`. */
+  shortRestLabels?: ReadonlyMap<string, string>;
 }
 
 const SLOT_HEIGHT_PX = 80;
@@ -44,7 +46,7 @@ function formatSlotLabel(date: Date): string {
  * Services: `matches` (polled), `courts`.
  */
 export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
-  const { phaseId, tournamentId, onMatchClick, onEditMatch } = props;
+  const { phaseId, tournamentId, onMatchClick, onEditMatch, shortRestLabels } = props;
 
   const matchesQuery = useGetMatches(
     tournamentId,
@@ -179,7 +181,12 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {activeCourtMatches.map((m) => (
-                <ScheduleMatchCard key={m.id} match={m} {...sharedCardProps} />
+                <ScheduleMatchCard
+                  key={m.id}
+                  match={m}
+                  shortRest={shortRestLabels?.get(m.id)}
+                  {...sharedCardProps}
+                />
               ))}
             </div>
           </>
@@ -232,7 +239,13 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
                           style={{ minHeight: `${SLOT_HEIGHT_PX}px` }}
                         >
                           {cellMatches.map((m) => (
-                            <ScheduleMatchCard key={m.id} match={m} compact {...sharedCardProps} />
+                            <ScheduleMatchCard
+                              key={m.id}
+                              match={m}
+                              compact
+                              shortRest={shortRestLabels?.get(m.id)}
+                              {...sharedCardProps}
+                            />
                           ))}
                         </div>
                       );
@@ -266,7 +279,12 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
             {unscheduledMatches.map((m) => (
-              <ScheduleMatchCard key={m.id} match={m} {...sharedCardProps} />
+              <ScheduleMatchCard
+                key={m.id}
+                match={m}
+                shortRest={shortRestLabels?.get(m.id)}
+                {...sharedCardProps}
+              />
             ))}
           </div>
         </div>

@@ -11,6 +11,7 @@ import { Tabs } from "@/components/tabs/Tabs";
 import { Chip } from "@/components/chip/Chip";
 import type { TabItem } from "@/components/tabs/type";
 import { Route } from "@/routes/_authenticated/schedule";
+import { REST_MATCHES_QUERY } from "./matchRest";
 import { SchedulePhaseView } from "./SchedulePhaseView";
 
 /**
@@ -18,6 +19,7 @@ import { SchedulePhaseView } from "./SchedulePhaseView";
  * Match lists poll in the background; court setup also polls while the court view is mounted.
  * The header's `LastUpdated` label tracks those query keys (the match key must match
  * `ScheduleCourtView`/`ScheduleGroupView`/`KnockoutBracketView`).
+ * `SchedulePhaseView` also polls the tournament-wide list for short rest labels, tracked here too.
  * The phase, group and round lists are unpolled setup data and stay out of the label.
  *
  * Route: `/schedule` (see `docs/map/routes.md`).
@@ -88,6 +90,7 @@ export function SchedulePage() {
               queryKeys={[
                 courtQueryKeys.getCourts(tournamentId, { all: true }),
                 matchQueryKeys.getMatches(tournamentId, { phase_id: activePhaseId, all: true }),
+                matchQueryKeys.getMatches(tournamentId, REST_MATCHES_QUERY),
               ]}
             />
           )}

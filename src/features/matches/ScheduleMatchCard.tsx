@@ -6,6 +6,7 @@ import { formatPairLabel } from "@/utils/pair";
 import type { MatchListItem } from "@/types/matches";
 import { MATCH_STATUS_CONFIG } from "./type";
 import { MatchActions } from "./MatchActions";
+import { ShortRestLabel } from "./ShortRestLabel";
 
 interface ScheduleMatchCardProps {
   match: MatchListItem;
@@ -21,6 +22,8 @@ interface ScheduleMatchCardProps {
   onClearScheduleMatch?: (id: string) => void;
   onEditMatch?: (id: string) => void;
   compact?: boolean;
+  /** Short rest text from `getShortRestLabels`; shown in every layout, `compact` included. */
+  shortRest?: string;
 }
 
 /**
@@ -46,6 +49,7 @@ export const ScheduleMatchCard = memo(function ScheduleMatchCard(props: Schedule
     onClearScheduleMatch,
     onEditMatch,
     compact = false,
+    shortRest,
   } = props;
 
   const statusCfg = MATCH_STATUS_CONFIG[match.status];
@@ -76,6 +80,8 @@ export const ScheduleMatchCard = memo(function ScheduleMatchCard(props: Schedule
           </span>
         )}
       </div>
+
+      {shortRest && <ShortRestLabel detail={shortRest} />}
 
       {/* Players */}
       <div className="text-sm">
