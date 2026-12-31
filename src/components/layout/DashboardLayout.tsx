@@ -6,6 +6,7 @@ import { Button } from "@/components/button/Button";
 import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
+import { TournamentBanner } from "./TournamentBanner";
 import { useGetProfile } from "@/services/auth";
 import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { ROLES } from "@/constants/auth";
@@ -159,7 +160,7 @@ interface DashboardLayoutProps {
 
 /**
  * App shell for every authenticated page (mounted by `routes/_authenticated/route.tsx`):
- * header, sidebar, mobile drawer and the active-tournament gate (opens the tournament
+ * header, sidebar, mobile drawer, active-tournament banner and gate (opens the tournament
  * selector when none is chosen). On a tournament switch it redirects param-scoped detail
  * routes to their parent list, clears match and schedule search state, and remounts the page.
  * The `navigationItems` config at the top of this file defines the sidebar; its `roles` only
@@ -266,6 +267,9 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           sidebarCollapsed && "lg:ml-[var(--sidebar-collapsed-width)]",
         )}
       >
+        <div className="page-container pb-0!">
+          <TournamentBanner onSwitch={() => setShowTournamentDialog(true)} />
+        </div>
         <LocaleScope locale={contentLocale}>
           <div
             key={pageKey}

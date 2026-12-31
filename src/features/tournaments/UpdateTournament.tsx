@@ -9,6 +9,8 @@ import { getFormattedDateString } from "@/utils/date";
 import { TournamentRequest } from "@/types/tournaments";
 import { useGetTournament } from "@/services/tournaments";
 import { LoadingAnimation } from "@/components/loadingAnimation/LoadingDots";
+import { TOURNAMENT_CHANGE_EVENT } from "@/constants/tournament";
+import { storage, StorageKey } from "@/utils/storage";
 
 interface UpdateTournamentProps {
   isOpen: boolean;
@@ -79,6 +81,13 @@ const UpdateTournamentContent = (props: UpdateTournamentContentProps) => {
               severity: "success",
             });
             queryClient.invalidateQueries({ queryKey: ["tournaments", "list"] });
+            // Keep the active tournament's stored name in step with a rename.
+            if (id === storage.get(StorageKey.ActiveTournamentId)) {
+              storage.set(StorageKey.ActiveTournamentName, value.name);
+              window.dispatchEvent(
+                new CustomEvent(TOURNAMENT_CHANGE_EVENT, { detail: { tournamentId: id } }),
+              );
+            }
             onClose();
           },
         },

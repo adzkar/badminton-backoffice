@@ -9,6 +9,8 @@ function subscribe(onChange: () => void): () => void {
 
 const getSnapshot = (): string => storage.get(StorageKey.ActiveTournamentId) ?? "";
 
+const getNameSnapshot = (): string => storage.get(StorageKey.ActiveTournamentName) ?? "";
+
 /**
  * Reactive active tournament id (cookie `StorageKey.ActiveTournamentId`).
  *
@@ -22,4 +24,12 @@ const getSnapshot = (): string => storage.get(StorageKey.ActiveTournamentId) ?? 
  */
 export function useActiveTournament(): string {
   return useSyncExternalStore(subscribe, getSnapshot);
+}
+
+/**
+ * Reactive name of the active tournament (cookie `StorageKey.ActiveTournamentName`), `""` when
+ * unset. Also updates on a rename, if the writer dispatches `TOURNAMENT_CHANGE_EVENT`.
+ */
+export function useActiveTournamentName(): string {
+  return useSyncExternalStore(subscribe, getNameSnapshot);
 }
