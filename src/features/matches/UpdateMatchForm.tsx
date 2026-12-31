@@ -10,6 +10,8 @@ import type { SelectOption } from "@/components/input/types";
 import { DateTimePicker } from "@/components/input/DateTimePicker";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useCourtsInfinite } from "@/services/courts";
+import type { RestMatch } from "./matchRest";
+import { ShortRestWarning } from "./ShortRestWarning";
 
 interface UpdateMatchFormProps {
   initialValues?: Partial<UpdateMatchRequest>;
@@ -17,10 +19,12 @@ interface UpdateMatchFormProps {
   onCancel: () => void;
   isSubmitting?: boolean;
   tournamentId: string;
+  /** The saved match, so its players can be checked for short rest at the proposed time. */
+  match: RestMatch;
 }
 
 export const UpdateMatchForm = (props: UpdateMatchFormProps) => {
-  const { initialValues, onSubmit, onCancel, isSubmitting = false, tournamentId } = props;
+  const { initialValues, onSubmit, onCancel, isSubmitting = false, tournamentId, match } = props;
 
   const [courtSearch, setCourtSearch] = useState("");
   const debouncedCourtSearch = useDebounce(courtSearch, 300);
@@ -113,6 +117,16 @@ export const UpdateMatchForm = (props: UpdateMatchFormProps) => {
             label="Scheduled At"
             placeholder="Select date"
             direction="row"
+          />
+        )}
+      />
+
+      <form.Subscribe
+        selector={(state) => state.values.scheduled_at}
+        children={(scheduledAt) => (
+          <ShortRestWarning
+            tournamentId={tournamentId}
+            match={{ ...match, scheduled_at: scheduledAt || null }}
           />
         )}
       />

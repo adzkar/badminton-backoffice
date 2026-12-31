@@ -14,7 +14,11 @@ import { DateTimePicker } from "@/components/input/DateTimePicker";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useRoundsInfinite } from "@/services/rounds";
 import { useCourtsInfinite } from "@/services/courts";
-import { usePlayerPairsInfinite } from "@/services/player-pairs";
+import { useGetPlayerPair, usePlayerPairsInfinite } from "@/services/player-pairs";
+import { withSelectedOption } from "@/features/transactions/utils";
+import type { PlayerPair } from "@/types/player-pairs";
+import type { MatchPair } from "@/types/matches";
+import { ShortRestWarning } from "./ShortRestWarning";
 
 interface MatchFormProps {
   initialValues?: Partial<CreateMatchRequest & UpdateMatchRequest>;
@@ -25,6 +29,28 @@ interface MatchFormProps {
   phaseId?: string;
 }
 
+/** Pair reads name the players `player1`/`player2`; match reads use `player_1`/`player_2`. */
+const toMatchPair = (pair: PlayerPair | null | undefined): MatchPair | null =>
+  pair ? { id: pair.id, player_1: pair.player1, player_2: pair.player2, group: null } : null;
+
+const toPairOption = (pair: PlayerPair): SelectOption<string> => {
+  const sameCommunity = pair.player1.community.id === pair.player2.community.id;
+  const label = sameCommunity
+    ? `${pair.player1.name} / ${pair.player2.name} (${pair.player1.community.name})`
+    : `${pair.player1.name} (${pair.player1.community.name}) / ${pair.player2.name} (${pair.player2.community.name})`;
+  return {
+    value: pair.id,
+    label,
+  };
+};
+
+/**
+ * Create-match form: round, pairs, court, target score, time and shuttles.
+ *
+ * The chosen pairs are kept in state because a new pair search replaces the loaded pages, and
+ * `ShortRestWarning` still needs their players. Initial pair ids are resolved through the pair
+ * detail reads and seeded as options when they are outside the loaded pages.
+ */
 export const MatchForm = (props: MatchFormProps) => {
   const {
     initialValues,
@@ -67,6 +93,25 @@ export const MatchForm = (props: MatchFormProps) => {
     loadMore: loadMorePairs,
   } = usePlayerPairsInfinite({ tournamentId, search: debouncedPairSearch });
 
+  const initialPairAId = initialValues?.pair_a_id ?? "";
+  const initialPairBId = initialValues?.pair_b_id ?? "";
+  const initialPairADetail = useGetPlayerPair(tournamentId, initialPairAId).data?.data;
+  const initialPairBDetail = useGetPlayerPair(tournamentId, initialPairBId).data?.data;
+  const initialPairA =
+    initialPairADetail ?? playerPairs.find((pair) => pair.id === initialPairAId) ?? null;
+  const initialPairB =
+    initialPairBDetail ?? playerPairs.find((pair) => pair.id === initialPairBId) ?? null;
+
+  const [pairASelection, setPairASelection] = useState<PlayerPair | null>();
+  const [pairBSelection, setPairBSelection] = useState<PlayerPair | null>();
+  const pairA = pairASelection === undefined ? initialPairA : pairASelection;
+  const pairB = pairBSelection === undefined ? initialPairB : pairBSelection;
+
+  const findPair = (id: string) =>
+    playerPairs.find((pair) => pair.id === id) ??
+    [pairA, pairB, initialPairADetail, initialPairBDetail].find((pair) => pair?.id === id) ??
+    null;
+
   const t = useMessages(matches);
 
   const form = useForm({
@@ -94,16 +139,9 @@ export const MatchForm = (props: MatchFormProps) => {
     label: c.name,
   }));
 
-  const pairOptions: SelectOption<string>[] = playerPairs.map((p) => {
-    const sameCommunity = p.player1.community.id === p.player2.community.id;
-    const label = sameCommunity
-      ? `${p.player1.name} / ${p.player2.name} (${p.player1.community.name})`
-      : `${p.player1.name} (${p.player1.community.name}) / ${p.player2.name} (${p.player2.community.name})`;
-    return {
-      value: p.id,
-      label,
-    };
-  });
+  const pairOptions: SelectOption<string>[] = playerPairs.map(toPairOption);
+  const pairAOptions = withSelectedOption(pairOptions, pairA ? toPairOption(pairA) : null);
+  const pairBOptions = withSelectedOption(pairOptions, pairB ? toPairOption(pairB) : null);
 
   return (
     <form
@@ -149,8 +187,11 @@ export const MatchForm = (props: MatchFormProps) => {
           <Select<string>
             name={field.name}
             value={field.state.value}
-            onChange={(value) => field.handleChange(value)}
-            options={pairOptions}
+            onChange={(value) => {
+              field.handleChange(value);
+              setPairASelection(findPair(value));
+            }}
+            options={pairAOptions}
             label="Pair A"
             placeholder="Select pair A (optional)"
             direction="row"
@@ -170,8 +211,11 @@ export const MatchForm = (props: MatchFormProps) => {
           <Select<string>
             name={field.name}
             value={field.state.value}
-            onChange={(value) => field.handleChange(value)}
-            options={pairOptions}
+            onChange={(value) => {
+              field.handleChange(value);
+              setPairBSelection(findPair(value));
+            }}
+            options={pairBOptions}
             label="Pair B"
             placeholder="Select pair B (optional)"
             direction="row"
@@ -232,6 +276,24 @@ export const MatchForm = (props: MatchFormProps) => {
             label="Scheduled At"
             placeholder="Select date"
             direction="row"
+          />
+        )}
+      />
+
+      <form.Subscribe
+        selector={(state) => state.values.scheduled_at}
+        children={(scheduledAt) => (
+          <ShortRestWarning
+            tournamentId={tournamentId}
+            match={{
+              id: "",
+              pair_a: toMatchPair(pairA),
+              pair_b: toMatchPair(pairB),
+              scheduled_at: scheduledAt || null,
+              started_at: null,
+              completed_at: null,
+              status: "pending",
+            }}
           />
         )}
       />
