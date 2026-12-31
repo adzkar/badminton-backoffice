@@ -1,9 +1,8 @@
 import { Icon } from "@iconify/react";
 import { Link } from "@tanstack/react-router";
 import classNames from "classnames";
-import { useActiveTournament } from "@/hooks/useActiveTournament";
+import { useActiveTournament, useActiveTournamentName } from "@/hooks/useActiveTournament";
 import { useSetupProgress, type SetupStep, type SetupStepId } from "@/hooks/useSetupProgress";
-import { storage, StorageKey } from "@/utils/storage";
 
 const STEPS = {
   tournament: { title: "Create tournament", to: "/tournaments", unit: "" },
@@ -26,15 +25,14 @@ function plural(count: number, one: string, many = `${one}s`) {
  */
 export function DashboardSetupChecklist() {
   const tournamentId = useActiveTournament();
+  const tournamentName = useActiveTournamentName();
   const { steps, communities, next, doneCount } = useSetupProgress(tournamentId);
   const countOf = (id: SetupStepId) => steps.find((step) => step.id === id)?.count;
   const needsCommunity = communities === 0 && countOf("players") === 0;
 
   const describe = ({ id, count, done, isLoading }: SetupStep) => {
     if (id === "tournament") {
-      return tournamentId
-        ? (storage.get(StorageKey.ActiveTournamentName) ?? "Tournament selected")
-        : "No tournament selected";
+      return tournamentId ? tournamentName || "Tournament selected" : "No tournament selected";
     }
     if (isLoading) return "Loading…";
     if (count === undefined)
