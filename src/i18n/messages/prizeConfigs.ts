@@ -37,10 +37,10 @@ const en = {
 };
 
 const id: typeof en = {
-  title: "Pengaturan Hadiah",
+  title: "Nominal Hadiah",
   subtitle: "Hadiah kotor per pasangan untuk setiap peringkat di turnamen aktif.",
-  newConfig: "Pengaturan Hadiah Baru",
-  empty: "Pengaturan hadiah tidak ditemukan.",
+  newConfig: "Nominal Hadiah Baru",
+  empty: "Nominal hadiah tidak ditemukan.",
   noTournament: "Belum ada turnamen aktif yang dipilih.",
   edit: "Ubah",
   delete: "Hapus",
@@ -61,16 +61,16 @@ const id: typeof en = {
     maxPairsInvalid: "Maksimum pasangan minimal 1",
     help: "Setiap pasangan di peringkat ini menerima hadiah penuh, sebelum dipotong pemakaian kok yang belum dibayar. Contoh: Rp100.000 dengan maksimum 2 pasangan berarti masing-masing dari dua pasangan bisa menerima Rp100.000.",
   },
-  createTitle: "Buat Pengaturan Hadiah",
-  updateTitle: "Ubah Pengaturan Hadiah",
-  deleteTitle: "Hapus Pengaturan Hadiah",
-  deleteConfirm: "Yakin ingin menghapus pengaturan hadiah ini?",
-  restoreTitle: "Pulihkan Pengaturan Hadiah",
-  restoreConfirm: "Yakin ingin memulihkan pengaturan hadiah ini?",
-  created: "Pengaturan hadiah berhasil dibuat",
-  updated: "Pengaturan hadiah berhasil diperbarui",
-  removed: "Pengaturan hadiah berhasil dihapus",
-  restored: "Pengaturan hadiah berhasil dipulihkan",
+  createTitle: "Buat Nominal Hadiah",
+  updateTitle: "Ubah Nominal Hadiah",
+  deleteTitle: "Hapus Nominal Hadiah",
+  deleteConfirm: "Yakin ingin menghapus nominal hadiah ini?",
+  restoreTitle: "Pulihkan Nominal Hadiah",
+  restoreConfirm: "Yakin ingin memulihkan nominal hadiah ini?",
+  created: "Nominal hadiah berhasil dibuat",
+  updated: "Nominal hadiah berhasil diperbarui",
+  removed: "Nominal hadiah berhasil dihapus",
+  restored: "Nominal hadiah berhasil dipulihkan",
 };
 
 export const prizeConfigs = { id, en };
