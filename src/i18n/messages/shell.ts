@@ -33,6 +33,15 @@ const en = {
   collapseSidebar: "Collapse sidebar",
   logout: "Logout",
   selectTournament: "Select tournament",
+  banner: {
+    label: "Active tournament",
+    none: "No tournament selected",
+    selected: "Tournament selected",
+    select: "Select",
+    switch: "Switch",
+    switchLabel: "Switch tournament",
+    progress: (done: number, total: number) => `Setup ${done} of ${total} done`,
+  },
   picker: {
     title: "Select Tournament",
     description: "Choose a tournament to manage. You can switch at any time from the header.",
@@ -91,6 +100,15 @@ const id: typeof en = {
   collapseSidebar: "Ciutkan bilah samping",
   logout: "Keluar",
   selectTournament: "Pilih turnamen",
+  banner: {
+    label: "Turnamen aktif",
+    none: "Belum ada turnamen dipilih",
+    selected: "Turnamen dipilih",
+    select: "Pilih",
+    switch: "Ganti",
+    switchLabel: "Ganti turnamen",
+    progress: (done: number, total: number) => `Persiapan ${done} dari ${total} selesai`,
+  },
   picker: {
     title: "Pilih Turnamen",
     description:

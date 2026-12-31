@@ -6,6 +6,8 @@ import { ShowDeletedToggle } from "@/components/showDeletedToggle/ShowDeletedTog
 import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
 import { useGetGroups } from "@/services/groups";
 import { useGetPlayerPairs } from "@/services/player-pairs";
+import { useGetProfile } from "@/services/auth";
+import { ROLES } from "@/constants/auth";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
@@ -35,10 +37,13 @@ import { memberColumns } from "./columns";
  * mode). Edit and Delete sit in the card menu; deleted cards have no menu and show Restore next to Detail.
  *
  * Route: `/groups` (see `docs/map/routes.md`).
- * Services: `groups`, `player-pairs`.
+ * Services: `groups`, `player-pairs`, `auth`.
  */
 export function GroupsPage() {
   const tournamentId = useActiveTournament();
+  const { data: profileData } = useGetProfile();
+  const roles = profileData?.data?.roles ?? [];
+  const canReadAdminLists = roles.includes(ROLES.SUPERADMIN) || roles.includes(ROLES.ADMIN);
 
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -64,7 +69,10 @@ export function GroupsPage() {
     return dataSourceFormatter(data?.data.items ?? [], (item) => item.id);
   }, [data]);
   const total = data?.data.total ?? 0;
-  const { data: pairCount } = useGetPlayerPairs(tournamentId, { page: 1, page_size: 1 });
+  const { data: pairCount } = useGetPlayerPairs(canReadAdminLists ? tournamentId : "", {
+    page: 1,
+    page_size: 1,
+  });
   // Guide to the next step only for a truly empty list, not an empty search or filter.
   const isFirstRun =
     !isError && data?.data.total === 0 && !search && !debouncedSearch && !includeDeleted;
