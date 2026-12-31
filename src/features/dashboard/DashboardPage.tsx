@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LastUpdated } from "@/components/lastUpdated/LastUpdated";
+import { ROLES } from "@/constants/auth";
 import { useActiveTournament } from "@/hooks/useActiveTournament";
+import { useGetProfile } from "@/services/auth";
 import { queryKeys as courtQueryKeys } from "@/services/courts";
 import { queryKeys as matchQueryKeys } from "@/services/matches";
+import { DashboardSetupChecklist } from "./DashboardSetupChecklist";
 import { DashboardStatsGrid } from "./DashboardStatsGrid";
 import { DashboardRecentMatches, RECENT_MATCHES_QUERY } from "./DashboardRecentMatches";
 import { DashboardQuickActions } from "./DashboardQuickActions";
@@ -13,16 +16,20 @@ export const Route = createFileRoute("/_authenticated/")({
 });
 
 /**
- * Landing page for the active tournament: stats grid, live court status, recent matches and quick actions.
+ * Landing page for the active tournament: setup checklist while incomplete (admin and superadmin), stats grid, live court status, recent matches and quick actions.
  *
  * Route: `/` (see `docs/map/routes.md`).
- * Services: `auth`, `courts`, `matches`, `tournaments`, `player-registration`, `players`, `communities`.
+ * Services: `auth`, `courts`, `matches`, `tournaments`, `player-registration`, `players`, `communities`,
+ * `player-pairs`, `phases`, `groups`.
  *
  * Court status and recent matches poll (`live`); the "Last updated" label covers only those
- * queries. The stats grid is not polled, so adding its keys would leave the label stale.
+ * queries. The setup checklist and stats grid are not polled, so adding its keys would leave the label stale.
  */
 export function DashboardPage() {
   const tournamentId = useActiveTournament();
+  const { data: profile } = useGetProfile();
+  const roles = profile?.data.roles ?? [];
+  const canSetup = roles.includes(ROLES.ADMIN) || roles.includes(ROLES.SUPERADMIN);
 
   return (
     <>
@@ -41,6 +48,8 @@ export function DashboardPage() {
           ]}
         />
       </div>
+
+      {canSetup && <DashboardSetupChecklist />}
 
       {/* Stats Grid */}
       <DashboardStatsGrid />
