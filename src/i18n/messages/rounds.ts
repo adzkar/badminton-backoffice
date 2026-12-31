@@ -65,14 +65,14 @@ const id: typeof en = {
   moreActions: "Aksi lainnya",
   cancel: "Batal",
   save: "Simpan",
-  columns: { name: "Nama", order: "Urutan babak", status: "Status" },
+  columns: { name: "Nama", order: "Tahap ke-", status: "Status" },
   active: "Aktif",
   deleted: "Dihapus",
   form: {
     name: "Nama",
     namePlaceholder: "Nama babak",
-    order: "Urutan babak",
-    orderPlaceholder: "Urutan babak",
+    order: "Tahap ke-",
+    orderPlaceholder: "Tahap ke-",
     orderHelp:
       "Angka lebih kecil tampil lebih dulu dalam fase ini, misalnya 1 untuk Perempat Final, 2 untuk Semifinal, dan 3 untuk Final. Setiap babak aktif di fase ini perlu angka yang berbeda. Mengubah angka di sini hanya mengubah urutan tampilan: pertandingan yang sudah dihubungkan oleh Buat Bagan tidak ikut berubah.",
   },

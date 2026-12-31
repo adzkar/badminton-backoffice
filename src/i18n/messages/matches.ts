@@ -52,11 +52,11 @@ const id: typeof en = {
     addRound: "Tambah Babak",
     removeRound: (row) => `Hapus babak ${row}`,
     roundName: "Nama babak",
-    roundOrder: "Urutan babak",
+    roundOrder: "Tahap ke-",
     matchCount: "Jumlah pertandingan",
     targetScore: "Target poin",
     rowField: (field, row) => `${field}, babak ${row}`,
-    help: "Urutan babak dan jumlah pertandingan menentukan cara pertandingan dihubungkan: pemenang setiap babak maju ke babak dengan urutan berikutnya yang lebih besar, dua pertandingan menuju satu pertandingan, jadi dua semifinal menuju satu final. Target poin, misalnya 21, berlaku untuk setiap pertandingan yang dibuat di babak itu. Mengubah urutan babak nanti di halaman Babak hanya mengubah urutan tampilan; pertandingan ini tidak dihubungkan ulang.",
+    help: "Tahap ke- adalah nomor tiap babak. Angka lebih kecil berarti lebih awal. Pemenang maju ke babak dengan angka berikutnya yang lebih besar. Pemenang dari dua pertandingan bertemu di satu pertandingan, jadi dua semifinal menuju satu final. Target poin, misalnya 21, berlaku untuk setiap pertandingan di babak itu. Mengubah Tahap ke- nanti di halaman Babak hanya mengubah urutan tampilan. Pertandingan tidak dihubungkan ulang.",
     runnerUpSlots: "Kuota runner-up yang langsung lolos",
     runnerUpSlotsHelp:
       "Isi 2 untuk meloloskan dua runner-up dengan peringkat tertinggi dari semua grup langsung ke babak gugur. Isi 0 jika tidak ada yang langsung lolos. Runner-up lainnya masuk play-off jika ada, atau tersingkir jika tidak ada.",

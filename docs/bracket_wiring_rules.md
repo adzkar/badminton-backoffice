@@ -26,7 +26,7 @@ Each match returned from `GET /tournaments/{tournament_id}/matches` contains:
 
 ### Round Sequencing
 
-`sequence` is the round order shown to admins as "Round order" / "Urutan babak". Smaller numbers are earlier rounds:
+`sequence` is the round order shown to admins as "Round order" / "Tahap ke-". Smaller numbers are earlier rounds:
 
 - Lower sequence = earlier round (e.g., Quarterfinal = 1, Semifinal = 2, Final = 3); the highest sequence is the Final
 - Winners advance from a lower sequence round to the next higher one
