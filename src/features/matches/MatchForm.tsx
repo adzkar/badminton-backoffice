@@ -19,6 +19,7 @@ import { withSelectedOption } from "@/features/transactions/utils";
 import type { PlayerPair } from "@/types/player-pairs";
 import type { MatchPair } from "@/types/matches";
 import { ShortRestWarning } from "./ShortRestWarning";
+import { matchForms } from "@/i18n/messages/matchForms";
 
 interface MatchFormProps {
   initialValues?: Partial<CreateMatchRequest & UpdateMatchRequest>;
@@ -113,6 +114,7 @@ export const MatchForm = (props: MatchFormProps) => {
     null;
 
   const t = useMessages(matches);
+  const copy = useMessages(matchForms);
 
   const form = useForm({
     defaultValues: {
@@ -165,8 +167,8 @@ export const MatchForm = (props: MatchFormProps) => {
                 value={field.state.value}
                 onChange={(value) => field.handleChange(value)}
                 options={roundOptions}
-                label="Round"
-                placeholder="Select round"
+                label={copy.round}
+                placeholder={copy.roundPlaceholder}
                 direction="row"
                 error={errorText}
                 isSearchable
@@ -192,8 +194,8 @@ export const MatchForm = (props: MatchFormProps) => {
               setPairASelection(findPair(value));
             }}
             options={pairAOptions}
-            label="Pair A"
-            placeholder="Select pair A (optional)"
+            label={t.assignPairs.pairA}
+            placeholder={copy.pairAPlaceholder}
             direction="row"
             isSearchable
             onSearch={setPairSearch}
@@ -216,8 +218,8 @@ export const MatchForm = (props: MatchFormProps) => {
               setPairBSelection(findPair(value));
             }}
             options={pairBOptions}
-            label="Pair B"
-            placeholder="Select pair B (optional)"
+            label={t.assignPairs.pairB}
+            placeholder={copy.pairBPlaceholder}
             direction="row"
             isSearchable
             onSearch={setPairSearch}
@@ -237,8 +239,8 @@ export const MatchForm = (props: MatchFormProps) => {
             value={field.state.value}
             onChange={(value) => field.handleChange(value)}
             options={courtOptions}
-            label="Court"
-            placeholder="Select court (optional)"
+            label={copy.court}
+            placeholder={copy.courtPlaceholder}
             direction="row"
             isSearchable
             onSearch={setCourtSearch}
@@ -273,8 +275,8 @@ export const MatchForm = (props: MatchFormProps) => {
             name={field.name}
             value={field.state.value ? new Date(field.state.value) : null}
             onChange={(value) => field.handleChange(value ? value.toISOString() : "")}
-            label="Scheduled At"
-            placeholder="Select date"
+            label={copy.scheduledAt}
+            placeholder={copy.datePlaceholder}
             direction="row"
           />
         )}
@@ -305,8 +307,8 @@ export const MatchForm = (props: MatchFormProps) => {
             name={field.name}
             value={field.state.value}
             onChange={(value) => field.handleChange(value ?? 0)}
-            label="Shuttles Used"
-            placeholder="Shuttles used"
+            label={copy.shuttlesUsed}
+            placeholder={copy.shuttlesPlaceholder}
             direction="row"
           />
         )}
@@ -314,7 +316,7 @@ export const MatchForm = (props: MatchFormProps) => {
 
       <div className="flex gap-2 justify-end">
         <Button variant="outlined" onClick={onCancel} isLoading={isSubmitting}>
-          Cancel
+          {t.cancel}
         </Button>
         <form.Subscribe
           selector={(state) => [state.canSubmit, state.isSubmitting]}
@@ -324,7 +326,7 @@ export const MatchForm = (props: MatchFormProps) => {
               disabled={!canSubmit}
               isLoading={(isSubmittingState as boolean) || isSubmitting}
             >
-              Save
+              {copy.save}
             </Button>
           )}
         />

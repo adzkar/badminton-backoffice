@@ -4,6 +4,8 @@ import { useCreateMatch } from "@/services/matches";
 import { MatchForm } from "./MatchForm";
 import type { CreateMatchRequest } from "@/types/matches";
 import { useAlert } from "@/hooks/useAlert";
+import { useMessages } from "@/i18n/locale";
+import { matchForms } from "@/i18n/messages/matchForms";
 
 interface CreateMatchProps {
   isOpen: boolean;
@@ -15,6 +17,7 @@ interface CreateMatchProps {
 export const CreateMatch = (props: CreateMatchProps) => {
   const { isOpen, onClose, tournamentId, phaseId } = props;
   const alert = useAlert();
+  const t = useMessages(matchForms);
   const queryClient = useQueryClient();
 
   const createMatch = useCreateMatch(tournamentId);
@@ -25,14 +28,14 @@ export const CreateMatch = (props: CreateMatchProps) => {
         queryClient.invalidateQueries({
           queryKey: ["tournaments", tournamentId, "matches", "list"],
         });
-        alert({ severity: "success", message: "Match created successfully" });
+        alert({ severity: "success", message: t.created });
         onClose();
       },
     });
   };
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Create Match" className="min-w-150">
+    <Dialog isOpen={isOpen} onClose={onClose} title={t.createTitle} className="min-w-150">
       <div className="py-4">
         <MatchForm
           onSubmit={handleSubmit}
