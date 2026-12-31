@@ -10,6 +10,7 @@
 | `useActiveTournament()` | Reactive active tournament id (`""` if none); re-renders on `TOURNAMENT_CHANGE_EVENT`. | Any tournament-scoped page or component, instead of `storage.get(StorageKey.ActiveTournamentId)`. |
 | `useDebounce(value, delay=500)` | Debounced string. | Search inputs before querying. |
 | `useScreenSize()` and `useIsPhone/Tablet/Desktop/SmallPhone/SmallerThanDesktop/SmallerThanTablet/TabletOrPhone` | Viewport category. | JS-driven responsive behavior. Currently used by `pagination`, `input`, `matches` and `transactions`. |
+| `useSetupProgress(tournamentId)` | The six setup steps with count/done, the next step and done count, from list totals. | The dashboard checklist and any other setup progress. |
 | `useSlicedPages({...})` | Client-side pagination of an in-memory array. | Lists fetched in full. |
 
 ## Utils (`src/utils/`)

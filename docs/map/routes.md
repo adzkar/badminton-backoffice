@@ -20,7 +20,7 @@ All authenticated routes live in `src/routes/_authenticated/`. `route.tsx` there
 | `/courts` | `courts.tsx` | `features/courts/CourtsPage` (`CourtsPage`) | Courts | superadmin, admin | `courts`, `auth` |
 | `/group-standings` | `group-standings.tsx` | `features/group-standings` (`GroupStandingsPage`) | Standings | superadmin, admin | `group-standings`, `groups` |
 | `/groups` | `groups.tsx` | `features/groups` (`GroupsPage`) | Groups | superadmin, admin | `groups` |
-| `/` | `index.tsx` | `features/dashboard` (`DashboardPage`, imported eagerly, not lazy) | Dashboard | superadmin, admin | `auth`, `courts`, `matches`, `tournaments`, `player-registration`, `players`, `communities` |
+| `/` | `index.tsx` | `features/dashboard` (`DashboardPage`, imported eagerly, not lazy) | Dashboard | superadmin, admin | `auth`, `courts`, `matches`, `tournaments`, `player-registration`, `players`, `communities`, `player-pairs`, `phases`, `groups` |
 | `/matches` | `matches.tsx` | `features/matches/MatchesPage` (`MatchesPage`) | Matches | superadmin, admin | `auth`, `matches`, `courts`, `communities`, `player-pairs`, `rounds`, `phases`, `groups` |
 | `/phases` | `phases.tsx` | `features/phases/PhasesPage` (`PhasesPage`) | Phases & Rounds | superadmin, admin | `phases` |
 | `/player-pairs` | `player-pairs.tsx` | `features/player-pairs/PlayerPairsPage` (`PlayerPairsPage`) | Player Pairs | all (show deleted and restore: admin, superadmin) | `player-pairs`, `communities`, `auth` |
@@ -38,7 +38,7 @@ All authenticated routes live in `src/routes/_authenticated/`. `route.tsx` there
 
 ## Notes per route
 
-- `/` Dashboard: stats, court status, recent matches, quick actions for the active tournament.
+- `/` Dashboard: setup checklist, stats, court status, recent matches, quick actions for the active tournament.
 - `/login` (`src/routes/login.tsx`): public; `features/login/LoginPage`.
 - `/billing`: `billing.tsx` is a tab layout (Players | Communities) rendering an `<Outlet />`; `billing.index.tsx` redirects; detail routes take `$playerId` / `$communityId`.
 - `/rounds/$phaseId`: reached from Phases & Rounds; not in the sidebar. It lists rounds of one phase.
