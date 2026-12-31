@@ -21,8 +21,8 @@ function plural(count: number, one: string, many = `${one}s`) {
 /**
  * Dashboard card listing the six setup steps of the active tournament with their counts
  * and the next one highlighted. Every step links to its page; nothing is locked, unmet
- * prerequisites are only a note. Admin and superadmin only: the caller gates it, because
- * it requests admin-only lists.
+ * prerequisites are only a note. The card hides itself once every step is done. Admin
+ * and superadmin only: the caller gates it, because it requests admin-only lists.
  */
 export function DashboardSetupChecklist() {
   const tournamentId = useActiveTournament();
@@ -53,6 +53,8 @@ export function DashboardSetupChecklist() {
     if (id === "groups" && countOf("pairs") === 0) return `${text} · needs player pairs`;
     return text;
   };
+
+  if (doneCount === steps.length) return null;
 
   return (
     <section className="card mb-8 p-4 sm:p-6" aria-labelledby="setup-checklist-title">

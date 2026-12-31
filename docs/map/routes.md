@@ -38,7 +38,7 @@ All authenticated routes live in `src/routes/_authenticated/`. `route.tsx` there
 
 ## Notes per route
 
-- `/` Dashboard: setup checklist, stats, court status, recent matches, quick actions for the active tournament.
+- `/` Dashboard: setup checklist while incomplete, stats, court status, recent matches, quick actions for the active tournament.
 - `/login` (`src/routes/login.tsx`): public; `features/login/LoginPage`.
 - `/billing`: `billing.tsx` is a tab layout (Players | Communities) rendering an `<Outlet />`; `billing.index.tsx` redirects; detail routes take `$playerId` / `$communityId`.
 - `/rounds/$phaseId`: reached from Phases & Rounds; not in the sidebar. It lists rounds of one phase.

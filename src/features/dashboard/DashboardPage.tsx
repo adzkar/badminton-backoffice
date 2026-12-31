@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/")({
 });
 
 /**
- * Landing page for the active tournament: setup checklist (admin and superadmin), stats grid, live court status, recent matches and quick actions.
+ * Landing page for the active tournament: setup checklist while incomplete (admin and superadmin), stats grid, live court status, recent matches and quick actions.
  *
  * Route: `/` (see `docs/map/routes.md`).
  * Services: `auth`, `courts`, `matches`, `tournaments`, `player-registration`, `players`, `communities`,
