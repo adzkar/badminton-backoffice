@@ -1,3 +1,0 @@
-npx oxfmt src
-git add -u
-npx oxlint src
