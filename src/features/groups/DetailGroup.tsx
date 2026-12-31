@@ -22,7 +22,7 @@ const memberColumns: TableColumn<MemberWithIndex>[] = [
     label: "Player 1",
     fnDataIndex: (item) => item.player1.name,
     render: (record) => (
-      <div className="flex flex-col">
+      <div className="flex flex-col wrap-anywhere">
         <span className="text-sm">{record.player1.name}</span>
         <span className="text-secondary text-xs">({record.player1.community})</span>
       </div>
@@ -32,7 +32,7 @@ const memberColumns: TableColumn<MemberWithIndex>[] = [
     label: "Player 2",
     fnDataIndex: (item) => item.player2.name,
     render: (record) => (
-      <div className="flex flex-col">
+      <div className="flex flex-col wrap-anywhere">
         <span className="text-sm">{record.player2.name}</span>
         <span className="text-secondary text-xs">({record.player2.community})</span>
       </div>
@@ -62,7 +62,7 @@ export const DetailGroup = (props: DetailGroupProps) => {
           <div className="flex flex-col gap-2">
             <div className="flex gap-4">
               <span className="text-secondary w-32 flex-shrink-0 text-sm">Name</span>
-              <span className="text-sm font-medium">{group.name}</span>
+              <span className="min-w-0 text-sm font-medium wrap-anywhere">{group.name}</span>
             </div>
             <div className="flex gap-4">
               <span className="text-secondary w-32 flex-shrink-0 text-sm">Created At</span>

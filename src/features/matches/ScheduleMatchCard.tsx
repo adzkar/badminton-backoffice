@@ -80,7 +80,7 @@ export const ScheduleMatchCard = memo(function ScheduleMatchCard(props: Schedule
       {/* Players */}
       <div className="text-sm">
         <div className="flex items-center justify-between gap-1">
-          <div>
+          <div className="min-w-0 wrap-anywhere">
             <span
               className={
                 match.winner_id === match.pair_a?.id
@@ -101,7 +101,7 @@ export const ScheduleMatchCard = memo(function ScheduleMatchCard(props: Schedule
           )}
         </div>
         <div className="flex items-center justify-between gap-1 mt-0.5">
-          <div>
+          <div className="min-w-0 wrap-anywhere">
             <span
               className={
                 match.winner_id === match.pair_b?.id
@@ -125,16 +125,16 @@ export const ScheduleMatchCard = memo(function ScheduleMatchCard(props: Schedule
 
       {/* Meta row: group + round */}
       {!compact && (groupName || match.round_id?.name) && (
-        <div className="flex items-center gap-2 text-xs text-[var(--color-text-tertiary)]">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-text-tertiary)]">
           {groupName && (
-            <span className="flex items-center gap-1">
-              <Icon icon="lucide:layout-grid" className="w-3 h-3" />
+            <span className="flex min-w-0 items-center gap-1 wrap-anywhere">
+              <Icon icon="lucide:layout-grid" className="w-3 h-3 shrink-0" />
               {groupName}
             </span>
           )}
           {match.round_id?.name && (
-            <span className="flex items-center gap-1">
-              <Icon icon="lucide:git-branch" className="w-3 h-3" />
+            <span className="flex min-w-0 items-center gap-1 wrap-anywhere">
+              <Icon icon="lucide:git-branch" className="w-3 h-3 shrink-0" />
               {match.round_id.name}
             </span>
           )}

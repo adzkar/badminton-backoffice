@@ -73,11 +73,13 @@ export const TableCardList = <RecordType extends InitRecordType>(
               )}
             </div>
             {!!cardLayout.facts?.length && (
-              <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+              <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
                 {cardLayout.facts.map((fact, index) => (
                   <div key={`${fact.label}-${index}`} className="contents">
                     <dt className="text-stone-500">{fact.label}</dt>
-                    <dd className="text-stone-900 text-right break-words">{fact.render(record)}</dd>
+                    <dd className="text-stone-900 text-right wrap-anywhere">
+                      {fact.render(record)}
+                    </dd>
                   </div>
                 ))}
               </dl>

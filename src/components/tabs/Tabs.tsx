@@ -3,7 +3,8 @@ import type { TabItem, TabsProps, TabsSize, TabsVariant } from "./type";
 
 /**
  * Controlled tab bar. Keep `activeKey` in state (or derive it from the route) and update it
- * in `onChange`; it does not render tab content itself.
+ * in `onChange`; it does not render tab content itself. Below `lg` tabs wrap onto more lines and
+ * long labels break, so user-entered labels cannot widen the page.
  *
  * @example
  * <Tabs tabs={[{ key: "a", label: "A" }]} activeKey={key} onChange={setKey} variant="pill" />
@@ -22,7 +23,7 @@ export const Tabs = (props: TabsProps) => {
   return (
     <div
       className={classNames(
-        "flex max-md:flex-wrap",
+        "flex max-lg:flex-wrap",
         variant === "underline" && "border-b border-[var(--color-border)]",
         variant === "pill" && "bg-[var(--color-bg-tertiary)] p-1 rounded-[var(--radius-md)]",
         className,
@@ -64,6 +65,7 @@ const TabTrigger = ({ tab, isActive, variant, size, fullWidth, onClick }: TabTri
       className={classNames(
         "inline-flex items-center gap-[var(--space-2)] font-medium whitespace-nowrap cursor-pointer transition-all",
         "duration-[var(--duration-fast)] max-lg:min-h-touch",
+        "max-lg:max-w-full max-lg:whitespace-normal max-lg:text-left max-lg:wrap-anywhere",
         sizeMap[size],
         fullWidth && "flex-1 justify-center",
         variant === "underline" && [
