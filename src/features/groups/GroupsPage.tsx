@@ -24,7 +24,9 @@ import { DetailGroup } from "./DetailGroup";
 import { memberColumns } from "./columns";
 
 /**
- * Group list with create, update, delete and detail dialogs.
+ * Group list with create, update, delete and detail dialogs. When an unfiltered load succeeds
+ * with no rows, the empty state points to Player Pairs while no pair exists and otherwise offers
+ * New Group; it stays neutral while the pair count is unknown.
  * "Show deleted" (off by default) sets `include_deleted` and the query key; deleted rows show a
  * `DeletedChip` and only Restore.
  *
@@ -66,7 +68,9 @@ export function GroupsPage() {
   // Guide to the next step only for a truly empty list, not an empty search or filter.
   const isFirstRun =
     !isError && data?.data.total === 0 && !search && !debouncedSearch && !includeDeleted;
-  const needsPairs = isFirstRun && pairCount?.data.total === 0;
+  const pairTotal = pairCount?.data.total;
+  const needsPairs = isFirstRun && pairTotal === 0;
+  const canCreateGroup = isFirstRun && pairTotal !== undefined && pairTotal > 0;
 
   const groupColumns: TableColumn<GroupDataSource>[] = [
     {
@@ -308,9 +312,11 @@ export function GroupsPage() {
         emptyText={
           needsPairs
             ? "No groups yet. Groups are made of player pairs, so create pairs first."
-            : isFirstRun
+            : canCreateGroup
               ? "No groups yet. Create your first group."
-              : "No groups found."
+              : isFirstRun
+                ? "No groups yet."
+                : "No groups found."
         }
         emptyAction={
           needsPairs ? (
@@ -318,7 +324,7 @@ export function GroupsPage() {
               Create player pairs
             </Link>
           ) : (
-            isFirstRun && <Button onClick={() => setIsCreateOpen(true)}>New Group</Button>
+            canCreateGroup && <Button onClick={() => setIsCreateOpen(true)}>New Group</Button>
           )
         }
         expandable={{

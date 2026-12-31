@@ -24,6 +24,8 @@ import { RestoreCommunity } from "./RestoreCommunity";
 
 /**
  * Community list (search, pagination) with create, update, delete and detail dialogs.
+ * When an unfiltered load succeeds with no rows, the empty state explains that players belong
+ * to a community and offers New Community as the next step.
  *
  * Admins and superadmins can toggle "Show deleted" (off by default, changes `include_deleted` and the
  * query key) and restore a soft-deleted community. Deleted rows show a `DeletedChip` and keep only

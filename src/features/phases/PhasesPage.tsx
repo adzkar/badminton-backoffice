@@ -26,6 +26,7 @@ import { phases } from "@/i18n/messages/phases";
 
 /**
  * Phase list with create, update, delete and detail dialogs; links to each phase's rounds.
+ * When an unfiltered load succeeds with no rows, the empty state offers New Phase as the next step.
  * "Show deleted" (off by default) sets `include_deleted` and the query key; deleted rows show a
  * `DeletedChip` and Restore instead of edit/delete.
  *

@@ -22,7 +22,8 @@ import { DetailCourt } from "./DetailCourt";
 import { RestoreCourt } from "./RestoreCourt";
 
 /**
- * Court list with create, update, delete and detail dialogs.
+ * Court list with create, update, delete and detail dialogs. When an unfiltered load succeeds
+ * with no rows, the empty state offers New Court as the next step.
  *
  * Admins and superadmins can toggle "Show deleted" (off by default, changes `include_deleted` and the
  * query key) and restore a soft-deleted court. Deleted rows show a `DeletedChip` and keep only

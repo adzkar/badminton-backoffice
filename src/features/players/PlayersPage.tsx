@@ -34,6 +34,8 @@ import { Popover } from "@/components/popover/Popover";
 
 /**
  * Player list with search and community filter; create, update, delete, detail, register/unregister for the active tournament, and the player QR modal.
+ * When an unfiltered load succeeds with no rows, the empty state points to Communities while no
+ * community exists and otherwise offers New Player; it stays neutral while the community count is unknown.
  * Admins and superadmins can toggle "Show deleted" (off by default, changes `include_deleted` and the query key) and restore a soft-deleted player.
  * Deleted rows show a `DeletedChip` and keep only Detail and Restore (no edit, delete, register or QR); other roles never see deleted rows or Restore.
  * Below `lg` rows render as cards (Table `cardLayout`) with labelled Register/Unregister and QR buttons, so no action depends on a tooltip; deleted cards use Restore as the primary action.
@@ -111,7 +113,9 @@ export function PlayersPage() {
     !debouncedSearch &&
     !showDeleted &&
     !communityId;
-  const needsCommunity = isFirstRun && communityCount?.data.total === 0;
+  const communityTotal = communityCount?.data.total;
+  const needsCommunity = isFirstRun && communityTotal === 0;
+  const canCreatePlayer = isFirstRun && communityTotal !== undefined && communityTotal > 0;
 
   const playerColumns: TableColumn<PlayerDataSource>[] = [
     {
@@ -471,9 +475,11 @@ export function PlayersPage() {
         emptyText={
           needsCommunity
             ? "No players yet. Players belong to a community, so add a community first."
-            : isFirstRun
+            : canCreatePlayer
               ? "No players yet. Add your first player."
-              : "No players found."
+              : isFirstRun
+                ? "No players yet."
+                : "No players found."
         }
         emptyAction={
           needsCommunity ? (
@@ -481,7 +487,7 @@ export function PlayersPage() {
               Add a community
             </Link>
           ) : (
-            isFirstRun && <Button onClick={() => setIsCreateOpen(true)}>New Player</Button>
+            canCreatePlayer && <Button onClick={() => setIsCreateOpen(true)}>New Player</Button>
           )
         }
         pagination={{

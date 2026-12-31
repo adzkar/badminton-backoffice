@@ -12,8 +12,12 @@ interface EmptyDataProps {
 }
 
 /**
- * Centered empty state (icon + text) for a list with no rows. `text` defaults to the current
- * locale's `common.noData` message.
+ * Centered empty state (icon + text, optional next-step action) for a list with no rows.
+ * `text` defaults to the current locale's `common.noData` message. `Table` mounts `action`
+ * in both its card and table trees, so the node must not contain DOM ids.
+ *
+ * @example
+ * <EmptyData text="No courts yet." action={<Button>New Court</Button>} />
  */
 export const EmptyData = (props: EmptyDataProps) => {
   const { text, className, action } = props;

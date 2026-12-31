@@ -30,7 +30,9 @@ import { DetailPlayerPair } from "./DetailPlayerPair";
 import { RestorePlayerPair } from "./RestorePlayerPair";
 
 /**
- * Player pair (doubles team) list with create, update, delete and detail dialogs.
+ * Player pair (doubles team) list with create, update, delete and detail dialogs. When an
+ * unfiltered load succeeds with no rows, the empty state points to Players until at least two
+ * players exist and otherwise offers New Pair; it stays neutral while the player count is unknown.
  *
  * Admins and superadmins can toggle "Show deleted" (off by default, changes `include_deleted` and the
  * query key) and restore a soft-deleted pair. Deleted rows show a `DeletedChip` and keep only Detail
@@ -100,7 +102,9 @@ export function PlayerPairsPage() {
     !debouncedSearch &&
     !showDeleted &&
     !communityId;
-  const needsPlayers = isFirstRun && (playerCount?.data.total ?? 2) < 2;
+  const playerTotal = playerCount?.data.total;
+  const needsPlayers = isFirstRun && playerTotal !== undefined && playerTotal < 2;
+  const canCreatePair = isFirstRun && playerTotal !== undefined && playerTotal >= 2;
 
   const pairColumns: TableColumn<PlayerPairDataSource>[] = [
     {
@@ -384,9 +388,11 @@ export function PlayerPairsPage() {
         emptyText={
           needsPlayers
             ? "No pairs yet. A pair needs two players, so add players first."
-            : isFirstRun
+            : canCreatePair
               ? "No pairs yet. Create your first pair."
-              : "No player pairs found."
+              : isFirstRun
+                ? "No pairs yet."
+                : "No player pairs found."
         }
         emptyAction={
           needsPlayers ? (
@@ -394,7 +400,7 @@ export function PlayerPairsPage() {
               Add players
             </Link>
           ) : (
-            isFirstRun && <Button onClick={() => setIsCreateOpen(true)}>New Pair</Button>
+            canCreatePair && <Button onClick={() => setIsCreateOpen(true)}>New Pair</Button>
           )
         }
         pagination={{
