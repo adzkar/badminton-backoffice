@@ -37,7 +37,7 @@ export const MatchFilters = (props: MatchFiltersProps) => {
   ];
 
   return (
-    <div className="flex gap-4 mb-6 flex-wrap">
+    <div className="flex gap-4 mb-6 max-md:flex-wrap">
       <Select
         label="Status"
         name="status-filter"
