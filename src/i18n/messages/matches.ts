@@ -1,7 +1,6 @@
 /**
- * Match setup terminology: Generate Bracket, target score and assigning pairs. The Matches and
- * Schedule pages are not in `localizedPaths` yet, so this copy renders in English there until
- * those screens are translated.
+ * Match setup terminology: Generate Bracket, target score and assigning pairs, plus the `tbd` and
+ * `cancel` labels shared across the Matches and Schedule screens.
  */
 const en = {
   cancel: "Cancel",

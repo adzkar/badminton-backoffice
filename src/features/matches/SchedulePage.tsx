@@ -13,6 +13,10 @@ import type { TabItem } from "@/components/tabs/type";
 import { Route } from "@/routes/_authenticated/schedule";
 import { REST_MATCHES_QUERY } from "./matchRest";
 import { SchedulePhaseView } from "./SchedulePhaseView";
+import { useMessages } from "@/i18n/locale";
+import { schedule } from "@/i18n/messages/schedule";
+import { matchesPage } from "@/i18n/messages/matchesPage";
+import { phases as phaseMessages } from "@/i18n/messages/phases";
 
 /**
  * Match schedule by phase (phase tabs from the `?phase=` search param), rendered per court or per group by `SchedulePhaseView`.
@@ -29,6 +33,9 @@ export function SchedulePage() {
   const tournamentId = useActiveTournament();
   const navigate = useNavigate({ from: "/schedule" });
   const search = Route.useSearch();
+  const t = useMessages(schedule);
+  const noPhases = useMessages(matchesPage).noPhases;
+  const phaseTypes = useMessages(phaseMessages).types;
 
   const [activePhaseId, setActivePhaseId] = useState<string | null>(search.phase ?? null);
 
@@ -67,7 +74,7 @@ export function SchedulePage() {
           }
           size="sm"
         >
-          {phase.phase_type}
+          {phaseTypes[phase.phase_type] ?? phase.phase_type}
         </Chip>
       </div>
     ),
@@ -79,10 +86,8 @@ export function SchedulePage() {
       <div className="mb-8 animate-shuttle-up">
         <div className="flex items-start gap-4 flex-wrap">
           <div>
-            <h1 className="font-display text-4xl">Schedule</h1>
-            <p className="text-secondary mt-2">
-              View the match schedule by court or group for each phase.
-            </p>
+            <h1 className="font-display text-4xl">{t.title}</h1>
+            <p className="text-secondary mt-2">{t.subtitle}</p>
           </div>
           {activePhaseId && (
             <LastUpdated
@@ -100,7 +105,7 @@ export function SchedulePage() {
       {/* Phase Tabs */}
       {phasesQuery.isLoadingError ? (
         <LoadError
-          message="Could not load phases."
+          message={t.loadPhasesFailed}
           isRetrying={phasesQuery.isFetching}
           onRetry={() => void phasesQuery.refetch()}
         />
@@ -123,7 +128,7 @@ export function SchedulePage() {
       ) : phasesData ? (
         <div className="bg-secondary rounded-lg border border-default p-6 text-center mb-6">
           <Icon icon="lucide:alert-circle" className="w-8 h-8 mx-auto text-warning mb-2" />
-          <p className="text-secondary">No phases found. Create phases first.</p>
+          <p className="text-secondary">{noPhases}</p>
         </div>
       ) : null}
 
@@ -135,7 +140,7 @@ export function SchedulePage() {
         phases.length > 0 && (
           <div className="bg-secondary rounded-lg border border-default p-8 text-center">
             <Icon icon="lucide:inbox" className="w-12 h-12 mx-auto text-muted mb-4" />
-            <p className="text-secondary">Select a phase to view the schedule.</p>
+            <p className="text-secondary">{t.selectPhase}</p>
           </div>
         )
       )}

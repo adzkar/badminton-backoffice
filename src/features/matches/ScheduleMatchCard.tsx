@@ -7,8 +7,9 @@ import type { MatchListItem } from "@/types/matches";
 import { MATCH_STATUS_CONFIG } from "./type";
 import { MatchActions } from "./MatchActions";
 import { ShortRestLabel } from "./ShortRestLabel";
-import { useMessages } from "@/i18n/locale";
+import { INTL_LOCALE, useLocale, useMessages } from "@/i18n/locale";
 import { matchActions } from "@/i18n/messages/matchActions";
+import { matches as matchMessages } from "@/i18n/messages/matches";
 
 interface ScheduleMatchCardProps {
   match: MatchListItem;
@@ -56,9 +57,11 @@ export const ScheduleMatchCard = memo(function ScheduleMatchCard(props: Schedule
 
   const statusCfg = MATCH_STATUS_CONFIG[match.status];
   const statusLabels = useMessages(matchActions).status;
+  const { locale } = useLocale();
+  const { tbd } = useMessages(matchMessages);
 
-  const pairAName = formatPairLabel(match.pair_a, "?");
-  const pairBName = formatPairLabel(match.pair_b, "?");
+  const pairAName = formatPairLabel(match.pair_a, "?", tbd);
+  const pairBName = formatPairLabel(match.pair_b, "?", tbd);
 
   const communityAName = match.pair_a?.player_1?.community?.name ?? null;
   const communityBName = match.pair_b?.player_1?.community?.name ?? null;
@@ -79,7 +82,7 @@ export const ScheduleMatchCard = memo(function ScheduleMatchCard(props: Schedule
         </Chip>
         {match.scheduled_at && !compact && (
           <span className="text-xs text-[var(--color-text-tertiary)]">
-            {intlFormatDateWithTime(new Date(match.scheduled_at), "en")}
+            {intlFormatDateWithTime(new Date(match.scheduled_at), INTL_LOCALE[locale])}
           </span>
         )}
       </div>

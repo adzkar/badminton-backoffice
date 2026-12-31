@@ -7,6 +7,9 @@ import { Skeleton } from "@/components/loadingAnimation/Skeleton";
 import { ScheduleMatchCard } from "./ScheduleMatchCard";
 import { useMatchActions } from "./useMatchActions";
 import type { MatchListItem } from "@/types/matches";
+import { useMessages } from "@/i18n/locale";
+import { schedule } from "@/i18n/messages/schedule";
+import { matchesPage } from "@/i18n/messages/matchesPage";
 
 interface ScheduleGroupViewProps {
   phaseId: string;
@@ -32,6 +35,8 @@ export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
   const matches = matchesQuery.data?.data.items ?? [];
   const groups = groupsQuery.data?.data.items ?? [];
   const { cardActions, modals } = useMatchActions({ tournamentId, matches });
+  const t = useMessages(schedule);
+  const loadMatchesFailed = useMessages(matchesPage).bracket.loadMatchesFailed;
 
   const groupedMatches = useMemo(() => {
     const groupMap: Record<string, MatchListItem[]> = {};
@@ -67,14 +72,14 @@ export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
       <div className="space-y-3">
         {matchesQuery.isLoadingError && (
           <LoadError
-            message="Could not load matches."
+            message={loadMatchesFailed}
             isRetrying={matchesQuery.isFetching}
             onRetry={() => void matchesQuery.refetch()}
           />
         )}
         {groupsQuery.isLoadingError && (
           <LoadError
-            message="Could not load groups."
+            message={t.loadGroupsFailed}
             isRetrying={groupsQuery.isFetching}
             onRetry={() => void groupsQuery.refetch()}
           />
@@ -116,9 +121,7 @@ export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
             icon="lucide:inbox"
             className="w-10 h-10 mx-auto text-[var(--color-text-muted)] mb-3"
           />
-          <p className="text-[var(--color-text-secondary)] text-sm">
-            No matches found for this phase.
-          </p>
+          <p className="text-[var(--color-text-secondary)] text-sm">{t.noPhaseMatches}</p>
         </div>
       ) : (
         <div className="space-y-8">
@@ -130,8 +133,7 @@ export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
                   <Icon icon="lucide:layout-grid" className="w-4 h-4 text-[var(--color-accent)]" />
                   <h4 className="min-w-0 font-semibold text-base wrap-anywhere">{group.name}</h4>
                   <span className="text-xs text-[var(--color-text-tertiary)]">
-                    {groupMatches.length} match
-                    {groupMatches.length !== 1 ? "es" : ""}
+                    {t.matchCount(groupMatches.length)}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
@@ -156,11 +158,10 @@ export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
                   className="w-4 h-4 text-[var(--color-text-tertiary)]"
                 />
                 <h4 className="font-semibold text-base text-[var(--color-text-secondary)]">
-                  No Group
+                  {t.noGroup}
                 </h4>
                 <span className="text-xs text-[var(--color-text-tertiary)]">
-                  {groupedMatches.ungrouped.length} match
-                  {groupedMatches.ungrouped.length !== 1 ? "es" : ""}
+                  {t.matchCount(groupedMatches.ungrouped.length)}
                 </span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">

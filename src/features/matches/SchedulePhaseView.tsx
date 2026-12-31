@@ -17,6 +17,8 @@ import type { Phase } from "@/types/phases";
 import type { GenerateBracketRound } from "@/types/matches";
 import { useMessages } from "@/i18n/locale";
 import { matchForms } from "@/i18n/messages/matchForms";
+import { schedule } from "@/i18n/messages/schedule";
+import { matchesPage } from "@/i18n/messages/matchesPage";
 
 type GroupSubTab = "court" | "group";
 type KnockoutSubTab = "court" | "bracket";
@@ -47,6 +49,8 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
   const queryClient = useQueryClient();
   const generateBracket = useGenerateBracket(tournamentId);
   const alert = useAlert();
+  const t = useMessages(schedule);
+  const bracketGenerated = useMessages(matchesPage).bracketGenerated;
 
   const restQuery = useGetMatches(tournamentId, REST_MATCHES_QUERY, { live: true });
   const restMatches = restQuery.data?.data.items;
@@ -74,7 +78,7 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
       });
       queryClient.invalidateQueries({ queryKey: ["phases", phase.id, "rounds", "list"] });
       setIsGenerateModalOpen(false);
-      alert({ message: "Bracket generated successfully", severity: "success" });
+      alert({ message: bracketGenerated, severity: "success" });
     } catch {
       // Shown by the global MutationCache handler.
     }
@@ -83,12 +87,12 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
   const groupSubTabs: TabItem[] = [
     {
       key: "court",
-      label: "Court View",
+      label: t.views.court,
       icon: <Icon icon="lucide:calendar" className="w-4 h-4" />,
     },
     {
       key: "group",
-      label: "Group View",
+      label: t.views.group,
       icon: <Icon icon="lucide:layout-grid" className="w-4 h-4" />,
     },
   ];
@@ -96,12 +100,12 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
   const knockoutSubTabs: TabItem[] = [
     {
       key: "court",
-      label: "Court View",
+      label: t.views.court,
       icon: <Icon icon="lucide:calendar" className="w-4 h-4" />,
     },
     {
       key: "bracket",
-      label: "Bracket View",
+      label: t.views.bracket,
       icon: <Icon icon="lucide:git-fork" className="w-4 h-4" />,
     },
   ];
@@ -206,7 +210,7 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
       {restQuery.isLoadingError && (
         <div className="mb-4">
           <LoadError
-            message="Could not check rest times. Short rest labels are missing."
+            message={t.restFailed}
             isRetrying={restQuery.isFetching}
             onRetry={() => void restQuery.refetch()}
           />

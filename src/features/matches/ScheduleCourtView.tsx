@@ -11,6 +11,9 @@ import { useMatchActions } from "./useMatchActions";
 import type { MatchListItem } from "@/types/matches";
 import { compareCourtName } from "@/utils/court";
 import { intlFormatDate } from "@/utils/date";
+import { INTL_LOCALE, useLocale, useMessages } from "@/i18n/locale";
+import { schedule } from "@/i18n/messages/schedule";
+import { matchesPage } from "@/i18n/messages/matchesPage";
 
 interface ScheduleCourtViewProps {
   phaseId: string;
@@ -27,8 +30,8 @@ function slotKey(date: Date): string {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}-${date.getHours()}-${date.getMinutes()}`;
 }
 
-function formatSlotLabel(date: Date): string {
-  return date.toLocaleTimeString("en", {
+function formatSlotLabel(date: Date, dateLocale: string): string {
+  return date.toLocaleTimeString(dateLocale, {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
@@ -56,6 +59,9 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
   const courtsQuery = useGetCourts(tournamentId, { all: true }, { live: true });
 
   const isCompactLayout = useIsSmallerThanDesktop();
+  const { locale } = useLocale();
+  const t = useMessages(schedule);
+  const loadMatchesFailed = useMessages(matchesPage).bracket.loadMatchesFailed;
   const [pickedCourtId, setPickedCourtId] = useState<string | null>(null);
 
   const matches = matchesQuery.data?.data.items ?? [];
@@ -122,14 +128,14 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
       <div className="space-y-3">
         {matchesQuery.isLoadingError && (
           <LoadError
-            message="Could not load matches."
+            message={loadMatchesFailed}
             isRetrying={matchesQuery.isFetching}
             onRetry={() => void matchesQuery.refetch()}
           />
         )}
         {courtsQuery.isLoadingError && (
           <LoadError
-            message="Could not load courts."
+            message={t.loadCourtsFailed}
             isRetrying={courtsQuery.isFetching}
             onRetry={() => void courtsQuery.refetch()}
           />
@@ -167,7 +173,7 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
       {slots.length > 0 && courtIds.length > 0 ? (
         isCompactLayout ? (
           <>
-            <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label="Court">
+            <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label={t.court}>
               {courtIds.map((courtId) => (
                 <Button
                   key={courtId}
@@ -201,7 +207,7 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
             >
               {/* Header row */}
               <div className="sticky top-0 z-10 bg-[var(--color-bg-primary)] border-b border-r border-[var(--color-border)] px-2 py-2 text-xs font-medium text-[var(--color-text-tertiary)] uppercase tracking-wide">
-                Time
+                {t.time}
               </div>
               {courtIds.map((courtId) => (
                 <div
@@ -221,14 +227,14 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
                   <Fragment key={`time-${sk}`}>
                     {startsDay && (
                       <h2 className="col-span-full border-b border-default bg-tertiary px-3 py-2 text-sm font-semibold">
-                        {intlFormatDate(slot, "en")}
+                        {intlFormatDate(slot, INTL_LOCALE[locale])}
                       </h2>
                     )}
                     <div
                       className="border-b border-r border-[var(--color-border)] px-2 py-2 text-xs text-[var(--color-text-tertiary)] flex items-start"
                       style={{ minHeight: `${SLOT_HEIGHT_PX}px` }}
                     >
-                      {formatSlotLabel(slot)}
+                      {formatSlotLabel(slot, INTL_LOCALE[locale])}
                     </div>
                     {courtIds.map((courtId) => {
                       const cellMatches = slotMatches[courtId] ?? [];
@@ -263,9 +269,7 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
               icon="lucide:calendar-x"
               className="w-10 h-10 mx-auto text-[var(--color-text-muted)] mb-3"
             />
-            <p className="text-[var(--color-text-secondary)] text-sm">
-              No scheduled matches with court assignments yet.
-            </p>
+            <p className="text-[var(--color-text-secondary)] text-sm">{t.noScheduled}</p>
           </div>
         )
       )}
@@ -275,7 +279,7 @@ export const ScheduleCourtView = (props: ScheduleCourtViewProps) => {
         <div className="mt-6">
           <h4 className="text-sm font-semibold text-[var(--color-text-secondary)] mb-3 flex items-center gap-2">
             <Icon icon="lucide:clock" className="w-4 h-4" />
-            Unscheduled / No Court ({unscheduledMatches.length})
+            {t.unscheduled(unscheduledMatches.length)}
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
             {unscheduledMatches.map((m) => (

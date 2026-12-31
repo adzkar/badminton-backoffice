@@ -10,6 +10,14 @@ const en = {
   search: (name: string) => `Search ${name}`,
   noData: "No data yet",
   retry: "Retry",
+  lastUpdated: {
+    label: (age: string) => `Last updated: ${age}`,
+    justNow: "just now",
+    minutesAgo: (minutes: number) => `${minutes} minute${minutes === 1 ? "" : "s"} ago`,
+    hoursAgo: (hours: number) => `${hours} hour${hours === 1 ? "" : "s"} ago`,
+    at: (time: string) => `at ${time}`,
+    retrying: "Connection lost, retrying",
+  },
   deleted: "Deleted",
   showDeleted: "Show deleted",
   pagination: {
@@ -43,6 +51,14 @@ const id: typeof en = {
   search: (name) => `Cari ${name}`,
   noData: "Belum ada data",
   retry: "Coba lagi",
+  lastUpdated: {
+    label: (age) => `Diperbarui: ${age}`,
+    justNow: "baru saja",
+    minutesAgo: (minutes) => `${minutes} menit lalu`,
+    hoursAgo: (hours) => `${hours} jam lalu`,
+    at: (time) => `pukul ${time}`,
+    retrying: "Terputus, mencoba lagi",
+  },
   deleted: "Dihapus",
   showDeleted: "Tampilkan yang dihapus",
   pagination: {
