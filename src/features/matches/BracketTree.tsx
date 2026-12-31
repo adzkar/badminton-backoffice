@@ -9,6 +9,8 @@ import { MatchActions } from "./MatchActions";
 import { ShortRestLabel } from "./ShortRestLabel";
 import type { MatchCardActions } from "./useMatchActions";
 import { useIsSmallerThanDesktop } from "@/hooks/useScreenSize";
+import { useMessages } from "@/i18n/locale";
+import { matchActions } from "@/i18n/messages/matchActions";
 
 interface BracketTreeProps {
   rounds: BracketRoundData[];
@@ -263,6 +265,7 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
   const isEmpty = !hasPairA || !hasPairB;
   const status = match.status ?? "pending";
   const statusConfig = MATCH_STATUS_CONFIG[status];
+  const statusLabels = useMessages(matchActions).status;
 
   return (
     <div className="relative">
@@ -281,7 +284,7 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
             <span className="text-xs text-muted font-mono">#{match.id.slice(-4)}</span>
           </div>
           <Chip color={statusConfig.color} size="sm">
-            {statusConfig.label}
+            {statusLabels[status]}
           </Chip>
         </div>
 

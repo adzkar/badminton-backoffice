@@ -1,6 +1,8 @@
 import { Select } from "@/components/input/Select";
 import type { SelectOption } from "@/components/input/types";
 import { MATCH_STATUS_CONFIG } from "./type";
+import { useMessages } from "@/i18n/locale";
+import { matchActions } from "@/i18n/messages/matchActions";
 
 interface MatchFiltersProps {
   selectedStatus: string;
@@ -24,16 +26,14 @@ export const MatchFilters = (props: MatchFiltersProps) => {
     courtOptions,
     communityOptions,
   } = props;
+  const statusLabels = useMessages(matchActions).status;
 
   const statusOptions: SelectOption<string>[] = [
     { label: "All Status", value: "" },
     // Legacy `created` rows still render a chip but are not offered as a filter.
-    ...(Object.entries(MATCH_STATUS_CONFIG)
-      .filter(([value]) => value !== "created")
-      .map(([value, config]) => ({
-        label: config.label,
-        value,
-      })) as SelectOption<string>[]),
+    ...(Object.keys(MATCH_STATUS_CONFIG) as Array<keyof typeof MATCH_STATUS_CONFIG>)
+      .filter((value) => value !== "created")
+      .map((value) => ({ label: statusLabels[value], value })),
   ];
 
   return (

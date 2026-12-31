@@ -7,6 +7,8 @@ import { Input } from "@/components/input/Input";
 import type { SelectOption } from "@/components/input/types";
 import type { MatchListItem, WalkoverMatchRequest } from "@/types/matches";
 import { formatPairLabel } from "@/utils/pair";
+import { useMessages } from "@/i18n/locale";
+import { matchActions } from "@/i18n/messages/matchActions";
 
 export interface WalkoverModalProps {
   match: MatchListItem;
@@ -19,6 +21,7 @@ export interface WalkoverModalProps {
 
 export const WalkoverModal = (props: WalkoverModalProps) => {
   const { match, isOpen, onClose, onSubmit, isLoading = false } = props;
+  const t = useMessages(matchActions);
 
   const form = useForm({
     defaultValues: {
@@ -36,7 +39,7 @@ export const WalkoverModal = (props: WalkoverModalProps) => {
   );
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Walkover Match">
+    <Dialog isOpen={isOpen} onClose={onClose} title={t.walkover.title}>
       <div className="mb-4">
         <div className="text-sm text-secondary mb-2">
           {formatPairLabel(match.pair_a)} vs {formatPairLabel(match.pair_b)}
@@ -53,12 +56,12 @@ export const WalkoverModal = (props: WalkoverModalProps) => {
         <form.Field
           name="winner_id"
           validators={{
-            onChange: ({ value }) => (!value ? "Winner is required" : undefined),
+            onChange: ({ value }) => (!value ? t.form.winnerRequired : undefined),
           }}
         >
           {(field) => (
             <Select
-              label="Winner"
+              label={t.form.winner}
               name="winner"
               value={field.state.value}
               options={winnerOptions}
@@ -72,17 +75,17 @@ export const WalkoverModal = (props: WalkoverModalProps) => {
         <form.Field
           name="walkover_reason"
           validators={{
-            onChange: ({ value }) => (!value.trim() ? "Reason is required" : undefined),
+            onChange: ({ value }) => (!value.trim() ? t.walkover.reasonRequired : undefined),
           }}
         >
           {(field) => (
             <TextAreaInput
-              label="Walkover Reason"
+              label={t.walkover.reason}
               name="walkover_reason"
               value={field.state.value}
               onChange={(e) => field.handleChange(e.target.value)}
               error={field.state.meta.errors[0]}
-              placeholder="Enter the reason for walkover..."
+              placeholder={t.walkover.reasonPlaceholder}
               rows={3}
               required
             />
@@ -92,7 +95,7 @@ export const WalkoverModal = (props: WalkoverModalProps) => {
         <form.Field name="shuttles_used">
           {(field) => (
             <Input
-              label="Shuttles Used"
+              label={t.form.shuttlesUsed}
               name="shuttles_used"
               type="number"
               inputMode="numeric"
@@ -113,7 +116,7 @@ export const WalkoverModal = (props: WalkoverModalProps) => {
             disabled={isLoading}
             className="flex-1 max-md:flex-auto"
           >
-            Cancel
+            {t.cancel}
           </Button>
           <Button
             type="submit"
@@ -121,7 +124,7 @@ export const WalkoverModal = (props: WalkoverModalProps) => {
             isLoading={isLoading}
             className="flex-1 max-md:flex-auto"
           >
-            Confirm Walkover
+            {t.walkover.submit}
           </Button>
         </div>
       </form>

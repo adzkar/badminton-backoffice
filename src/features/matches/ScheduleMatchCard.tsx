@@ -7,6 +7,8 @@ import type { MatchListItem } from "@/types/matches";
 import { MATCH_STATUS_CONFIG } from "./type";
 import { MatchActions } from "./MatchActions";
 import { ShortRestLabel } from "./ShortRestLabel";
+import { useMessages } from "@/i18n/locale";
+import { matchActions } from "@/i18n/messages/matchActions";
 
 interface ScheduleMatchCardProps {
   match: MatchListItem;
@@ -53,6 +55,7 @@ export const ScheduleMatchCard = memo(function ScheduleMatchCard(props: Schedule
   } = props;
 
   const statusCfg = MATCH_STATUS_CONFIG[match.status];
+  const statusLabels = useMessages(matchActions).status;
 
   const pairAName = formatPairLabel(match.pair_a, "?");
   const pairBName = formatPairLabel(match.pair_b, "?");
@@ -72,7 +75,7 @@ export const ScheduleMatchCard = memo(function ScheduleMatchCard(props: Schedule
       {/* Header row: status + time */}
       <div className="flex items-center justify-between gap-2">
         <Chip color={statusCfg?.color ?? "neutral"} size="sm">
-          {statusCfg?.label ?? match.status}
+          {statusLabels[match.status] ?? match.status}
         </Chip>
         {match.scheduled_at && !compact && (
           <span className="text-xs text-[var(--color-text-tertiary)]">

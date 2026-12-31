@@ -8,6 +8,8 @@ import { formatPairLabel } from "@/utils/pair";
 import type { MatchListItem } from "@/types/matches";
 import { MATCH_STATUS_CONFIG } from "./type";
 import { MatchActions } from "./MatchActions";
+import { useMessages } from "@/i18n/locale";
+import { matchActions } from "@/i18n/messages/matchActions";
 
 type MatchTableRow = MatchListItem & InitRecordType;
 type MatchTableColumn = TableColumn<MatchTableRow> & { label: string };
@@ -62,6 +64,7 @@ export const MatchesList = (props: MatchesListProps) => {
     emptyText = "No matches found.",
   } = props;
 
+  const statusLabels = useMessages(matchActions).status;
   const dataSource = dataSourceFormatter(matches, (item) => item.id);
 
   const actionsOf = (r: MatchTableRow) => (
@@ -87,7 +90,7 @@ export const MatchesList = (props: MatchesListProps) => {
     render: (r) => {
       const cfg = MATCH_STATUS_CONFIG[r.status];
       if (!cfg) return <span className="text-muted">{r.status}</span>;
-      return <Chip color={cfg.color}>{cfg.label}</Chip>;
+      return <Chip color={cfg.color}>{statusLabels[r.status]}</Chip>;
     },
   };
 
