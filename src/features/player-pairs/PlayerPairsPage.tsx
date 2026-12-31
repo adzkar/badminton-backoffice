@@ -93,7 +93,10 @@ export function PlayerPairsPage() {
     return dataSourceFormatter(data?.data.items ?? [], (item) => item.id);
   }, [data]);
   const total = data?.data.total ?? 0;
-  const { data: playerCount } = useGetPlayers(tournamentId, { page: 1, page_size: 1 });
+  const { data: playerCount } = useGetPlayers(canRestore ? tournamentId : "", {
+    page: 1,
+    page_size: 1,
+  });
   // Guide to the next step only for a truly empty list, not an empty search or filter.
   const isFirstRun =
     !isError &&
