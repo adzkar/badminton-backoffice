@@ -344,7 +344,12 @@ export const useMatchActions = ({
         />
       )}
       {confirm && copy && (
-        <Dialog isOpen onClose={() => setConfirm(null)} title={copy.title}>
+        <Dialog
+          isOpen
+          onClose={() => setConfirm(null)}
+          title={copy.title}
+          disableClose={confirmMutation?.isPending}
+        >
           <div className="max-w-md">{copy.body}</div>
           <div className="flex justify-end gap-2 mt-4">
             <Button
