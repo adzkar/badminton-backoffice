@@ -1,8 +1,7 @@
 import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
-import { useGetPlayerPairs } from "@/services/player-pairs";
-import { useGetCommunities } from "@/services/communities";
+import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
 import { Select } from "@/components/input/Select";
@@ -12,6 +11,9 @@ import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
 import type { TableColumn, TableCardLayout } from "@/components/table/type";
 import type { PageSizeType } from "@/components/pagination/type";
 import { useGetProfile } from "@/services/auth";
+import { useGetPlayers } from "@/services/players";
+import { useGetPlayerPairs } from "@/services/player-pairs";
+import { useGetCommunities } from "@/services/communities";
 import { ROLES } from "@/constants/auth";
 import { useDebounce } from "@/hooks/useDebounce";
 import { dataSourceFormatter } from "@/utils/table";
@@ -28,7 +30,9 @@ import { DetailPlayerPair } from "./DetailPlayerPair";
 import { RestorePlayerPair } from "./RestorePlayerPair";
 
 /**
- * Player pair (doubles team) list with create, update, delete and detail dialogs.
+ * Player pair (doubles team) list with create, update, delete and detail dialogs. When an
+ * unfiltered load succeeds with no rows, the empty state points to Players until at least two
+ * players exist and otherwise offers New Pair; it stays neutral while the player count is unknown.
  *
  * Admins and superadmins can toggle "Show deleted" (off by default, changes `include_deleted` and the
  * query key) and restore a soft-deleted pair. Deleted rows show a `DeletedChip` and keep only Detail
@@ -39,7 +43,7 @@ import { RestorePlayerPair } from "./RestorePlayerPair";
  * Restore next to Detail.
  *
  * Route: `/player-pairs` (see `docs/map/routes.md`).
- * Services: `player-pairs`, `communities`, `auth`.
+ * Services: `player-pairs`, `players`, `communities`, `auth`.
  */
 export function PlayerPairsPage() {
   const tournamentId = useActiveTournament();
@@ -77,7 +81,7 @@ export function PlayerPairsPage() {
     ];
   }, [communitiesData]);
 
-  const { data, isLoading } = useGetPlayerPairs(tournamentId, {
+  const { data, isLoading, isError } = useGetPlayerPairs(tournamentId, {
     page,
     page_size: pageSize,
     search: debouncedSearch || undefined,
@@ -89,6 +93,18 @@ export function PlayerPairsPage() {
     return dataSourceFormatter(data?.data.items ?? [], (item) => item.id);
   }, [data]);
   const total = data?.data.total ?? 0;
+  const { data: playerCount } = useGetPlayers(tournamentId, { page: 1, page_size: 1 });
+  // Guide to the next step only for a truly empty list, not an empty search or filter.
+  const isFirstRun =
+    !isError &&
+    data?.data.total === 0 &&
+    !search &&
+    !debouncedSearch &&
+    !showDeleted &&
+    !communityId;
+  const playerTotal = playerCount?.data.total;
+  const needsPlayers = isFirstRun && playerTotal !== undefined && playerTotal < 2;
+  const canCreatePair = isFirstRun && playerTotal !== undefined && playerTotal >= 2;
 
   const pairColumns: TableColumn<PlayerPairDataSource>[] = [
     {
@@ -369,7 +385,24 @@ export function PlayerPairsPage() {
         cardLayout={cardLayout}
         dataSource={pairs}
         isLoading={isLoading}
-        emptyText="No player pairs found."
+        emptyText={
+          needsPlayers
+            ? "No pairs yet. A pair needs two players, so add players first."
+            : canCreatePair
+              ? "No pairs yet. Create your first pair."
+              : isFirstRun
+                ? "No pairs yet."
+                : "No player pairs found."
+        }
+        emptyAction={
+          needsPlayers ? (
+            <Link to="/players" className="btn btn-primary">
+              Add players
+            </Link>
+          ) : (
+            canCreatePair && <Button onClick={() => setIsCreateOpen(true)}>New Pair</Button>
+          )
+        }
         pagination={{
           total,
           currentPage: page,

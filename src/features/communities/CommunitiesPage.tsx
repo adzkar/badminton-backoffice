@@ -24,6 +24,8 @@ import { RestoreCommunity } from "./RestoreCommunity";
 
 /**
  * Community list (search, pagination) with create, update, delete and detail dialogs.
+ * When an unfiltered load succeeds with no rows, the empty state explains that players belong
+ * to a community and offers New Community as the next step.
  *
  * Admins and superadmins can toggle "Show deleted" (off by default, changes `include_deleted` and the
  * query key) and restore a soft-deleted community. Deleted rows show a `DeletedChip` and keep only
@@ -57,7 +59,7 @@ export function CommunitiesPage() {
 
   const debouncedSearch = useDebounce(search);
 
-  const { data, isLoading } = useGetCommunities(tournamentId, {
+  const { data, isLoading, isError } = useGetCommunities(tournamentId, {
     page,
     page_size: pageSize,
     search: debouncedSearch || undefined,
@@ -68,6 +70,9 @@ export function CommunitiesPage() {
     return dataSourceFormatter(data?.data.items ?? [], (item) => item.id);
   }, [data]);
   const total = data?.data.total ?? 0;
+  // Guide to the next step only for a truly empty list, not an empty search or filter.
+  const isFirstRun =
+    !isError && data?.data.total === 0 && !search && !debouncedSearch && !showDeleted;
 
   const communityColumns: TableColumn<CommunityDataSource>[] = [
     {
@@ -301,7 +306,14 @@ export function CommunitiesPage() {
         columns={communityColumns}
         dataSource={communities}
         isLoading={isLoading}
-        emptyText="No communities found."
+        emptyText={
+          isFirstRun
+            ? "No communities yet. Add one first: every player belongs to a community."
+            : "No communities found."
+        }
+        emptyAction={
+          isFirstRun && <Button onClick={() => setIsCreateOpen(true)}>New Community</Button>
+        }
         pagination={{
           total,
           currentPage: page,

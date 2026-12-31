@@ -9,7 +9,8 @@ import { Pagination } from "../pagination/Pagination";
  * Generic data table used by every list page. Each record needs a `key`; build `dataSource`
  * with `dataSourceFormatter` (`src/utils/table.ts`). Describe columns with `columns`
  * (`fnDataIndex` for the value, `render` for custom cells, `sort`/`onChangeSort` for sorting).
- * Optional: `pagination`, `onRowClick`, `expandable` rows and an inline `editableRow`.
+ * Optional: `pagination`, `onRowClick`, `expandable` rows, an inline `editableRow` and an
+ * `emptyAction` rendered under `emptyText` when the list is empty.
  * It scrolls horizontally on narrow screens unless you pass `cardLayout`: then rows render as
  * stacked cards below `md`, or `lg` with `cardLayout.below` (title, status chip, key facts, full-width primary action, overflow
  * menu) and the table is hidden there. `primaryAction` and `menu` may return `null`/`false`
@@ -49,6 +50,7 @@ export const Table = <RecordType extends InitRecordType>(props: TableProps<Recor
     onRowClick,
     size = "middle",
     emptyText,
+    emptyAction,
     expandable,
     editableRow,
     tableRef,
@@ -63,6 +65,7 @@ export const Table = <RecordType extends InitRecordType>(props: TableProps<Recor
           dataSource={dataSource}
           isLoading={isLoading}
           emptyText={emptyText}
+          emptyAction={emptyAction}
           onRowClick={onRowClick}
           cardLayout={cardLayout}
         />
@@ -90,6 +93,7 @@ export const Table = <RecordType extends InitRecordType>(props: TableProps<Recor
             isLoading={isLoading}
             onRowClick={onRowClick}
             emptyText={emptyText}
+            emptyAction={emptyAction}
             size={size}
             expandable={expandable}
             editableRow={editableRow}

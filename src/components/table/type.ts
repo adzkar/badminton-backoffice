@@ -133,6 +133,8 @@ export interface TableBodyProps<RecordType extends InitRecordType>
   dataSource: RecordType[];
   /** empty text */
   emptyText?: string;
+  /** next-step button or link under the empty text */
+  emptyAction?: React.ReactNode;
   /** onRowClick event handler */
   onRowClick?: (record: RecordType) => void;
   /** Expandable row configuration */
@@ -154,7 +156,7 @@ export interface TableCardProps<RecordType extends InitRecordType> {
 /** Exposed table body props */
 export type ExposedTableBodyProps<RecordType extends InitRecordType> = Pick<
   TableBodyProps<RecordType>,
-  "dataSource" | "emptyText" | "onRowClick" | "expandable" | "editableRow"
+  "dataSource" | "emptyText" | "emptyAction" | "onRowClick" | "expandable" | "editableRow"
 >;
 
 export interface RowProps<RecordType extends InitRecordType> {

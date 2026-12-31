@@ -1,9 +1,11 @@
 import { useActiveTournament } from "@/hooks/useActiveTournament";
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
+import { Link } from "@tanstack/react-router";
 import { ShowDeletedToggle } from "@/components/showDeletedToggle/ShowDeletedToggle";
 import { DeletedChip } from "@/components/showDeletedToggle/DeletedChip";
 import { useGetGroups } from "@/services/groups";
+import { useGetPlayerPairs } from "@/services/player-pairs";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input/Input";
 import { Table } from "@/components/table/Table";
@@ -22,7 +24,9 @@ import { DetailGroup } from "./DetailGroup";
 import { memberColumns } from "./columns";
 
 /**
- * Group list with create, update, delete and detail dialogs.
+ * Group list with create, update, delete and detail dialogs. When an unfiltered load succeeds
+ * with no rows, the empty state points to Player Pairs while no pair exists and otherwise offers
+ * New Group; it stays neutral while the pair count is unknown.
  * "Show deleted" (off by default) sets `include_deleted` and the query key; deleted rows show a
  * `DeletedChip` and only Restore.
  *
@@ -31,7 +35,7 @@ import { memberColumns } from "./columns";
  * mode). Edit and Delete sit in the card menu; deleted cards have no menu and show Restore next to Detail.
  *
  * Route: `/groups` (see `docs/map/routes.md`).
- * Services: `groups`.
+ * Services: `groups`, `player-pairs`.
  */
 export function GroupsPage() {
   const tournamentId = useActiveTournament();
@@ -49,7 +53,7 @@ export function GroupsPage() {
 
   const debouncedSearch = useDebounce(search);
 
-  const { data, isLoading } = useGetGroups(tournamentId, {
+  const { data, isLoading, isError } = useGetGroups(tournamentId, {
     page,
     page_size: pageSize,
     search: debouncedSearch || undefined,
@@ -60,6 +64,13 @@ export function GroupsPage() {
     return dataSourceFormatter(data?.data.items ?? [], (item) => item.id);
   }, [data]);
   const total = data?.data.total ?? 0;
+  const { data: pairCount } = useGetPlayerPairs(tournamentId, { page: 1, page_size: 1 });
+  // Guide to the next step only for a truly empty list, not an empty search or filter.
+  const isFirstRun =
+    !isError && data?.data.total === 0 && !search && !debouncedSearch && !includeDeleted;
+  const pairTotal = pairCount?.data.total;
+  const needsPairs = isFirstRun && pairTotal === 0;
+  const canCreateGroup = isFirstRun && pairTotal !== undefined && pairTotal > 0;
 
   const groupColumns: TableColumn<GroupDataSource>[] = [
     {
@@ -298,7 +309,24 @@ export function GroupsPage() {
         columns={groupColumns}
         dataSource={groups}
         isLoading={isLoading}
-        emptyText="No groups found."
+        emptyText={
+          needsPairs
+            ? "No groups yet. Groups are made of player pairs, so create pairs first."
+            : canCreateGroup
+              ? "No groups yet. Create your first group."
+              : isFirstRun
+                ? "No groups yet."
+                : "No groups found."
+        }
+        emptyAction={
+          needsPairs ? (
+            <Link to="/player-pairs" className="btn btn-primary">
+              Create player pairs
+            </Link>
+          ) : (
+            canCreateGroup && <Button onClick={() => setIsCreateOpen(true)}>New Group</Button>
+          )
+        }
         expandable={{
           expandedRowRender: (group) => {
             return (
