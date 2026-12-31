@@ -40,13 +40,15 @@ const toTimedMatch = <T extends RestMatch>(match: T, now: number): TimedMatch<T>
   const startedOrScheduledAt = match.started_at ?? match.scheduled_at;
   if (!startedOrScheduledAt) return null;
 
-  const start = new Date(startedOrScheduledAt).getTime();
+  const rawStart = new Date(startedOrScheduledAt).getTime();
   const isStarted = !!match.started_at || isFinished(match);
   if (match.completed_at) {
     const end = new Date(match.completed_at).getTime();
-    return { match, start, end, isStarted, isEstimated: false };
+    return { match, start: rawStart, end, isStarted, isEstimated: false };
   }
 
+  // An unstarted match whose schedule has passed cannot still start then; now is its earliest start.
+  const start = isStarted ? rawStart : Math.max(rawStart, now);
   const estimatedEnd = start + ESTIMATED_MATCH_MINUTES * MINUTE_MS;
   // An ongoing match past its estimate has not ended yet.
   const end = match.status === "ongoing" ? Math.max(estimatedEnd, now) : estimatedEnd;
@@ -66,11 +68,13 @@ const getPlayers = (match: RestMatch) => {
  * by player id, so courts, phases and doubles partners do not matter. Pass every match of the
  * tournament.
  *
- * - Start is `started_at`, else `scheduled_at`; matches with neither are skipped.
+ * - Start is `started_at`, else `scheduled_at`; matches with neither are skipped. An unstarted
+ *   match whose schedule has passed uses `now` as its earliest effective start.
  * - End is `completed_at`, else start + `ESTIMATED_MATCH_MINUTES` (at least `now` while ongoing).
  * - Walkovers that never started are skipped; one that did ends at `completed_at`.
- * - A gap counts only until its later match starts. Matches that already started come first, so
- *   an overdue match is compared with what the player really played, and its rest runs to `now`.
+ * - A gap counts only until its later match starts. Each unstarted match is compared with the
+ *   earlier match with the latest effective end, so overlapping or overdue matches cannot hide
+ *   the tightest constraint.
  *
  * `now` is a parameter to keep this pure; pass the query's `dataUpdatedAt`.
  */
@@ -90,24 +94,25 @@ export function findShortRests<T extends RestMatch>(matches: T[], now: number): 
   for (const [id, { name, items }] of byPlayer) {
     items.sort(
       (a, b) =>
-        Number(b.isStarted) - Number(a.isStarted) ||
         a.start - b.start ||
+        Number(b.isStarted) - Number(a.isStarted) ||
         a.match.id.localeCompare(b.match.id),
     );
-    for (let i = 1; i < items.length; i++) {
-      const previous = items[i - 1];
-      const next = items[i];
-      if (next.isStarted) continue;
-      const nextStart = previous.isStarted ? Math.max(next.start, now) : next.start;
-      const restMs = Math.max(0, nextStart - previous.end);
-      if (restMs >= RECOMMENDED_REST_MINUTES * MINUTE_MS) continue;
-      shortRests.push({
-        player: { id, name },
-        previous: previous.match,
-        next: next.match,
-        restMinutes: Math.floor(restMs / MINUTE_MS),
-        isEstimated: previous.isEstimated,
-      });
+    let latestEndItem: TimedMatch<T> | null = null;
+    for (const next of items) {
+      if (!next.isStarted && latestEndItem) {
+        const restMs = Math.max(0, next.start - latestEndItem.end);
+        if (restMs < RECOMMENDED_REST_MINUTES * MINUTE_MS) {
+          shortRests.push({
+            player: { id, name },
+            previous: latestEndItem.match,
+            next: next.match,
+            restMinutes: Math.floor(restMs / MINUTE_MS),
+            isEstimated: latestEndItem.isEstimated,
+          });
+        }
+      }
+      if (!latestEndItem || next.end > latestEndItem.end) latestEndItem = next;
     }
   }
   return shortRests;
