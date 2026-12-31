@@ -57,6 +57,7 @@ export const UpdateMatch = (props: UpdateMatchProps) => {
             onCancel={onClose}
             isSubmitting={updateMatch.isPending}
             tournamentId={tournamentId}
+            match={match}
           />
         )}
       </div>
