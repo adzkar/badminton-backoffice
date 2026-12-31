@@ -35,7 +35,7 @@ One file per API resource (`players.ts`, `matches.ts`, `transactions.ts`, ...) m
 ## Constants (`src/constants/`)
 
 - `auth.ts`: `ROLES` (`superadmin`, `admin`, `viewer`). `user.ts`: `USER_ROLES`, `ROLE_NAME_TO_ID` (superadmin 1, admin 2, viewer 3), `PASSWORD_LEN_MIN`.
-- `tournament.ts`: `TOURNAMENT_CHANGE_EVENT` (window event fired when the active tournament changes). `transaction.ts`: `TRANSACTION_TYPE_OPTIONS`. `time.ts`: time constants. `eventDay.ts`: `EVENT_DAY_REFETCH_MS` (20 s background refetch for event-day screens; Schedule match lists today).
+- `tournament.ts`: `TOURNAMENT_CHANGE_EVENT` (window event fired when the active tournament changes). `transaction.ts`: `TRANSACTION_TYPE_OPTIONS`. `time.ts`: time constants. `eventDay.ts`: `EVENT_DAY_REFETCH_MS` (20 s background refetch for event-day screens; Schedule match lists today). `matchRest.ts`: `RECOMMENDED_REST_MINUTES` (15), `ESTIMATED_MATCH_MINUTES` (20).
 
 ## Localization (`src/i18n/`)
 

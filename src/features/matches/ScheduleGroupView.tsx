@@ -13,10 +13,12 @@ interface ScheduleGroupViewProps {
   tournamentId: string;
   onMatchClick?: (matchId: string) => void;
   onEditMatch?: (matchId: string) => void;
+  /** Short rest text by match id, from `getShortRestLabels`. */
+  shortRestLabels?: ReadonlyMap<string, string>;
 }
 
 export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
-  const { phaseId, tournamentId, onMatchClick, onEditMatch } = props;
+  const { phaseId, tournamentId, onMatchClick, onEditMatch, shortRestLabels } = props;
 
   const matchesQuery = useGetMatches(
     tournamentId,
@@ -134,7 +136,12 @@ export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                   {groupMatches.map((m) => (
-                    <ScheduleMatchCard key={m.id} match={m} {...sharedCardProps} />
+                    <ScheduleMatchCard
+                      key={m.id}
+                      match={m}
+                      shortRest={shortRestLabels?.get(m.id)}
+                      {...sharedCardProps}
+                    />
                   ))}
                 </div>
               </div>
@@ -158,7 +165,12 @@ export const ScheduleGroupView = (props: ScheduleGroupViewProps) => {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                 {groupedMatches.ungrouped.map((m) => (
-                  <ScheduleMatchCard key={m.id} match={m} {...sharedCardProps} />
+                  <ScheduleMatchCard
+                    key={m.id}
+                    match={m}
+                    shortRest={shortRestLabels?.get(m.id)}
+                    {...sharedCardProps}
+                  />
                 ))}
               </div>
             </div>

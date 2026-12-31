@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
-import { useGenerateBracket } from "@/services/matches";
+import { LoadError } from "@/components/loadError/LoadError";
+import { useGenerateBracket, useGetMatches } from "@/services/matches";
 import { useAlert } from "@/hooks/useAlert";
 import { useQueryClient } from "@tanstack/react-query";
 import { Tabs } from "@/components/tabs/Tabs";
@@ -11,6 +12,7 @@ import { GenerateBracketModal } from "./GenerateBracketModal";
 import { KnockoutBracketView } from "./KnockoutBracketView";
 import { ScheduleCourtView } from "./ScheduleCourtView";
 import { ScheduleGroupView } from "./ScheduleGroupView";
+import { getShortRestLabels, REST_MATCHES_QUERY } from "./matchRest";
 import type { Phase } from "@/types/phases";
 import type { GenerateBracketRound } from "@/types/matches";
 
@@ -22,6 +24,14 @@ interface SchedulePhaseViewProps {
   tournamentId: string;
 }
 
+/**
+ * One phase on the Schedule: court and group views for group phases, court and bracket views
+ * otherwise, plus the detail, update and generate-bracket dialogs.
+ *
+ * Also polls the whole tournament's matches (`REST_MATCHES_QUERY`) for the short rest labels,
+ * because a player's adjacent match may be in another phase. `SchedulePage` tracks that key in
+ * `LastUpdated`. If it cannot load, the schedule stays usable and says rest was not checked.
+ */
 export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
   const { phase, tournamentId } = props;
 
@@ -35,6 +45,14 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
   const queryClient = useQueryClient();
   const generateBracket = useGenerateBracket(tournamentId);
   const alert = useAlert();
+
+  const restQuery = useGetMatches(tournamentId, REST_MATCHES_QUERY, { live: true });
+  const restMatches = restQuery.data?.data.items;
+  const restCheckedAt = restQuery.dataUpdatedAt;
+  const shortRestLabels = useMemo(
+    () => (restMatches ? getShortRestLabels(restMatches, restCheckedAt) : undefined),
+    [restMatches, restCheckedAt],
+  );
 
   const handleGenerateBracket = async (
     rounds: GenerateBracketRound[],
@@ -104,6 +122,7 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
               tournamentId={tournamentId}
               onMatchClick={setDetailMatchId}
               onEditMatch={setUpdateMatchId}
+              shortRestLabels={shortRestLabels}
             />
           )}
           {groupSubTab === "group" && (
@@ -112,6 +131,7 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
               tournamentId={tournamentId}
               onMatchClick={setDetailMatchId}
               onEditMatch={setUpdateMatchId}
+              shortRestLabels={shortRestLabels}
             />
           )}
         </>
@@ -136,6 +156,7 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
             tournamentId={tournamentId}
             onMatchClick={setDetailMatchId}
             onEditMatch={setUpdateMatchId}
+            shortRestLabels={shortRestLabels}
           />
         )}
         {knockoutSubTab === "bracket" && (
@@ -145,6 +166,7 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
               tournamentId={tournamentId}
               onMatchClick={setDetailMatchId}
               onEditMatch={setUpdateMatchId}
+              shortRestLabels={shortRestLabels}
               onRequestGenerate={() => setIsGenerateModalOpen(true)}
               live
             />
@@ -176,6 +198,16 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
           onGenerate={handleGenerateBracket}
           isGenerating={generateBracket.isPending}
         />
+      )}
+
+      {restQuery.isLoadingError && (
+        <div className="mb-4">
+          <LoadError
+            message="Could not check rest times. Short rest labels are missing."
+            isRetrying={restQuery.isFetching}
+            onRetry={() => void restQuery.refetch()}
+          />
+        </div>
       )}
 
       {renderContent()}

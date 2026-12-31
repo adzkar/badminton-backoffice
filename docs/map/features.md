@@ -35,6 +35,7 @@
 | `KnockoutBracketView`, `BracketTree`, `KnockoutListView` | Bracket tree and list rendering for knockout rounds. `orderBracketMatches` orders each round by `next_match` links so `BracketTree` rows line up. |
 | `SchedulePage` -> `SchedulePhaseView` -> `ScheduleCourtView` / `ScheduleGroupView` | Schedule by court or by group. By court is a time × court grid from `lg` up and one picked court at a time below `lg`. |
 | `ScheduleMatchCard` | The match card used by the schedule views; actions via `MatchActions`. |
+| `matchRest`, `ShortRestLabel` | Pure check for short gaps between a player's matches across the tournament, and the "Short rest" card label. `SchedulePhaseView` runs the tournament-wide query and passes labels to the views; Matches does not. |
 | `MatchActions` | One labelled primary action by status plus a grouped "Actions" menu (Result / Schedule / Slots / View detail), shown only for valid status and seeding. Used by `ScheduleMatchCard`, `MatchesList` and `BracketTree`. |
 | `CompleteMatchModal`, `CorrectScoreModal`, `WalkoverModal`, `SeedMatchModal`, `GenerateBracketModal` | Dialogs for lifecycle steps. The action modals await `onSubmit` and do not close themselves. |
 | `useMatchActions` | Shared lifecycle actions: mutations, action-modal state, match query refetch (on success and error). Returns `cardActions` and `modals`; `onCorrectScoreSuccess` receives the `CorrectedMatch` response. |

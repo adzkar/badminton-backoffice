@@ -16,6 +16,8 @@ interface KnockoutBracketViewProps extends Pick<
 > {
   onRequestGenerate: () => void;
   live?: boolean;
+  /** Short rest text by match id. Schedule only: Matches omits it and does no rest check. */
+  shortRestLabels?: ReadonlyMap<string, string>;
 }
 
 export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
@@ -26,6 +28,7 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
     onEditMatch,
     onRequestGenerate,
     live = false,
+    shortRestLabels,
   } = props;
 
   const matchesQuery = useGetMatches(tournamentId, { phase_id: phaseId, all: true }, { live });
@@ -109,6 +112,7 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
         onMatchClick={(id) => onMatchClick?.(id)}
         {...cardActions}
         onEditMatch={onEditMatch}
+        shortRestLabels={shortRestLabels}
       />
     </>
   );

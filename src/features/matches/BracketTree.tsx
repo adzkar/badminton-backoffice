@@ -6,6 +6,7 @@ import { MATCH_STATUS_CONFIG } from "./type";
 import { intlFormatDateWithTime } from "@/utils/date";
 import { formatPairLabel } from "@/utils/pair";
 import { MatchActions } from "./MatchActions";
+import { ShortRestLabel } from "./ShortRestLabel";
 import type { MatchCardActions } from "./useMatchActions";
 import { useIsSmallerThanDesktop } from "@/hooks/useScreenSize";
 
@@ -22,6 +23,8 @@ interface BracketTreeProps {
   onWalkoverMatch?: (matchId: string) => void;
   onCorrectScore?: (matchId: string) => void;
   onEditMatch?: (matchId: string) => void;
+  /** Short rest text by match id, from `getShortRestLabels`. */
+  shortRestLabels?: ReadonlyMap<string, string>;
 }
 
 // Each match in the first round occupies this many atomic rows.
@@ -54,6 +57,7 @@ export const BracketTree = (props: BracketTreeProps) => {
     onWalkoverMatch,
     onCorrectScore,
     onEditMatch,
+    shortRestLabels,
   } = props;
   const isStacked = useIsSmallerThanDesktop();
 
@@ -69,6 +73,7 @@ export const BracketTree = (props: BracketTreeProps) => {
   const renderCard = (match: BracketMatchData) => (
     <BracketMatchCard
       match={match}
+      shortRest={shortRestLabels?.get(match.id)}
       onMatchClick={onMatchClick}
       onSeedMatch={onSeedMatch}
       onUnseedMatchA={onUnseedMatchA}
@@ -245,12 +250,13 @@ export const BracketTree = (props: BracketTreeProps) => {
 
 interface BracketMatchCardProps extends Partial<MatchCardActions> {
   match: BracketMatchData;
+  shortRest?: string;
   onMatchClick?: (matchId: string) => void;
   onEditMatch?: (matchId: string) => void;
 }
 
 const BracketMatchCard = (props: BracketMatchCardProps) => {
-  const { match, onMatchClick, ...actions } = props;
+  const { match, shortRest, onMatchClick, ...actions } = props;
 
   const hasPairA = !!match.pair_a;
   const hasPairB = !!match.pair_b;
@@ -278,6 +284,12 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
             {statusConfig.label}
           </Chip>
         </div>
+
+        {shortRest && (
+          <div className="px-3 pt-2">
+            <ShortRestLabel detail={shortRest} />
+          </div>
+        )}
 
         {/* Match Content - UEFA Style with Teams */}
         <div className="p-3 space-y-2" onClick={() => onMatchClick?.(match.id)}>
