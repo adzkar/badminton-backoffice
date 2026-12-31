@@ -23,8 +23,8 @@ All authenticated routes live in `src/routes/_authenticated/`. `route.tsx` there
 | `/` | `index.tsx` | `features/dashboard` (`DashboardPage`, imported eagerly, not lazy) | Dashboard | superadmin, admin | `auth`, `courts`, `matches`, `tournaments`, `player-registration`, `players`, `communities`, `player-pairs`, `phases`, `groups` |
 | `/matches` | `matches.tsx` | `features/matches/MatchesPage` (`MatchesPage`) | Matches | superadmin, admin | `auth`, `matches`, `courts`, `communities`, `player-pairs`, `rounds`, `phases`, `groups` |
 | `/phases` | `phases.tsx` | `features/phases/PhasesPage` (`PhasesPage`) | Phases & Rounds | superadmin, admin | `phases` |
-| `/player-pairs` | `player-pairs.tsx` | `features/player-pairs/PlayerPairsPage` (`PlayerPairsPage`) | Player Pairs | all (show deleted and restore: admin, superadmin) | `player-pairs`, `communities`, `auth` |
-| `/players` | `players.tsx` | `features/players/PlayersPage` (`PlayersPage`) | Players | superadmin, admin | `players`, `player-registration`, `auth` |
+| `/player-pairs` | `player-pairs.tsx` | `features/player-pairs/PlayerPairsPage` (`PlayerPairsPage`) | Player Pairs | all (show deleted and restore: admin, superadmin) | `player-pairs`, `players`, `communities`, `auth` |
+| `/players` | `players.tsx` | `features/players/PlayersPage` (`PlayersPage`) | Players | superadmin, admin | `players`, `player-registration`, `communities`, `auth` |
 | `/prize-configs` | `_prize.prize-configs.tsx` (under the `_prize.tsx` guard layout) | `features/prize-configs/PrizeConfigsPage` (`PrizeConfigsPage`) | Prize Config (Money group) | superadmin, admin (route-guarded) | `prize` |
 | `/prize-ranks` | `_prize.prize-ranks.tsx` (under the `_prize.tsx` guard layout) | `features/prize-ranks/PrizeRanksPage` (`PrizeRanksPage`; `?rank=<id>` opens that rank) | Prize Ranks (Money group) | superadmin, admin (route-guarded) | `prize`, `player-pairs` |
 | `(layout)` | `_prize.tsx` | pathless prize guard: `requireRoles` in `beforeLoad` + `<Outlet />` | - | - | - |
