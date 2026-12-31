@@ -9,9 +9,10 @@ import { useGetProfile } from "@/services/auth";
 
 /**
  * Slim, non-sticky strip above every authenticated page naming the active tournament, with a
- * switch action. Admins and superadmins also see setup progress while it is incomplete; it is
- * hidden once complete or while any count is unknown. Mounted only by `DashboardLayout`,
- * outside the page's `LocaleScope`, so it follows the chosen language.
+ * switch action for admins and superadmins (viewers cannot list tournaments). Admins and
+ * superadmins also see setup progress while it is incomplete; it is hidden once complete or
+ * while any count is unknown. Mounted only by `DashboardLayout`, outside the page's
+ * `LocaleScope`, so it follows the chosen language.
  */
 export function TournamentBanner({ onSwitch }: { onSwitch: () => void }) {
   const t = useMessages(shell).banner;
@@ -19,9 +20,9 @@ export function TournamentBanner({ onSwitch }: { onSwitch: () => void }) {
   const name = useActiveTournamentName();
   const { data: profile } = useGetProfile();
   const roles = profile?.data.roles ?? [];
-  const canSetup = roles.includes(ROLES.ADMIN) || roles.includes(ROLES.SUPERADMIN);
+  const canManageTournaments = roles.includes(ROLES.ADMIN) || roles.includes(ROLES.SUPERADMIN);
   // The setup lists are admin only, so viewers request nothing.
-  const { steps, doneCount } = useSetupProgress(canSetup ? tournamentId : "");
+  const { steps, doneCount } = useSetupProgress(canManageTournaments ? tournamentId : "");
   const showProgress = doneCount !== undefined && doneCount < steps.length;
   const displayName = tournamentId ? name || t.selected : t.none;
 
@@ -43,15 +44,17 @@ export function TournamentBanner({ onSwitch }: { onSwitch: () => void }) {
           <span className="block text-secondary">{t.progress(doneCount, steps.length)}</span>
         )}
       </p>
-      <Button
-        variant="outlined"
-        size="small"
-        className="shrink-0"
-        onClick={onSwitch}
-        aria-label={tournamentId ? t.switchLabel : undefined}
-      >
-        {tournamentId ? t.switch : t.select}
-      </Button>
+      {canManageTournaments && (
+        <Button
+          variant="outlined"
+          size="small"
+          className="shrink-0"
+          onClick={onSwitch}
+          aria-label={tournamentId ? t.switchLabel : undefined}
+        >
+          {tournamentId ? t.switch : t.select}
+        </Button>
+      )}
     </section>
   );
 }
