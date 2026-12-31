@@ -30,7 +30,8 @@ import { INTL_LOCALE, useLocale, useMessages } from "@/i18n/locale";
 import { tournaments as tournamentMessages } from "@/i18n/messages/tournaments";
 
 /**
- * Tournament list with create, update, delete and detail dialogs.
+ * Tournament list with create, update, delete and detail dialogs. When an unfiltered load
+ * succeeds with no rows, the empty state offers New Tournament as the next step.
  *
  * Superadmins can toggle "Show deleted" (off by default, changes `include_deleted` and the query
  * key) and restore a soft-deleted tournament. Deleted rows show a `DeletedChip`, keep only Detail

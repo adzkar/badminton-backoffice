@@ -28,7 +28,9 @@ interface RoundsPageProps {
 }
 
 /**
- * Rounds of one phase (`phaseId` from the URL).
+ * Rounds of one phase (`phaseId` from the URL). When an unfiltered load succeeds with no rows,
+ * the empty state offers New Round only after the phase lookup confirms an active phase; it stays
+ * neutral while that lookup is unresolved.
  * "Show deleted" (off by default) sets `include_deleted` and the query key; deleted rows show a
  * `DeletedChip` and Restore instead of edit/delete. The phase itself is looked up in the
  * `include_deleted` phase list because the detail endpoint's deleted-entity behavior is not
@@ -76,13 +78,10 @@ export function RoundsPage({ phaseId }: RoundsPageProps) {
   }, [data]);
   const total = data?.data.total ?? 0;
   // Guide to the next step only for a truly empty list, not an empty search or filter.
-  const isFirstRun =
-    !isError &&
-    data?.data.total === 0 &&
-    !search &&
-    !debouncedSearch &&
-    !includeDeleted &&
-    canWriteRounds;
+  const isEmptyList =
+    !isError && data?.data.total === 0 && !search && !debouncedSearch && !includeDeleted;
+  const isFirstRun = isEmptyList && canWriteRounds;
+  const isPhaseLookupPending = isEmptyList && phasesData === undefined;
 
   const roundColumns: TableColumn<RoundDataSource>[] = [
     {
@@ -316,7 +315,15 @@ export function RoundsPage({ phaseId }: RoundsPageProps) {
         columns={roundColumns}
         dataSource={rounds}
         isLoading={isLoading}
-        emptyText={isFirstRun ? t.firstRun : phaseId ? t.empty : t.noPhase}
+        emptyText={
+          isFirstRun
+            ? t.firstRun
+            : isPhaseLookupPending
+              ? t.noRoundsYet
+              : phaseId
+                ? t.empty
+                : t.noPhase
+        }
         emptyAction={
           isFirstRun && <Button onClick={() => setIsCreateOpen(true)}>{t.newRound}</Button>
         }
