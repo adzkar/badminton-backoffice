@@ -23,6 +23,7 @@ export function TournamentBanner({ onSwitch }: { onSwitch: () => void }) {
   // The setup lists are admin only, so viewers request nothing.
   const { steps, doneCount } = useSetupProgress(canSetup ? tournamentId : "");
   const showProgress = doneCount !== undefined && doneCount < steps.length;
+  const displayName = tournamentId ? name || t.selected : t.none;
 
   return (
     <section
@@ -35,8 +36,8 @@ export function TournamentBanner({ onSwitch }: { onSwitch: () => void }) {
       />
       <p className="min-w-0 flex-1 text-sm">
         {/* Clamped to stay slim; the full name is in `title`. */}
-        <span className="line-clamp-2 font-medium wrap-anywhere" title={name}>
-          {tournamentId ? name : t.none}
+        <span className="line-clamp-2 font-medium wrap-anywhere" title={name || undefined}>
+          {displayName}
         </span>
         {showProgress && (
           <span className="block text-secondary">{t.progress(doneCount, steps.length)}</span>

@@ -36,6 +36,7 @@ const en = {
   banner: {
     label: "Active tournament",
     none: "No tournament selected",
+    selected: "Tournament selected",
     select: "Select",
     switch: "Switch",
     switchLabel: "Switch tournament",
@@ -102,6 +103,7 @@ const id: typeof en = {
   banner: {
     label: "Turnamen aktif",
     none: "Belum ada turnamen dipilih",
+    selected: "Turnamen dipilih",
     select: "Pilih",
     switch: "Ganti",
     switchLabel: "Ganti turnamen",
