@@ -41,7 +41,7 @@ import { Popover } from "@/components/popover/Popover";
  * Below `lg` rows render as cards (Table `cardLayout`) with labelled Register/Unregister and QR buttons, so no action depends on a tooltip; deleted cards use Restore as the primary action.
  *
  * Route: `/players` (see `docs/map/routes.md`).
- * Services: `players`, `player-registration`, `auth`.
+ * Services: `players`, `player-registration`, `communities`, `auth`.
  */
 export function PlayersPage() {
   const tournamentId = useActiveTournament();

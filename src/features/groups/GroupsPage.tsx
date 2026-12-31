@@ -35,7 +35,7 @@ import { memberColumns } from "./columns";
  * mode). Edit and Delete sit in the card menu; deleted cards have no menu and show Restore next to Detail.
  *
  * Route: `/groups` (see `docs/map/routes.md`).
- * Services: `groups`.
+ * Services: `groups`, `player-pairs`.
  */
 export function GroupsPage() {
   const tournamentId = useActiveTournament();

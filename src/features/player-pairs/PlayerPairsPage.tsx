@@ -43,7 +43,7 @@ import { RestorePlayerPair } from "./RestorePlayerPair";
  * Restore next to Detail.
  *
  * Route: `/player-pairs` (see `docs/map/routes.md`).
- * Services: `player-pairs`, `communities`, `auth`.
+ * Services: `player-pairs`, `players`, `communities`, `auth`.
  */
 export function PlayerPairsPage() {
   const tournamentId = useActiveTournament();
