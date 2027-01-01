@@ -15,6 +15,21 @@ interface BracketPreviewProps {
   includeThirdPlaceMatch: boolean;
 }
 
+/**
+ * Read-only preview of the Generate Bracket setup before the bracket is created.
+ *
+ * Mirrors the wiring contract in `docs/bracket_wiring_rules.md`: rounds are ordered by ascending
+ * `sequence`, winners advance to the adjacent higher-sequence round, match `i` feeds match
+ * `floor(i / 2)`, and even/odd match indexes fill positions A/B. Keep this preview in sync with
+ * that document whenever the generator contract changes.
+ *
+ * Invalid sequence or match-count input suppresses render-dependent warnings because the preview
+ * cannot trust the round order or match indexes. Once the rounds are renderable, it also warns
+ * about disconnected round sizes, a non-single final, and a qualifier-count mismatch.
+ *
+ * @example
+ * <BracketPreview rounds={rounds} qualifyingPairs={8} includeThirdPlaceMatch />
+ */
 export function BracketPreview({
   rounds,
   qualifyingPairs,
@@ -92,18 +107,19 @@ function PreviewRound({
   round: GenerateBracketRound;
   next?: GenerateBracketRound;
 }) {
-  const bracket = useMessages(matches).bracket;
-  const t = bracket.preview;
+  const t = useMessages(matches).bracket.preview;
   const pagination = useMessages(common).pagination;
   const [page, setPage] = useState(0);
   const lastPage = Math.ceil(round.match_count / PAGE_SIZE) - 1;
   const currentPage = Math.min(page, lastPage);
   const start = currentPage * PAGE_SIZE;
   const end = Math.min(start + PAGE_SIZE, round.match_count);
+  const roundLabel = (previewRound: GenerateBracketRound) =>
+    t.round(previewRound.sequence, previewRound.name || t.unnamedRound);
 
   return (
     <li className="min-w-0 rounded-lg border border-default p-3 text-sm wrap-anywhere">
-      <h5 className="font-semibold">{t.round(round.sequence, round.name || bracket.roundName)}</h5>
+      <h5 className="font-semibold">{roundLabel(round)}</h5>
       <p className="text-secondary">{t.roundDetails(round.match_count, round.points_to_win)}</p>
       <ul className="mt-2 divide-y divide-default">
         {Array.from({ length: end - start }, (_, index) => {
@@ -113,11 +129,7 @@ function PreviewRound({
           const destination =
             next &&
             (targetIndex < next.match_count
-              ? t.advancesTo(
-                  t.round(next.sequence, next.name || bracket.roundName),
-                  targetIndex + 1,
-                  slot,
-                )
+              ? t.advancesTo(roundLabel(next), targetIndex + 1, slot)
               : t.unlinked);
 
           return (

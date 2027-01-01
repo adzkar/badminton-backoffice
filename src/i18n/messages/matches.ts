@@ -56,6 +56,7 @@ const en = {
       description:
         "Each match starts with empty positions A and B. The preview shows where winners advance.",
       round: (order: number, name: string) => `${order}. ${name}`,
+      unnamedRound: "Unnamed round",
       roundDetails: (count: number, points: number) =>
         `${count} ${count === 1 ? "match" : "matches"} · Target score ${points}`,
       match: (number: number) => `Match ${number}`,
@@ -146,6 +147,7 @@ const id: typeof en = {
       description:
         "Posisi A dan B di setiap pertandingan masih kosong. Pratinjau ini menunjukkan tujuan pemenang.",
       round: (order, name) => `${order}. ${name}`,
+      unnamedRound: "Babak tanpa nama",
       roundDetails: (count, points) => `${count} pertandingan · Target poin ${points}`,
       match: (number) => `Pertandingan ${number}`,
       advancesTo: (round, match, slot) =>
