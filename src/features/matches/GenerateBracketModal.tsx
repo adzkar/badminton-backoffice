@@ -5,6 +5,11 @@ import { Dialog } from "@/components/dialog/Dialog";
 import { Input } from "@/components/input/Input";
 import { InputNumber } from "@/components/input/InputNumber";
 import { InstructionBox } from "@/components/instructionBox/InstructionBox";
+import { ROLES } from "@/constants/auth";
+import { useGetProfile } from "@/services/auth";
+import { useGetGroups } from "@/services/groups";
+import { useGetPlayerPairs } from "@/services/player-pairs";
+import { recommendBracket, type BracketSetup } from "./recommendBracket";
 import type { GenerateBracketRound } from "@/types/matches";
 import { useMessages } from "@/i18n/locale";
 import { matches } from "@/i18n/messages/matches";
@@ -12,7 +17,7 @@ import { matches } from "@/i18n/messages/matches";
 interface GenerateBracketModalProps {
   isOpen: boolean;
   onClose: () => void;
-  phaseId: string;
+  tournamentId: string;
   /** Resolves when the request settles; the caller closes the modal on success. */
   onGenerate: (
     rounds: GenerateBracketRound[],
@@ -22,21 +27,51 @@ interface GenerateBracketModalProps {
   isGenerating?: boolean;
 }
 
+const MANUAL_SETUP: BracketSetup = {
+  rounds: [{ name: "", sequence: 1, match_count: 1, points_to_win: 30 }],
+  runnerUpSlots: 0,
+};
+
 export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
-  const { isOpen, onClose, onGenerate, isGenerating = false } = props;
+  const { isOpen, onClose, tournamentId, onGenerate, isGenerating = false } = props;
+  const messages = useMessages(matches);
+  const t = messages.bracket;
 
   const helpId = useId();
   const runnerUpHelpId = useId();
-
-  const [rounds, setRounds] = useState<GenerateBracketRound[]>([
-    { name: "Round of 32", sequence: 1, match_count: 16, points_to_win: 30 },
-    { name: "Round of 16", sequence: 2, match_count: 8, points_to_win: 30 },
-    { name: "Quarter Finals", sequence: 3, match_count: 4, points_to_win: 30 },
-    { name: "Semi Finals", sequence: 4, match_count: 2, points_to_win: 30 },
-    { name: "Final", sequence: 5, match_count: 1, points_to_win: 30 },
-  ]);
-  const [secondPlaceSlots, setSecondPlaceSlots] = useState(2);
+  const [draft, setDraft] = useState<BracketSetup>();
   const [includeThirdPlaceMatch, setIncludeThirdPlaceMatch] = useState(true);
+
+  const profile = useGetProfile();
+  const roles = profile.data?.data.roles ?? [];
+  const canReadGroups = roles.includes(ROLES.ADMIN) || roles.includes(ROLES.SUPERADMIN);
+  const groups = useGetGroups(isOpen && canReadGroups ? tournamentId : "", { all: true });
+  const groupCount = groups.data?.data.items.filter((group) => group.deleted_at == null).length;
+  const pairs = useGetPlayerPairs(isOpen && canReadGroups && groupCount === 0 ? tournamentId : "", {
+    page: 1,
+    page_size: 1,
+  });
+  const recommendation = groupCount ? recommendBracket(groupCount, t.roundNameForSize) : undefined;
+  const setup = draft ?? recommendation ?? MANUAL_SETUP;
+  const { rounds, runnerUpSlots } = setup;
+  const groupsUnavailable =
+    profile.isError || (profile.isSuccess && !canReadGroups) || groups.isError;
+  const recommendationMessage =
+    recommendation && groupCount !== undefined
+      ? t.recommendation.summary(
+          groupCount,
+          recommendation.runnerUpSlots,
+          recommendation.bracketSize,
+        )
+      : groupCount === 0
+        ? t.recommendation.noGroups(pairs.data?.data.total)
+        : groupsUnavailable
+          ? t.recommendation.loadFailed
+          : t.recommendation.loading;
+
+  const setRounds = (nextRounds: GenerateBracketRound[]) => {
+    setDraft({ ...setup, rounds: nextRounds });
+  };
 
   const addRound = () => {
     const nextSequence = rounds.length > 0 ? Math.max(...rounds.map((r) => r.sequence)) + 1 : 1;
@@ -60,14 +95,12 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
   const handleGenerate = () => {
     if (isGenerating) return;
     const sortedRounds = [...rounds].sort((a, b) => a.sequence - b.sequence);
-    onGenerate(sortedRounds, secondPlaceSlots, includeThirdPlaceMatch);
+    onGenerate(sortedRounds, runnerUpSlots, includeThirdPlaceMatch);
   };
 
   const isValid =
     rounds.length > 0 && rounds.every((r) => r.name && r.match_count > 0 && r.points_to_win > 0);
 
-  const messages = useMessages(matches);
-  const t = messages.bracket;
   const rowField = (field: string, row: number) => ({
     "aria-label": t.rowField(field, row),
     "aria-describedby": helpId,
@@ -81,6 +114,17 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
       className="w-[48rem]"
     >
       <fieldset disabled={isGenerating} className="flex flex-col gap-6 py-4 min-w-0">
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-default p-3">
+          <p role="status" className="min-w-0 grow text-sm text-secondary">
+            {recommendationMessage}
+          </p>
+          {recommendation && (
+            <Button size="small" variant="outlined" onClick={() => setDraft(recommendation)}>
+              {t.recommendation.apply}
+            </Button>
+          )}
+        </div>
+
         {/* Rounds configuration */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
@@ -172,8 +216,8 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
           <InputNumber
             name="second-place-slots"
             label={t.runnerUpSlots}
-            value={secondPlaceSlots}
-            onChange={(value) => setSecondPlaceSlots(value ?? 0)}
+            value={runnerUpSlots}
+            onChange={(value) => setDraft({ ...setup, runnerUpSlots: value ?? 0 })}
             inputAttributes={{ "aria-describedby": runnerUpHelpId }}
           />
           <div className="flex items-center gap-2">
@@ -181,7 +225,10 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
               type="checkbox"
               id="third-place"
               checked={includeThirdPlaceMatch}
-              onChange={(e) => setIncludeThirdPlaceMatch(e.target.checked)}
+              onChange={(e) => {
+                setDraft(setup);
+                setIncludeThirdPlaceMatch(e.target.checked);
+              }}
               className="rounded border-default"
             />
             <label htmlFor="third-place" className="text-sm cursor-pointer">

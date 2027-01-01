@@ -55,9 +55,10 @@ export const KnockoutPhaseView = (
   return (
     <div className="space-y-6">
       <GenerateBracketModal
+        key={`${tournamentId}:${phaseId}`}
         isOpen={isGenerateModalOpen}
         onClose={() => setIsGenerateModalOpen(false)}
-        phaseId={phaseId}
+        tournamentId={tournamentId}
         onGenerate={handleGenerate}
         isGenerating={isGenerating}
       />
