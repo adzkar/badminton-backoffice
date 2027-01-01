@@ -9,6 +9,7 @@ import { ROLES } from "@/constants/auth";
 import { useGetProfile } from "@/services/auth";
 import { useGetGroups } from "@/services/groups";
 import { useGetPlayerPairs } from "@/services/player-pairs";
+import { BracketPreview } from "./BracketPreview";
 import { recommendBracket, type BracketSetup } from "./recommendBracket";
 import type { GenerateBracketRound } from "@/types/matches";
 import { useMessages } from "@/i18n/locale";
@@ -240,6 +241,12 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
         <InstructionBox
           id={runnerUpHelpId}
           sections={[{ title: t.runnerUpHelpTitle, body: t.runnerUpSlotsHelp }]}
+        />
+
+        <BracketPreview
+          rounds={rounds}
+          qualifyingPairs={groupCount ? groupCount + runnerUpSlots : undefined}
+          includeThirdPlaceMatch={includeThirdPlaceMatch}
         />
 
         {/* Actions */}
