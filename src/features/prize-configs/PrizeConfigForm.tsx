@@ -2,7 +2,7 @@ import { useId } from "react";
 import { Button } from "@/components/button/Button";
 import FormValidator from "@/components/form/FormValidator";
 import { InputNumber } from "@/components/input/InputNumber";
-import { Caption } from "@/components/text/Caption";
+import { InstructionBox } from "@/components/instructionBox/InstructionBox";
 import type { FormRules } from "@/types/form";
 import type { CreatePrizeConfigRequest } from "@/types/prize";
 import { validator } from "@/utils/form";
@@ -72,9 +72,7 @@ export const PrizeConfigForm = (props: PrizeConfigFormProps) => {
         }}
       />
 
-      <Caption id={helpId} className="text-secondary">
-        {t.form.help}
-      </Caption>
+      <InstructionBox id={helpId} sections={[{ title: t.form.helpTitle, body: t.form.help }]} />
 
       <form.Field
         name="amount"

@@ -24,6 +24,7 @@ const en = {
     namePlaceholder: "Round name",
     order: "Round order",
     orderPlaceholder: "Round order",
+    orderHelpTitle: "Round order",
     orderHelp:
       "Smaller numbers appear first within the phase, for example 1 for Quarterfinal, 2 for Semifinal and 3 for Final. Each active round in the phase needs a different number. Changing it here only changes the display order: it does not reconnect matches that Generate Bracket has already linked.",
   },
@@ -73,6 +74,7 @@ const id: typeof en = {
     namePlaceholder: "Nama babak",
     order: "Tahap ke-",
     orderPlaceholder: "Tahap ke-",
+    orderHelpTitle: "Urutan babak",
     orderHelp:
       "Angka lebih kecil tampil lebih dulu dalam fase ini, misalnya 1 untuk Perempat Final, 2 untuk Semifinal, dan 3 untuk Final. Setiap babak aktif di fase ini perlu angka yang berbeda. Mengubah angka di sini hanya mengubah urutan tampilan: pertandingan yang sudah dihubungkan oleh Buat Bagan tidak ikut berubah.",
   },

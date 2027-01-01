@@ -1,4 +1,6 @@
+import { useId } from "react";
 import { Button } from "@/components/button/Button";
+import { InstructionBox } from "@/components/instructionBox/InstructionBox";
 import FormValidator from "@/components/form/FormValidator";
 import { Input } from "@/components/input/Input";
 import { InputNumber } from "@/components/input/InputNumber";
@@ -23,6 +25,7 @@ export const RoundForm = (props: RoundFormProps) => {
 
   const t = useMessages(rounds);
 
+  const orderHelpId = useId();
   const form = useForm({
     defaultValues: {
       name: initialValues?.name ?? "",
@@ -64,6 +67,10 @@ export const RoundForm = (props: RoundFormProps) => {
         )}
       />
 
+      <InstructionBox
+        id={orderHelpId}
+        sections={[{ title: t.form.orderHelpTitle, body: t.form.orderHelp }]}
+      />
       <form.Field
         name="sequence"
         children={(field) => (
@@ -74,8 +81,7 @@ export const RoundForm = (props: RoundFormProps) => {
             label={t.form.order}
             placeholder={t.form.orderPlaceholder}
             direction="row"
-            message={t.form.orderHelp}
-            inputAttributes={{ "aria-describedby": `${field.name}-message` }}
+            inputAttributes={{ "aria-describedby": orderHelpId }}
           />
         )}
       />
