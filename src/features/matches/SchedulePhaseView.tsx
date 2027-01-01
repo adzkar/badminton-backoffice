@@ -199,9 +199,10 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
       />
       {(phase.phase_type === "knockout" || phase.phase_type === "playoff") && (
         <GenerateBracketModal
+          key={`${tournamentId}:${phase.id}`}
           isOpen={isGenerateModalOpen}
           onClose={() => setIsGenerateModalOpen(false)}
-          phaseId={phase.id}
+          tournamentId={tournamentId}
           onGenerate={handleGenerateBracket}
           isGenerating={generateBracket.isPending}
         />

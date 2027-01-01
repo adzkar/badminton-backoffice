@@ -37,6 +37,20 @@ const en = {
     runnerUpSlotsHelp:
       "Entering 2 sends the two highest-ranked runners-up across all groups directly to knockout. Entering 0 sends none directly. The remaining runners-up enter the playoff if one is configured, or are eliminated otherwise.",
     thirdPlace: "Include 3rd place match",
+    roundNameForSize: (pairs: number) =>
+      ({ 2: "Final", 4: "Semifinal", 8: "Quarterfinal" })[pairs as 2 | 4 | 8] ??
+      `Round of ${pairs}`,
+    recommendation: {
+      apply: "Use recommendation",
+      summary: (winners: number, runnersUp: number, size: number) =>
+        `Recommended: ${winners} group ${winners === 1 ? "winner" : "winners"} + ${runnersUp} ${runnersUp === 1 ? "runner-up" : "runners-up"} = ${size} pairs.`,
+      noGroups: (pairCount?: number): string =>
+        pairCount === 16
+          ? "Create groups first to get a recommendation. For 16 pairs, try 4 groups of 4."
+          : "Create groups first to get a bracket recommendation.",
+      loadFailed: "Could not load groups for a recommendation. You can enter rounds manually.",
+      loading: "Checking active groups for a recommendation…",
+    },
   },
   assignPairs: {
     action: "Assign pairs",
@@ -90,6 +104,20 @@ const id: typeof en = {
     runnerUpSlotsHelp:
       "Isi 2 untuk meloloskan dua runner-up dengan peringkat tertinggi dari semua grup langsung ke babak gugur. Isi 0 jika tidak ada yang langsung lolos. Runner-up lainnya masuk play-off jika ada, atau tersingkir jika tidak ada.",
     thirdPlace: "Sertakan perebutan juara 3",
+    roundNameForSize: (pairs) =>
+      ({ 2: "Final", 4: "Semifinal", 8: "Perempat Final" })[pairs as 2 | 4 | 8] ??
+      `Babak ${pairs} Besar`,
+    recommendation: {
+      apply: "Pakai rekomendasi",
+      summary: (winners, runnersUp, size) =>
+        `Rekomendasi: ${winners} juara grup + ${runnersUp} runner-up = ${size} pasangan.`,
+      noGroups: (pairCount) =>
+        pairCount === 16
+          ? "Buat grup dulu untuk mendapatkan rekomendasi. Untuk 16 pasangan, coba buat 4 grup berisi 4 pasangan."
+          : "Buat grup dulu untuk mendapatkan rekomendasi bagan.",
+      loadFailed: "Grup gagal dimuat. Kamu bisa mengisi babak secara manual.",
+      loading: "Memeriksa grup aktif untuk rekomendasi…",
+    },
   },
   assignPairs: {
     action: "Tentukan pasangan",
