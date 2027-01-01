@@ -61,6 +61,7 @@ const confirmCopy = (
   match: MatchListItem | undefined,
   assignPairs: typeof matchMessages.en.assignPairs,
   t: typeof matchActions.en,
+  tbd: string,
 ): ConfirmCopy => {
   switch (kind) {
     case "reset": {
@@ -92,7 +93,7 @@ const confirmCopy = (
     case "unseedB": {
       const slot = kind === "unseedA" ? "A" : "B";
       const pair = kind === "unseedA" ? match?.pair_a : match?.pair_b;
-      const pairLabel = pair ? formatPairLabel(pair) : assignPairs.pairFallback;
+      const pairLabel = pair ? formatPairLabel(pair, tbd, tbd) : assignPairs.pairFallback;
       return {
         title: assignPairs.remove(slot),
         body: assignPairs.removeBody(slot, pairLabel),
@@ -200,8 +201,8 @@ export const useMatchActions = ({
       severity: "warning",
       duration: null,
       message: copyText.prizeReview.message(
-        formatPairLabel(match.pair_a),
-        formatPairLabel(match.pair_b),
+        formatPairLabel(match.pair_a, t.tbd, t.tbd),
+        formatPairLabel(match.pair_b, t.tbd, t.tbd),
       ),
       action: {
         label: copyText.prizeReview.action,
@@ -227,7 +228,7 @@ export const useMatchActions = ({
 
   const confirmMatch = confirm ? matches.find((m) => m.id === confirm.matchId) : undefined;
   const copy = confirm
-    ? confirmCopy(confirm.kind, confirmMatch, t.assignPairs, copyText)
+    ? confirmCopy(confirm.kind, confirmMatch, t.assignPairs, copyText, t.tbd)
     : undefined;
   const confirmMutation = confirm ? confirmMutations[confirm.kind] : undefined;
 

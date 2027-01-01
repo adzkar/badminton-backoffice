@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import classNames from "classnames";
 import { useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { EVENT_DAY_REFETCH_MS } from "@/constants/eventDay";
+import { INTL_LOCALE, useLocale, useMessages } from "@/i18n/locale";
+import { common } from "@/i18n/messages/common";
 
 interface LastUpdatedProps {
   /** Exact keys of the queries the screen shows; the oldest successful fetch wins. */
@@ -13,16 +15,15 @@ interface LastUpdatedProps {
 
 const TICK_MS = 15_000;
 
-const formatRelative = (ageMs: number): string => {
+const formatRelative = (ageMs: number, t: typeof common.en.lastUpdated): string => {
   const minutes = Math.floor(ageMs / 60_000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes} minute${minutes === 1 ? "" : "s"} ago`;
-  const hours = Math.floor(minutes / 60);
-  return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  if (minutes < 1) return t.justNow;
+  if (minutes < 60) return t.minutesAgo(minutes);
+  return t.hoursAgo(Math.floor(minutes / 60));
 };
 
-const formatClock = (time: number): string =>
-  new Date(time).toLocaleTimeString("en-GB", { hour12: false });
+const formatClock = (time: number, dateLocale: string): string =>
+  new Date(time).toLocaleTimeString(dateLocale, { hour12: false });
 
 /**
  * Quiet "Last updated: 2 minutes ago" status line for event-day screens (D-09), so
@@ -54,6 +55,8 @@ const formatClock = (time: number): string =>
 export const LastUpdated = (props: LastUpdatedProps) => {
   const { queryKeys, intervalMs = EVENT_DAY_REFETCH_MS, className } = props;
   const queryCache = useQueryClient().getQueryCache();
+  const { locale } = useLocale();
+  const t = useMessages(common).lastUpdated;
 
   // Primitive snapshot ("oldest|hasError") so unrelated cache events do not re-render.
   const keysHash = JSON.stringify(queryKeys);
@@ -96,10 +99,10 @@ export const LastUpdated = (props: LastUpdatedProps) => {
     >
       {updatedAt > 0 && (
         <>
-          <div>Last updated: {formatRelative(ageMs)}</div>
+          <div>{t.label(formatRelative(ageMs, t))}</div>
           <div>
-            at {formatClock(updatedAt)}
-            {isRetrying && " · Connection lost, retrying"}
+            {t.at(formatClock(updatedAt, INTL_LOCALE[locale]))}
+            {isRetrying && ` · ${t.retrying}`}
           </div>
         </>
       )}

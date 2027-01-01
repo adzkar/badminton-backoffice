@@ -8,6 +8,7 @@ import type { MatchListItem, CorrectScoreRequest } from "@/types/matches";
 import { formatPairLabel } from "@/utils/pair";
 import { useMessages } from "@/i18n/locale";
 import { matchActions } from "@/i18n/messages/matchActions";
+import { matches as matchMessages } from "@/i18n/messages/matches";
 
 export interface CorrectScoreModalProps {
   match: MatchListItem;
@@ -21,6 +22,7 @@ export interface CorrectScoreModalProps {
 export const CorrectScoreModal = (props: CorrectScoreModalProps) => {
   const { match, isOpen, onClose, onSubmit, isLoading = false } = props;
   const t = useMessages(matchActions);
+  const { tbd } = useMessages(matchMessages);
 
   const form = useForm({
     defaultValues: {
@@ -35,14 +37,14 @@ export const CorrectScoreModal = (props: CorrectScoreModalProps) => {
   });
 
   const winnerOptions: SelectOption<string>[] = [match.pair_a, match.pair_b].flatMap((pair) =>
-    pair ? [{ label: formatPairLabel(pair), value: pair.id }] : [],
+    pair ? [{ label: formatPairLabel(pair, tbd, tbd), value: pair.id }] : [],
   );
 
   return (
     <Dialog isOpen={isOpen} onClose={onClose} title={t.correct.title}>
       <div className="mb-4">
         <div className="text-sm text-secondary mb-2">
-          {formatPairLabel(match.pair_a)} vs {formatPairLabel(match.pair_b)}
+          {formatPairLabel(match.pair_a, tbd, tbd)} vs {formatPairLabel(match.pair_b, tbd, tbd)}
         </div>
         <div className="text-xs text-muted">
           {t.correct.currentScore(match.winner_score || 0, match.loser_score || 0)}
