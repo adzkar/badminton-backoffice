@@ -12,6 +12,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { useCourtsInfinite } from "@/services/courts";
 import type { RestMatch } from "./matchRest";
 import { ShortRestWarning } from "./ShortRestWarning";
+import { matchForms } from "@/i18n/messages/matchForms";
 
 interface UpdateMatchFormProps {
   initialValues?: Partial<UpdateMatchRequest>;
@@ -38,6 +39,7 @@ export const UpdateMatchForm = (props: UpdateMatchFormProps) => {
   } = useCourtsInfinite({ tournamentId, search: debouncedCourtSearch });
 
   const t = useMessages(matches);
+  const copy = useMessages(matchForms);
 
   const form = useForm({
     defaultValues: {
@@ -78,8 +80,8 @@ export const UpdateMatchForm = (props: UpdateMatchFormProps) => {
             value={field.state.value}
             onChange={(value) => field.handleChange(value)}
             options={courtOptions}
-            label="Court"
-            placeholder="Select court (optional)"
+            label={copy.court}
+            placeholder={copy.courtPlaceholder}
             direction="row"
             isSearchable
             onSearch={setCourtSearch}
@@ -114,8 +116,8 @@ export const UpdateMatchForm = (props: UpdateMatchFormProps) => {
             name={field.name}
             value={field.state.value ? new Date(field.state.value) : null}
             onChange={(value) => field.handleChange(value ? value.toISOString() : "")}
-            label="Scheduled At"
-            placeholder="Select date"
+            label={copy.scheduledAt}
+            placeholder={copy.datePlaceholder}
             direction="row"
           />
         )}
@@ -138,8 +140,8 @@ export const UpdateMatchForm = (props: UpdateMatchFormProps) => {
             name={field.name}
             value={field.state.value}
             onChange={(value) => field.handleChange(value ?? 0)}
-            label="Shuttles Used"
-            placeholder="Shuttles used"
+            label={copy.shuttlesUsed}
+            placeholder={copy.shuttlesPlaceholder}
             direction="row"
           />
         )}
@@ -147,7 +149,7 @@ export const UpdateMatchForm = (props: UpdateMatchFormProps) => {
 
       <div className="flex gap-2 justify-end">
         <Button variant="outlined" onClick={onCancel} isLoading={isSubmitting}>
-          Cancel
+          {t.cancel}
         </Button>
         <form.Subscribe
           selector={(state) => [state.canSubmit, state.isSubmitting]}
@@ -157,7 +159,7 @@ export const UpdateMatchForm = (props: UpdateMatchFormProps) => {
               disabled={!canSubmit}
               isLoading={(isSubmittingState as boolean) || isSubmitting}
             >
-              Save
+              {copy.save}
             </Button>
           )}
         />

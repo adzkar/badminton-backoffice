@@ -4,6 +4,8 @@ import { useGetMatch, useUpdateMatch } from "@/services/matches";
 import { UpdateMatchForm } from "./UpdateMatchForm";
 import type { UpdateMatchRequest } from "@/types/matches";
 import { useAlert } from "@/hooks/useAlert";
+import { useMessages } from "@/i18n/locale";
+import { matchForms } from "@/i18n/messages/matchForms";
 
 interface UpdateMatchProps {
   isOpen: boolean;
@@ -15,6 +17,7 @@ interface UpdateMatchProps {
 export const UpdateMatch = (props: UpdateMatchProps) => {
   const { isOpen, onClose, id, tournamentId } = props;
   const alert = useAlert();
+  const t = useMessages(matchForms);
   const queryClient = useQueryClient();
 
   const { data: matchData, isLoading: matchLoading } = useGetMatch(tournamentId, id);
@@ -31,7 +34,7 @@ export const UpdateMatch = (props: UpdateMatchProps) => {
           queryClient.invalidateQueries({
             queryKey: ["tournaments", tournamentId, "matches", "list"],
           });
-          alert({ severity: "success", message: "Match updated successfully" });
+          alert({ severity: "success", message: t.updated });
           onClose();
         },
       },
@@ -48,7 +51,7 @@ export const UpdateMatch = (props: UpdateMatchProps) => {
     : undefined;
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Update Match" className="min-w-150">
+    <Dialog isOpen={isOpen} onClose={onClose} title={t.updateTitle} className="min-w-150">
       <div className="py-4">
         {!matchLoading && match && (
           <UpdateMatchForm

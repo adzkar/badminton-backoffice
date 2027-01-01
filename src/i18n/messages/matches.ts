@@ -5,6 +5,7 @@
  */
 const en = {
   cancel: "Cancel",
+  tbd: "TBD",
   targetScore: "Target score",
   targetScoreHelp: "The score a pair must reach to win, for example 21.",
   bracket: {
@@ -43,6 +44,7 @@ const en = {
 
 const id: typeof en = {
   cancel: "Batal",
+  tbd: "Belum ditentukan",
   targetScore: "Target poin",
   targetScoreHelp: "Skor yang harus dicapai pasangan untuk menang, misalnya 21.",
   bracket: {

@@ -6,6 +6,9 @@ import type { MatchListItem } from "@/types/matches";
 import { intlFormatDateWithTime } from "@/utils/date";
 import { formatPairLabel } from "@/utils/pair";
 import { findShortRests, REST_MATCHES_QUERY, type RestMatch } from "./matchRest";
+import { INTL_LOCALE, useLocale, useMessages } from "@/i18n/locale";
+import { matchForms } from "@/i18n/messages/matchForms";
+import { matches } from "@/i18n/messages/matches";
 
 type AdjacentMatch = RestMatch & Partial<Pick<MatchListItem, "court">>;
 
@@ -15,13 +18,15 @@ interface ShortRestWarningProps {
   match: RestMatch;
 }
 
-const describeMatch = (match: AdjacentMatch) => {
+const describeMatch = (match: AdjacentMatch, dateLocale: string, tbd: string) => {
   const startsAt = match.started_at ?? match.scheduled_at;
   const details = [
-    startsAt && intlFormatDateWithTime(new Date(startsAt), "en"),
+    startsAt && intlFormatDateWithTime(new Date(startsAt), dateLocale),
     match.court?.name,
   ].filter(Boolean);
-  return `${formatPairLabel(match.pair_a)} vs ${formatPairLabel(match.pair_b)} (${details.join(", ")})`;
+  const pairA = formatPairLabel(match.pair_a, tbd, tbd);
+  const pairB = formatPairLabel(match.pair_b, tbd, tbd);
+  return `${pairA} vs ${pairB} (${details.join(", ")})`;
 };
 
 /**
@@ -39,6 +44,9 @@ const describeMatch = (match: AdjacentMatch) => {
  * <ShortRestWarning tournamentId={tournamentId} match={{ ...match, scheduled_at: proposed }} />
  */
 export const ShortRestWarning = ({ tournamentId, match }: ShortRestWarningProps) => {
+  const { locale } = useLocale();
+  const t = useMessages(matchForms).shortRest;
+  const tbd = useMessages(matches).tbd;
   const matchesQuery = useGetMatches(tournamentId, REST_MATCHES_QUERY);
   const savedMatches = matchesQuery.data?.data.items;
 
@@ -53,37 +61,31 @@ export const ShortRestWarning = ({ tournamentId, match }: ShortRestWarningProps)
     <div className="flex flex-col gap-3">
       {matchesQuery.isError && (
         <LoadError
-          message={
-            savedMatches
-              ? "Could not refresh rest times, so they may be out of date. You can still save."
-              : "Could not check rest times. You can still save."
-          }
+          message={savedMatches ? t.refreshFailed : t.checkFailed}
           isRetrying={matchesQuery.isFetching}
           onRetry={() => void matchesQuery.refetch()}
         />
       )}
       <div role="status" className="text-sm">
-        {matchesQuery.isLoading && <p className="text-secondary">Checking rest times...</p>}
+        {matchesQuery.isLoading && <p className="text-secondary">{t.checking}</p>}
         {savedMatches && shortRests.length > 0 && (
           <div className="flex flex-col gap-2 rounded-lg border border-default bg-secondary px-4 py-3">
             <Chip color="warning" size="sm" className="self-start">
-              Short rest
+              {t.label}
             </Chip>
             <ul className="space-y-1">
               {shortRests.map(({ player, previous, next, restMinutes, isEstimated }) => {
                 const isBefore = next.id === match.id;
                 return (
                   <li key={`${player.id}-${previous.id}-${next.id}`} className="wrap-anywhere">
-                    <span className="font-semibold">{player.name}</span>: {restMinutes} min rest
-                    {isEstimated && " (estimated)"} {isBefore ? "after" : "before"}{" "}
-                    {describeMatch(isBefore ? previous : next)}
+                    <span className="font-semibold">{player.name}</span>:{" "}
+                    {t.rest(restMinutes, isEstimated, isBefore)}{" "}
+                    {describeMatch(isBefore ? previous : next, INTL_LOCALE[locale], tbd)}
                   </li>
                 );
               })}
             </ul>
-            <p className="text-xs text-secondary">
-              Recommended rest is {RECOMMENDED_REST_MINUTES} minutes. You can still save.
-            </p>
+            <p className="text-xs text-secondary">{t.recommended(RECOMMENDED_REST_MINUTES)}</p>
           </div>
         )}
       </div>

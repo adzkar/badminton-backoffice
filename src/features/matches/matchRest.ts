@@ -10,6 +10,12 @@ export type RestMatch = Pick<
   "id" | "pair_a" | "pair_b" | "scheduled_at" | "started_at" | "completed_at" | "status"
 >;
 
+/** Localized card text for one side of a short gap. */
+export interface ShortRestText {
+  cardBefore: (name: string, minutes: number, isEstimated: boolean) => string;
+  cardAfter: (name: string, minutes: number, isEstimated: boolean) => string;
+}
+
 export interface ShortRest<T extends RestMatch = RestMatch> {
   player: { id: string; name: string };
   previous: T;
@@ -123,7 +129,11 @@ export function findShortRests<T extends RestMatch>(matches: T[], now: number): 
  * unchanged label keeps the memoized `ScheduleMatchCard` from re-rendering on each poll.
  * Finished matches get no label: nothing about them can be rescheduled.
  */
-export function getShortRestLabels(matches: RestMatch[], now: number): Map<string, string> {
+export function getShortRestLabels(
+  matches: RestMatch[],
+  now: number,
+  text: ShortRestText,
+): Map<string, string> {
   const labels = new Map<string, string>();
   const add = (match: RestMatch, text: string) => {
     if (isFinished(match)) return;
@@ -131,9 +141,9 @@ export function getShortRestLabels(matches: RestMatch[], now: number): Map<strin
     labels.set(match.id, current ? `${current}; ${text}` : text);
   };
   for (const rest of findShortRests(matches, now)) {
-    const suffix = rest.isEstimated ? " (estimated)" : "";
-    add(rest.next, `${rest.player.name}: ${rest.restMinutes} min before${suffix}`);
-    add(rest.previous, `${rest.player.name}: ${rest.restMinutes} min after${suffix}`);
+    const { player, restMinutes, isEstimated } = rest;
+    add(rest.next, text.cardBefore(player.name, restMinutes, isEstimated));
+    add(rest.previous, text.cardAfter(player.name, restMinutes, isEstimated));
   }
   return labels;
 }

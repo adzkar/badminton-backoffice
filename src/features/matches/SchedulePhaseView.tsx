@@ -15,6 +15,8 @@ import { ScheduleGroupView } from "./ScheduleGroupView";
 import { getShortRestLabels, REST_MATCHES_QUERY } from "./matchRest";
 import type { Phase } from "@/types/phases";
 import type { GenerateBracketRound } from "@/types/matches";
+import { useMessages } from "@/i18n/locale";
+import { matchForms } from "@/i18n/messages/matchForms";
 
 type GroupSubTab = "court" | "group";
 type KnockoutSubTab = "court" | "bracket";
@@ -49,9 +51,10 @@ export const SchedulePhaseView = (props: SchedulePhaseViewProps) => {
   const restQuery = useGetMatches(tournamentId, REST_MATCHES_QUERY, { live: true });
   const restMatches = restQuery.data?.data.items;
   const restCheckedAt = restQuery.dataUpdatedAt;
+  const restText = useMessages(matchForms).shortRest;
   const shortRestLabels = useMemo(
-    () => (restMatches ? getShortRestLabels(restMatches, restCheckedAt) : undefined),
-    [restMatches, restCheckedAt],
+    () => (restMatches ? getShortRestLabels(restMatches, restCheckedAt, restText) : undefined),
+    [restMatches, restCheckedAt, restText],
   );
 
   const handleGenerateBracket = async (
