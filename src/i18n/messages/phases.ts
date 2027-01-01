@@ -26,6 +26,7 @@ const en = {
     typePlaceholder: "Select phase type",
     order: "Phase order",
     orderPlaceholder: "Phase order",
+    orderHelpTitle: "Phase order",
     orderHelp:
       "Lower numbers appear first. For a new phase, the form suggests the next number after the last phase. You can change it. Use a different number for each active phase. Gaps are allowed, such as 1 and 3.",
     orderInvalid: "Enter a whole number from 1 to 32767",
@@ -80,6 +81,7 @@ const id: typeof en = {
     typePlaceholder: "Pilih jenis fase",
     order: "Tahap ke-",
     orderPlaceholder: "Tahap ke-",
+    orderHelpTitle: "Urutan fase",
     orderHelp:
       "Fase dengan angka lebih kecil tampil lebih dulu. Untuk fase baru, sistem menyarankan angka berikutnya setelah fase terakhir. Anda bisa mengubahnya. Gunakan angka berbeda untuk setiap fase aktif. Boleh melompati angka, misalnya 1 dan 3.",
     orderInvalid: "Masukkan bilangan bulat dari 1 sampai 32767",

@@ -1,15 +1,13 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Icon } from "@iconify/react";
 import { Button } from "@/components/button/Button";
 import { Dialog } from "@/components/dialog/Dialog";
 import { Input } from "@/components/input/Input";
 import { InputNumber } from "@/components/input/InputNumber";
-import { Caption } from "@/components/text/Caption";
+import { InstructionBox } from "@/components/instructionBox/InstructionBox";
 import type { GenerateBracketRound } from "@/types/matches";
 import { useMessages } from "@/i18n/locale";
 import { matches } from "@/i18n/messages/matches";
-
-const HELP_ID = "generate-bracket-help";
 
 interface GenerateBracketModalProps {
   isOpen: boolean;
@@ -26,6 +24,9 @@ interface GenerateBracketModalProps {
 
 export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
   const { isOpen, onClose, onGenerate, isGenerating = false } = props;
+
+  const helpId = useId();
+  const runnerUpHelpId = useId();
 
   const [rounds, setRounds] = useState<GenerateBracketRound[]>([
     { name: "Round of 32", sequence: 1, match_count: 16, points_to_win: 30 },
@@ -69,11 +70,16 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
   const t = messages.bracket;
   const rowField = (field: string, row: number) => ({
     "aria-label": t.rowField(field, row),
-    "aria-describedby": HELP_ID,
+    "aria-describedby": helpId,
   });
 
   return (
-    <Dialog isOpen={isOpen} onClose={isGenerating ? undefined : onClose} title={t.title}>
+    <Dialog
+      isOpen={isOpen}
+      onClose={isGenerating ? undefined : onClose}
+      title={t.title}
+      className="w-[48rem]"
+    >
       <fieldset disabled={isGenerating} className="flex flex-col gap-6 py-4 min-w-0">
         {/* Rounds configuration */}
         <div className="space-y-3">
@@ -90,13 +96,7 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
             </Button>
           </div>
 
-          <div id={HELP_ID} className="space-y-2">
-            {t.help.map((paragraph) => (
-              <Caption key={paragraph} className="text-secondary">
-                {paragraph}
-              </Caption>
-            ))}
-          </div>
+          <InstructionBox id={helpId} sections={t.help} />
 
           {/* Column headers (each field also has its own accessible name) */}
           <div aria-hidden className="flex items-center gap-2 px-3 max-sm:hidden">
@@ -174,8 +174,7 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
             label={t.runnerUpSlots}
             value={secondPlaceSlots}
             onChange={(value) => setSecondPlaceSlots(value ?? 0)}
-            message={t.runnerUpSlotsHelp}
-            inputAttributes={{ "aria-describedby": "second-place-slots-message" }}
+            inputAttributes={{ "aria-describedby": runnerUpHelpId }}
           />
           <div className="flex items-center gap-2">
             <input
@@ -190,6 +189,11 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
             </label>
           </div>
         </div>
+
+        <InstructionBox
+          id={runnerUpHelpId}
+          sections={[{ title: t.runnerUpHelpTitle, body: t.runnerUpSlotsHelp }]}
+        />
 
         {/* Actions */}
         <div className="flex justify-end gap-2 pt-4 border-t border-default">

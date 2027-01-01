@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Button } from "@/components/button/Button";
+import { InstructionBox } from "@/components/instructionBox/InstructionBox";
 import FormValidator from "@/components/form/FormValidator";
 import { Input } from "@/components/input/Input";
 import { Select } from "@/components/input/Select";
@@ -41,6 +42,7 @@ export const PhaseForm = (props: PhaseFormProps) => {
     label: t.types[value],
   }));
 
+  const orderHelpId = useId();
   const form = useForm({
     defaultValues: {
       name: initialValues?.name ?? "",
@@ -107,6 +109,15 @@ export const PhaseForm = (props: PhaseFormProps) => {
         )}
       />
 
+      <InstructionBox
+        id={orderHelpId}
+        sections={[
+          {
+            title: t.form.orderHelpTitle,
+            body: orderNotice ? `${t.form.orderHelp} ${orderNotice}` : t.form.orderHelp,
+          },
+        ]}
+      />
       <form.Field
         name="sequence"
         validators={{
@@ -114,7 +125,6 @@ export const PhaseForm = (props: PhaseFormProps) => {
         }}
         children={(field) => {
           const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
-          const hint = orderNotice ? `${t.form.orderHelp} ${orderNotice}` : t.form.orderHelp;
 
           return (
             <Input
@@ -129,11 +139,10 @@ export const PhaseForm = (props: PhaseFormProps) => {
               label={t.form.order}
               placeholder={t.form.orderPlaceholder}
               direction="row"
-              message={hint}
               error={isInvalid ? t.form.orderInvalid : ""}
               inputAttributes={{
                 "aria-invalid": isInvalid,
-                "aria-describedby": `${field.name}-message${isInvalid ? ` ${field.name}-error` : ""}`,
+                "aria-describedby": `${orderHelpId}${isInvalid ? ` ${field.name}-error` : ""}`,
               }}
             />
           );
