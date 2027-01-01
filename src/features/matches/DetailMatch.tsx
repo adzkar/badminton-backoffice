@@ -5,6 +5,8 @@ import { Button } from "@/components/button/Button";
 import { useGetMatch } from "@/services/matches";
 import { intlFormatDateWithTime } from "@/utils/date";
 import { MATCH_STATUS_CONFIG } from "./type";
+import { useMessages } from "@/i18n/locale";
+import { matchActions } from "@/i18n/messages/matchActions";
 
 interface DetailMatchProps {
   isOpen: boolean;
@@ -18,6 +20,7 @@ export const DetailMatch = (props: DetailMatchProps) => {
 
   const { data: matchData, isLoading } = useGetMatch(tournamentId, id);
   const match = matchData?.data;
+  const statusLabels = useMessages(matchActions).status;
 
   return (
     <Dialog isOpen={isOpen} onClose={onClose} title="Match Detail" className="min-w-150">
@@ -34,7 +37,7 @@ export const DetailMatch = (props: DetailMatchProps) => {
             <div className="flex items-center justify-between">
               <span className="text-secondary">Status</span>
               <Chip color={MATCH_STATUS_CONFIG[match.status]?.color || "neutral"}>
-                {MATCH_STATUS_CONFIG[match.status]?.label || match.status || "Unknown"}
+                {statusLabels[match.status] || match.status || "Unknown"}
               </Chip>
             </div>
 

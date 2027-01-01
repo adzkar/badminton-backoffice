@@ -31,6 +31,7 @@ import type {
   SeedMatchRequest,
   WalkoverMatchRequest,
 } from "@/types/matches";
+import { matchActions } from "@/i18n/messages/matchActions";
 
 type ModalKind = "complete" | "walkover" | "correctScore" | "seed";
 
@@ -59,41 +60,33 @@ const confirmCopy = (
   kind: ConfirmKind,
   match: MatchListItem | undefined,
   assignPairs: typeof matchMessages.en.assignPairs,
+  t: typeof matchActions.en,
 ): ConfirmCopy => {
   switch (kind) {
-    case "reset":
-      if (match?.status === "ongoing") {
-        return {
-          title: "Undo start",
-          body: "The match goes back to pending, as if it had not been started. Start it again when the pairs are ready.",
-          confirmLabel: "Undo start",
-          successMessage: "Match start undone",
-        };
-      }
+    case "reset": {
+      const copy = match?.status === "ongoing" ? t.undoStart : t.reset;
       return {
-        title: "Reset match",
-        body: (
-          <>
-            <p>This clears the result and puts the match back to pending.</p>
-            <p className="mt-2 font-medium text-danger">
-              It does NOT reverse what already followed from the result: winner advancement into
-              later matches, standings, rankings and prize effects stay as they are and must be
-              fixed by hand.
-            </p>
-            {match?.status === "completed" && (
-              <p className="mt-2">To fix a wrong score, use Correct score instead.</p>
-            )}
-          </>
-        ),
-        confirmLabel: "Reset match",
-        successMessage: "Match reset",
+        title: copy.title,
+        body:
+          match?.status === "ongoing" ? (
+            t.undoStart.body
+          ) : (
+            <>
+              <p>{t.reset.body}</p>
+              <p className="mt-2 font-medium text-danger">{t.reset.warning}</p>
+              {match?.status === "completed" && <p className="mt-2">{t.reset.correctInstead}</p>}
+            </>
+          ),
+        confirmLabel: copy.confirm,
+        successMessage: copy.success,
       };
+    }
     case "clearSchedule":
       return {
-        title: "Clear schedule",
-        body: "This removes the court and time from the match. It stays in the draw and can be scheduled again.",
-        confirmLabel: "Clear schedule",
-        successMessage: "Schedule cleared",
+        title: t.clearSchedule.title,
+        body: t.clearSchedule.body,
+        confirmLabel: t.clearSchedule.confirm,
+        successMessage: t.clearSchedule.success,
       };
     case "unseedA":
     case "unseedB": {
@@ -180,6 +173,7 @@ export const useMatchActions = ({
   const alert = useAlert();
   const navigate = useNavigate();
   const t = useMessages(matchMessages);
+  const copyText = useMessages(matchActions);
 
   const { data: playerPairsData } = useGetPlayerPairs(tournamentId, { all: true });
 
@@ -205,8 +199,14 @@ export const useMatchActions = ({
     alert({
       severity: "warning",
       duration: null,
-      message: `Check prize payouts: the corrected score for ${formatPairLabel(match.pair_a)} vs ${formatPairLabel(match.pair_b)} needs a manual prize review.`,
-      action: { label: "Open Prize ranks", onClick: () => navigate({ to: "/prize-ranks" }) },
+      message: copyText.prizeReview.message(
+        formatPairLabel(match.pair_a),
+        formatPairLabel(match.pair_b),
+      ),
+      action: {
+        label: copyText.prizeReview.action,
+        onClick: () => navigate({ to: "/prize-ranks" }),
+      },
     });
 
   const confirmMutations: Record<ConfirmKind, UseMutationResult<unknown, Error, string>> = {
@@ -219,14 +219,16 @@ export const useMatchActions = ({
   const startMatch = (matchId: string) => {
     if (startMutation.isPending) return;
     startMutation.mutate(matchId, {
-      onSuccess: () => succeed("Match started"),
+      onSuccess: () => succeed(copyText.success.started),
     });
   };
 
   const ask = (kind: ConfirmKind) => (matchId: string) => setConfirm({ kind, matchId });
 
   const confirmMatch = confirm ? matches.find((m) => m.id === confirm.matchId) : undefined;
-  const copy = confirm ? confirmCopy(confirm.kind, confirmMatch, t.assignPairs) : undefined;
+  const copy = confirm
+    ? confirmCopy(confirm.kind, confirmMatch, t.assignPairs, copyText)
+    : undefined;
   const confirmMutation = confirm ? confirmMutations[confirm.kind] : undefined;
 
   /** Sends the confirmed request; closes the confirmation only on success. */
@@ -290,7 +292,10 @@ export const useMatchActions = ({
           isOpen
           onClose={close}
           onSubmit={(data: CompleteMatchRequest) =>
-            submitModal((id) => completeMutation.mutateAsync({ id, data }), "Match completed")
+            submitModal(
+              (id) => completeMutation.mutateAsync({ id, data }),
+              copyText.success.completed,
+            )
           }
           isLoading={completeMutation.isPending}
         />
@@ -301,7 +306,10 @@ export const useMatchActions = ({
           isOpen
           onClose={close}
           onSubmit={(data: WalkoverMatchRequest) =>
-            submitModal((id) => walkoverMutation.mutateAsync({ id, data }), "Walkover recorded")
+            submitModal(
+              (id) => walkoverMutation.mutateAsync({ id, data }),
+              copyText.success.walkover,
+            )
           }
           isLoading={walkoverMutation.isPending}
         />
@@ -314,7 +322,7 @@ export const useMatchActions = ({
           onSubmit={async (data: CorrectScoreRequest) => {
             const response = await submitModal(
               (id) => correctScoreMutation.mutateAsync({ id, data }),
-              "Score corrected",
+              copyText.success.corrected,
             );
             if (!response) return;
             if (response.data.manual_prize_review_required) askForPrizeReview(correctScoreMatch);
@@ -336,7 +344,12 @@ export const useMatchActions = ({
         />
       )}
       {confirm && copy && (
-        <Dialog isOpen onClose={() => setConfirm(null)} title={copy.title}>
+        <Dialog
+          isOpen
+          onClose={() => setConfirm(null)}
+          title={copy.title}
+          disableClose={confirmMutation?.isPending}
+        >
           <div className="max-w-md">{copy.body}</div>
           <div className="flex justify-end gap-2 mt-4">
             <Button
@@ -344,7 +357,7 @@ export const useMatchActions = ({
               onClick={() => setConfirm(null)}
               disabled={confirmMutation?.isPending}
             >
-              Cancel
+              {copyText.cancel}
             </Button>
             <Button color="danger" onClick={runConfirmed} isLoading={confirmMutation?.isPending}>
               {copy.confirmLabel}

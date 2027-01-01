@@ -8,6 +8,7 @@ import type { MatchStatus } from "@/types/matches";
 import type { MatchCardActions } from "./useMatchActions";
 import { useMessages } from "@/i18n/locale";
 import { matches } from "@/i18n/messages/matches";
+import { matchActions } from "@/i18n/messages/matchActions";
 
 /** The match fields that decide which actions are valid (fits list items and bracket nodes). */
 export interface MatchActionTarget {
@@ -32,7 +33,7 @@ interface ActionItem {
   danger?: boolean;
 }
 
-type ActionGroup = { label: string; items: ActionItem[] };
+type ActionGroup = { key: string; label?: string; items: ActionItem[] };
 
 /**
  * One labelled primary action plus a labelled "Actions" menu for a match. Used by
@@ -74,6 +75,7 @@ export const MatchActions = (props: MatchActionsProps) => {
     onViewDetail,
   } = props;
   const t = useMessages(matches).assignPairs;
+  const m = useMessages(matchActions).menu;
   const instanceId = useId();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const startingIds = useMutationState({
@@ -99,20 +101,21 @@ export const MatchActions = (props: MatchActionsProps) => {
     handler && when ? { key, label, run: () => handler(match.id), danger } : null;
 
   const seed = action("seed", t.action, onSeedMatch, canSeed);
-  const start = action("start", "Start", onStartMatch, status === "pending" && isSeeded);
-  const enterScore = action("complete", "Enter score", onCompleteMatch, status === "ongoing");
-  const correct = action("correct", "Correct score", onCorrectScore, status === "completed");
+  const start = action("start", m.start, onStartMatch, status === "pending" && isSeeded);
+  const enterScore = action("complete", m.enterScore, onCompleteMatch, status === "ongoing");
+  const correct = action("correct", m.correctScore, onCorrectScore, status === "completed");
   const primary = start ?? enterScore ?? correct ?? seed;
 
   const groups: ActionGroup[] = [
     {
-      label: "Result",
+      key: "result",
+      label: m.result,
       items: [
-        action("walkover", "Walkover", onWalkoverMatch, isOpenForResult && isSeeded),
-        action("undo-start", "Undo start", onResetMatch, status === "ongoing", true),
+        action("walkover", m.walkover, onWalkoverMatch, isOpenForResult && isSeeded),
+        action("undo-start", m.undoStart, onResetMatch, status === "ongoing", true),
         action(
           "reset",
-          "Reset match",
+          m.reset,
           onResetMatch,
           status === "completed" || status === "walkover",
           true,
@@ -120,12 +123,13 @@ export const MatchActions = (props: MatchActionsProps) => {
       ].filter((item): item is ActionItem => !!item),
     },
     {
-      label: "Schedule",
+      key: "schedule",
+      label: m.schedule,
       items: [
-        action("edit", "Edit match", onEditMatch, status === "pending"),
+        action("edit", m.edit, onEditMatch, status === "pending"),
         action(
           "clear-schedule",
-          "Clear schedule",
+          m.clearSchedule,
           onClearScheduleMatch,
           !!(match.scheduled_at || match.court),
           true,
@@ -133,7 +137,8 @@ export const MatchActions = (props: MatchActionsProps) => {
       ].filter((item): item is ActionItem => !!item),
     },
     {
-      label: "Slots",
+      key: "slots",
+      label: m.slots,
       items: [
         primary === seed ? null : seed,
         action("unseed-a", t.remove("A"), onUnseedMatchA, hasPairA, true),
@@ -141,8 +146,8 @@ export const MatchActions = (props: MatchActionsProps) => {
       ].filter((item): item is ActionItem => !!item),
     },
     {
-      label: "",
-      items: [action("detail", "View detail", onViewDetail, true)].filter(
+      key: "detail",
+      items: [action("detail", m.viewDetail, onViewDetail, true)].filter(
         (item): item is ActionItem => !!item,
       ),
     },
@@ -177,22 +182,22 @@ export const MatchActions = (props: MatchActionsProps) => {
           position="bottom-left"
           isOpen={isMenuOpen}
           onOpenChange={setIsMenuOpen}
-          ariaLabel="Match actions"
+          ariaLabel={m.label}
           trigger={
             <Button
               variant="text"
               color="other"
               size="small"
               icon={<Icon icon="ri:more-fill" className="w-4 h-4" />}
-              aria-label="Match actions"
+              aria-label={m.label}
             >
-              Actions
+              {m.trigger}
             </Button>
           }
         >
           <div className="flex flex-col p-1 min-w-40" onClick={stop}>
             {groups.map((group, index) => (
-              <Fragment key={group.label || "detail"}>
+              <Fragment key={group.key}>
                 {index > 0 && <div className="my-1 border-t border-[var(--color-border)]" />}
                 {group.label && (
                   <span className="px-3 pt-1 text-xs text-[var(--color-text-tertiary)]">

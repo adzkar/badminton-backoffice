@@ -18,16 +18,13 @@ export interface PhaseDataSource {
 
 export const MATCH_STATUS_CONFIG: Record<
   MatchStatus,
-  {
-    label: string;
-    color: "info" | "success" | "warning" | "error" | "neutral";
-  }
+  { color: "info" | "success" | "warning" | "error" | "neutral" }
 > = {
-  created: { label: "Created", color: "neutral" },
-  pending: { label: "Pending", color: "info" },
-  ongoing: { label: "Ongoing", color: "warning" },
-  completed: { label: "Completed", color: "success" },
-  walkover: { label: "Walkover", color: "error" },
+  created: { color: "neutral" },
+  pending: { color: "info" },
+  ongoing: { color: "warning" },
+  completed: { color: "success" },
+  walkover: { color: "error" },
 };
 
 export interface BracketMatchData {

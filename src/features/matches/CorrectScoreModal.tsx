@@ -6,6 +6,8 @@ import { Input } from "@/components/input/Input";
 import type { SelectOption } from "@/components/input/types";
 import type { MatchListItem, CorrectScoreRequest } from "@/types/matches";
 import { formatPairLabel } from "@/utils/pair";
+import { useMessages } from "@/i18n/locale";
+import { matchActions } from "@/i18n/messages/matchActions";
 
 export interface CorrectScoreModalProps {
   match: MatchListItem;
@@ -18,6 +20,7 @@ export interface CorrectScoreModalProps {
 
 export const CorrectScoreModal = (props: CorrectScoreModalProps) => {
   const { match, isOpen, onClose, onSubmit, isLoading = false } = props;
+  const t = useMessages(matchActions);
 
   const form = useForm({
     defaultValues: {
@@ -36,13 +39,13 @@ export const CorrectScoreModal = (props: CorrectScoreModalProps) => {
   );
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Correct Score">
+    <Dialog isOpen={isOpen} onClose={onClose} title={t.correct.title}>
       <div className="mb-4">
         <div className="text-sm text-secondary mb-2">
           {formatPairLabel(match.pair_a)} vs {formatPairLabel(match.pair_b)}
         </div>
         <div className="text-xs text-muted">
-          Current score: {match.winner_score || 0} - {match.loser_score || 0}
+          {t.correct.currentScore(match.winner_score || 0, match.loser_score || 0)}
         </div>
       </div>
 
@@ -56,12 +59,12 @@ export const CorrectScoreModal = (props: CorrectScoreModalProps) => {
         <form.Field
           name="winner_id"
           validators={{
-            onChange: ({ value }) => (!value ? "Winner is required" : undefined),
+            onChange: ({ value }) => (!value ? t.form.winnerRequired : undefined),
           }}
         >
           {(field) => (
             <Select
-              label="Winner"
+              label={t.form.winner}
               name="winner"
               value={field.state.value}
               options={winnerOptions}
@@ -75,13 +78,12 @@ export const CorrectScoreModal = (props: CorrectScoreModalProps) => {
         <form.Field
           name="winner_score"
           validators={{
-            onChange: ({ value }) =>
-              value <= 0 ? "Winner score must be greater than 0" : undefined,
+            onChange: ({ value }) => (value <= 0 ? t.form.winnerScoreInvalid : undefined),
           }}
         >
           {(field) => (
             <Input
-              label="Winner Score"
+              label={t.form.winnerScore}
               name="winner_score"
               type="number"
               inputMode="numeric"
@@ -97,12 +99,12 @@ export const CorrectScoreModal = (props: CorrectScoreModalProps) => {
         <form.Field
           name="loser_score"
           validators={{
-            onChange: ({ value }) => (value < 0 ? "Loser score cannot be negative" : undefined),
+            onChange: ({ value }) => (value < 0 ? t.form.loserScoreInvalid : undefined),
           }}
         >
           {(field) => (
             <Input
-              label="Loser Score"
+              label={t.form.loserScore}
               name="loser_score"
               type="number"
               inputMode="numeric"
@@ -118,7 +120,7 @@ export const CorrectScoreModal = (props: CorrectScoreModalProps) => {
         <form.Field name="shuttles_used">
           {(field) => (
             <Input
-              label="Shuttles Used"
+              label={t.form.shuttlesUsed}
               name="shuttles_used"
               type="number"
               inputMode="numeric"
@@ -139,7 +141,7 @@ export const CorrectScoreModal = (props: CorrectScoreModalProps) => {
             disabled={isLoading}
             className="flex-1 max-md:flex-auto"
           >
-            Cancel
+            {t.cancel}
           </Button>
           <Button
             type="submit"
@@ -147,7 +149,7 @@ export const CorrectScoreModal = (props: CorrectScoreModalProps) => {
             isLoading={isLoading}
             className="flex-1 max-md:flex-auto"
           >
-            Update Score
+            {t.correct.submit}
           </Button>
         </div>
       </form>
