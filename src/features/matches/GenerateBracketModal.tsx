@@ -90,9 +90,13 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
             </Button>
           </div>
 
-          <Caption id={HELP_ID} className="text-secondary">
-            {t.help}
-          </Caption>
+          <div id={HELP_ID} className="space-y-2">
+            {t.help.map((paragraph) => (
+              <Caption key={paragraph} className="text-secondary">
+                {paragraph}
+              </Caption>
+            ))}
+          </div>
 
           {/* Column headers (each field also has its own accessible name) */}
           <div aria-hidden className="flex items-center gap-2 px-3 max-sm:hidden">
@@ -130,8 +134,12 @@ export const GenerateBracketModal = (props: GenerateBracketModalProps) => {
                       inputAttributes={{ "aria-label": t.rowField(t.roundName, row) }}
                     />
                   </div>
+                  {/* The match count label has the longest word, so it gets more of a phone row. */}
                   {numberFields.map(({ key, label, fallback }) => (
-                    <div key={key} className="min-w-0 flex-1 sm:w-24 sm:flex-none">
+                    <div
+                      key={key}
+                      className={`min-w-0 sm:w-24 sm:flex-none ${key === "match_count" ? "max-sm:flex-[1.5]" : "max-sm:flex-1"}`}
+                    >
                       <span aria-hidden className="block text-xs text-secondary mb-1 sm:hidden">
                         {label}
                       </span>

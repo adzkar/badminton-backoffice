@@ -38,7 +38,6 @@ export const KnockoutListView = (props: KnockoutListViewProps) => {
         onViewDetail={(id) => onMatchClick?.(id)}
         {...cardActions}
         onEditMatch={(id) => onEditMatch?.(id)}
-        emptyText="No matches found."
       />
 
       {modals}

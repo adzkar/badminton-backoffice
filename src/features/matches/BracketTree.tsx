@@ -9,8 +9,10 @@ import { MatchActions } from "./MatchActions";
 import { ShortRestLabel } from "./ShortRestLabel";
 import type { MatchCardActions } from "./useMatchActions";
 import { useIsSmallerThanDesktop } from "@/hooks/useScreenSize";
-import { useMessages } from "@/i18n/locale";
+import { INTL_LOCALE, useLocale, useMessages } from "@/i18n/locale";
 import { matchActions } from "@/i18n/messages/matchActions";
+import { matchesPage } from "@/i18n/messages/matchesPage";
+import { matches } from "@/i18n/messages/matches";
 
 interface BracketTreeProps {
   rounds: BracketRoundData[];
@@ -32,8 +34,6 @@ interface BracketTreeProps {
 // Each match in the first round occupies this many atomic rows.
 // Must be even so the connector mid-point lands on a row boundary.
 const UNIT_ROWS = 2;
-
-const matchCountLabel = (count: number) => `${count} match${count !== 1 ? "es" : ""}`;
 
 /**
  * Knockout bracket of a phase. At `lg` and up it is a tree (one column per round with connectors);
@@ -62,9 +62,10 @@ export const BracketTree = (props: BracketTreeProps) => {
     shortRestLabels,
   } = props;
   const isStacked = useIsSmallerThanDesktop();
+  const t = useMessages(matchesPage).bracket;
 
   if (rounds.length === 0) {
-    return <div className="text-center py-8 text-secondary">No bracket data available.</div>;
+    return <div className="text-center py-8 text-secondary">{t.noData}</div>;
   }
 
   const sortedRounds = [...rounds].sort((a, b) => a.sequence - b.sequence);
@@ -101,7 +102,7 @@ export const BracketTree = (props: BracketTreeProps) => {
                   {round.name}
                 </span>
               </h3>
-              <div className="mt-1 text-xs text-muted">{matchCountLabel(round.matches.length)}</div>
+              <div className="mt-1 text-xs text-muted">{t.matchCount(round.matches.length)}</div>
             </div>
             <ul className="space-y-3">
               {round.matches.map((match) => (
@@ -128,7 +129,7 @@ export const BracketTree = (props: BracketTreeProps) => {
                 >
                   {round.name}
                   <div className="mt-1 text-xs text-muted font-normal normal-case tracking-normal">
-                    {matchCountLabel(round.matches.length)}
+                    {t.matchCount(round.matches.length)}
                   </div>
                 </th>
                 {/* Connector column header — empty */}
@@ -266,6 +267,9 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
   const status = match.status ?? "pending";
   const statusConfig = MATCH_STATUS_CONFIG[status];
   const statusLabels = useMessages(matchActions).status;
+  const { locale } = useLocale();
+  const t = useMessages(matchesPage).bracket;
+  const { tbd } = useMessages(matches);
 
   return (
     <div className="relative">
@@ -280,7 +284,7 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
         {/* Match Header with Status */}
         <div className="flex items-center justify-between px-3 py-2 bg-tertiary border-b border-default">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-secondary">Match</span>
+            <span className="text-xs font-medium text-secondary">{t.match}</span>
             <span className="text-xs text-muted font-mono">#{match.id.slice(-4)}</span>
           </div>
           <Chip color={statusConfig.color} size="sm">
@@ -316,7 +320,7 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium wrap-anywhere lg:truncate">
-                    {formatPairLabel(match.pair_a)}
+                    {formatPairLabel(match.pair_a, tbd, tbd)}
                   </div>
                   <div className="text-xs text-muted wrap-anywhere lg:truncate">
                     {match.pair_a?.player_1?.community?.name}
@@ -336,7 +340,7 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
                 <span className="w-4 h-4 rounded-full bg-tertiary flex items-center justify-center text-xs">
                   ?
                 </span>
-                <span className="italic text-sm">Waiting for opponent...</span>
+                <span className="italic text-sm">{t.waiting}</span>
               </div>
             )}
           </div>
@@ -368,7 +372,7 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium wrap-anywhere lg:truncate">
-                    {formatPairLabel(match.pair_b)}
+                    {formatPairLabel(match.pair_b, tbd, tbd)}
                   </div>
                   <div className="text-xs text-muted wrap-anywhere lg:truncate">
                     {match.pair_b?.player_1?.community?.name}
@@ -388,7 +392,7 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
                 <span className="w-4 h-4 rounded-full bg-tertiary flex items-center justify-center text-xs">
                   ?
                 </span>
-                <span className="italic text-sm">Waiting for opponent...</span>
+                <span className="italic text-sm">{t.waiting}</span>
               </div>
             )}
           </div>
@@ -406,7 +410,9 @@ const BracketMatchCard = (props: BracketMatchCardProps) => {
             {match.scheduled_at && (
               <div className="flex items-center gap-1">
                 <Icon icon="lucide:clock" className="w-3 h-3" />
-                <span>{intlFormatDateWithTime(new Date(match.scheduled_at), "en-US")}</span>
+                <span>
+                  {intlFormatDateWithTime(new Date(match.scheduled_at), INTL_LOCALE[locale])}
+                </span>
               </div>
             )}
           </div>

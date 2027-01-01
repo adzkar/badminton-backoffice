@@ -9,6 +9,9 @@ import { BracketTree } from "./BracketTree";
 import { orderBracketMatches } from "./orderBracketMatches";
 import { useMatchActions } from "./useMatchActions";
 import type { PhaseViewProps } from "./type";
+import { useMessages } from "@/i18n/locale";
+import { matchesPage } from "@/i18n/messages/matchesPage";
+import { matches as matchMessages } from "@/i18n/messages/matches";
 
 interface KnockoutBracketViewProps extends Pick<
   PhaseViewProps,
@@ -34,6 +37,8 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
   const matchesQuery = useGetMatches(tournamentId, { phase_id: phaseId, all: true }, { live });
 
   const roundsQuery = useGetRounds(phaseId, { all: true });
+  const t = useMessages(matchesPage).bracket;
+  const generateLabel = useMessages(matchMessages).bracket.submit;
   const matches = matchesQuery.data?.data.items ?? [];
   const rounds = roundsQuery.data?.data.items ?? [];
   const { cardActions, modals } = useMatchActions({ tournamentId, matches });
@@ -43,14 +48,14 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
       <div className="space-y-3">
         {matchesQuery.isLoadingError && (
           <LoadError
-            message="Could not load matches."
+            message={t.loadMatchesFailed}
             isRetrying={matchesQuery.isFetching}
             onRetry={() => void matchesQuery.refetch()}
           />
         )}
         {roundsQuery.isLoadingError && (
           <LoadError
-            message="Could not load bracket rounds."
+            message={t.loadRoundsFailed}
             isRetrying={roundsQuery.isFetching}
             onRetry={() => void roundsQuery.refetch()}
           />
@@ -89,7 +94,7 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
   if (matches.length === 0) {
     return (
       <div className="py-12">
-        <EmptyData text="No bracket generated yet." />
+        <EmptyData text={t.notGenerated} />
         <div className="flex justify-center mt-4">
           <Button
             variant="filled"
@@ -97,7 +102,7 @@ export const KnockoutBracketView = (props: KnockoutBracketViewProps) => {
             onClick={onRequestGenerate}
             icon={<Icon icon="lucide:wand-2" className="w-4 h-4" />}
           >
-            Generate Bracket
+            {generateLabel}
           </Button>
         </div>
       </div>

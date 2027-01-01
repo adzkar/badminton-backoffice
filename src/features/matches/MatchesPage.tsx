@@ -20,6 +20,9 @@ import { KnockoutListView } from "./KnockoutListView";
 import { CreateMatch } from "./CreateMatch";
 import { UpdateMatch } from "./UpdateMatch";
 import { DetailMatch } from "./DetailMatch";
+import { useMessages } from "@/i18n/locale";
+import { matchesPage } from "@/i18n/messages/matchesPage";
+import { phases as phaseMessages } from "@/i18n/messages/phases";
 
 /**
  * Matches by phase (phase tabs from `?phase=`): picks a group, knockout, playoff or list view by phase type; bracket generation and create/update/detail dialogs.
@@ -46,6 +49,8 @@ export function MatchesPage() {
 
   const generateBracket = useGenerateBracket(tournamentId);
   const alert = useAlert();
+  const t = useMessages(matchesPage);
+  const phaseTypes = useMessages(phaseMessages).types;
 
   const phases = phasesData?.data.items ?? [];
 
@@ -94,7 +99,7 @@ export function MatchesPage() {
           }
           size="sm"
         >
-          {phase.phase_type}
+          {phaseTypes[phase.phase_type] ?? phase.phase_type}
         </Chip>
       </div>
     ),
@@ -123,7 +128,7 @@ export function MatchesPage() {
         queryKey: ["tournaments", tournamentId, "matches", "list"],
       });
       queryClient.invalidateQueries({ queryKey: ["phases", activePhaseId, "rounds", "list"] });
-      alert({ message: "Bracket generated successfully", severity: "success" });
+      alert({ message: t.bracketGenerated, severity: "success" });
       return true;
     } catch {
       // Shown by the global MutationCache handler.
@@ -136,7 +141,7 @@ export function MatchesPage() {
       return (
         <div className="bg-secondary rounded-lg border border-default p-8 text-center">
           <Icon icon="lucide:inbox" className="w-12 h-12 mx-auto text-muted mb-4" />
-          <p className="text-secondary">Select a phase to view matches</p>
+          <p className="text-secondary">{t.selectPhase}</p>
         </div>
       );
     }
@@ -212,10 +217,8 @@ export function MatchesPage() {
       <div className="mb-8 animate-shuttle-up">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="font-display text-4xl">Matches</h1>
-            <p className="text-secondary mt-2">
-              Manage matches by phase for the active tournament.
-            </p>
+            <h1 className="font-display text-4xl">{t.title}</h1>
+            <p className="text-secondary mt-2">{t.subtitle}</p>
           </div>
           <Button
             variant="filled"
@@ -224,7 +227,7 @@ export function MatchesPage() {
             onClick={() => setIsCreateOpen(true)}
             disabled={!canCreateMatch}
           >
-            New Match
+            {t.newMatch}
           </Button>
         </div>
       </div>
@@ -250,7 +253,7 @@ export function MatchesPage() {
       ) : (
         <div className="bg-secondary rounded-lg border border-default p-6 text-center mb-6">
           <Icon icon="lucide:alert-circle" className="w-8 h-8 mx-auto text-warning mb-2" />
-          <p className="text-secondary">No phases found. Create phases first.</p>
+          <p className="text-secondary">{t.noPhases}</p>
         </div>
       )}
 

@@ -7,6 +7,9 @@ import { KnockoutBracketView } from "./KnockoutBracketView";
 import { KnockoutListView } from "./KnockoutListView";
 import type { PhaseViewProps } from "./type";
 import type { GenerateBracketRound } from "@/types/matches";
+import { useMessages } from "@/i18n/locale";
+import { matchesPage } from "@/i18n/messages/matchesPage";
+import { matches } from "@/i18n/messages/matches";
 
 export const KnockoutPhaseView = (
   props: PhaseViewProps & {
@@ -28,6 +31,8 @@ export const KnockoutPhaseView = (
   } = props;
 
   const [isGenerateModalOpen, setIsGenerateModalOpen] = useState(false);
+  const t = useMessages(matchesPage).views;
+  const generateLabel = useMessages(matches).bracket.submit;
   const [viewMode, setViewMode] = useState<"bracket" | "list">("bracket");
 
   const { data: matchesData } = useGetMatches(tournamentId, {
@@ -57,7 +62,7 @@ export const KnockoutPhaseView = (
         isGenerating={isGenerating}
       />
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex gap-1 bg-tertiary p-1 rounded-lg">
           <Button
             variant={viewMode === "bracket" ? "filled" : "text"}
@@ -66,7 +71,7 @@ export const KnockoutPhaseView = (
             onClick={() => setViewMode("bracket")}
             icon={<Icon icon="lucide:git-fork" className="w-4 h-4" />}
           >
-            Bracket
+            {t.bracket}
           </Button>
           <Button
             variant={viewMode === "list" ? "filled" : "text"}
@@ -75,7 +80,7 @@ export const KnockoutPhaseView = (
             onClick={() => setViewMode("list")}
             icon={<Icon icon="lucide:list" className="w-4 h-4" />}
           >
-            List
+            {t.list}
           </Button>
         </div>
 
@@ -87,7 +92,7 @@ export const KnockoutPhaseView = (
             disabled={isGenerating}
             icon={<Icon icon="lucide:wand-2" className="w-4 h-4" />}
           >
-            Generate Bracket
+            {generateLabel}
           </Button>
         )}
       </div>

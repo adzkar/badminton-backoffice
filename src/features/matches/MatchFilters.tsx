@@ -3,6 +3,7 @@ import type { SelectOption } from "@/components/input/types";
 import { MATCH_STATUS_CONFIG } from "./type";
 import { useMessages } from "@/i18n/locale";
 import { matchActions } from "@/i18n/messages/matchActions";
+import { matchesPage } from "@/i18n/messages/matchesPage";
 
 interface MatchFiltersProps {
   selectedStatus: string;
@@ -27,9 +28,10 @@ export const MatchFilters = (props: MatchFiltersProps) => {
     communityOptions,
   } = props;
   const statusLabels = useMessages(matchActions).status;
+  const t = useMessages(matchesPage).filters;
 
   const statusOptions: SelectOption<string>[] = [
-    { label: "All Status", value: "" },
+    { label: t.allStatus, value: "" },
     // Legacy `created` rows still render a chip but are not offered as a filter.
     ...(Object.keys(MATCH_STATUS_CONFIG) as Array<keyof typeof MATCH_STATUS_CONFIG>)
       .filter((value) => value !== "created")
@@ -39,7 +41,7 @@ export const MatchFilters = (props: MatchFiltersProps) => {
   return (
     <div className="flex gap-4 mb-6 max-md:flex-wrap">
       <Select
-        label="Status"
+        label={t.status}
         name="status-filter"
         value={selectedStatus}
         options={statusOptions}
@@ -49,7 +51,7 @@ export const MatchFilters = (props: MatchFiltersProps) => {
       />
 
       <Select
-        label="Court"
+        label={t.court}
         name="court-filter"
         value={selectedCourt}
         options={courtOptions}
@@ -59,7 +61,7 @@ export const MatchFilters = (props: MatchFiltersProps) => {
       />
 
       <Select
-        label="Community"
+        label={t.community}
         name="community-filter"
         value={selectedCommunity}
         options={communityOptions}

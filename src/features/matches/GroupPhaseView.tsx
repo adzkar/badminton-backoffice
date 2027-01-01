@@ -10,6 +10,8 @@ import type { PhaseViewProps } from "./type";
 import type { PageSizeType } from "@/components/pagination/type";
 import type { SelectOption } from "@/components/input/types";
 import { compareCourtName } from "@/utils/court";
+import { useMessages } from "@/i18n/locale";
+import { matchesPage } from "@/i18n/messages/matchesPage";
 
 export const GroupPhaseView = (props: PhaseViewProps) => {
   const { phaseId, tournamentId, onMatchClick, onEditMatch } = props;
@@ -20,30 +22,32 @@ export const GroupPhaseView = (props: PhaseViewProps) => {
   const [selectedCourt, setSelectedCourt] = useState("");
   const [selectedCommunity, setSelectedCommunity] = useState("");
 
+  const t = useMessages(matchesPage);
+
   const { data: courtsData } = useGetCourts(tournamentId, { all: true });
   const { data: communitiesData } = useGetCommunities(tournamentId, { all: true });
 
   const courtOptions: SelectOption<string>[] = useMemo(() => {
-    if (!courtsData?.data?.items) return [{ label: "All Courts", value: "" }];
+    if (!courtsData?.data?.items) return [{ label: t.filters.allCourts, value: "" }];
     return [
-      { label: "All Courts", value: "" },
+      { label: t.filters.allCourts, value: "" },
       ...[...courtsData.data.items].sort(compareCourtName).map((court: any) => ({
         label: court.name,
         value: court.id,
       })),
     ];
-  }, [courtsData]);
+  }, [courtsData, t]);
 
   const communityOptions: SelectOption<string>[] = useMemo(() => {
-    if (!communitiesData?.data?.items) return [{ label: "All Communities", value: "" }];
+    if (!communitiesData?.data?.items) return [{ label: t.filters.allCommunities, value: "" }];
     return [
-      { label: "All Communities", value: "" },
+      { label: t.filters.allCommunities, value: "" },
       ...communitiesData.data.items.map((community: any) => ({
         label: community.name,
         value: community.id,
       })),
     ];
-  }, [communitiesData]);
+  }, [communitiesData, t]);
 
   const { data: matchesData, isLoading: matchesLoading } = useGetMatches(tournamentId, {
     phase_id: phaseId,
@@ -65,7 +69,7 @@ export const GroupPhaseView = (props: PhaseViewProps) => {
       <div className="bg-secondary rounded-lg border border-default p-4">
         <h3 className="font-semibold mb-4 flex items-center gap-2">
           <Icon icon="lucide:swords" className="w-5 h-5" />
-          Matches
+          {t.title}
         </h3>
 
         <MatchFilters
