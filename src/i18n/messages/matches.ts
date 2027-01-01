@@ -51,6 +51,29 @@ const en = {
       loadFailed: "Could not load groups for a recommendation. You can enter rounds manually.",
       loading: "Checking active groups for a recommendation…",
     },
+    preview: {
+      title: "Bracket preview",
+      description:
+        "Each match starts with empty positions A and B. The preview shows where winners advance.",
+      round: (order: number, name: string) => `${order}. ${name}`,
+      roundDetails: (count: number, points: number) =>
+        `${count} ${count === 1 ? "match" : "matches"} · Target score ${points}`,
+      match: (number: number) => `Match ${number}`,
+      advancesTo: (round: string, match: number, slot: string) =>
+        `Winner advances to ${round}, match ${match}, position ${slot}.`,
+      unlinked: "No match for the winner in the next round.",
+      thirdPlace: "3rd place match (after the final)",
+      thirdPlaceHelp: "This match starts without bracket links. You can assign its pairs manually.",
+      checkSetup: "Check your bracket setup",
+      duplicateOrder: "Give each round a different order to see how the matches connect.",
+      invalidOrder: "Round orders must start at 1 or higher.",
+      invalidCount: "Enter a match count between 1 and 32,767 for every round.",
+      disconnected:
+        "Each round needs twice as many matches as the next. Otherwise a winner may have nowhere to advance, or a position may have no match feeding it.",
+      finalMatchCount: "The final round should have just one match.",
+      qualifierMismatch: (positions: number, pairs: number) =>
+        `The first round has ${positions} positions, but ${pairs} pairs qualify.`,
+    },
   },
   assignPairs: {
     action: "Assign pairs",
@@ -117,6 +140,30 @@ const id: typeof en = {
           : "Buat grup dulu untuk mendapatkan rekomendasi bagan.",
       loadFailed: "Grup gagal dimuat. Kamu bisa mengisi babak secara manual.",
       loading: "Memeriksa grup aktif untuk rekomendasi…",
+    },
+    preview: {
+      title: "Pratinjau bagan",
+      description:
+        "Posisi A dan B di setiap pertandingan masih kosong. Pratinjau ini menunjukkan tujuan pemenang.",
+      round: (order, name) => `${order}. ${name}`,
+      roundDetails: (count, points) => `${count} pertandingan · Target poin ${points}`,
+      match: (number) => `Pertandingan ${number}`,
+      advancesTo: (round, match, slot) =>
+        `Pemenang maju ke ${round}, pertandingan ${match}, posisi ${slot}.`,
+      unlinked: "Tidak ada pertandingan tujuan untuk pemenang di babak berikutnya.",
+      thirdPlace: "Perebutan juara 3 (setelah final)",
+      thirdPlaceHelp:
+        "Pertandingan ini dibuat terpisah dari alur bagan. Kamu bisa menentukan pasangannya secara manual.",
+      checkSetup: "Periksa pengaturan bagan",
+      duplicateOrder:
+        "Gunakan nomor tahap yang berbeda untuk setiap babak agar alur pertandingan terlihat.",
+      invalidOrder: "Nomor tahap harus 1 atau lebih.",
+      invalidCount: "Isi jumlah pertandingan antara 1 dan 32.767 untuk setiap babak.",
+      disconnected:
+        "Jumlah pertandingan di tiap babak harus dua kali jumlah di babak berikutnya. Jika tidak, ada pemenang yang tidak bisa maju atau posisi yang tidak terisi dari babak sebelumnya.",
+      finalMatchCount: "Babak final seharusnya hanya punya satu pertandingan.",
+      qualifierMismatch: (positions, pairs) =>
+        `Babak pertama punya ${positions} posisi, tetapi ada ${pairs} pasangan yang lolos.`,
     },
   },
   assignPairs: {
